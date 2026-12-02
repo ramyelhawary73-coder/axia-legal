@@ -13,7 +13,26 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current source update — disabled readiness, 28 November 2026
+## Current local review — 503 failure visibility, 2 December 2026
+
+[Local 503 investigation, patch and validation](AXIA_PUSH_503_LOCAL_REVIEW_2026-12-02.md)
+supersedes the source-preparation NEXT ACTION below. The one approved 28 November
+readiness POST returned generic 503 after 791 ms. Historical logs show one Boot
+event and one invocation, without a failure reason; the root cause remains
+unproved. Do not assume a TLS, password, pooler-option or permission defect.
+Read-only retrieval on 2 December confirms all five hosted files match ca5215e;
+SQL gates remain false, windows NULL and Cron/calls/devices/outbox/audit zero.
+
+Prepared locally only: authenticated, bounded failure-stage/category records,
+with no raw errors, secrets, SQL or headers; generic HTTP response and strict TLS,
+read-only SQL and gate checks preserved. Twenty-five Deno and seven timer Node
+tests pass; focused lint and TypeScript checks pass. No new hosted diagnostic,
+deployment, SQL/secret/ACL/Auth changes, sending, Cron/control-center activation,
+main merge or Production publication. Next: owner reviews the local difference
+before source publication or a disabled-only test Edge deployment. A new probe
+requires a separate approval; background phone delivery remains unproved.
+
+## Historical source update — disabled readiness, 28 November 2026
 
 Owner approved source/tests on PR #59 only, before any hosted application.
 [Readiness implementation and deployment difference](AXIA_PUSH_READINESS_REVIEW_2026-11-28.md)

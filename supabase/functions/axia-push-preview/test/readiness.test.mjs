@@ -24,10 +24,10 @@ function request({ issued = Math.floor(t / 1000).toString(), purpose = "axia-pus
     "content-type": "application/json", "x-axia-push-purpose": "readiness", "x-axia-push-issued": issued,
     "x-axia-push-signature": createHmac("sha256", secret).update(`${purpose}\n${project}\n${scope}\n${issued}`).digest("hex"), ...headers } });
 }
-function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly = true, backend = { ssl: true }, makeClient } = {}) {
-  const env = { ...config(), ...override }, calls = []; let ended = 0, made = 0, clock = t, errorHandler;
+function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly = true, backend = { ssl: true }, makeClient, errorCode, reportFailure } = {}) {
+  const env = { ...config(), ...override }, calls = [], reports = []; let ended = 0, made = 0, clock = t, errorHandler;
   const client = { on(name, fn) { assert.equal(name, "error"); errorHandler = fn; },
-    async connect() { calls.push("connect"); if (failure === "connect") throw new Error("private-password"); if (advance === "connect") clock += 300000; },
+    async connect() { calls.push("connect"); if (failure === "connect") throw Object.assign(new Error("private-password"), { code: errorCode }); if (advance === "connect") clock += 300000; },
     async end() { ended++; },
     async query(sql) {
       calls.push(sql);
@@ -40,7 +40,8 @@ function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly 
       assert.ok(["BEGIN READ ONLY", "SET LOCAL statement_timeout = '5s'", "SET LOCAL lock_timeout = '1s'", "ROLLBACK"].includes(sql), "unexpected SQL");
       return { rows: [] };
     } };
-  const handle = createReadinessHandler({ env: () => env, now: () => clock, makeClient: options => {
+  const handle = createReadinessHandler({ env: () => env, now: () => clock,
+    reportFailure: reportFailure ?? (record => reports.push(record)), makeClient: options => {
     made++; assert.equal(options.ssl.rejectUnauthorized, true);
     assert.equal(options.ssl.servername, config().AXIA_PUSH_DB_HOST);
     assert.equal(options.options, "-c default_transaction_read_only=on");
@@ -48,7 +49,7 @@ function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly 
     assert.equal(options.query_timeout, 7000);
     return makeClient ? makeClient(options) : client;
   } });
-  return { handle, calls, made: () => made, ended: () => ended, env };
+  return { handle, calls, reports, made: () => made, ended: () => ended, env };
 }
 async function denied(f, req = request()) {
   const r = await f.handle(req); assert.equal(r.status, 503);
@@ -154,6 +155,58 @@ Deno.test("readiness: gateway-normalized path is allowed, sibling functions rema
   const f = fixture(), r = await f.handle(request({ url: "https://fixture.invalid/axia-push-preview" }));
   assert.equal(r.status, 200); await r.body.cancel();
   const other = fixture(); await denied(other, request({ url: "https://fixture.invalid/other" })); assert.equal(other.made(), 0);
+});
+
+Deno.test("readiness logs: closed windows, sending gates and unauthenticated requests stay silent", async () => {
+  for (const override of [{ AXIA_PUSH_READINESS_ENABLED: "0" }, { AXIA_PUSH_READINESS_UNTIL: undefined },
+    { AXIA_PUSH_READINESS_UNTIL: new Date(t).toISOString() }, { AXIA_PUSH_ENABLED: "1" }]) {
+    const f = fixture({ override }); await denied(f); assert.deepEqual(f.reports, []); assert.equal(f.made(), 0);
+  }
+  for (const req of [request({ headers: { "x-axia-push-signature": "0".repeat(64) } }),
+    request({ issued: String(Math.floor(t / 1000) - 31) }), request({ purpose: "axia-push-cron-v1" }),
+    request({ headers: { "x-axia-push-purpose": "typo" } })]) {
+    const f = fixture(); await denied(f, req); assert.deepEqual(f.reports, []); assert.equal(f.made(), 0);
+  }
+  const success = fixture(); const r = await success.handle(request()); await r.body.cancel();
+  assert.deepEqual(success.reports, []);
+});
+
+Deno.test("readiness logs: authenticated failures emit one bounded stage and category without secrets", async () => {
+  const cases = [
+    [{ override: { AXIA_PUSH_ORIGIN: "private-origin" } }, request(), "configuration"],
+    [{}, request({ headers: { "content-type": "text/plain" } }), "envelope"],
+    [{}, request({ body: "[]" }), "body"],
+    [{ failure: "connect" }, request(), "connect"],
+    [{ failure: "BEGIN READ ONLY" }, request(), "transaction"],
+    [{ roleOverride: { rolsuper: true } }, request(), "role"],
+    [{ readOnly: false }, request(), "read_only"],
+    [{ backend: null }, request(), "backend_tls"],
+    [{ failure: "ROLLBACK" }, request(), "rollback"],
+  ];
+  for (const [options, req, stage] of cases) {
+    const f = fixture(options); await denied(f, req);
+    assert.deepEqual(f.reports, [{ event: "push_readiness_failed", stage, reason: "check_failed" }]);
+    const encoded = JSON.stringify(f.reports);
+    for (const value of [secret, "private-password", "private-origin", "private-database-details", "postgresql://"])
+      assert.ok(!encoded.includes(value));
+    assert.ok(encoded.length < 130);
+  }
+});
+
+Deno.test("readiness logs: known driver codes map to constants; unknown input and logger failures remain redacted", async () => {
+  const codes = { ERR_TLS_CERT_ALTNAME_INVALID: "tls_hostname", DEPTH_ZERO_SELF_SIGNED_CERT: "tls_certificate",
+    ENOTFOUND: "dns", ECONNRESET: "connection", ETIMEDOUT: "timeout", "28P01": "database_authentication",
+    "42501": "database_permission", "08P01": "database_protocol", "53300": "database_capacity",
+    "57014": "timeout", "password=private-password\nforged-log": "check_failed" };
+  for (const [errorCode, reason] of Object.entries(codes)) {
+    const f = fixture({ failure: "connect", errorCode }); await denied(f);
+    assert.deepEqual(f.reports, [{ event: "push_readiness_failed", stage: "connect", reason }]);
+    assert.equal(f.ended(), 1);
+  }
+  const event = fixture({ failure: "event" }); await denied(event);
+  assert.equal(event.reports[0].reason, "connection_event");
+  const broken = fixture({ failure: "connect", reportFailure() { throw new Error("logger-private-data"); } });
+  await denied(broken); assert.equal(broken.ended(), 1);
 });
 
 Deno.test("entrypoint: all purpose headers route to diagnostics; ordinary sender remains disabled", async () => {

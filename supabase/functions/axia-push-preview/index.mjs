@@ -13,6 +13,7 @@ const sender = createHandler({
 });
 const readiness = createReadinessHandler({
   env: () => Deno.env.toObject(), makeClient: options => new pg.Client(options),
+  reportFailure: record => console.warn(JSON.stringify(record)),
 });
 // Any purpose header stays on the fail-closed diagnostic branch, including typos.
 Deno.serve(request => request.headers.has("x-axia-push-purpose") ? readiness(request) : sender(request));

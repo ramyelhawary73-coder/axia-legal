@@ -63,19 +63,50 @@ async function emptyBody(request) {
 
 const roleQuery = "select current_user as name,current_database() as db,rolsuper,rolbypassrls,rolcreatedb,rolcreaterole,pg_has_role(current_user,'axia_push_dispatcher','member') as member,exists(select 1 from pg_auth_members am join pg_roles parent on parent.oid=am.roleid where am.member=(select oid from pg_roles where rolname=current_user) and parent.rolname<>'axia_push_dispatcher') as extra_membership from pg_roles where rolname=current_user";
 
+// Only fixed categories may enter logs: never the raw code, message, stack,
+// SQL, URL, environment or request headers.
+function failureReason(error) {
+  switch (error?.code) {
+    case "SELF_SIGNED_CERT_IN_CHAIN": case "DEPTH_ZERO_SELF_SIGNED_CERT":
+    case "UNABLE_TO_VERIFY_LEAF_SIGNATURE": case "UNABLE_TO_GET_ISSUER_CERT_LOCALLY":
+    case "CERTIFICATE_VERIFY_FAILED": case "CERT_HAS_EXPIRED": return "tls_certificate";
+    case "ERR_TLS_CERT_ALTNAME_INVALID": return "tls_hostname";
+    case "ENOTFOUND": case "EAI_AGAIN": return "dns";
+    case "ECONNREFUSED": case "ECONNRESET": case "EPIPE": return "connection";
+    case "ETIMEDOUT": case "57014": return "timeout";
+    case "28P01": case "28000": return "database_authentication";
+    case "42501": return "database_permission";
+    case "08P01": return "database_protocol";
+    case "53300": return "database_capacity";
+    default: return "check_failed";
+  }
+}
+
 // No delivery imports, subscriptions, sending functions or SQL writes in this module.
-export function createReadinessHandler({ env, makeClient, now = Date.now }) {
+export function createReadinessHandler({ env, makeClient, now = Date.now, reportFailure = () => {} }) {
   return async request => {
-    let client, transaction = false, connectionError = false;
+    let client, transaction = false, connectionError = false, reportable = false, stage = "configuration";
     try {
-      const config = readinessConfig(env(), now());
-      if (!config) return unavailable();
+      const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
+      // No anonymous/off-window logging. A valid HMAC can report a later config
+      // rejection without relaxing any check or enabling a DB connection.
+      reportable = initial.AXIA_PUSH_READINESS_ENABLED === "1" && Number.isFinite(clock) &&
+        Number.isFinite(until) && until > clock && until - clock <= 300000 &&
+        initial.AXIA_PUSH_ENABLED === "0" && initial.AXIA_PUSH_EDGE_ENABLED === "0" &&
+        request.method === "POST" && paths.has(url.pathname) && !url.search &&
+        request.headers.get("x-axia-push-purpose") === "readiness" &&
+        authenticateReadiness(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock);
+      const config = readinessConfig(initial, clock);
+      if (!config) return unavailable();
+      stage = "envelope";
       if (request.method !== "POST" || !paths.has(url.pathname) || url.search ||
           request.headers.get("x-axia-push-purpose") !== "readiness" || request.headers.has("origin") ||
           request.headers.has("transfer-encoding") || request.headers.get("content-type") !== "application/json" ||
           ![null, "2"].includes(request.headers.get("content-length")) ||
-          !authenticateReadiness(request, config.key, now()) || !await emptyBody(request)) return unavailable();
+          !authenticateReadiness(request, config.key, now())) throw new Error("invalid_envelope");
+      stage = "body";
+      if (!await emptyBody(request)) throw new Error("invalid_body");
       const active = () => {
         const fresh = readinessConfig(env(), now());
         if (connectionError || !fresh || fresh.db !== config.db || fresh.key !== config.key || fresh.until !== config.until)
@@ -83,29 +114,42 @@ export function createReadinessHandler({ env, makeClient, now = Date.now }) {
       };
       const query = async sql => { active(); const result = await client.query(sql); active(); return result; };
       active();
+      stage = "client";
       client = makeClient(readinessClientOptions(config));
       client.on("error", () => { connectionError = true; });
+      stage = "connect";
       await client.connect();
       active();
+      stage = "transaction";
       await query("BEGIN READ ONLY"); transaction = true;
       await query("SET LOCAL statement_timeout = '5s'");
       await query("SET LOCAL lock_timeout = '1s'");
+      stage = "role";
       const role = (await query(roleQuery)).rows[0];
       if (!role || role.name !== "axia_push_preview_worker" || role.db !== "postgres" || role.member !== true ||
           role.extra_membership !== false || role.rolsuper !== false || role.rolbypassrls !== false ||
           role.rolcreatedb !== false || role.rolcreaterole !== false) throw new Error("invalid_readiness_role");
+      stage = "read_only";
       const readOnly = (await query("select current_setting('transaction_read_only') = 'on' as read_only")).rows[0];
       if (readOnly?.read_only !== true) throw new Error("not_read_only");
       // Pooler -> Postgres observation only. Not proof of Edge -> pooler TLS.
+      stage = "backend_tls";
       const backend = (await query("select ssl,version from pg_stat_ssl where pid=pg_backend_pid()")).rows[0];
       if (typeof backend?.ssl !== "boolean") throw new Error("missing_backend_tls_observation");
+      stage = "rollback";
       await client.query("ROLLBACK"); transaction = false;
       active();
       return Response.json({ code: "PUSH_READINESS_OK", readOnly: true, restrictedRole: true,
         backendTlsObserved: backend.ssl }, {
         headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
       });
-    } catch { return unavailable(); }
+    } catch (error) {
+      if (reportable) {
+        try { reportFailure({ event: "push_readiness_failed", stage,
+          reason: connectionError ? "connection_event" : failureReason(error) }); } catch { /* Logging cannot change the response. */ }
+      }
+      return unavailable();
+    }
     finally {
       if (client) {
         if (transaction) await client.query("ROLLBACK").catch(() => {});
