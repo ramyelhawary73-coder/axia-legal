@@ -157,18 +157,67 @@ Deno.test("readiness: gateway-normalized path is allowed, sibling functions rema
   const other = fixture(); await denied(other, request({ url: "https://fixture.invalid/other" })); assert.equal(other.made(), 0);
 });
 
-Deno.test("readiness logs: closed windows, sending gates and unauthenticated requests stay silent", async () => {
+Deno.test("readiness logs: closed windows, sending gates and unrelated requests stay silent", async () => {
   for (const override of [{ AXIA_PUSH_READINESS_ENABLED: "0" }, { AXIA_PUSH_READINESS_UNTIL: undefined },
     { AXIA_PUSH_READINESS_UNTIL: new Date(t).toISOString() }, { AXIA_PUSH_ENABLED: "1" }]) {
     const f = fixture({ override }); await denied(f); assert.deepEqual(f.reports, []); assert.equal(f.made(), 0);
   }
-  for (const req of [request({ headers: { "x-axia-push-signature": "0".repeat(64) } }),
-    request({ issued: String(Math.floor(t / 1000) - 31) }), request({ purpose: "axia-push-cron-v1" }),
-    request({ headers: { "x-axia-push-purpose": "typo" } })]) {
+  for (const req of [request({ headers: { "x-axia-push-purpose": "typo" } }),
+    request({ headers: { origin: "https://private.invalid", "x-axia-push-signature": "0".repeat(64) } }),
+    request({ url: `${endpoint}?private=1`, headers: { "x-axia-push-signature": "0".repeat(64) } })]) {
     const f = fixture(); await denied(f, req); assert.deepEqual(f.reports, []); assert.equal(f.made(), 0);
   }
   const success = fixture(); const r = await success.handle(request()); await r.body.cancel();
   assert.deepEqual(success.reports, []);
+});
+
+Deno.test("readiness rejection: fixed authentication categories explain pre-DB failures without exposing inputs", async () => {
+  const cases = [
+    [{}, request({ headers: { "x-axia-push-signature": "0".repeat(64) } }), "authentication_signature"],
+    [{}, request({ purpose: "axia-push-cron-v1" }), "authentication_signature"],
+    [{}, request({ headers: { "x-axia-push-signature": "private-forged-input" } }), "authentication_format"],
+    [{}, request({ issued: "private-issued" }), "authentication_format"],
+    [{}, request({ issued: String(Math.floor(t / 1000) - 31) }), "authentication_stale"],
+    [{}, request({ issued: String(Math.floor(t / 1000) + 6) }), "authentication_future"],
+    [{ override: { AXIA_PUSH_CRON_HMAC_KEY: "invalid-private-key" } }, request(), "authentication_config"],
+  ];
+  for (const [options, req, reason] of cases) {
+    const f = fixture(options); await denied(f, req); assert.equal(f.made(), 0);
+    assert.deepEqual(f.reports, [{ event: "push_readiness_rejected", stage: "authentication", reason }]);
+    const encoded = JSON.stringify(f.reports);
+    for (const value of [secret, "private-forged-input", "private-issued", "invalid-private-key", "postgresql://"])
+      assert.ok(!encoded.includes(value));
+    assert.ok(encoded.length < 140);
+  }
+});
+
+Deno.test("readiness rejection: one pre-auth record per handler/window; authenticated failures still report", async () => {
+  const f = fixture({ roleOverride: { rolsuper: true } });
+  for (let i = 0; i < 10; i++) await denied(f, request({ headers: { "x-axia-push-signature": "0".repeat(64) } }));
+  assert.equal(f.reports.length, 1); assert.equal(f.made(), 0);
+  f.env.AXIA_PUSH_READINESS_UNTIL = new Date(t + 180000).toISOString();
+  await denied(f, request({ issued: String(Math.floor(t / 1000) - 31) }));
+  assert.equal(f.reports.length, 2); assert.equal(f.reports[1].reason, "authentication_stale");
+  await denied(f); assert.equal(f.reports.length, 3);
+  assert.equal(f.reports[2].event, "push_readiness_failed"); assert.equal(f.reports[2].stage, "role");
+  const broken = fixture({ reportFailure() { throw new Error("private-logger-failure"); } });
+  await denied(broken, request({ headers: { "x-axia-push-signature": "0".repeat(64) } }));
+  assert.equal(broken.made(), 0);
+});
+
+Deno.test("readiness rejection: foreign environment and malformed envelope cannot produce pre-auth logs", async () => {
+  const bad = { "x-axia-push-signature": "0".repeat(64) };
+  for (const override of [{ AXIA_PUSH_DEPLOYMENT_MODE: "production" }, { AXIA_PUSH_SCOPE: "other" },
+    { AXIA_PUSH_EXPECTED_SUPABASE_REF: "other" }, { AXIA_PUSH_READINESS_ENABLED: "0" },
+    { AXIA_PUSH_READINESS_UNTIL: new Date(t + 300001).toISOString() }, { AXIA_PUSH_EDGE_ENABLED: "1" }]) {
+    const f = fixture({ override }); await denied(f, request({ headers: bad }));
+    assert.deepEqual(f.reports, []); assert.equal(f.made(), 0);
+  }
+  for (const headers of [{ ...bad, "content-type": "text/plain" }, { ...bad, "content-length": "100" },
+    { ...bad, "transfer-encoding": "chunked" }]) {
+    const f = fixture(); await denied(f, request({ headers })); assert.deepEqual(f.reports, []);
+    assert.equal(f.made(), 0);
+  }
 });
 
 Deno.test("readiness logs: authenticated failures emit one bounded stage and category without secrets", async () => {

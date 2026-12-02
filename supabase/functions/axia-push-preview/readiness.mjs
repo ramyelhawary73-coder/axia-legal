@@ -33,15 +33,21 @@ export function readinessClientOptions(config) {
     options: "-c default_transaction_read_only=on" };
 }
 
-export function authenticateReadiness(request, key, now) {
+function authenticationFailure(request, key, now) {
   const issued = request.headers.get("x-axia-push-issued"), mac = request.headers.get("x-axia-push-signature");
-  if (!/^[A-Za-z0-9_-]{43}$/.test(key ?? "") || !/^\d{10}$/.test(issued ?? "") ||
-      !/^[a-f0-9]{64}$/.test(mac ?? "")) return false;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(key ?? "")) return "authentication_config";
+  if (!/^\d{10}$/.test(issued ?? "") || !/^[a-f0-9]{64}$/.test(mac ?? "")) return "authentication_format";
   const delta = now - Number(issued) * 1000;
-  if (!Number.isFinite(delta) || delta < -5000 || delta > 30000) return false;
+  if (!Number.isFinite(delta)) return "authentication_clock";
+  if (delta < -5000) return "authentication_future";
+  if (delta > 30000) return "authentication_stale";
   const expected = createHmac("sha256", key)
     .update(`axia-push-readiness-v1\n${project}\n${scope}\n${issued}`).digest();
-  return timingSafeEqual(expected, Buffer.from(mac, "hex"));
+  return timingSafeEqual(expected, Buffer.from(mac, "hex")) ? null : "authentication_signature";
+}
+
+export function authenticateReadiness(request, key, now) {
+  return authenticationFailure(request, key, now) === null;
 }
 
 async function emptyBody(request) {
@@ -84,19 +90,34 @@ function failureReason(error) {
 
 // No delivery imports, subscriptions, sending functions or SQL writes in this module.
 export function createReadinessHandler({ env, makeClient, now = Date.now, reportFailure = () => {} }) {
+  // One pre-authentication rejection per handler instance and configured deadline.
+  // This bounds local log volume; it is not a global or durable rate limiter.
+  let rejectedUntil = null;
   return async request => {
     let client, transaction = false, connectionError = false, reportable = false, stage = "configuration";
     try {
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
-      // No anonymous/off-window logging. A valid HMAC can report a later config
-      // rejection without relaxing any check or enabling a DB connection.
-      reportable = initial.AXIA_PUSH_READINESS_ENABLED === "1" && Number.isFinite(clock) &&
+      const diagnosticRequest = initial.AXIA_PUSH_READINESS_ENABLED === "1" && Number.isFinite(clock) &&
         Number.isFinite(until) && until > clock && until - clock <= 300000 &&
         initial.AXIA_PUSH_ENABLED === "0" && initial.AXIA_PUSH_EDGE_ENABLED === "0" &&
         request.method === "POST" && paths.has(url.pathname) && !url.search &&
-        request.headers.get("x-axia-push-purpose") === "readiness" &&
-        authenticateReadiness(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock);
+        request.headers.get("x-axia-push-purpose") === "readiness";
+      const authFailure = diagnosticRequest ? authenticationFailure(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock) : null;
+      reportable = diagnosticRequest && authFailure === null;
+      if (diagnosticRequest && authFailure !== null) {
+        // Only a fixed rejection category, never a signature, timestamp, key or
+        // request value. Production/foreign scope, browser and malformed envelopes stay silent.
+        if (initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
+            initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project && !request.headers.has("origin") &&
+            !request.headers.has("transfer-encoding") && request.headers.get("content-type") === "application/json" &&
+            [null, "2"].includes(request.headers.get("content-length")) && rejectedUntil !== until) {
+          rejectedUntil = until;
+          try { reportFailure({ event: "push_readiness_rejected", stage: "authentication", reason: authFailure }); }
+          catch { /* Logging cannot enable or authenticate a request. */ }
+        }
+        return unavailable();
+      }
       const config = readinessConfig(initial, clock);
       if (!config) return unavailable();
       stage = "envelope";

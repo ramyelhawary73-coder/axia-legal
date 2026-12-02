@@ -13,7 +13,29 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current local review — ws toolchain correction, 2 December 2026
+## Current local review — pre-authentication observability, 2 December 2026
+
+[Read-only 503 follow-up and local policy difference](AXIA_PUSH_PREAUTH_LOCAL_REVIEW_2026-12-02.md)
+is the current review. Approved source a56ee88 passed full CI and was deployed
+disabled to the existing test Edge. A separately approved one-off 180-second
+diagnostic returned 503; cleanup restored flag 0 and deleted its deadline before
+cutoff. Original 14 custom metadata rows and zero sending/SQL counters matched.
+No retries were made. Current follow-up only reads existing logs/non-secret
+metadata and runs local tests; no new hosted activation/invocation or writes.
+
+Lifecycle records expose Boot and Shutdown/EarlyDrop plus the one 838 ms gateway
+invocation, with no application failure stage. Root cause remains unproved.
+Source proves pre-authentication refusals and inactive window guards are silent.
+Locally proposed: fixed pre-auth rejection categories under matching active Preview
+gates, limited to one per handler/deadline, with generic response/no DB access and
+unchanged authentication acceptance rules. This changes the previous anonymous
+logging policy and requires review; it is not a global rate limit or proof the
+hosted 503 is fixed. Twenty-eight Deno tests, focused lint and TypeScript pass.
+NEXT ACTION: review local source/policy difference before source publication and
+CI. Keep diagnostics, sending, Cron/control center off; no key, SQL, ACL/Auth,
+main or Production changes and no new diagnostic invocation.
+
+## Previous local review — ws toolchain correction, 2 December 2026
 
 Published `0f95c3b` is byte-identical to local `1ca522b`, but CI run 46898907445
 failed at the timer toolchain audit on transitive ws 8.21.0. The approved
