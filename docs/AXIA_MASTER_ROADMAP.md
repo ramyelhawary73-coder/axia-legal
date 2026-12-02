@@ -13,7 +13,23 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current local review — 503 failure visibility, 2 December 2026
+## Current local review — ws toolchain correction, 2 December 2026
+
+Published `0f95c3b` is byte-identical to local `1ca522b`, but CI run 46898907445
+failed at the timer toolchain audit on transitive ws 8.21.0. The approved
+conditional test Edge deployment was therefore NOT performed; hosted source
+remains ca5215e. [Local dependency correction and evidence](AXIA_PUSH_WS_DEPENDENCY_REVIEW_2026-12-02.md)
+is the current review: scope an exact ws 8.23.0 override to Miniflare, regenerating
+only the ws lock entry (version/URL/integrity). Wrangler, Miniflare, workerd,
+runtime source and CI audit policy are unchanged. Clean install, full timer
+dependency audit (zero findings), local Wrangler dry-run, seven Node tests and
+five real local workerd checks pass. No upload/deployment/hosted invocation,
+SQL/Secrets/permissions/Auth changes, activation, main or Production changes.
+NEXT ACTION: owner reviews the dependency difference before approving source
+publication to PR #59 and full exact-source CI. A disabled-only test Edge
+deployment remains a later approval; no new readiness invocation is authorized.
+
+## Previous local review — 503 failure visibility, 2 December 2026
 
 [Local 503 investigation, patch and validation](AXIA_PUSH_503_LOCAL_REVIEW_2026-12-02.md)
 supersedes the source-preparation NEXT ACTION below. The one approved 28 November
