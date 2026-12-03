@@ -9,12 +9,22 @@ const unavailable = () => Response.json({ code: "PUSH_READINESS_UNAVAILABLE" }, 
   status: 503, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
 });
 
+function windowFailure(env, now, until) {
+  if (!Number.isFinite(now)) return "clock_invalid";
+  if (env.AXIA_PUSH_ENABLED !== "0" || env.AXIA_PUSH_EDGE_ENABLED !== "0") return "sending_not_disabled";
+  if (env.AXIA_PUSH_READINESS_ENABLED == null) return "readiness_flag_missing";
+  if (env.AXIA_PUSH_READINESS_ENABLED !== "1") return "readiness_disabled";
+  if (env.AXIA_PUSH_READINESS_UNTIL == null || env.AXIA_PUSH_READINESS_UNTIL === "") return "deadline_missing";
+  if (!Number.isFinite(until)) return "deadline_invalid";
+  if (until <= now) return "deadline_expired";
+  if (until - now > 300000) return "deadline_too_far";
+  return null;
+}
+
 // Independent of sending configuration: never synthesize enabled sending flags.
 export function readinessConfig(env, now) {
   const until = Date.parse(env.AXIA_PUSH_READINESS_UNTIL ?? "");
-  if (env.AXIA_PUSH_READINESS_ENABLED !== "1" || !Number.isFinite(now) ||
-      !Number.isFinite(until) || until <= now || until - now > 300000 ||
-      env.AXIA_PUSH_ENABLED !== "0" || env.AXIA_PUSH_EDGE_ENABLED !== "0") return null;
+  if (windowFailure(env, now, until)) return null;
   if (env.AXIA_PUSH_DEPLOYMENT_MODE !== "preview" || env.AXIA_PUSH_SCOPE !== scope ||
       env.AXIA_PUSH_EXPECTED_SUPABASE_REF !== project || env.SUPABASE_URL !== `https://${project}.supabase.co` ||
       env.AXIA_PUSH_ORIGIN !== origin || env.AXIA_PUSH_DB_HOST !== host || env.AXIA_PUSH_DB_NAME !== "postgres" ||
@@ -33,21 +43,15 @@ export function readinessClientOptions(config) {
     options: "-c default_transaction_read_only=on" };
 }
 
-function authenticationFailure(request, key, now) {
+export function authenticateReadiness(request, key, now) {
   const issued = request.headers.get("x-axia-push-issued"), mac = request.headers.get("x-axia-push-signature");
-  if (!/^[A-Za-z0-9_-]{43}$/.test(key ?? "")) return "authentication_config";
-  if (!/^\d{10}$/.test(issued ?? "") || !/^[a-f0-9]{64}$/.test(mac ?? "")) return "authentication_format";
+  if (!/^[A-Za-z0-9_-]{43}$/.test(key ?? "") || !/^\d{10}$/.test(issued ?? "") ||
+      !/^[a-f0-9]{64}$/.test(mac ?? "")) return false;
   const delta = now - Number(issued) * 1000;
-  if (!Number.isFinite(delta)) return "authentication_clock";
-  if (delta < -5000) return "authentication_future";
-  if (delta > 30000) return "authentication_stale";
+  if (!Number.isFinite(delta) || delta < -5000 || delta > 30000) return false;
   const expected = createHmac("sha256", key)
     .update(`axia-push-readiness-v1\n${project}\n${scope}\n${issued}`).digest();
-  return timingSafeEqual(expected, Buffer.from(mac, "hex")) ? null : "authentication_signature";
-}
-
-export function authenticateReadiness(request, key, now) {
-  return authenticationFailure(request, key, now) === null;
+  return timingSafeEqual(expected, Buffer.from(mac, "hex"));
 }
 
 async function emptyBody(request) {
@@ -90,32 +94,29 @@ function failureReason(error) {
 
 // No delivery imports, subscriptions, sending functions or SQL writes in this module.
 export function createReadinessHandler({ env, makeClient, now = Date.now, reportFailure = () => {} }) {
-  // One pre-authentication rejection per handler instance and configured deadline.
-  // This bounds local log volume; it is not a global or durable rate limiter.
-  let rejectedUntil = null;
+  // At most one authenticated failure record per 30 seconds per handler instance.
+  // This is independent of the diagnostic deadline and does not affect admission.
+  let nextReportAt = 0;
+  const report = (stage, reason) => {
+    const time = performance.now();
+    if (time < nextReportAt) return;
+    nextReportAt = time + 30000;
+    try { reportFailure({ event: "push_readiness_failed", stage, reason }); }
+    catch { /* Logging cannot change the response or permit database access. */ }
+  };
   return async request => {
     let client, transaction = false, connectionError = false, reportable = false, stage = "configuration";
     try {
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
-      const diagnosticRequest = initial.AXIA_PUSH_READINESS_ENABLED === "1" && Number.isFinite(clock) &&
-        Number.isFinite(until) && until > clock && until - clock <= 300000 &&
-        initial.AXIA_PUSH_ENABLED === "0" && initial.AXIA_PUSH_EDGE_ENABLED === "0" &&
-        request.method === "POST" && paths.has(url.pathname) && !url.search &&
-        request.headers.get("x-axia-push-purpose") === "readiness";
-      const authFailure = diagnosticRequest ? authenticationFailure(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock) : null;
-      reportable = diagnosticRequest && authFailure === null;
-      if (diagnosticRequest && authFailure !== null) {
-        // Only a fixed rejection category, never a signature, timestamp, key or
-        // request value. Production/foreign scope, browser and malformed envelopes stay silent.
-        if (initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
-            initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project && !request.headers.has("origin") &&
-            !request.headers.has("transfer-encoding") && request.headers.get("content-type") === "application/json" &&
-            [null, "2"].includes(request.headers.get("content-length")) && rejectedUntil !== until) {
-          rejectedUntil = until;
-          try { reportFailure({ event: "push_readiness_rejected", stage: "authentication", reason: authFailure }); }
-          catch { /* Logging cannot enable or authenticate a request. */ }
-        }
+      if (request.method !== "POST" || !paths.has(url.pathname) || url.search ||
+          request.headers.get("x-axia-push-purpose") !== "readiness" ||
+          !authenticateReadiness(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock)) return unavailable();
+      reportable = initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
+        initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project;
+      const blocked = windowFailure(initial, clock, until);
+      if (blocked) {
+        if (reportable) report("window", blocked);
         return unavailable();
       }
       const config = readinessConfig(initial, clock);
@@ -166,8 +167,7 @@ export function createReadinessHandler({ env, makeClient, now = Date.now, report
       });
     } catch (error) {
       if (reportable) {
-        try { reportFailure({ event: "push_readiness_failed", stage,
-          reason: connectionError ? "connection_event" : failureReason(error) }); } catch { /* Logging cannot change the response. */ }
+        report(stage, connectionError ? "connection_event" : failureReason(error));
       }
       return unavailable();
     }

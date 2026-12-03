@@ -13,7 +13,28 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current local review — pre-authentication observability, 2 December 2026
+## Current local review — authenticated readiness window failures, 3 December 2026
+
+The one approved request on the deployed de60f9a source returned a generic 503.
+The gateway invocation (933 ms) and the runtime Boot and later Shutdown events
+share request ID 01a23cf9-1f09-7c77-b486-705295f1523e. The available logs do not
+identify the rejected guard or establish that the database connection started.
+
+The local patch checks the existing readiness HMAC before any failure logging.
+For a valid, fresh signature on the expected Preview route and scope, it logs a
+fixed category for an absent or disabled readiness flag, missing, invalid,
+expired or overlong deadline, or a sending gate that is not closed. The same
+window validation still blocks database access. The JSON response and signing
+format are unchanged. A monotonic timer limits all failure records to one every
+30 seconds per handler instance. This limit is shared across failure stages and
+resets with the instance. Missing, invalid and expired signatures are silent.
+No header values, keys or raw errors enter the record.
+
+Twenty-seven local Deno tests and focused lint passed. Next: review the local
+diff before publishing to PR #59. This review opened no diagnostic window and
+made no new hosted request or deployment.
+
+## Historical local review — pre-authentication observability, 2 December 2026
 
 [Read-only 503 follow-up and local policy difference](AXIA_PUSH_PREAUTH_LOCAL_REVIEW_2026-12-02.md)
 is the current review. Approved source a56ee88 passed full CI and was deployed
