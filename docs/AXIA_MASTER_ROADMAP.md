@@ -6,7 +6,7 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Latest Push evidence:** 4 December 2026 Cairo. The hosted readiness probe is unresolved and the temporary logging window is closed.
+> **Latest Push evidence:** 4 December 2026 Cairo. The worker read the active logging window at startup. The rejection cause remains unresolved and the window has been removed.
 > **Repository:** `ramyelhawary73-coder/axia-legal`  
 > **Default branch:** `main`  
 > **Verified application main SHA:** `2703b0cdbc923aba888b588974a5250105236b48` (PR #57 merged; current GitHub branch read confirmed)
@@ -17,31 +17,34 @@
 
 [خطة AXIA بالعربي](AXIA_PLAN_STATUS_2026-12-04_AR.md) is the owner-facing status
 for Push and the remaining H1, PWA, local-server and offline-sync milestones.
-Draft PR #59 head `10eaa57` passed CI and was deployed to the existing test
-function as v18. One direct signed request during the approved logging window
-was recorded on v19 and returned `503 PUSH_READINESS_UNAVAILABLE` without a
-verification header or application rejection category. The matched records
-show boot, the gateway response, and shutdown. [Probe record](https://github.com/ramyelhawary73-coder/axia-legal/pull/59#issuecomment-7417821780)
+A single direct signed POST at 23:37:32 Cairo on 4 December 2026 used the
+`v21` bundle from `93fe8c2`. Supabase reported `v22` during the window.
+Gateway request `01a242fd-b335-7bb1-ace1-7c3ea64268eb` and the worker's
+`push_readiness_window_boot` event shared execution ID
+`1d0662ac-3e3d-4563-9f49-6f5d27a09450`. The event reported `active`,
+confirming the worker read an active window at startup for that execution.
 
-The logging window was deleted. A refreshed settings page confirmed both
-deadlines absent and readiness and sending off. Admin metadata shows v20 with
-the v18 bundle hash. The temporary execution session was stopped. The saved
-setting and request time establish control-plane state and timing. They do
-not establish which environment values the worker actually read. Runtime
-receipt of the logging window and the cause of rejection remain pending.
+The response was `503 PUSH_READINESS_UNAVAILABLE` without the
+`X-AXIA-Readiness-Auth` header. No `push_readiness_failed` event appeared in
+the matched logs. The code can return that response during request-envelope
+or signature checks, or on a path mismatch after signature verification.
+An accepted signature and path followed by the disabled-readiness check
+would emit the verification header. The available evidence leaves both
+signature acceptance and the rejection cause unresolved.
 
-Keep the PR in draft and leave hosted testing paused. Any next probe requires
-a separately approved way to establish whether the worker read the setting.
-Keep sending, Cron, and the control center off. No merge or Production deploy.
+The temporary logging window was deleted immediately after the request.
+The refreshed dashboard showed the window and readiness deadline absent,
+with readiness and sending off. The temporary execution session stopped.
+Admin metadata showed `v23` with the same bundle hash as `v21` and `v22`.
 
-### Local review — window state at worker startup
+Keep PR #59 in draft and hosted testing paused. The next review compares
+existing gateway request metadata with the early checks in the deployed
+code. Any later hosted request requires separate approval. Keep sending,
+Cron, and the control center off.
 
-The local candidate adds one `push_readiness_window_boot` event at entrypoint
-load in the expected Preview scope with readiness and sending closed. It
-reports only `absent`, `active`, or `inactive`, using the same window
-classification as early rejection logging. The event observes the environment
-at startup. Match the execution metadata before associating it with a future
-approved request. The earlier request cannot be proven retroactively.
+The earlier `v19` request did not establish the worker's startup state.
+Its window removal was verified on `v20`.
+[Earlier probe record](https://github.com/ramyelhawary73-coder/axia-legal/pull/59#issuecomment-7417821780)
 
 ## Historical local review — PR #59 production dependency audit, 4 December 2026
 
