@@ -59,12 +59,27 @@ export function authenticateReadiness(request, key, now) {
   return signingFailure(request, key, now) === null;
 }
 
-function rejectionLoggingEnabled(env, now) {
-  const [start, end, extra] = (env.AXIA_PUSH_REJECTION_LOG_WINDOW ?? "").split("/");
-  const from = Date.parse(start), until = Date.parse(end);
-  return extra === undefined && from <= now && now < until && until - from <= 180000 &&
-    env.AXIA_PUSH_ENABLED === "0" && env.AXIA_PUSH_EDGE_ENABLED === "0" &&
+function isReadinessPreview(env) {
+  return env.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && env.AXIA_PUSH_SCOPE === scope &&
+    env.AXIA_PUSH_EXPECTED_SUPABASE_REF === project;
+}
+
+function readinessAndSendingClosed(env) {
+  return env.AXIA_PUSH_ENABLED === "0" && env.AXIA_PUSH_EDGE_ENABLED === "0" &&
     env.AXIA_PUSH_READINESS_ENABLED === "0" && !env.AXIA_PUSH_READINESS_UNTIL;
+}
+
+function rejectionWindowState(value, now) {
+  if (value == null) return "absent";
+  const [start, end, extra] = value.split("/");
+  const from = Date.parse(start), until = Date.parse(end);
+  return extra === undefined && from <= now && now < until && until - from <= 180000
+    ? "active" : "inactive";
+}
+
+export function readinessWindowBootState(env, now) {
+  if (!isReadinessPreview(env) || !readinessAndSendingClosed(env)) return null;
+  return rejectionWindowState(env.AXIA_PUSH_REJECTION_LOG_WINDOW, now);
 }
 
 async function emptyBody(request) {
@@ -126,12 +141,12 @@ export function createReadinessHandler({ env, makeClient, now = Date.now, report
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
       const purpose = request.headers.get("x-axia-push-purpose");
-      const preview = initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
-        initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project;
+      const preview = isReadinessPreview(initial);
       const rejection = request.method !== "POST" || url.search || purpose !== "readiness"
         ? "envelope_rejected" : signingFailure(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock);
       if (rejection) {
-        if (preview && purpose !== null && rejectionLoggingEnabled(initial, clock)) reportEarly("pre_auth", rejection);
+        if (preview && purpose !== null && readinessAndSendingClosed(initial) &&
+            rejectionWindowState(initial.AXIA_PUSH_REJECTION_LOG_WINDOW, clock) === "active") reportEarly("pre_auth", rejection);
         return unavailable();
       }
       reportable = preview;

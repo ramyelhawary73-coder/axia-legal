@@ -371,6 +371,39 @@ Deno.test("entrypoint: all purpose headers route to diagnostics; ordinary sender
   }
 });
 
+Deno.test("entrypoint: one redacted startup record distinguishes absent, active and inactive windows", async () => {
+  const baseline = { AXIA_PUSH_DEPLOYMENT_MODE: "preview", AXIA_PUSH_SCOPE: scope,
+    AXIA_PUSH_EXPECTED_SUPABASE_REF: project, AXIA_PUSH_ENABLED: "0", AXIA_PUSH_EDGE_ENABLED: "0",
+    AXIA_PUSH_READINESS_ENABLED: "0", AXIA_PUSH_READINESS_UNTIL: undefined,
+    AXIA_PUSH_REJECTION_LOG_WINDOW: undefined };
+  const previous = Object.keys(baseline).map(key => [key, Deno.env.get(key)]);
+  const setEnv = (key, value) => value === undefined ? Deno.env.delete(key) : Deno.env.set(key, value);
+  const serve = Deno.serve, info = console.info, cases = [
+    [{}, "absent"],
+    [{ AXIA_PUSH_REJECTION_LOG_WINDOW: `${new Date(Date.now() - 1000).toISOString()}/${new Date(Date.now() + 60000).toISOString()}` }, "active"],
+    [{ AXIA_PUSH_REJECTION_LOG_WINDOW: "private-malformed-window-value" }, "inactive"],
+    [{ AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-1000, 0) }, "inactive"],
+    [{ AXIA_PUSH_DEPLOYMENT_MODE: "production" }, null],
+    [{ AXIA_PUSH_EDGE_ENABLED: "1" }, null],
+  ];
+  try {
+    Deno.serve = () => {};
+    for (const [number, [override, state]] of cases.entries()) {
+      const records = [];
+      console.info = message => records.push(JSON.parse(message));
+      for (const [key, value] of Object.entries({ ...baseline, ...override })) setEnv(key, value);
+      const entrypoint = `../index.mjs?window-boot-fixture=${number}`;
+      await import(entrypoint);
+      await import(entrypoint);
+      assert.deepEqual(records, state === null ? [] : [{ event: "push_readiness_window_boot", state }]);
+    }
+  } finally {
+    Deno.serve = serve;
+    console.info = info;
+    for (const [key, value] of previous) setEnv(key, value);
+  }
+});
+
 Deno.test("readiness pg TLS: untrusted certificate and trusted wrong hostname fail before SQL", async () => {
   const dir = await Deno.makeTempDir({ dir: "/tmp", prefix: "axia-readiness-pg-tls-" });
   const sockets = new Set(), failures = []; let server, startup = 0, sslRequests = 0;

@@ -34,6 +34,15 @@ Keep the PR in draft and leave hosted testing paused. Any next probe requires
 a separately approved way to establish whether the worker read the setting.
 Keep sending, Cron, and the control center off. No merge or Production deploy.
 
+### Local review — window state at worker startup
+
+The local candidate adds one `push_readiness_window_boot` event at entrypoint
+load in the expected Preview scope with readiness and sending closed. It
+reports only `absent`, `active`, or `inactive`, using the same window
+classification as early rejection logging. The event observes the environment
+at startup. Match the execution metadata before associating it with a future
+approved request. The earlier request cannot be proven retroactively.
+
 ## Historical local review — PR #59 production dependency audit, 4 December 2026
 
 The root production audit blocked CI on a high-severity DOMPurify finding and
