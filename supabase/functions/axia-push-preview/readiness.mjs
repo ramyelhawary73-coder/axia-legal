@@ -44,15 +44,27 @@ export function readinessClientOptions(config) {
     options: "-c default_transaction_read_only=on" };
 }
 
-export function authenticateReadiness(request, key, now) {
+function signingFailure(request, key, now) {
   const issued = request.headers.get("x-axia-push-issued"), mac = request.headers.get("x-axia-push-signature");
-  if (!/^[A-Za-z0-9_-]{43}$/.test(key ?? "") || !/^\d{10}$/.test(issued ?? "") ||
-      !/^[a-f0-9]{64}$/.test(mac ?? "")) return false;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(key ?? "")) return "runtime_key_invalid";
+  if (!/^\d{10}$/.test(issued ?? "") || !/^[a-f0-9]{64}$/.test(mac ?? "")) return "signing_headers_invalid";
   const delta = now - Number(issued) * 1000;
-  if (!Number.isFinite(delta) || delta < -5000 || delta > 30000) return false;
+  if (!Number.isFinite(delta) || delta < -5000 || delta > 30000) return "timestamp_out_of_window";
   const expected = createHmac("sha256", key)
     .update(`axia-push-readiness-v1\n${project}\n${scope}\n${issued}`).digest();
-  return timingSafeEqual(expected, Buffer.from(mac, "hex"));
+  return timingSafeEqual(expected, Buffer.from(mac, "hex")) ? null : "hmac_mismatch";
+}
+
+export function authenticateReadiness(request, key, now) {
+  return signingFailure(request, key, now) === null;
+}
+
+function rejectionLoggingEnabled(env, now) {
+  const [start, end, extra] = (env.AXIA_PUSH_REJECTION_LOG_WINDOW ?? "").split("/");
+  const from = Date.parse(start), until = Date.parse(end);
+  return extra === undefined && from <= now && now < until && until - from <= 180000 &&
+    env.AXIA_PUSH_ENABLED === "0" && env.AXIA_PUSH_EDGE_ENABLED === "0" &&
+    env.AXIA_PUSH_READINESS_ENABLED === "0" && !env.AXIA_PUSH_READINESS_UNTIL;
 }
 
 async function emptyBody(request) {
@@ -95,26 +107,34 @@ function failureReason(error) {
 
 // No delivery imports, subscriptions, sending functions or SQL writes in this module.
 export function createReadinessHandler({ env, makeClient, now = Date.now, reportFailure = () => {} }) {
-  // At most one authenticated failure record per 30 seconds per handler instance.
-  // This is independent of the diagnostic deadline and does not affect admission.
-  let nextReportAt = 0;
-  const report = (stage, reason) => {
-    const time = performance.now();
-    if (time < nextReportAt) return;
-    nextReportAt = time + 30000;
-    try { reportFailure({ event: "push_readiness_failed", stage, reason }); }
-    catch { /* Logging cannot change the response or permit database access. */ }
+  // Separate per-instance allowances keep unsigned failures from suppressing authenticated diagnostics.
+  const makeReporter = () => {
+    let nextReportAt = 0;
+    return (stage, reason) => {
+      const time = performance.now();
+      if (time < nextReportAt) return;
+      nextReportAt = time + 30000;
+      try { reportFailure({ event: "push_readiness_failed", stage, reason }); }
+      catch { /* Logging cannot change the response or permit database access. */ }
+    };
   };
+  const report = makeReporter(), reportEarly = makeReporter();
   return async request => {
     let client, transaction = false, connectionError = false, reportable = false, stage = "configuration";
     let signatureVerified = false;
     try {
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
-      if (request.method !== "POST" || url.search || request.headers.get("x-axia-push-purpose") !== "readiness" ||
-          !authenticateReadiness(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock)) return unavailable();
-      reportable = initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
+      const purpose = request.headers.get("x-axia-push-purpose");
+      const preview = initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
         initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project;
+      const rejection = request.method !== "POST" || url.search || purpose !== "readiness"
+        ? "envelope_rejected" : signingFailure(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock);
+      if (rejection) {
+        if (preview && purpose !== null && rejectionLoggingEnabled(initial, clock)) reportEarly("pre_auth", rejection);
+        return unavailable();
+      }
+      reportable = preview;
       // Authenticate first for logging. A mismatched path still gets the generic denial.
       if (!paths.has(url.pathname)) {
         if (reportable) report("envelope", "path_mismatch");

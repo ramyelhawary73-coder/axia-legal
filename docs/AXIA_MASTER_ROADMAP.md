@@ -13,6 +13,25 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
+## Local review — early readiness rejection diagnostics, 4 December 2026
+
+The direct v17 probe returned the generic 503 without the verification header
+or an application rejection event. [PR #59 evidence](https://github.com/ramyelhawary73-coder/axia-legal/pull/59#issuecomment-7414199258)
+records the remaining uncertainty.
+
+This local candidate adds fixed early rejection categories for a shape check
+or a signing failure. The proposed `AXIA_PUSH_REJECTION_LOG_WINDOW` value is a
+start/end ISO timestamp pair with a maximum duration of 180 seconds. Without
+a currently active valid pair, early failures stay silent. The worker must
+match the existing Preview identity, with readiness and sending explicitly
+off and no readiness deadline. The per-instance allowance is one early event
+per 30 seconds, separate from authenticated events. The generic response,
+HMAC checks, and requirement for a valid signature before logging a path
+mismatch are preserved. No request values are logged.
+
+Review the local diff and tests before approving publication. Deployment,
+setting the proposed window, and a hosted probe each remain separate steps.
+
 ## Current owner handoff — 4 December 2026
 
 [تحديث الخطة بالعربي](AXIA_PLAN_STATUS_2026-12-04_AR.md) records what passed, what

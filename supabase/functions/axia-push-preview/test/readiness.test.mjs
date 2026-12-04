@@ -244,6 +244,62 @@ Deno.test("readiness logs: only authenticated path mismatches log a fixed catego
   assert.equal(foreign.made(), 0);
 });
 
+const rejectionLogWindow = (start, end) => `${new Date(t + start).toISOString()}/${new Date(t + end).toISOString()}`;
+const rejectionLogFixture = () => ({ AXIA_PUSH_READINESS_ENABLED: "0", AXIA_PUSH_READINESS_UNTIL: undefined,
+  AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(0, 180000) });
+
+Deno.test("readiness logs: opt-in early rejections emit only fixed reasons without changing the denial", async () => {
+  const missing = request();
+  missing.headers.delete("x-axia-push-signature");
+  const cases = [
+    [request({ url: endpoint + "?fixture=private" }), {}, "envelope_rejected"],
+    [missing, {}, "signing_headers_invalid"],
+    [request({ headers: { "x-axia-push-signature": "malformed" } }), {}, "signing_headers_invalid"],
+    [request(), { AXIA_PUSH_CRON_HMAC_KEY: undefined }, "runtime_key_invalid"],
+    [request({ issued: String(Math.floor(t / 1000) - 31) }), {}, "timestamp_out_of_window"],
+    [request({ headers: { "x-axia-push-signature": "0".repeat(64) } }), {}, "hmac_mismatch"],
+  ];
+  for (const [req, override, reason] of cases) {
+    const f = fixture({ override: { ...rejectionLogFixture(), ...override } });
+    assert.equal((await denied(f, req)).get("X-AXIA-Readiness-Auth"), null);
+    assert.deepEqual(f.reports, [{ event: "push_readiness_failed", stage: "pre_auth", reason }]);
+    assert.equal(f.made(), 0);
+  }
+});
+
+Deno.test("readiness logs: early reasons require the expected closed Preview and a bounded current window", async () => {
+  const invalid = () => request({ headers: { "x-axia-push-signature": "malformed" } });
+  const overrides = [
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: undefined },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: "malformed" },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(1, 1000) },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-1000, 0) },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-180000, 1) },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(0, 1000) + "/extra" },
+    { AXIA_PUSH_ENABLED: "1" }, { AXIA_PUSH_EDGE_ENABLED: "1" }, { AXIA_PUSH_READINESS_ENABLED: "1" },
+    { AXIA_PUSH_READINESS_UNTIL: new Date(t + 1000).toISOString() },
+    { AXIA_PUSH_DEPLOYMENT_MODE: "production" }, { AXIA_PUSH_SCOPE: "other" },
+    { AXIA_PUSH_EXPECTED_SUPABASE_REF: "other" },
+  ];
+  for (const override of overrides) {
+    const f = fixture({ override: { ...rejectionLogFixture(), ...override } });
+    assert.equal((await denied(f, invalid())).get("X-AXIA-Readiness-Auth"), null);
+    assert.deepEqual(f.reports, []);
+    assert.equal(f.made(), 0);
+  }
+});
+
+Deno.test("readiness logs: early rate limit does not consume the authenticated log allowance", async () => {
+  const f = fixture({ override: rejectionLogFixture() });
+  for (let i = 0; i < 3; i++) await denied(f, request({ headers: { "x-axia-push-signature": "malformed" } }));
+  assert.equal((await denied(f)).get("X-AXIA-Readiness-Auth"), "verified");
+  assert.deepEqual(f.reports, [
+    { event: "push_readiness_failed", stage: "pre_auth", reason: "signing_headers_invalid" },
+    { event: "push_readiness_failed", stage: "window", reason: "readiness_disabled" },
+  ]);
+  assert.equal(f.made(), 0);
+});
+
 Deno.test("readiness logs: invalid attempts do not consume the log allowance and signed repetitions are bounded", async () => {
   const f = fixture({ override: { AXIA_PUSH_READINESS_UNTIL: undefined } });
   await denied(f, request({ headers: { "x-axia-push-signature": "private-forged-input" } }));
