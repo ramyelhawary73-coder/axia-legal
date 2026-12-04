@@ -6,45 +6,33 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Last verified:** 2026-11-27 Cairo (main 2703b0c confirmed; owner reports Android menu/badge PASS; real background Push implementation on separate Draft #58; no hosted activation)
+> **Latest Push evidence:** 4 December 2026 Cairo. The hosted readiness probe is unresolved and the temporary logging window is closed.
 > **Repository:** `ramyelhawary73-coder/axia-legal`  
 > **Default branch:** `main`  
 > **Verified application main SHA:** `2703b0cdbc923aba888b588974a5250105236b48` (PR #57 merged; current GitHub branch read confirmed)
-> **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
+> **Current handoff:** Draft PR #59 on `feat/axia-push-edge-free-20261127`. See the current Push status below before using dated handoffs.
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Local review — early readiness rejection diagnostics, 4 December 2026
+## Current Push handoff — hosted probe and cleanup, 4 December 2026
 
-The direct v17 probe returned the generic 503 without the verification header
-or an application rejection event. [PR #59 evidence](https://github.com/ramyelhawary73-coder/axia-legal/pull/59#issuecomment-7414199258)
-records the remaining uncertainty.
+[خطة AXIA بالعربي](AXIA_PLAN_STATUS_2026-12-04_AR.md) is the owner-facing status
+for Push and the remaining H1, PWA, local-server and offline-sync milestones.
+Draft PR #59 head `10eaa57` passed CI and was deployed to the existing test
+function as v18. One direct signed request during the approved logging window
+was recorded on v19 and returned `503 PUSH_READINESS_UNAVAILABLE` without a
+verification header or application rejection category. The matched records
+show boot, the gateway response, and shutdown. [Probe record](https://github.com/ramyelhawary73-coder/axia-legal/pull/59#issuecomment-7417821780)
 
-This local candidate adds fixed early rejection categories for a shape check
-or a signing failure. The proposed `AXIA_PUSH_REJECTION_LOG_WINDOW` value is a
-start/end ISO timestamp pair with a maximum duration of 180 seconds. Without
-a currently active valid pair, early failures stay silent. The worker must
-match the existing Preview identity, with readiness and sending explicitly
-off and no readiness deadline. The per-instance allowance is one early event
-per 30 seconds, separate from authenticated events. The generic response,
-HMAC checks, and requirement for a valid signature before logging a path
-mismatch are preserved. No request values are logged.
+The logging window was deleted. A refreshed settings page confirmed both
+deadlines absent and readiness and sending off. Admin metadata shows v20 with
+the v18 bundle hash. The temporary execution session was stopped. The saved
+setting and request time establish control-plane state and timing. They do
+not establish which environment values the worker actually read. Runtime
+receipt of the logging window and the cause of rejection remain pending.
 
-Review the local diff and tests before approving publication. Deployment,
-setting the proposed window, and a hosted probe each remain separate steps.
-
-## Current owner handoff — 4 December 2026
-
-[تحديث الخطة بالعربي](AXIA_PLAN_STATUS_2026-12-04_AR.md) records what passed, what
-remains, and the current decision for Push, H1, PWA, local server and offline
-sync. It supersedes the dated next-action instructions below. Draft PR #59 head
-`be23836` passed full CI and is deployed to the existing test Edge as `v16`.
-The approved direct request to `v16` returned `503` without the verification
-header or an application failure log. The public gateway path matched the
-allowlist, and the worker's path was not captured. The local candidate records
-`path_mismatch` for a fresh valid readiness signature in the expected Preview
-scope, through the existing bounded logger. The mismatched path still receives
-the same generic 503 without the verification header or database access.
-Review the local diff before publication. Hosting and activation are unchanged.
+Keep the PR in draft and leave hosted testing paused. Any next probe requires
+a separately approved way to establish whether the worker read the setting.
+Keep sending, Cron, and the control center off. No merge or Production deploy.
 
 ## Historical local review — PR #59 production dependency audit, 4 December 2026
 
