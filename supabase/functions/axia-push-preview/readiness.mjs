@@ -111,12 +111,16 @@ export function createReadinessHandler({ env, makeClient, now = Date.now, report
     try {
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
-      if (request.method !== "POST" || !paths.has(url.pathname) || url.search ||
-          request.headers.get("x-axia-push-purpose") !== "readiness" ||
+      if (request.method !== "POST" || url.search || request.headers.get("x-axia-push-purpose") !== "readiness" ||
           !authenticateReadiness(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock)) return unavailable();
-      signatureVerified = true;
       reportable = initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
         initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project;
+      // Authenticate first for logging. A mismatched path still gets the generic denial.
+      if (!paths.has(url.pathname)) {
+        if (reportable) report("envelope", "path_mismatch");
+        return unavailable();
+      }
+      signatureVerified = true;
       const blocked = windowFailure(initial, clock, until);
       if (blocked) {
         if (reportable) report("window", blocked);

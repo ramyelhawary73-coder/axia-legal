@@ -212,12 +212,36 @@ Deno.test("readiness logs: missing, invalid and stale signatures stay silent wit
       request({ issued: String(Math.floor(t / 1000) - 31) }),
       request({ purpose: "axia-push-cron-v1" }),
       request({ headers: { "x-axia-push-purpose": "typo" } }),
-      request({ url: endpoint + "?unexpected=1" }),
-      request({ url: "https://fixture.invalid/wrong-path" })]) await denied(f, req);
+      request({ url: endpoint + "?unexpected=1" })]) await denied(f, req);
     assert.deepEqual(f.reports, []); assert.equal(f.made(), 0);
   }
   const foreign = fixture({ override: { AXIA_PUSH_DEPLOYMENT_MODE: "production" } });
   await denied(foreign); assert.deepEqual(foreign.reports, []); assert.equal(foreign.made(), 0);
+});
+
+Deno.test("readiness logs: only authenticated path mismatches log a fixed category and remain denied", async () => {
+  const url = "https://fixture.invalid/private-unexpected-path";
+  const unsigned = request({ url });
+  unsigned.headers.delete("x-axia-push-signature");
+  const override = { AXIA_PUSH_READINESS_ENABLED: "0", AXIA_PUSH_READINESS_UNTIL: undefined };
+  const f = fixture({ override });
+
+  for (const invalid of [unsigned, request({ url, headers: { "x-axia-push-signature": "0".repeat(64) } }),
+    request({ url, issued: String(Math.floor(t / 1000) - 31) })]) {
+    assert.equal((await denied(f, invalid)).get("X-AXIA-Readiness-Auth"), null);
+  }
+  assert.deepEqual(f.reports, []);
+
+  for (const req of [request({ url }), request({ url: "https://fixture.invalid/" })]) {
+    assert.equal((await denied(f, req)).get("X-AXIA-Readiness-Auth"), null);
+  }
+  assert.deepEqual(f.reports, [{ event: "push_readiness_failed", stage: "envelope", reason: "path_mismatch" }]);
+  assert.equal(f.made(), 0);
+
+  const foreign = fixture({ override: { ...override, AXIA_PUSH_DEPLOYMENT_MODE: "production" } });
+  await denied(foreign, request({ url }));
+  assert.deepEqual(foreign.reports, []);
+  assert.equal(foreign.made(), 0);
 });
 
 Deno.test("readiness logs: invalid attempts do not consume the log allowance and signed repetitions are bounded", async () => {

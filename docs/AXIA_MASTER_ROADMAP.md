@@ -13,7 +13,21 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current local review — PR #59 production dependency audit, 4 December 2026
+## Current owner handoff — 4 December 2026
+
+[تحديث الخطة بالعربي](AXIA_PLAN_STATUS_2026-12-04_AR.md) records what passed, what
+remains, and the current decision for Push, H1, PWA, local server and offline
+sync. It supersedes the dated next-action instructions below. Draft PR #59 head
+`be23836` passed full CI and is deployed to the existing test Edge as `v16`.
+The approved direct request to `v16` returned `503` without the verification
+header or an application failure log. The public gateway path matched the
+allowlist, and the worker's path was not captured. The local candidate records
+`path_mismatch` for a fresh valid readiness signature in the expected Preview
+scope, through the existing bounded logger. The mismatched path still receives
+the same generic 503 without the verification header or database access.
+Review the local diff before publication. Hosting and activation are unchanged.
+
+## Historical local review — PR #59 production dependency audit, 4 December 2026
 
 The root production audit blocked CI on a high-severity DOMPurify finding and
 also reported moderate findings in glob and its minimatch dependency. The
