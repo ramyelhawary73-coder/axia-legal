@@ -37,10 +37,15 @@ The refreshed dashboard showed the window and readiness deadline absent,
 with readiness and sending off. The temporary execution session stopped.
 Admin metadata showed `v23` with the same bundle hash as `v21` and `v22`.
 
-Keep PR #59 in draft and hosted testing paused. The next review compares
-existing gateway request metadata with the early checks in the deployed
-code. Any later hosted request requires separate approval. Keep sending,
-Cron, and the control center off.
+The matched gateway row confirms POST, an accepted external pathname, no query
+parameters in the recorded URL, and a declared two-byte request body. Wrong
+method and query parameters are excluded at the gateway. The recorded length
+does not establish the body contents. The gateway record does not expose the
+worker-visible URL or the purpose, timestamp, and signature headers as received
+by the worker. Internal routing and signature validation remain unresolved.
+
+Keep PR #59 in draft and hosted testing paused. Any later hosted request
+requires separate approval. Keep sending, Cron, and the control center off.
 
 The earlier `v19` request did not establish the worker's startup state.
 Its window removal was verified on `v20`.
