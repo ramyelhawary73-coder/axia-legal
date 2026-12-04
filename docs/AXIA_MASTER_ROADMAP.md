@@ -13,7 +13,21 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current local review — authenticated readiness window failures, 3 December 2026
+## Current local review — readiness response header, 4 December 2026
+
+The single signed request to deployed v15 returned HTTP 503 with
+`PUSH_READINESS_UNAVAILABLE`. Supabase logged Boot without the expected
+`readiness_disabled` event. The stored signing key fingerprints matched.
+
+The local patch adds `X-AXIA-Readiness-Auth: verified` to readiness rejections
+after successful signature verification. If freshness fails on the existing
+second check, the 503 omits the header. The status, response body, signature
+rules, logging rules and database access checks are unchanged.
+
+Twenty-eight local Deno tests and focused lint passed. Header delivery through
+the hosted gateway is unverified. Review the source and CI before deployment.
+
+## Historical local review — authenticated readiness window failures, 3 December 2026
 
 The one approved request on the deployed de60f9a source returned a generic 503.
 The gateway invocation (933 ms) and the runtime Boot and later Shutdown events

@@ -5,8 +5,9 @@ const origin = "https://axia-legal-git-feat-axia-d5fb48-ramyelhawary73-coders-pr
 const host = "aws-1-eu-west-1.pooler.supabase.com";
 // Supabase's gateway may strip /functions/v1 before forwarding to the worker.
 const paths = new Set(["/functions/v1/axia-push-preview", "/axia-push-preview"]);
-const unavailable = () => Response.json({ code: "PUSH_READINESS_UNAVAILABLE" }, {
-  status: 503, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+const unavailable = (signatureVerified = false) => Response.json({ code: "PUSH_READINESS_UNAVAILABLE" }, {
+  status: 503, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+    ...(signatureVerified ? { "X-AXIA-Readiness-Auth": "verified" } : {}) },
 });
 
 function windowFailure(env, now, until) {
@@ -106,27 +107,30 @@ export function createReadinessHandler({ env, makeClient, now = Date.now, report
   };
   return async request => {
     let client, transaction = false, connectionError = false, reportable = false, stage = "configuration";
+    let signatureVerified = false;
     try {
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
       const url = new URL(request.url);
       if (request.method !== "POST" || !paths.has(url.pathname) || url.search ||
           request.headers.get("x-axia-push-purpose") !== "readiness" ||
           !authenticateReadiness(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock)) return unavailable();
+      signatureVerified = true;
       reportable = initial.AXIA_PUSH_DEPLOYMENT_MODE === "preview" && initial.AXIA_PUSH_SCOPE === scope &&
         initial.AXIA_PUSH_EXPECTED_SUPABASE_REF === project;
       const blocked = windowFailure(initial, clock, until);
       if (blocked) {
         if (reportable) report("window", blocked);
-        return unavailable();
+        return unavailable(signatureVerified);
       }
       const config = readinessConfig(initial, clock);
-      if (!config) return unavailable();
+      if (!config) return unavailable(signatureVerified);
       stage = "envelope";
       if (request.method !== "POST" || !paths.has(url.pathname) || url.search ||
           request.headers.get("x-axia-push-purpose") !== "readiness" || request.headers.has("origin") ||
           request.headers.has("transfer-encoding") || request.headers.get("content-type") !== "application/json" ||
-          ![null, "2"].includes(request.headers.get("content-length")) ||
-          !authenticateReadiness(request, config.key, now())) throw new Error("invalid_envelope");
+          ![null, "2"].includes(request.headers.get("content-length"))) throw new Error("invalid_envelope");
+      signatureVerified = authenticateReadiness(request, config.key, now());
+      if (!signatureVerified) throw new Error("invalid_envelope");
       stage = "body";
       if (!await emptyBody(request)) throw new Error("invalid_body");
       const active = () => {
@@ -169,7 +173,7 @@ export function createReadinessHandler({ env, makeClient, now = Date.now, report
       if (reportable) {
         report(stage, connectionError ? "connection_event" : failureReason(error));
       }
-      return unavailable();
+      return unavailable(signatureVerified);
     }
     finally {
       if (client) {

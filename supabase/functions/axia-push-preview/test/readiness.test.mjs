@@ -24,7 +24,7 @@ function request({ issued = Math.floor(t / 1000).toString(), purpose = "axia-pus
     "content-type": "application/json", "x-axia-push-purpose": "readiness", "x-axia-push-issued": issued,
     "x-axia-push-signature": createHmac("sha256", secret).update(`${purpose}\n${project}\n${scope}\n${issued}`).digest("hex"), ...headers } });
 }
-function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly = true, backend = { ssl: true }, makeClient, errorCode, reportFailure } = {}) {
+function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly = true, backend = { ssl: true }, makeClient, errorCode, reportFailure, now } = {}) {
   const env = { ...config(), ...override }, calls = [], reports = []; let ended = 0, made = 0, clock = t, errorHandler;
   const client = { on(name, fn) { assert.equal(name, "error"); errorHandler = fn; },
     async connect() { calls.push("connect"); if (failure === "connect") throw Object.assign(new Error("private-password"), { code: errorCode }); if (advance === "connect") clock += 300000; },
@@ -40,7 +40,7 @@ function fixture({ override = {}, roleOverride = {}, failure, advance, readOnly 
       assert.ok(["BEGIN READ ONLY", "SET LOCAL statement_timeout = '5s'", "SET LOCAL lock_timeout = '1s'", "ROLLBACK"].includes(sql), "unexpected SQL");
       return { rows: [] };
     } };
-  const handle = createReadinessHandler({ env: () => env, now: () => clock,
+  const handle = createReadinessHandler({ env: () => env, now: now ?? (() => clock),
     reportFailure: reportFailure ?? (record => reports.push(record)), makeClient: options => {
     made++; assert.equal(options.ssl.rejectUnauthorized, true);
     assert.equal(options.ssl.servername, config().AXIA_PUSH_DB_HOST);
@@ -55,7 +55,35 @@ async function denied(f, req = request()) {
   const r = await f.handle(req); assert.equal(r.status, 503);
   assert.equal(await r.text(), '{"code":"PUSH_READINESS_UNAVAILABLE"}');
   assert.equal(r.headers.get("cache-control"), "no-store");
+  return r.headers;
 }
+
+Deno.test("readiness rejection header confirms a valid signature without granting database access", async () => {
+  const header = "X-AXIA-Readiness-Auth";
+  const f = fixture({ override: { AXIA_PUSH_READINESS_ENABLED: "0", AXIA_PUSH_READINESS_UNTIL: undefined } });
+  assert.equal((await denied(f)).get(header), "verified");
+  const unsigned = request();
+  unsigned.headers.delete("x-axia-push-signature");
+  for (const req of [unsigned, request({ headers: { "x-axia-push-signature": "0".repeat(64) } }),
+    request({ issued: String(Math.floor(t / 1000) - 31) })]) {
+    assert.equal((await denied(f, req)).get(header), null);
+  }
+  assert.equal(f.made(), 0);
+
+  const malformed = fixture();
+  assert.equal((await denied(malformed, request({ body: "[]" }))).get(header), "verified");
+  assert.equal(malformed.made(), 0);
+
+  let clock = t;
+  const expiresBeforeRecheck = fixture({ now: () => { const value = clock; clock += 31000; return value; } });
+  assert.equal((await denied(expiresBeforeRecheck)).get(header), null);
+  assert.equal(expiresBeforeRecheck.made(), 0);
+
+  const success = await fixture().handle(request());
+  assert.equal(success.status, 200);
+  assert.equal(success.headers.get(header), null);
+  await success.body.cancel();
+});
 
 Deno.test("readiness: absent/default-off/expired/overlong window and sending gates prevent any DB construction", async () => {
   for (const override of [{ AXIA_PUSH_READINESS_ENABLED: undefined }, { AXIA_PUSH_READINESS_ENABLED: "0" },
