@@ -13,7 +13,17 @@
 > **Current handoff branch:** `feat/axia-push-edge-free-20261127`, continuing unmerged PR #58 from main 2703b0c; zero-additional-cost Edge/Cron proposal, all hosted gates off
 > **Current package:** [Real Web Push implementation review](AXIA_WEB_PUSH_IMPLEMENTATION_REVIEW_2026-11-27.md): explicit temporary own-device enrollment, server-delayed generic test, isolated dispatcher, and unapplied SQL/rollback/ACL manifest. Source development is authorized; live database/roles/Auth/Secrets/resources/activation are not. Control center stays off. Android menu and notification-mask corrections are merged and owner-reported PASS. Physical closed-app/locked-screen Push, iPhone, H1 natural refresh/expiry, P2 local server and offline sync remain open. Do not merge main or deploy Production for this new Push package without separate review.
 
-## Current local review — readiness response header, 4 December 2026
+## Current local review — PR #59 production dependency audit, 4 December 2026
+
+The root production audit blocked CI on a high-severity DOMPurify finding and
+also reported moderate findings in glob and its minimatch dependency. The
+local patch resolves DOMPurify 3.5.1 through the existing jsPDF dependency
+range. It removes the unused direct glob dependency and its subtree, including
+minimatch 10.2.6. The existing CI audit gate passes after a clean install with
+zero reported production vulnerabilities. Run full CI on the published PR head
+after approval. The Edge Function and hosted configuration were untouched.
+
+## Previous local review — readiness response header, 4 December 2026
 
 The single signed request to deployed v15 returned HTTP 503 with
 `PUSH_READINESS_UNAVAILABLE`. Supabase logged Boot without the expected
