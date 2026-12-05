@@ -1692,6 +1692,11 @@ function LoginPortalContent() {
         <div className={`${styles.pageFrame} mx-auto flex flex-col items-center justify-between gap-4 sm:flex-row`}>
           <AxiaBrandLogo mode="lockup" size="sm" />
           <Link href="/install" prefetch={false} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold">تثبيت AXIA على جهازك</Link>
+          <nav aria-label="روابط AXIA" className="flex flex-wrap justify-center gap-x-4 text-sm">
+            <Link href="/support" className="inline-flex min-h-11 items-center hover:underline">الدعم الفني</Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:underline">الخصوصية</Link>
+            <Link href="/contact" className="inline-flex min-h-11 items-center hover:underline">تواصل معنا</Link>
+          </nav>
 
           <div className="text-center sm:text-left text-[11px] text-[var(--text-muted)] space-y-1">
             <p className="font-semibold text-[var(--text)]">

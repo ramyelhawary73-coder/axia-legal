@@ -7,5 +7,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Exact public installation/help assets only; protected work routes remain matched.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|install$|install/$|manifest\\.webmanifest$|axia-sw\\.js$|offline\\.html$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|install$|install/$|support/?$|privacy/?$|contact/?$|manifest\\.webmanifest$|axia-sw\\.js$|offline\\.html$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
