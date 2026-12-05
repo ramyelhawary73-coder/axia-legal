@@ -1,0 +1,8 @@
+{
+  "name": "axia-push-timer-preview-review",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": { "test": "node --test test/timer.test.mjs" },
+  "devDependencies": { "wrangler": "4.169.0" },
+  "overrides": { "miniflare": { "ws": "8.23.0" } }
+}
