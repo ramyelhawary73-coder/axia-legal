@@ -6,12 +6,10 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Last verified:** 2026-11-27 Cairo (merged main b057ef1 and Android owner feedback; mobile grid/notification-mask correction on an isolated branch; no DB/Auth/Secrets changes)
-> **Repository:** `ramyelhawary73-coder/axia-legal`  
-> **Default branch:** `main`  
-> **Verified application main SHA:** `b057ef11d7252b8e5ef47622352d9531c36fed5a` (PR #56 merged; verify later correction receipt separately)
-> **Current handoff branch:** `fix/axia-mobile-menu-notification-badge-20261127`, from verified main `b057ef1`, for the next bounded physical-acceptance correction
-> **Current package:** Android acceptance correction: all sections at a glance and a transparent notification mask. [Current correction report](AXIA_MOBILE_MENU_BADGE_2026-11-27.md). Previous PR #56 main integration is complete, including the login/update overlap correction and review documents. [Integration report](AXIA_MAIN_INTEGRATION_2026-11-26.md). Native-inspired UI, visible PWA installation and authorized foreground reminders; [source and background Push review](AXIA_NATIVE_UI_PUSH_REVIEW_2026-11-26.md). Background sending is not activated. PR #54 PWA foundation: real-device acceptance has started; [device acceptance](AXIA_PWA_DEVICE_ACCEPTANCE_2026-11-25.md) separates direct Chrome update evidence from pending OS installation/mobile/offline results. [P2 local-server specification](AXIA_LOCAL_SERVER_P2_REVIEW_2026-11-25.md) is prepared for review only. [Three-mode architecture](AXIA_THREE_MODE_ARCHITECTURE_2026-11-25.md) and [foundation report](AXIA_PWA_FOUNDATION_2026-11-25.md) retain the source/limits. Local server and offline legal-data sync remain unimplemented. No DB/Auth-provider/Secret/role change is authorized. The latest owner instruction separately authorizes the bounded current-package main merge and its normal Vercel release; broader feature activation is not authorized.
+> **Last verified:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
+> **Repository:** `ramyelhawary73-coder/axia-legal`
+> **Default branch:** `main`
+> **Current package:** public sign-in and customer entry, on `feat/axia-customer-entry`. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -3428,25 +3426,17 @@ Before marking a PR ready:
 
 # 23. NEXT ACTION
 
-### Active menu / badge acceptance correction — 2026-11-27
+### Customer entry and first-office acceptance — 2026-12-05
 
-Continue `fix/axia-mobile-menu-notification-badge-20261127`, based on merged main `b057ef1`. The owner reports Android main overview, open menu and received generic test notification; menu scrolling and white notification block remain usability/identity findings. Read the [correction report](AXIA_MOBILE_MENU_BADGE_2026-11-27.md), verify all twelve visible destinations at phone sizes and the transparent Android mask, then integrate the bounded tested correction to main under the ongoing current-package main instruction. Verify fresh merge/deployment metadata before owner recheck. Do not remerge #55/#54/#53/#52. Keep background Push/control center off and all hosted data/Auth/Secrets/roles intact; larger accessibility text may need real scrolling instead of hidden/clipped names. Physical iPhone and H1 expiry/refresh remain pending.
-
-### Completed main integration / earlier physical acceptance — 2026-11-26
-
-The owner explicitly approved finishing the current package, merging main and testing its stable site. [Main integration report](AXIA_MAIN_INTEGRATION_2026-11-26.md) takes precedence over earlier Preview-only/no-merge instructions for this bounded release. PR #56 includes inherited #55/#54/#53/#52 and the fix for a reproduced waiting-update banner intercepting login. Verify its exact head Checks and merge state, then the main/Production deployment SHA. Do not integrate ancestors a second time. The merge can update Vercel Production automatically; no DB/Auth/Secret/role/protection change is part of it.
-
-1. Complete corrected-head checks, review the waiting-update touch login regression/screenshots, and perform the authorized single main merge with an expected-head lease.
-2. Verify main's source and matching READY deployment, then public main login/install/worker and read-only UI. Owner enters credentials/MFA privately when needed. Keep control center off. Do not claim a physical phone passed from responsive browser tests.
-3. [Mobile acceptance ledger](AXIA_PR55_MOBILE_ACCEPTANCE_2026-11-26.md): owner confirmed Android Preview install, then reported login controls unresponsive. Recheck on main intentionally; an old Preview icon remains a different origin. Physical iPhone, offline recovery/update on these phones and H1 refresh/expiry remain pending.
-4. [Push proposal](AXIA_PUSH_PREVIEW_MANIFEST_REVIEW_2026-11-26.md) remains review-only: no subscription/sender/DB/keys/Secrets. Existing tasks store date-only deadlines; proposed personal notification times do not rewrite legal deadlines. Choose an approved isolated DB/fixture manifest and review final SQL/ACL before application. Local server P2 and offline data sync remain design-only.
-5. Preserve hosted data, memberships, Auth/MFA durations and deployment protection. No automatic legal-record writes, exports or privilege grants during acceptance. Main merge authorization does not approve those future phases. Always provide the next execution command.
-
----
+1. Review the redesigned `/login` on Preview. The AXIA logo and name should read clearly, the sign-in form should be immediately usable on phones, and product copy should present only available workflows.
+2. Validate the existing sign-in action, error state, password visibility, destination after login, mobile layout with the PWA update banner, support/privacy/install links, and the demo link to `/contact`. The contact page uses the existing AXIA inbox path. No signup or billing activation is part of this release.
+3. After owner approval and green CI, merge and verify the production deployment against the exact main SHA. No SQL, Auth provider, Secrets, or permissions changes are required for this package.
+4. Run one first-office walkthrough using synthetic data: demo enquiry and reply, controlled office onboarding, private sign-in/MFA, and a case plus document. Confirm usable support and access within that office before admitting real client records.
+5. Track background Push delivery, physical iPhone acceptance, local server P2 and offline legal-data sync as separate pending work. Do not market them as available.
 
 # 24. NEW CHAT HANDOFF
 
-Current handoff: `fix/axia-mobile-menu-notification-badge-20261127`, based on merged main b057ef1, addresses owner-reported menu scrolling and a white Android notification block. Read the current correction report and fresh PR/main/deployment receipts before claiming release. The owner confirmed main overview/drawer and a received test notification, but new grid/badge still need physical recheck. All twelve normal mobile destinations should fit without scrolling, while accessibility/exceptional sizes retain safe fallback. Control center/background Push remain off; no DB/Auth/Secrets/roles/data change. Continue physical iPhone and H1 refresh/expiry separately, avoid remerging prior ancestors, and provide the next command.
+Current handoff: `feat/axia-customer-entry` follows production PR #64. Review the public entry and real demo contact path on Preview, then obtain approval to release. Continue with a single synthetic first-office walkthrough. Keep control-center activation and background Push outside this package.
 
 When opening a new ChatGPT conversation for AXIA, use this instruction:
 
