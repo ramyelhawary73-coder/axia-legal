@@ -476,7 +476,35 @@ create policy fixture_tenant on public."matter_parties" to authenticated using(p
 alter table public."matters" enable row level security;
 revoke all on public."matters" from public,anon,authenticated;
 grant select,insert,update on public."matters" to authenticated;
-create policy fixture_tenant on public."matters" to authenticated using(private.can_access_matter(id)) with check(private.can_access_matter(id));
+create policy matters_select_authorized on public.matters for select to authenticated
+using (private.can_access_matter(id));
+
+create policy matters_insert_authorized on public.matters for insert to authenticated
+with check (
+  created_by = (select auth.uid())
+  and private.has_organization_role(
+    organization_id,
+    array['owner','admin','lawyer']::public.app_role[]
+  )
+  and exists (
+    select 1 from public.clients c
+    where c.id = matters.client_id and c.organization_id = matters.organization_id
+  )
+);
+
+create policy matters_update_authorized on public.matters for update to authenticated
+using (private.can_write_matter(id))
+with check (
+  private.can_write_matter(id)
+  and exists (
+    select 1 from public.clients c
+    where c.id = matters.client_id and c.organization_id = matters.organization_id
+  )
+);
+
+revoke all on table public.matter_members from anon, authenticated;
+grant select, insert on table public.matter_members to authenticated;
+grant update (access_level) on table public.matter_members to authenticated;
 alter table public."organization_members" enable row level security;
 revoke all on public."organization_members" from public,anon,authenticated;
 grant select,insert,update on public."organization_members" to authenticated;
