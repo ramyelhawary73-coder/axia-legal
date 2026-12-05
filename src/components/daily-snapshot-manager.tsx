@@ -1,5 +1,6 @@
 "use client";
 
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useState, useMemo } from "react";
 import { 
   Download, 
@@ -56,6 +57,7 @@ export function DailySnapshotManager({
   isDataReady = false,
   autoExportScope,
 }: DailySnapshotManagerProps) {
+  const { askConfirmation } = useAxiaFeedback();
   const [activeTab, setActiveTab] = useState<"preview" | "config" | "history">("preview");
   const [config, setConfig] = useState<SnapshotConfig>(() => getSnapshotConfigForScope(autoExportScope));
   const [history, setHistory] = useState<SnapshotRecord[]>(() => getSnapshotRecords());
@@ -117,8 +119,8 @@ export function DailySnapshotManager({
     downloadSnapshotFile(liveSnapshot, record.format);
   };
 
-  const handleClearHistory = () => {
-    if (confirm("هل ترغب في مسح سجل اللقطات السابقة؟")) {
+  const handleClearHistory = async () => {
+    if (await askConfirmation("هل ترغب في مسح سجل اللقطات السابقة؟")) {
       clearSnapshotRecords();
       setHistory([]);
     }

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {Bell,BellRing,CheckSquare,Gavel,ShieldCheck,X} from "lucide-react";
@@ -59,7 +60,7 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onToggleTaskStat
     </button>
     <dialog ref={dialog} aria-labelledby="axia-notifications-title" className="axia-notifications-dialog" onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
       <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] p-5">
-        <div><p className="text-sm text-[var(--axia-gold-light)]">مساحة المكتب</p><h2 id="axia-notifications-title" className="mt-1 text-xl font-bold">الإشعارات والتذكيرات</h2></div>
+        <div className="flex items-center gap-3"><Image src="/pwa/apple-touch-icon.png" width={36} height={36} alt="" className="rounded-lg" /><h2 id="axia-notifications-title" className="text-lg font-bold">الإشعارات والتذكيرات</h2></div>
         <button type="button" aria-label="إغلاق الإشعارات" className="axia-icon-action" onClick={()=>setOpen(false)}><X size={20} aria-hidden="true"/></button>
       </header>
       <div className="axia-notifications-body">

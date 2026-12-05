@@ -1,10 +1,12 @@
 "use client";
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import styles from "@/components/platform-workspace.module.css";
 import { Archive } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { completeOfficeSnapshot, decryptOfficeSnapshot, encryptOfficeSnapshot, verifyOfficeSnapshot, type OfficeSnapshot } from "@/lib/office-backup";
 
 export function OfficeBackupPanel({ officeId, reason, request }: { officeId: string; reason: string; request: <T>(action: string, input?: Record<string, unknown>) => Promise<T> }) {
+  const { askConfirmation } = useAxiaFeedback();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -14,7 +16,7 @@ export function OfficeBackupPanel({ officeId, reason, request }: { officeId: str
   useEffect(() => { const controller = new AbortController(); lifetime.current = controller; return () => controller.abort(); }, [officeId]);
   async function exportOffice() {
     if (password.length < 12 || password !== confirmation) { setMessage("اكتب عبارة حماية من 12 حرفًا على الأقل وكررها بنفس الشكل."); return; }
-    if (!confirm("سيتم تنزيل نسخة مشفرة خاصة بهذا المكتب. احتفظ بعبارة الحماية منفصلة؛ لن يمكن فتح النسخة بدونها.")) return;
+    if (!await askConfirmation("سيتم تنزيل نسخة مشفرة خاصة بهذا المكتب. احتفظ بعبارة الحماية منفصلة؛ لن يمكن فتح النسخة بدونها.")) return;
     setBusy(true); setMessage("جارٍ التقاط بيانات المكتب والتحقق من الملفات…");
     const signal = lifetime.current!.signal;
     try {

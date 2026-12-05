@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { FolderDown, X, ExternalLink, Loader2 } from "lucide-react";
+import { X, ExternalLink, Loader2 } from "lucide-react";
 
 interface DailySnapshotToastProps {
   notification: {
@@ -64,12 +65,12 @@ export function DailySnapshotToast({
   };
 
   return (
-    <div className={`fixed bottom-5 left-5 z-50 max-w-md w-[calc(100vw-2.5rem)] rounded-2xl border border-emerald-500/30 bg-[var(--panel)] p-4 shadow-2xl backdrop-blur-md transform transition-all duration-200 ease-out ${
+    <div className={`fixed bottom-5 left-5 z-50 motion-reduce:transition-none motion-reduce:animate-none max-w-md w-[calc(100vw-2.5rem)] rounded-2xl border border-[var(--border-strong)] border-s-2 border-s-[var(--axia-gold)] bg-[var(--panel)] p-4 shadow-2xl backdrop-blur-md transform transition-all duration-200 ease-out ${
       isClosing ? "opacity-0 translate-y-4 scale-95 pointer-events-none" : "animate-in slide-in-from-bottom-5 duration-300 opacity-100 translate-y-0 scale-100"
     }`}>
       <div className="flex items-start gap-3">
         <div className="grid size-9 place-items-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-          <FolderDown className="size-5" />
+          <Image src="/pwa/apple-touch-icon.png" width={36} height={36} alt="" className="rounded-xl" />
         </div>
 
         <div className="flex-1 min-w-0">

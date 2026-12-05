@@ -206,3 +206,30 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .axia-sidebar[data-collapsed="false"] .axia-nav-label { font-size: 14px; line-height: 18px; }
   .axia-sidebar[data-collapsed="false"] .axia-nav-badge { position: absolute; top: 2px; inset-inline-start: 2px; font-size: 9px; padding: 0 2px; }
 }
+
+.axia-confirm-dialog::backdrop {
+  background: rgb(5 7 12 / 72%);
+  backdrop-filter: blur(5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .axia-confirm-dialog[open],
+  .axia-notifications-dialog[open] {
+    animation: axia-confirm-in 280ms cubic-bezier(.19, 1, .22, 1) both;
+  }
+
+  .axia-confirm-dialog[open]::backdrop,
+  .axia-notifications-dialog[open]::backdrop {
+    animation: axia-backdrop-in 220ms ease-out both;
+  }
+}
+
+@keyframes axia-confirm-in {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes axia-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
