@@ -472,7 +472,10 @@ Deno.test("entrypoint: all purpose headers route to diagnostics; ordinary sender
   } finally {
     Deno.serve = serve;
     console.warn = warn;
-    for (const [key, value] of previous) value === undefined ? Deno.env.delete(key) : Deno.env.set(key, value);
+    for (const [key, value] of previous) {
+      if (value === undefined) Deno.env.delete(key);
+      else Deno.env.set(key, value);
+    }
   }
 });
 
