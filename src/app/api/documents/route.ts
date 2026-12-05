@@ -9,6 +9,7 @@ import { isUuid } from "@/lib/api/validation";
 import { resolveWorkspace } from "@/lib/api/workspace";
 
 const BUCKET = "legal-documents";
+const canDeleteDocuments = (role: string) => role === "owner" || role === "admin";
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
@@ -73,11 +74,12 @@ export async function GET(request: Request) {
       title: row.title,
       mimeType: row.mime_type,
       createdAt: row.created_at,
+      canDelete: canDeleteDocuments(workspace.role),
     })),
     capabilities: {
       upload: true,
       update: false,
-      delete: false,
+      delete: canDeleteDocuments(workspace.role),
     },
   });
 }
@@ -178,6 +180,7 @@ export async function POST(request: Request) {
       title: row.title,
       mimeType: row.mime_type,
       createdAt: row.created_at,
+    canDelete: canDeleteDocuments(workspace.role),
     },
   });
 }

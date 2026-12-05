@@ -129,6 +129,7 @@ export interface LegalDocument {
   status: "نهائي معتمد" | "مسودة قيد المراجعة" | "موقع رسمياً";
   matterId?: string;
   mimeType?: string;
+  canDelete?: boolean;
 }
 
 export interface FinancialRecord {
