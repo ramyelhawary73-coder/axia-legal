@@ -24,11 +24,13 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await brand.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
     for(const button of await header.getByRole('button').all()) if(await button.isVisible()) assert.ok((await button.boundingBox()).height>=44,`Header button needs 44px at ${width}px: ${await button.innerText()}`);
     assert.ok(await page.getByRole('textbox',{name:'البريد الإلكتروني المهني',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
-    const promo=page.getByRole('region',{name:'AXIA على جهازك',exact:true});await promo.waitFor();
-    assert.ok(await promo.getByRole('link',{name:'طريقة التثبيت',exact:true}).count()===1||await promo.getByRole('button',{name:'تثبيت AXIA',exact:true}).count()===1);
+    const demo=header.getByRole('link',{name:'طلب عرض',exact:true});
+    assert.equal(await demo.getAttribute('href'),'/contact');
+    const install=page.getByRole('contentinfo').getByRole('link',{name:'تثبيت التطبيق',exact:true});
+    assert.equal(await install.getAttribute('href'),'/install');
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('button')).scrollBehavior),'auto');
     await page.screenshot({path:path.join(output,`native-login-${width}-${theme}.png`),fullPage:true});
-    records.push({check:'Native-style login: toolbar, readable inputs, install promotion and reduced motion',width,theme});await context.close();
+    records.push({check:'Native-style login: toolbar, readable inputs, demo and install links, and reduced motion',width,theme});await context.close();
   }
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');
