@@ -267,6 +267,29 @@ Deno.test("readiness logs: opt-in early rejections emit only fixed reasons witho
   }
 });
 
+Deno.test("readiness logs distinguish signature denial from internal path denial", async () => {
+  const unknownPath = "https://fixture.invalid/unexpected-internal-path";
+  const badSignature = request({ url: unknownPath });
+  const validSignature = badSignature.headers.get("x-axia-push-signature");
+  const changedDigit = validSignature.startsWith("0") ? "1" : "0";
+  badSignature.headers.set("x-axia-push-signature", changedDigit + validSignature.slice(1));
+
+  const cases = [
+    { req: badSignature, stage: "pre_auth", reason: "hmac_mismatch", verified: null },
+    { req: request({ url: unknownPath }), stage: "envelope", reason: "path_mismatch", verified: null },
+    { req: request({ url: "https://fixture.invalid/axia-push-preview" }),
+      stage: "window", reason: "readiness_disabled", verified: "verified" },
+  ];
+
+  for (const { req, stage, reason, verified } of cases) {
+    const f = fixture({ override: rejectionLogFixture() });
+    const headers = await denied(f, req);
+    assert.equal(headers.get("X-AXIA-Readiness-Auth"), verified, reason);
+    assert.deepEqual(f.reports, [{ event: "push_readiness_failed", stage, reason }]);
+    assert.equal(f.made(), 0, reason);
+  }
+});
+
 Deno.test("readiness logs: early reasons require the expected closed Preview and a bounded current window", async () => {
   const invalid = () => request({ headers: { "x-axia-push-signature": "malformed" } });
   const overrides = [
