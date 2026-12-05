@@ -120,33 +120,46 @@ function failureReason(error) {
   }
 }
 
+function makeReporter(reportFailure) {
+  let nextReportAt = 0;
+  return (stage, reason) => {
+    const time = performance.now();
+    if (time < nextReportAt) return;
+    nextReportAt = time + 30000;
+    try { reportFailure({ event: "push_readiness_failed", stage, reason }); }
+    catch { /* Logging cannot change the response or permit database access. */ }
+  };
+}
+
+export function createMissingPurposeReporter({ env, now = Date.now, reportFailure }) {
+  const report = makeReporter(reportFailure);
+  return request => {
+    try {
+      if (request.method !== "POST" || !paths.has(new URL(request.url).pathname)) return;
+      if (readinessWindowBootState(env(), now()) === "active") {
+        report("dispatch", "purpose_header_missing");
+      }
+    } catch { /* A diagnostic failure must not interrupt sender dispatch. */ }
+  };
+}
+
 // No delivery imports, subscriptions, sending functions or SQL writes in this module.
 export function createReadinessHandler({ env, makeClient, now = Date.now, reportFailure = () => {} }) {
   // Separate per-instance allowances keep unsigned failures from suppressing authenticated diagnostics.
-  const makeReporter = () => {
-    let nextReportAt = 0;
-    return (stage, reason) => {
-      const time = performance.now();
-      if (time < nextReportAt) return;
-      nextReportAt = time + 30000;
-      try { reportFailure({ event: "push_readiness_failed", stage, reason }); }
-      catch { /* Logging cannot change the response or permit database access. */ }
-    };
-  };
-  const report = makeReporter(), reportEarly = makeReporter();
+  const report = makeReporter(reportFailure), reportEarly = makeReporter(reportFailure);
   return async request => {
     let client, transaction = false, connectionError = false, reportable = false, stage = "configuration";
-    let signatureVerified = false;
+    let signatureVerified = false, earlyLogActive = false;
     try {
       const initial = env(), clock = now(), until = Date.parse(initial.AXIA_PUSH_READINESS_UNTIL ?? "");
+      earlyLogActive = readinessWindowBootState(initial, clock) === "active";
       const url = new URL(request.url);
       const purpose = request.headers.get("x-axia-push-purpose");
       const preview = isReadinessPreview(initial);
       const rejection = request.method !== "POST" || url.search || purpose !== "readiness"
         ? "envelope_rejected" : signingFailure(request, initial.AXIA_PUSH_CRON_HMAC_KEY, clock);
       if (rejection) {
-        if (preview && purpose !== null && readinessAndSendingClosed(initial) &&
-            rejectionWindowState(initial.AXIA_PUSH_REJECTION_LOG_WINDOW, clock) === "active") reportEarly("pre_auth", rejection);
+        if (purpose !== null && earlyLogActive) reportEarly("pre_auth", rejection);
         return unavailable();
       }
       reportable = preview;
@@ -211,6 +224,8 @@ export function createReadinessHandler({ env, makeClient, now = Date.now, report
     } catch (error) {
       if (reportable) {
         report(stage, connectionError ? "connection_event" : failureReason(error));
+      } else if (earlyLogActive) {
+        reportEarly("pre_auth", "unexpected_error");
       }
       return unavailable(signatureVerified);
     }

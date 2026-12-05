@@ -4,7 +4,7 @@ import { createServer } from "node:net";
 import { createSecureContext, TLSSocket } from "node:tls";
 import { once } from "node:events";
 import pg from "pg";
-import { createReadinessHandler, readinessClientOptions, authenticateReadiness } from "../readiness.mjs";
+import { createMissingPurposeReporter, createReadinessHandler, readinessClientOptions, authenticateReadiness } from "../readiness.mjs";
 import { authenticate } from "../handler.mjs";
 
 const secret = randomBytes(32).toString("base64url"), t = Date.now();
@@ -290,6 +290,68 @@ Deno.test("readiness logs distinguish signature denial from internal path denial
   }
 });
 
+Deno.test("readiness logs: exceptions before verification stay redacted, gated and rate-limited", async () => {
+  const brokenRequest = () => Object.defineProperty(request(), "url", {
+    get() { throw new Error("private-request-details"); },
+  });
+  const f = fixture({ override: rejectionLogFixture() });
+  for (let i = 0; i < 3; i++) {
+    assert.equal((await denied(f, brokenRequest())).get("X-AXIA-Readiness-Auth"), null);
+  }
+  assert.deepEqual(f.reports, [{ event: "push_readiness_failed", stage: "pre_auth", reason: "unexpected_error" }]);
+  assert.equal((await denied(f)).get("X-AXIA-Readiness-Auth"), "verified");
+  assert.equal(f.reports.at(-1).reason, "readiness_disabled");
+  assert.equal(f.made(), 0);
+
+  for (const override of [
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: undefined },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-1000, 0) },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-1, 180000) },
+    { AXIA_PUSH_DEPLOYMENT_MODE: "production" },
+    { AXIA_PUSH_EDGE_ENABLED: "1" },
+    { AXIA_PUSH_READINESS_ENABLED: "1" },
+    { AXIA_PUSH_READINESS_UNTIL: new Date(t + 1000).toISOString() },
+  ]) {
+    const closed = fixture({ override: { ...rejectionLogFixture(), ...override } });
+    assert.equal((await denied(closed, brokenRequest())).get("X-AXIA-Readiness-Auth"), null);
+    assert.deepEqual(closed.reports, []);
+    assert.equal(closed.made(), 0);
+  }
+
+  const brokenLogger = fixture({ override: rejectionLogFixture(), reportFailure() { throw new Error("private"); } });
+  assert.equal((await denied(brokenLogger, brokenRequest())).get("X-AXIA-Readiness-Auth"), null);
+  assert.equal(brokenLogger.made(), 0);
+});
+
+Deno.test("dispatch logs: missing purpose observation is scoped to Preview POSTs and a bounded window", () => {
+  const normal = request();
+  normal.headers.delete("x-axia-push-purpose");
+  const reports = [];
+  const env = { ...config(), ...rejectionLogFixture() };
+  const report = createMissingPurposeReporter({ env: () => env, now: () => t, reportFailure: record => reports.push(record) });
+  report(new Request(endpoint));
+  report(request({ url: "https://fixture.invalid/sibling" }));
+  assert.deepEqual(reports, []);
+  for (let i = 0; i < 3; i++) report(normal);
+  assert.deepEqual(reports, [{ event: "push_readiness_failed", stage: "dispatch", reason: "purpose_header_missing" }]);
+
+  for (const override of [
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: undefined },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-1000, 0) },
+    { AXIA_PUSH_REJECTION_LOG_WINDOW: rejectionLogWindow(-1, 180000) },
+    { AXIA_PUSH_DEPLOYMENT_MODE: "production" },
+    { AXIA_PUSH_EXPECTED_SUPABASE_REF: "other" },
+    { AXIA_PUSH_ENABLED: "1" },
+    { AXIA_PUSH_READINESS_UNTIL: new Date(t + 1000).toISOString() },
+  ]) {
+    const gated = createMissingPurposeReporter({
+      env: () => ({ ...env, ...override }), now: () => t, reportFailure: record => reports.push(record),
+    });
+    gated(normal);
+  }
+  assert.equal(reports.length, 1);
+});
+
 Deno.test("readiness logs: early reasons require the expected closed Preview and a bounded current window", async () => {
   const invalid = () => request({ headers: { "x-axia-push-signature": "malformed" } });
   const overrides = [
@@ -375,10 +437,18 @@ Deno.test("readiness logs: known driver codes map to constants; unknown input an
 });
 
 Deno.test("entrypoint: all purpose headers route to diagnostics; ordinary sender remains disabled", async () => {
-  const serve = Deno.serve, keys = ["AXIA_PUSH_ENABLED", "AXIA_PUSH_EDGE_ENABLED", "AXIA_PUSH_READINESS_ENABLED"];
-  const previous = keys.map(k => Deno.env.get(k)); let entry;
+  const serve = Deno.serve, warn = console.warn;
+  const settings = config();
+  Object.assign(settings, rejectionLogFixture());
+  const previous = Object.keys(settings).map(key => [key, Deno.env.get(key)]);
+  const records = [];
+  let entry;
   try {
-    for (const key of keys) Deno.env.set(key, "0");
+    for (const [key, value] of Object.entries(settings)) {
+      if (value === undefined) Deno.env.delete(key);
+      else Deno.env.set(key, value);
+    }
+    console.warn = message => records.push(JSON.parse(message));
     Deno.serve = handler => { entry = handler; };
     await import("../index.mjs");
     assert.equal(typeof entry, "function");
@@ -386,11 +456,23 @@ Deno.test("entrypoint: all purpose headers route to diagnostics; ordinary sender
       const r = await entry(request({ headers: { "x-axia-push-purpose": purpose } }));
       assert.equal(await r.text(), '{"code":"PUSH_READINESS_UNAVAILABLE"}');
     }
+    assert.equal(records.some(record => record.stage === "dispatch"), false);
     const normal = request(); normal.headers.delete("x-axia-push-purpose");
-    const r = await entry(normal); assert.equal(await r.text(), '{"code":"PUSH_DISABLED"}');
+    const r = await entry(normal);
+    assert.equal(r.status, 503);
+    assert.equal(r.headers.get("X-AXIA-Readiness-Auth"), null);
+    assert.equal(await r.text(), '{"code":"PUSH_DISABLED"}');
+    assert.deepEqual(records.filter(record => record.stage === "dispatch"),
+      [{ event: "push_readiness_failed", stage: "dispatch", reason: "purpose_header_missing" }]);
+    console.warn = () => { throw new Error("private-logger-error"); };
+    await import("../index.mjs?dispatch-logger-failure");
+    const again = await entry(normal);
+    assert.equal(again.status, 503);
+    assert.equal(await again.text(), '{"code":"PUSH_DISABLED"}');
   } finally {
     Deno.serve = serve;
-    keys.forEach((k, i) => previous[i] === undefined ? Deno.env.delete(k) : Deno.env.set(k, previous[i]));
+    console.warn = warn;
+    for (const [key, value] of previous) value === undefined ? Deno.env.delete(key) : Deno.env.set(key, value);
   }
 });
 

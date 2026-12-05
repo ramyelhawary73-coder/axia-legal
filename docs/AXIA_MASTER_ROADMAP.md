@@ -51,6 +51,22 @@ The earlier `v19` request did not establish the worker's startup state.
 Its window removal was verified on `v20`.
 [Earlier probe record](https://github.com/ramyelhawary73-coder/axia-legal/pull/59#issuecomment-7417821780)
 
+### Local review — two additional rejection observations
+
+The local candidate records `dispatch / purpose_header_missing` for a POST
+on an accepted function path when dispatch receives no readiness purpose header.
+It records `pre_auth / unexpected_error` if the readiness handler catches an
+exception before reporting a verification outcome and has already confirmed
+the logging gates. Both events require the expected Preview scope, disabled
+readiness and sending, and an active logging window of at most 180 seconds.
+Dispatch and pre-auth reporters each allow one record per worker every
+30 seconds. The new records contain only the event, stage and reason.
+
+Local fixtures confirm that dispatch still returns `PUSH_DISABLED` and the
+early readiness exception still returns `PUSH_READINESS_UNAVAILABLE`, both
+with status 503. Hosted rejection remains unresolved. A future diagnostic
+record would need to match the execution ID of an independently approved request.
+
 ## Historical local review — PR #59 production dependency audit, 4 December 2026
 
 The root production audit blocked CI on a high-severity DOMPurify finding and

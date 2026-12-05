@@ -1,7 +1,7 @@
 import pg from "pg";
 import webpush from "web-push";
 import { createHandler } from "./handler.mjs";
-import { createReadinessHandler, readinessWindowBootState } from "./readiness.mjs";
+import { createMissingPurposeReporter, createReadinessHandler, readinessWindowBootState } from "./readiness.mjs";
 
 const sender = createHandler({
   env: () => Deno.env.toObject(),
@@ -11,9 +11,11 @@ const sender = createHandler({
   }),
   sendNotification: webpush.sendNotification.bind(webpush),
 });
+const reportFailure = record => console.warn(JSON.stringify(record));
+const reportMissingPurpose = createMissingPurposeReporter({ env: () => Deno.env.toObject(), reportFailure });
 const readiness = createReadinessHandler({
   env: () => Deno.env.toObject(), makeClient: options => new pg.Client(options),
-  reportFailure: record => console.warn(JSON.stringify(record)),
+  reportFailure,
 });
 // This event describes only the environment observed at module startup.
 try {
@@ -22,4 +24,8 @@ try {
 } catch { /* A logging failure must not interrupt worker startup. */ }
 
 // Any purpose header stays on the fail-closed diagnostic branch, including typos.
-Deno.serve(request => request.headers.has("x-axia-push-purpose") ? readiness(request) : sender(request));
+Deno.serve(request => {
+  if (request.headers.has("x-axia-push-purpose")) return readiness(request);
+  reportMissingPurpose(request);
+  return sender(request);
+});
