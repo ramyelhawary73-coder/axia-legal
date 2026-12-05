@@ -20,7 +20,7 @@ function Brand() {
   return (
     <div className={styles.brand}>
       <AxiaBrandLogo mode="mark" size="md" />
-      <span dir="ltr">AXIA <strong>Legal</strong></span>
+      <span dir="ltr" data-brand-wordmark>AXIA <strong>Legal</strong></span>
     </div>
   );
 }
