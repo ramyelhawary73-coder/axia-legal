@@ -77,7 +77,7 @@ test("Document download uses a short-lived signed URL after RLS metadata lookup"
 test("Documents UI uses persistent archive upload/download and no mock documents", () => {
   assert.match(documentsView, /loadPersistentDocuments/);
   assert.match(documentsView, /uploadPersistentDocument/);
-  assert.match(documentsView, /getSecureDocumentDownloadUrl/);
+  assert.match(documentsView, /downloadPersistentDocument/);
   assert.match(documentsView, /type="file"/);
   assert.doesNotMatch(documentsView, /mockDocuments|mockClients|mockMatters/);
   assert.doesNotMatch(documentsView, /mock-legal-data/);

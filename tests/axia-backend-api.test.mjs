@@ -61,7 +61,7 @@ test("Matters API fixes the created_by RLS contract and supports safe updates", 
   assert.match(routes.matters, /databaseErrorCode/);
 });
 
-test("Documents API allows RLS-backed upload without update or delete surface", () => {
+test("Documents collection advertises deletion only for authorized roles", () => {
   assert.match(routes.documents, /export async function GET/);
   assert.match(routes.documents, /export async function POST/);
   assert.doesNotMatch(routes.documents, /export async function PATCH/);
@@ -70,7 +70,7 @@ test("Documents API allows RLS-backed upload without update or delete surface", 
   assert.match(routes.documents, /content_hash: hash/);
   assert.doesNotMatch(routes.documents, /storagePath:/);
   assert.match(routes.documents, /upload: true/);
-  assert.match(routes.documents, /delete: false/);
+  assert.match(routes.documents, /delete: canDeleteDocuments\(workspace\.role\)/);
 });
 
 test("Shared validation bounds user-controlled API inputs", () => {

@@ -5,6 +5,8 @@ import {
   BookOpen,
   CheckCircle2,
   Download,
+  Eye,
+  Trash2,
   FileCheck,
   FileText,
   PenTool,
@@ -19,10 +21,14 @@ import { LegalTemplatesLibrary } from "@/components/legal-templates-library";
 import { LegalRichTextEditor } from "@/components/legal-rich-text-editor";
 import { legalTemplatesCollection } from "@/lib/legal-templates-data";
 import {
-  getSecureDocumentDownloadUrl,
+  deletePersistentDocument,
+  documentFileUrl,
+  downloadPersistentDocument,
   loadPersistentDocuments,
   uploadPersistentDocument,
 } from "@/lib/documents-client";
+
+import { canPreviewDocument } from "@/lib/document-download-name";
 
 interface DocumentsViewProps {
   clients?: Client[];
@@ -56,6 +62,9 @@ export function DocumentsView({
   const [isLoading, setIsLoading] = useState(documents === undefined);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const deletePending = useRef(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [documentActionError, setDocumentActionError] = useState<string | null>(null);
   const downloadPending = useRef(false);
   const [isPreparingDownload, setIsPreparingDownload] = useState(false);
   const [uploadTitle, setUploadTitle] = useState("");
@@ -145,16 +154,34 @@ export function DocumentsView({
     downloadPending.current = true;
     setIsPreparingDownload(true);
     try {
-      setSyncError(null);
-      const url = await getSecureDocumentDownloadUrl(document.id);
-      window.location.assign(url);
+      setDocumentActionError(null);
+      await downloadPersistentDocument(document.id);
     } catch (error) {
-      setSyncError(
+      setDocumentActionError(
         error instanceof Error ? error.message : "تعذر تنزيل المستند.",
       );
     } finally {
       downloadPending.current = false;
       setIsPreparingDownload(false);
+    }
+  };
+
+  const handleDelete = async (document: LegalDocument) => {
+    if (deletePending.current || downloadPending.current) return;
+    if (!window.confirm(`حذف «${document.title}» من الأرشيف؟`)) return;
+    deletePending.current = true;
+    setIsDeleting(true);
+    setDocumentActionError(null);
+    try {
+      await deletePersistentDocument(document.id);
+      publishDocs(docs.filter((item) => item.id !== document.id));
+      setLocalSelectedDocId(null);
+      onCloseDocModal?.();
+    } catch (error) {
+      setDocumentActionError(error instanceof Error ? error.message : "تعذر حذف المستند.");
+    } finally {
+      deletePending.current = false;
+      setIsDeleting(false);
     }
   };
 
@@ -449,6 +476,7 @@ export function DocumentsView({
             <button
               type="button"
               onClick={() => {
+                setDocumentActionError(null);
                 setLocalSelectedDocId(null);
                 onCloseDocModal?.();
               }}
@@ -472,10 +500,37 @@ export function DocumentsView({
               <div>التاريخ: {selectedDoc.date}</div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
+            {documentActionError && <p role="alert" className="mt-4 text-sm text-red-500">{documentActionError}</p>}
+            {!canPreviewDocument(selectedDoc.mimeType) && (
+              <p className="mt-4 text-xs text-[var(--text-muted)]">نزّل المستند لفتحه في التطبيق المناسب.</p>
+            )}
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              {selectedDoc.canDelete && (
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(selectedDoc)}
+                  disabled={isDeleting || isPreparingDownload}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 px-4 py-2 text-xs text-red-500"
+                >
+                  <Trash2 className="size-3.5" />
+                  {isDeleting ? "جارٍ الحذف…" : "حذف الملف"}
+                </button>
+              )}
+              {canPreviewDocument(selectedDoc.mimeType) && (
+                <a
+                  href={documentFileUrl(selectedDoc.id, true)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-4 py-2 text-xs"
+                >
+                  <Eye className="size-3.5" />
+                  عرض الملف
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => {
+                  setDocumentActionError(null);
                   setLocalSelectedDocId(null);
                   onCloseDocModal?.();
                 }}
@@ -486,7 +541,7 @@ export function DocumentsView({
               <button
                 type="button"
                 onClick={() => void handleDownload(selectedDoc)}
-                disabled={isPreparingDownload}
+                disabled={isPreparingDownload || isDeleting}
                 aria-busy={isPreparingDownload}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--text)] px-4 py-2 text-xs font-medium text-[var(--bg)]"
               >

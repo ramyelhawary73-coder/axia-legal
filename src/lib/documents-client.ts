@@ -7,6 +7,7 @@ type ApiDocument = {
   title: string;
   mimeType: string;
   createdAt: string;
+  canDelete?: boolean;
 };
 
 function mapDocument(
@@ -32,6 +33,7 @@ function mapDocument(
     status: "نهائي معتمد",
     matterId: document.matterId ?? undefined,
     mimeType: document.mimeType,
+    canDelete: document.canDelete,
   };
 }
 
@@ -74,18 +76,34 @@ export async function uploadPersistentDocument(
   return mapDocument(payload.document, matters, clients);
 }
 
-export async function getSecureDocumentDownloadUrl(
-  documentId: string,
-): Promise<string> {
-  const response = await fetch(
-    `/api/documents/${encodeURIComponent(documentId)}/download`,
-    {
-      method: "GET",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    },
-  );
+export function documentFileUrl(documentId: string, preview = false) {
+  const path = `/api/documents/${encodeURIComponent(documentId)}/download`;
+  return preview ? `${path}?mode=preview` : path;
+}
 
-  const payload = await readJsonResponse<{ url: string }>(response, "تعذر الاتصال بخدمة المستندات.");
-  return payload.url;
+export async function downloadPersistentDocument(documentId: string) {
+  const response = await fetch(documentFileUrl(documentId), { cache: "no-store" });
+  if (!response.ok) {
+    await readJsonResponse(response, "تعذر تنزيل المستند.");
+  }
+  const disposition = response.headers.get("Content-Disposition");
+  const encodedName = disposition?.split("filename*=UTF-8''")[1];
+  if (!encodedName) throw new Error("تعذر تحديد اسم الملف.");
+  const filename = decodeURIComponent(encodedName);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export async function deletePersistentDocument(documentId: string) {
+  const response = await fetch(`/api/documents/${encodeURIComponent(documentId)}`, {
+    method: "DELETE",
+    cache: "no-store",
+  });
+  await readJsonResponse(response, "تعذر حذف المستند.");
 }
