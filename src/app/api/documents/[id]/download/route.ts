@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError, workspaceErrorResponse } from "@/lib/api/errors";
+import { documentDownloadName } from "@/lib/document-download-name";
 import { isUuid } from "@/lib/api/validation";
 import { resolveWorkspace } from "@/lib/api/workspace";
 
@@ -35,7 +36,7 @@ export async function GET(
   const { data: signed, error: signedError } = await workspace.supabase.storage
     .from(BUCKET)
     .createSignedUrl(String(document.storage_path), 60, {
-      download: String(document.title),
+      download: documentDownloadName(id, String(document.title), String(document.storage_path), String(document.mime_type)),
     });
 
   if (signedError || !signed?.signedUrl) {

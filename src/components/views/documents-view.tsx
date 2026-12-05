@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -56,6 +56,8 @@ export function DocumentsView({
   const [isLoading, setIsLoading] = useState(documents === undefined);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const downloadPending = useRef(false);
+  const [isPreparingDownload, setIsPreparingDownload] = useState(false);
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadMatterId, setUploadMatterId] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -139,6 +141,9 @@ export function DocumentsView({
   };
 
   const handleDownload = async (document: LegalDocument) => {
+    if (downloadPending.current) return;
+    downloadPending.current = true;
+    setIsPreparingDownload(true);
     try {
       setSyncError(null);
       const url = await getSecureDocumentDownloadUrl(document.id);
@@ -147,6 +152,9 @@ export function DocumentsView({
       setSyncError(
         error instanceof Error ? error.message : "تعذر تنزيل المستند.",
       );
+    } finally {
+      downloadPending.current = false;
+      setIsPreparingDownload(false);
     }
   };
 
@@ -478,10 +486,12 @@ export function DocumentsView({
               <button
                 type="button"
                 onClick={() => void handleDownload(selectedDoc)}
+                disabled={isPreparingDownload}
+                aria-busy={isPreparingDownload}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--text)] px-4 py-2 text-xs font-medium text-[var(--bg)]"
               >
                 <Download className="size-3.5" />
-                تنزيل آمن
+                {isPreparingDownload ? "جارٍ تجهيز التنزيل…" : "تنزيل آمن"}
               </button>
             </div>
           </div>
