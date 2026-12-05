@@ -1,5 +1,6 @@
 "use client";
 
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useState, useEffect } from "react";
 import { 
   Search, 
@@ -87,6 +88,7 @@ export function MattersView({
   onRequestAddHearing,
   onRequestRescheduleHearing,
 }: MattersViewProps) {
+  const { askConfirmation } = useAxiaFeedback();
   const [matters, setMatters] = useState<Matter[]>([]);
   const [matterClients, setMatterClients] = useState<MatterClientOption[]>([]);
   const [mattersLoading, setMattersLoading] = useState(true);
@@ -265,7 +267,7 @@ export function MattersView({
         label: "مسح ملاحظات القضية",
         tone: "danger",
         onSelect: async () => {
-          const confirmed = window.confirm(
+          const confirmed = await askConfirmation(
             "هل تريد مسح ملاحظات القضية فقط؟ لن يتم حذف القضية أو أي مستند.",
           );
           if (!confirmed) return;

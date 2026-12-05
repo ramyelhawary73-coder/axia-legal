@@ -510,7 +510,7 @@ try {
   for(const width of [1920,1440,1280,1024,768,390,320]) for(const theme of ["light","dark"]) {
     console.log(`UI control center ${width}px ${theme}`);
     const {context,controlRequests}=await fixtureContext({width,height:width===1024?600:900},theme,{platformMode:"ready",controlMode:true});
-    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",async dialog=>{errors.push("Unexpected browser dialog");await dialog.dismiss();});
     await page.goto(base+"/platform");
     await page.getByLabel("البحث في المكاتب المعروضة",{exact:true}).fill("الثاني");
     assert.equal(await page.getByRole("button",{name:/مكتب الاختبار الأول/}).count(),0);
@@ -531,6 +531,7 @@ try {
     await page.getByLabel("سبب الإجراء أو المتابعة",{exact:false}).fill("اختبار قبول معزول للمكتب الأول");
     await page.getByLabel("اسم الباقة اليدوية").fill("first-client-test");
     await page.getByRole("button",{name:"حفظ إعدادات المكتب",exact:true}).click();
+    await page.getByRole("alertdialog").getByRole("button",{name:"تأكيد",exact:true}).click();
     await page.getByText("تم حفظ الإعدادات وتسجيل العملية.",{exact:true}).waitFor();
     assert.equal(controlRequests.filter(r=>r.action==="configure").length,1);
     assert.equal(controlRequests.find(r=>r.action==="configure").input.expiresAt,"2030-02-14T16:30:00.000Z");
@@ -546,7 +547,8 @@ try {
     await page.screenshot({path:path.join(output,`control-settings-${width}-${theme}.png`),fullPage:true});
     await page.getByLabel("مدة مفتوحة بدون تاريخ انتهاء",{exact:true}).check();
     const openEndedResponse=page.waitForResponse(r=>r.url().endsWith("/api/platform/control")&&r.request().postDataJSON()?.action==="configure");
-    await page.getByRole("button",{name:"حفظ إعدادات المكتب",exact:true}).click();await openEndedResponse;
+    await page.getByRole("button",{name:"حفظ إعدادات المكتب",exact:true}).click();
+    await page.getByRole("alertdialog").getByRole("button",{name:"تأكيد",exact:true}).click();await openEndedResponse;
     assert.equal(controlRequests.filter(r=>r.action==="configure").at(-1).input.expiresAt,null);
     await page.getByRole("button",{name:"الأعضاء والصلاحيات",exact:true}).click();
     await page.getByText("حساب منصة محمي",{exact:true}).waitFor();
@@ -567,6 +569,7 @@ try {
     await fits(page,`control-backup-${width}-${theme}`);
     if(width===390&&theme==="light"){
       const download=page.waitForEvent("download");await page.getByRole("button",{name:"تصدير نسخة مشفرة للمكتب",exact:true}).click();
+      await page.getByRole("alertdialog").getByRole("button",{name:"تأكيد",exact:true}).click();
       const file=await download;const target=path.join(output,"synthetic-office.axia-backup.json");await file.saveAs(target);
       const decoded=await decryptOfficeSnapshot(await fs.readFile(target,"utf8"),"Synthetic browser backup password");assert.equal(decoded.organizationId,officeB);
       await page.getByLabel("عبارة حماية النسخة",{exact:true}).fill("Synthetic browser backup password");
@@ -662,7 +665,7 @@ try {
   for(const width of [1440,390,320]) for(const theme of ["light","dark"]) {
     console.log(`UI persistent drafts ${width}px ${theme}`);
     const {context,draftRequests}=await fixtureContext({width,height:900},theme,{draftMode:true});
-    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",async dialog=>{errors.push("Unexpected browser dialog");await dialog.dismiss();});
     await page.goto(base+"/");await nav(page,"العقود والمستندات");
     await page.getByRole("button",{name:"المسودات",exact:true}).click();
     const title=page.getByPlaceholder("عنوان المسودة القضائية أو التعاقدية...");await title.waitFor();
@@ -676,6 +679,7 @@ try {
     await page.getByText("سجل الحفظ المؤكد — مراجعات غير قابلة للتعديل",{exact:true}).waitFor();
     await page.getByText(/مراجعة 1 ·/).click();
     await page.getByRole("button",{name:"استعادة المحتوى كمراجعة جديدة",exact:true}).click();
+    await page.getByRole("alertdialog").getByRole("button",{name:"تأكيد",exact:true}).click();
     await page.getByText("محفوظ في المكتب — مراجعة 3",{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>!!window.axiaXss),false);
     assert.equal(await page.evaluate(()=>localStorage.getItem("axia_legal_drafts_v1")),null);
@@ -688,6 +692,48 @@ try {
     await page.getByText("تعارض الحفظ التجريبي؛ احتفظ بتعديلاتك.",{exact:true}).waitFor();
     assert.equal(draftRequests.length,1);assert.equal(await page.getByRole("button",{name:"تنزيل التعديلات غير المحفوظة",exact:true}).count(),1);
     await fits(page,"persistent-conflict-390-light");await context.close();
+  }
+  for (const width of [390,1440]) {
+    const {context}=await fixtureContext({width,height:850},width===390?"light":"dark");
+    const page=await context.newPage();
+    const motion=width===390?"reduce":"no-preference";
+    await page.emulateMedia({reducedMotion:motion});
+    let deletes=0, browserDialogs=0;
+    page.on("dialog",async dialog=>{browserDialogs++;await dialog.dismiss();});
+    await context.route("**/api/documents",route=>route.fulfill({json:{documents:[
+      {id:inviteId,title:"مستند اختبار التنبيهات",matterId:null,mimeType:"text/plain",createdAt:"2026-12-05",canDelete:true},
+    ]}}));
+    await context.route("**/api/documents/"+inviteId,route=>{
+      assert.equal(route.request().method(),"DELETE");
+      deletes++;
+      return route.fulfill({json:{deleted:true}});
+    });
+    await page.goto(base+"/");
+    await nav(page,"العقود والمستندات");
+    const row=page.getByRole("row",{name:/مستند اختبار التنبيهات/});
+    await row.getByRole("button",{name:"تفاصيل",exact:true}).click();
+    const remove=page.getByRole("button",{name:"حذف الملف",exact:true});
+    await remove.click();
+    const confirmation=page.getByRole("alertdialog",{name:"حذف الملف من الأرشيف؟"});
+    const cancel=confirmation.getByRole("button",{name:"إلغاء",exact:true});
+    await confirmation.waitFor();
+    assert.equal(await cancel.evaluate(element=>element===document.activeElement),true);
+    assert.equal(await confirmation.evaluate(element=>getComputedStyle(element).animationName),motion==="reduce"?"none":"axia-confirm-in");
+    await fits(page,`document-confirmation-${width}`);
+    await page.keyboard.press("Escape");
+    await confirmation.waitFor({state:"hidden"});
+    assert.equal(deletes,0);
+    assert.equal(await remove.evaluate(element=>element===document.activeElement),true);
+    await remove.click();
+    await cancel.click();
+    assert.equal(deletes,0);
+    await remove.click();
+    await confirmation.getByRole("button",{name:"حذف الملف",exact:true}).click();
+    await page.getByRole("status").filter({hasText:"تم حذف «مستند اختبار التنبيهات»"}).waitFor();
+    await row.waitFor({state:"hidden"});
+    assert.equal(deletes,1);
+    assert.equal(browserDialogs,0);
+    await context.close();
   }
   await fs.writeFile(path.join(output,"report.json"),JSON.stringify({mode:"loopback UI contracts with synthetic API responses; not real Auth, MFA or email",compiledHttpSafetyChecks:10,checks:records},null,2));
   console.log(JSON.stringify({checks:records.length,output,records}));

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PwaProvider } from "@/components/pwa-provider";
+import { AxiaFeedbackProvider } from "@/components/axia-feedback";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html dir="rtl" lang="ar" suppressHydrationWarning>
       <body className="antialiased selection:bg-[var(--gold)] selection:text-white">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <PwaProvider preview={process.env.VERCEL_ENV === "preview"}>{children}</PwaProvider>
+          <AxiaFeedbackProvider>
+            <PwaProvider preview={process.env.VERCEL_ENV === "preview"}>{children}</PwaProvider>
+          </AxiaFeedbackProvider>
         </ThemeProvider>
       </body>
     </html>

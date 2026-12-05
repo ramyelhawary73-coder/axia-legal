@@ -1,4 +1,5 @@
 "use client";
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { Building2, Users, Scale, FileText, Settings2, ShieldCheck, LifeBuoy, Archive, History, Plus, Search } from "lucide-react";
 import styles from "@/components/platform-workspace.module.css";
@@ -88,13 +89,14 @@ function OfficeStatus({ office, now }: { office: ControlOffice; now: number }) {
 
 type RequestProps = { request: ControlRequest; reason: string };
 function OfficeSettings({ request, reason, onChanged }: RequestProps & { onChanged: () => void }) {
+  const { askConfirmation } = useAxiaFeedback();
   const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false); const [revision, setRevision] = useState(0);
   const read = useControlQuery<OfficeOverview>(request, "overview", { revision });
   const overview = read.data;
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!overview) return;
     const form = new FormData(event.currentTarget);
-    if (!confirm(`تأكيد تحديث إعدادات مكتب «${overview.office.name}»؟ التعليق أو انتهاء المدة يوقف وصول أعضاء المكتب مع الاحتفاظ بالبيانات.`)) return;
+    if (!await askConfirmation(`تأكيد تحديث إعدادات مكتب «${overview.office.name}»؟ التعليق أو انتهاء المدة يوقف وصول أعضاء المكتب مع الاحتفاظ بالبيانات.`)) return;
     setBusy(true);
     try { await request("configure", { revision: overview.control?.revision ?? 0, status: form.get("status"), plan: form.get("plan"), expiresAt: form.get("expiresDate") ? new Date(`${form.get("expiresDate")}T${form.get("expiresTime")}`).toISOString() : null, seatLimit: Number(form.get("seats")), storageLimitMb: Number(form.get("storage")), rajihEnabled: form.get("rajih") === "on", reason }); setMessage("تم حفظ الإعدادات وتسجيل العملية."); setRevision(n => n + 1); onChanged(); }
     catch (error) { setMessage(error instanceof Error ? error.message : "تعذر الحفظ."); }
@@ -119,12 +121,13 @@ function OfficeSettings({ request, reason, onChanged }: RequestProps & { onChang
 }
 
 function OfficeMembers({ request, reason }: RequestProps) {
+  const { askConfirmation } = useAxiaFeedback();
   const [after, setAfter] = useState<string | null>(null); const [revision, setRevision] = useState(0); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
   const read = useControlQuery<ControlPage<ControlMember>>(request, "members", { after, revision });
   const page = read.data ?? { items: [], nextCursor: null };
   async function save(event: FormEvent<HTMLFormElement>, member: ControlMember) {
     event.preventDefault(); const data = new FormData(event.currentTarget);
-    if (!confirm(`تأكيد تغيير صلاحية أو وصول «${member.email}» داخل هذا المكتب؟`)) return;
+    if (!await askConfirmation(`تأكيد تغيير صلاحية أو وصول «${member.email}» داخل هذا المكتب؟`)) return;
     setBusy(true); try { await request("member", { userId: member.id, role: data.get("role"), blocked: data.get("blocked") === "on", reason }); setMessage("تم تحديث العضوية وتسجيل العملية."); setRevision(n => n + 1); } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر التحديث."); } finally { setBusy(false); }
   }
   return <section className="space-y-3" aria-busy={read.loading}><ControlQueryNotice {...read} label="الأعضاء" /><p className="text-sm leading-7 text-[var(--text-muted)]">تعليق العضو يوقف وصوله لهذا المكتب. حساب المطوّر وآخر مالك صالح محميان؛ لا يتم حذف حسابات أو إرسال دعوات من هنا.</p>{message ? <p role="status">{message}</p> : null}{page.items.map(member => <form key={member.id + member.role + member.blocked} onSubmit={e => void save(e, member)} className="rounded-xl border border-[var(--border)] p-4"><fieldset disabled={busy || member.protected} className="flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><p className="font-bold break-words">{member.name || "عضو المكتب"}</p><p dir="ltr" className="break-all text-right text-sm text-[var(--text-muted)]">{member.email}</p>{member.protected ? <p className="mt-2 text-xs text-[var(--axia-gold)]">حساب منصة محمي</p> : null}</div><label><span className="sr-only">دور {member.email}</span><select name="role" defaultValue={member.role} className={field}>{Object.entries(roles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="flex items-center gap-2 text-sm"><input name="blocked" type="checkbox" defaultChecked={member.blocked} />تعليق الوصول</label><button disabled={reason.trim().length < 8} className={button}>حفظ العضوية</button></fieldset></form>)}{!read.loading && !read.error && !page.items.length ? <p className={styles.muted}>لا توجد عضويات في هذه الصفحة.</p> : null}<div className="flex gap-2">{after ? <button type="button" disabled={read.loading || busy} onClick={() => setAfter(null)} className={button}>أول صفحة</button> : null}{page.nextCursor ? <button type="button" disabled={read.loading || busy} onClick={() => setAfter(page.nextCursor)} className={button}>المزيد</button> : null}</div></section>;
@@ -149,10 +152,11 @@ function ControlAudit({ request }: Pick<RequestProps, "request">) {
 }
 
 function CreateOffice({ onCreated }: { onCreated: () => void }) {
+  const { askConfirmation } = useAxiaFeedback();
   const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const data = new FormData(event.currentTarget);
-    if (!confirm("إنشاء مكتب وربطه بالحساب الموثق المحدد كمالك؟")) return;
+    if (!await askConfirmation("إنشاء مكتب وربطه بالحساب الموثق المحدد كمالك؟")) return;
     setBusy(true); try { await controlRequest("create", null, { name: data.get("name"), slug: data.get("slug"), ownerEmail: data.get("owner"), reason: data.get("reason") }); onCreated(); } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر إنشاء المكتب."); } finally { setBusy(false); }
   }
   return <form onSubmit={e => void create(e)} className={`${styles.surface} space-y-4`}><h3 className="font-bold">إضافة مكتب لمالك لديه حساب موثّق</h3><p className="text-sm leading-7 text-[var(--text-muted)]">الحساب يجب أن يكون موثّق البريد وغير مرتبط بمكتب آخر. إنشاء حسابات جديدة وإرسال البريد مرحلة منفصلة.</p><fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2"><label className="space-y-2"><span>اسم المكتب</span><input name="name" required minLength={2} maxLength={120} className={field} /></label><label className="space-y-2"><span>المعرّف المختصر بالإنجليزية</span><input name="slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" minLength={2} maxLength={64} required className={field} /></label><label className="space-y-2"><span>بريد حساب المالك الموثّق</span><input name="owner" type="email" maxLength={254} dir="ltr" required className={field} /></label><label className="space-y-2"><span>سبب الإنشاء</span><input name="reason" required minLength={8} maxLength={500} className={field} /></label><button className={button}>إنشاء المكتب</button></fieldset>{message ? <p role="status">{message}</p> : null}</form>;

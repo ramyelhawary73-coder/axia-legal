@@ -1,5 +1,6 @@
 "use client";
 
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useEffect, useState } from "react";
 import { readJsonResponse } from "@/lib/api/client-response";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/lib/staff-invitations";
 
 export function StaffInvitationsPanel() {
+  const { askConfirmation } = useAxiaFeedback();
   const [list, setList] = useState<StaffInvitationList | null>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<StaffInviteRole>("staff");
@@ -47,7 +49,7 @@ export function StaffInvitationsPanel() {
     if (busy) return;
     if (
       action === "revoke" &&
-      !window.confirm("هل تريد إلغاء هذه الدعوة؟ سيتوقف رابطها عن العمل.")
+      !await askConfirmation("هل تريد إلغاء هذه الدعوة؟ سيتوقف رابطها عن العمل.")
     )
       return;
     setBusy(true);

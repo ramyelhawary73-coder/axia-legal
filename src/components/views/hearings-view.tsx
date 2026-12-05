@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/preserve-manual-memoization */
 "use client";
 
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useState, useMemo, useEffect } from "react";
 import { 
   Gavel, 
@@ -248,6 +249,7 @@ export function HearingsView({
   onActionRequestHandled?: () => void;
 } = {}) {
   // Master states for persisted business data
+  const { askConfirmation, notify } = useAxiaFeedback();
   const [hearings, setHearings] = useState<Hearing[]>([]);
   const [tasks, setTasks] = useState<LegalTask[]>([]);
   const [matters, setMatters] = useState<Matter[]>([]);
@@ -340,7 +342,6 @@ export function HearingsView({
   // Base calendar date follows the real current day.
   const [currentCalendarDate, setCurrentCalendarDate] = useState<Date>(() => new Date());
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ message: string; date: string; type: string } | null>(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
 
   // Generate Month dates (42 grid cells)
@@ -494,7 +495,7 @@ export function HearingsView({
     setIsGeneratingPDF(true);
     // Refresh the unique report tracking code for each generated report
     setReportCode(generateReportRef("AX-REP"));
-    triggerToast("جاري إعداد وتحضير تقرير رول الجلسات المعتمد...", "الآن", "document");
+    triggerToast("جاري إعداد وتحضير تقرير رول الجلسات المعتمد...", "الآن", "info");
 
     setTimeout(async () => {
       const element = document.getElementById("printable-court-report");
@@ -505,21 +506,20 @@ export function HearingsView({
           scale: 2.2
         });
         if (success) {
-          triggerToast("تم تصدير جدول الجلسات بنجاح كتقرير PDF معتمد جاهز للمحكمة", "الآن", "document");
+          triggerToast("تم تصدير جدول الجلسات بنجاح كتقرير PDF معتمد جاهز للمحكمة", "الآن");
         } else {
-          triggerToast("فشل تصدير التقرير، يرجى المحاولة لاحقاً", "الآن", "task");
+          triggerToast("فشل تصدير التقرير، يرجى المحاولة لاحقاً", "الآن", "error");
         }
       } else {
-        triggerToast("تعذر العثور على حاوية تقرير الطباعة", "الآن", "task");
+        triggerToast("تعذر العثور على حاوية تقرير الطباعة", "الآن", "error");
       }
       setIsGeneratingPDF(false);
     }, 600);
   };
 
   // Trigger custom animated notification
-  const triggerToast = (message: string, date: string, type: string) => {
-    setToast({ message, date, type });
-    setTimeout(() => setToast(null), 4000);
+  const triggerToast = (message: string, date: string, tone: "success" | "error" | "info" = "success") => {
+    notify(date === "الآن" ? message : `${message} · ${date}`, tone);
   };
 
   const persistHearingReschedule = async (
@@ -558,7 +558,6 @@ export function HearingsView({
       triggerToast(
         "تمت إعادة جدولة الجلسة وتأكيد الحفظ من قاعدة البيانات",
         targetDateStr,
-        "hearing",
       );
       return true;
     } catch (error) {
@@ -571,7 +570,7 @@ export function HearingsView({
       triggerToast(
         "فشل حفظ إعادة الجدولة وتمت إعادة الجلسة لموعدها السابق",
         original.hearingDate,
-        "hearing",
+        "error",
       );
       return false;
     } finally {
@@ -612,7 +611,6 @@ export function HearingsView({
       triggerToast(
         "تم نقل المهمة وتأكيد الموعد الجديد من قاعدة البيانات",
         targetDateStr,
-        "task",
       );
       return true;
     } catch (error) {
@@ -625,7 +623,7 @@ export function HearingsView({
       triggerToast(
         "فشل حفظ موعد المهمة وتمت إعادتها لتاريخها السابق",
         getDateOnly(original.deadline),
-        "task",
+        "error",
       );
       return false;
     } finally {
@@ -658,7 +656,6 @@ export function HearingsView({
           ? "تم نقل الجلسة للأرشيف وحفظ التغيير"
           : "تم استعادة الجلسة للرول النشط",
         hearing.hearingDate,
-        "hearing",
       );
     } catch (error) {
       setSyncError(
@@ -692,12 +689,12 @@ export function HearingsView({
         label: "مسح ملاحظات الجلسة",
         tone: "danger",
         onSelect: async () => {
-          const confirmed = window.confirm(
+          const confirmed = await askConfirmation(
             "هل تريد مسح ملاحظات هذه الجلسة؟ لن يتم حذف الجلسة نفسها.",
           );
           if (!confirmed) return;
           await handleUpdateHearingNotes(hearing.id, "");
-          triggerToast("تم مسح ملاحظات الجلسة", hearing.hearingDate, "hearing");
+          triggerToast("تم مسح ملاحظات الجلسة", hearing.hearingDate);
         },
       });
     }
@@ -728,7 +725,6 @@ export function HearingsView({
           ? "تم إكمال المهمة وحفظ التغيير"
           : "تمت إعادة فتح المهمة وحفظ التغيير",
         getDateOnly(task.deadline),
-        "task",
       );
     } catch (error) {
       setSyncError(
@@ -752,7 +748,6 @@ export function HearingsView({
           ? "تم إغلاق القضية وحفظ التغيير"
           : "تمت إعادة فتح القضية وحفظ التغيير",
         formatDateStr(new Date()),
-        "matter",
       );
     } catch (error) {
       setSyncError(
@@ -932,7 +927,7 @@ export function HearingsView({
     link.click();
     document.body.removeChild(link);
     
-    triggerToast("تم إنشاء وتصدير ملف التقومة بنجاح", formatDateStr(new Date()), "matter");
+    triggerToast("تم إنشاء وتصدير ملف التقومة بنجاح", formatDateStr(new Date()));
   };
 
   // Calendar drag persists hearings and tasks only. Matters stay navigation/action records.
@@ -1055,7 +1050,7 @@ export function HearingsView({
       await onHearingsChanged?.();
       setIsNewHearingOpen(false);
       setNewMatterId("");
-      triggerToast("تم إدراج الجلسة وحفظها في قاعدة البيانات", newDate, "hearing");
+      triggerToast("تم إدراج الجلسة وحفظها في قاعدة البيانات", newDate);
     } catch (error) {
       setSyncError(
         error instanceof Error ? error.message : "تعذر حفظ الجلسة.",
@@ -1228,32 +1223,6 @@ export function HearingsView({
   return (
     <div className="space-y-6 w-full text-right" dir="rtl">
       
-      {/* Floating Dynamic Rescheduling Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div 
-            initial={{ opacity: 0, y: 50, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 left-6 z-50 flex items-center gap-3.5 rounded-2xl border border-[var(--axia-gold)]/30 bg-[var(--panel)] p-4.5 shadow-2xl max-w-sm"
-          >
-            <div className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${
-              toast.type === "hearing" ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" :
-              toast.type === "task" ? "bg-teal-500/10 text-teal-400 border border-teal-500/20" :
-              "bg-blue-500/10 text-blue-400 border border-blue-500/20"
-            }`}>
-              {toast.type === "hearing" ? <Gavel className="size-5" /> :
-               toast.type === "task" ? <CheckSquare className="size-5" /> :
-               <Briefcase className="size-5" />}
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[var(--text)]">{toast.message}</p>
-              <p className="text-[10px] text-[var(--text-muted)] mt-0.5">التاريخ الجديد: <span className="font-mono">{toast.date}</span></p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {syncError && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-semibold text-red-300">
           {syncError}

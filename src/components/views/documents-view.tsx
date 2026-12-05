@@ -1,9 +1,9 @@
 "use client";
 
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
-  CheckCircle2,
   Download,
   Eye,
   Trash2,
@@ -49,6 +49,7 @@ export function DocumentsView({
   selectedDocId,
   onCloseDocModal,
 }: DocumentsViewProps = {}) {
+  const { askConfirmation, notify } = useAxiaFeedback();
   const [activeTab, setActiveTab] =
     useState<"archive" | "editor" | "templates">(initialTab);
   const [internalDocs, setInternalDocs] = useState<LegalDocument[]>([]);
@@ -57,7 +58,6 @@ export function DocumentsView({
   const [localSelectedDocId, setLocalSelectedDocId] =
     useState<string | null>(null);
   const [editorTargetDraftId] = useState<string | undefined>(undefined);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(documents === undefined);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -109,10 +109,7 @@ export function DocumentsView({
   };
 
   const handleGeneratedDocument = (newDoc: LegalDocument) => {
-    setToastMessage(
-      `تم تجهيز "${newDoc.title}" كمسودة. لاعتماده في الأرشيف ارفع الملف النهائي الفعلي.`,
-    );
-    setTimeout(() => setToastMessage(null), 4500);
+    notify(`تم تجهيز "${newDoc.title}" كمسودة. لاعتماده في الأرشيف ارفع الملف النهائي الفعلي.`, "info");
   };
 
   const handleUpload = async (event: React.FormEvent) => {
@@ -138,8 +135,7 @@ export function DocumentsView({
       setUploadTitle("");
       setUploadMatterId("");
       setIsUploadOpen(false);
-      setToastMessage(`تم حفظ "${document.title}" في الأرشيف الآمن.`);
-      setTimeout(() => setToastMessage(null), 4000);
+      notify(`تم حفظ "${document.title}" في الأرشيف الآمن.`);
     } catch (error) {
       setSyncError(
         error instanceof Error ? error.message : "تعذر رفع المستند.",
@@ -168,12 +164,19 @@ export function DocumentsView({
 
   const handleDelete = async (document: LegalDocument) => {
     if (deletePending.current || downloadPending.current) return;
-    if (!window.confirm(`حذف «${document.title}» من الأرشيف؟`)) return;
+    const confirmed = await askConfirmation({
+      title: "حذف الملف من الأرشيف؟",
+      message: `هيختفي «${document.title}» من الأرشيف، وتفضل نسخته محفوظة في التخزين الخاص.`,
+      confirmLabel: "حذف الملف",
+      danger: true,
+    });
+    if (!confirmed) return;
     deletePending.current = true;
     setIsDeleting(true);
     setDocumentActionError(null);
     try {
       await deletePersistentDocument(document.id);
+      notify(`تم حذف «${document.title}» من الأرشيف.`);
       publishDocs(docs.filter((item) => item.id !== document.id));
       setLocalSelectedDocId(null);
       onCloseDocModal?.();
@@ -198,13 +201,6 @@ export function DocumentsView({
 
   return (
     <div className="flex h-full w-full flex-col space-y-4">
-      {toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 rounded-2xl border border-[var(--axia-gold)]/50 bg-[var(--panel)] px-4 py-3 text-xs font-bold text-[var(--text)] shadow-2xl">
-          <CheckCircle2 className="size-4 shrink-0 text-emerald-400" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       <div className="flex shrink-0 flex-col justify-between gap-4 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-end">
         <div>
           <div className="mb-1 flex items-center gap-2 text-xs font-bold text-[var(--axia-gold-light)]">

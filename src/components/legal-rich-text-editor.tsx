@@ -1,5 +1,6 @@
 "use client";
 
+import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { 
   Bold, 
@@ -76,6 +77,7 @@ function LegacyLegalRichTextEditor({
   onSaveToArchive,
   onCloseEditor,
 }: LegalRichTextEditorProps) {
+  const { askConfirmation, notify } = useAxiaFeedback();
   // Load drafts from localStorage or fallback to initial mocks
   const [drafts, setDrafts] = useState<LegalDraft[]>(() => {
     if (typeof window !== "undefined") {
@@ -101,12 +103,7 @@ function LegacyLegalRichTextEditor({
     return drafts[0]?.id || "DRAFT-2026-001";
   });
 
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const showToast = useCallback((msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  }, []);
+  const showToast = notify;
 
   // Save all drafts to localStorage whenever drafts array updates
   useEffect(() => {
@@ -240,12 +237,12 @@ function LegacyLegalRichTextEditor({
   };
 
   // Delete current draft
-  const handleDeleteDraft = () => {
+  const handleDeleteDraft = async () => {
     if (drafts.length <= 1) {
-      alert("لا يمكن حذف المسودة الوحيدة المتبقية.");
+      notify("لا يمكن حذف المسودة الوحيدة المتبقية.", "error");
       return;
     }
-    if (!confirm(`هل أنت متأكد من حذف مسودة "${activeDraft.title}" نهائياً؟`)) {
+    if (!await askConfirmation(`هل أنت متأكد من حذف مسودة "${activeDraft.title}" نهائياً؟`)) {
       return;
     }
 
@@ -277,14 +274,6 @@ function LegacyLegalRichTextEditor({
 
   return (
     <div className="flex flex-col h-full space-y-3">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 rounded-2xl border border-[var(--axia-gold)]/50 bg-[var(--panel)] px-4 py-3 shadow-2xl text-xs font-bold text-[var(--text)] animate-in slide-in-from-bottom-5">
-          <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Draft Switcher & Top Utility Bar */}
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-3 shadow-sm shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -374,6 +363,7 @@ function LegalDraftWorkspace({
   persistenceState,
   authorLabel,
 }: LegalDraftWorkspaceProps) {
+  const { askConfirmation } = useAxiaFeedback();
   const [editorHtml, setEditorHtml] = useState<string>(draft.contentHtml || "");
   const [draftTitle, setDraftTitle] = useState<string>(draft.title || "");
   const [docType, setDocType] = useState<LegalDraftDocType>(draft.docType || "مذكرة دفاع");
@@ -582,8 +572,8 @@ function LegalDraftWorkspace({
   };
 
   // Restore snapshot handler
-  const handleRestoreSnapshot = (ver: DocumentVersion) => {
-    if (!confirm(`هل أنت متأكد من استعادة الإصدار (${ver.versionNumber})؟ سيتم إنشاء نسخة احتياطية من التعديلات الحالية تلقائياً.`)) {
+  const handleRestoreSnapshot = async (ver: DocumentVersion) => {
+    if (!await askConfirmation(`هل أنت متأكد من استعادة الإصدار (${ver.versionNumber})؟ سيتم إنشاء نسخة احتياطية من التعديلات الحالية تلقائياً.`)) {
       return;
     }
 
