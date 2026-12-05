@@ -66,6 +66,25 @@ try {
     assert.deepEqual((await db.query('select * from public.organization_members order by organization_id,user_id')).rows,membershipBefore);
     assert.equal(Number((await db.query('select count(*) n from private.office_controls')).rows[0].n),0);
   });
+  const insertMatter = (n, id, org, clientId, creator = uuid(n)) => user(n, tx => tx.query(
+    'insert into public.matters(id, organization_id, client_id, title, case_number, created_by) values ($1, $2, $3, $4, $5, $6) returning id',
+    [id, org, clientId, 'Synthetic returning case', id, creator],
+  ));
+  await check('baseline policy rejects INSERT RETURNING for the owner of the office', async () => {
+    await assert.rejects(() => insertMatter(1, uuid(511), office, client), /row-level security policy for table "matters"/);
+  });
+  await db.exec(await fs.readFile('supabase/migrations/20261205144842_axia_matters_returning_read_policy.sql', 'utf8'));
+  await check('matter insert returning succeeds for authorized members and stays tenant-scoped', async () => {
+    for (const [member, id] of [[1, uuid(511)], [5, uuid(512)]]) {
+      assert.deepEqual((await insertMatter(member, id, office, client)).rows, [{ id }]);
+      assert.deepEqual((await user(2, tx => tx.query('select id from public.matters where id=$1', [id]))).rows, []);
+    }
+    await deny(() => insertMatter(2, uuid(513), office, client));
+    await deny(() => insertMatter(1, uuid(514), office, uuid(402)));
+    await deny(() => insertMatter(3, uuid(515), office, client));
+    await deny(() => insertMatter(1, uuid(516), office, client, uuid(5)));
+    await db.query('delete from public.matters where id in ($1, $2)', [uuid(511), uuid(512)]);
+  });
   await check('legacy active office/case access remains unchanged',async()=>assert.equal(Number((await user(3,tx=>tx.query('select count(*) n from public.matters'))).rows[0].n),1));
   await check('normal office roles and forged metadata cannot call any control operation',async()=>{
     for(const n of [2,3,4,5,6,7]) await deny(()=>call(n,'list',null));
@@ -103,6 +122,7 @@ try {
   await check('suspension and expiry block direct SQL and old SECURITY DEFINER invitation routes',async()=>{
     await configure(office,{revision:1,status:'suspended'});
     assert.equal((await user(3,tx=>tx.query('select public.axia_workspace_access() data'))).rows[0].data[0].access,'WORKSPACE_SUSPENDED');
+    await deny(() => insertMatter(1, uuid(517), office, client));
     assert.equal(Number((await user(3,tx=>tx.query('select count(*) n from public.clients'))).rows[0].n),0);
     await deny(()=>save(1,uuid(601),0));
     await deny(()=>user(7,tx=>tx.query("select public.axia_staff_manage($1,'create','new@example.invalid','staff',null)",[office])));
