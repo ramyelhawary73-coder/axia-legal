@@ -4,25 +4,25 @@ import { Suspense, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
+import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
 import { useTheme } from "next-themes";
 import { login } from "@/app/login/actions";
 import { AxiaBrandLogo } from "@/components/axia-brand-logo";
 import styles from "./login.module.css";
 
 const features = [
-  { Icon: LayoutDashboard, title: "نظرة عامة", description: "شوف مواعيد اليوم والمهام المفتوحة وحالة العمل في المكتب." },
-  { Icon: BriefcaseBusiness, title: "القضايا والملفات", description: "احتفظ بتفاصيل القضية واربطها بالموكل والجلسات والمستندات." },
-  { Icon: CalendarDays, title: "الجلسات والتقويم", description: "رتّب رول الجلسات وتابع المواعيد والقرارات من التقويم." },
-  { Icon: UsersRound, title: "الموكلون والتوكيلات", description: "نظّم بيانات الموكلين وسجّل التوكيلات المرتبطة بملفاتهم." },
-  { Icon: ClipboardList, title: "المهام وقلم المحضرين", description: "وزّع المهام وتابع ما يحتاج إجراءً من فريق المكتب." },
-  { Icon: Files, title: "العقود والمستندات", description: "احفظ المستند مع القضية واعرضه أو نزّله من الأرشيف." },
-  { Icon: Wallet, title: "المالية والأتعاب", description: "تابع الأتعاب والدفعات والسجلات المالية للمكتب." },
-  { Icon: BookOpen, title: "المكتبة وأحكام النقض", description: "ارجع إلى المصادر القانونية المتاحة أثناء تجهيز الملف." },
-  { Icon: BookOpenCheck, title: "راجح", description: "مساعد للبحث القانوني ومراجعة المصادر ضمن عمل المحامي." },
-  { Icon: UserRoundCog, title: "فريق العمل والمتدربون", description: "تابع أعضاء المكتب والأدوار المرتبطة بعمل الفريق." },
-  { Icon: ChartNoAxesCombined, title: "التقارير والإحصائيات", description: "راجع مؤشرات العمل والتقارير من داخل مساحة المكتب." },
-  { Icon: ShieldCheck, title: "إدارة المكتب", description: "راجع بيانات المكتب والأدوار الممنوحة لأعضائه." },
+  { Icon: LayoutDashboard, title: "نظرة عامة", description: "شوف مواعيد اليوم والمهام المفتوحة وحالة العمل في المكتب.", steps: ["راجع مؤشرات العمل عند فتح مساحة المكتب.", "افتح سجل القضايا أو جلسات اليوم من الصفحة."] },
+  { Icon: BriefcaseBusiness, title: "القضايا والملفات", description: "احتفظ بتفاصيل القضية واربطها بالموكل والجلسات والمستندات.", steps: ["افتح سجل القضايا واختر الملف المطلوب.", "راجع بيانات القضية والموكل والمستندات المرتبطة بها."] },
+  { Icon: CalendarDays, title: "الجلسات والتقويم", description: "رتّب رول الجلسات وتابع المواعيد والقرارات من التقويم.", steps: ["افتح التقويم وحدد اليوم المطلوب.", "راجع موعد الجلسة والقضية، وحدّث الموعد حسب صلاحيتك."] },
+  { Icon: UsersRound, title: "الموكلون والتوكيلات", description: "نظّم بيانات الموكلين وسجّل التوكيلات المرتبطة بملفاتهم.", steps: ["افتح سجل الموكلين واختر الموكل.", "راجع بيانات التواصل والتوكيلات المرتبطة به."] },
+  { Icon: ClipboardList, title: "المهام وقلم المحضرين", description: "وزّع المهام وتابع ما يحتاج إجراءً من فريق المكتب.", steps: ["أنشئ مهمة مرتبطة بالقضية وحدد موعدها والمسؤول عنها.", "تابع المهمة من سجل المهام وحدّث حالتها."] },
+  { Icon: Files, title: "العقود والمستندات", description: "احفظ المستند مع القضية واعرضه أو نزّله من الأرشيف.", steps: ["ارفع المستند واربطه بالقضية، أو افتح مسودة من المحرر.", "اعرض المستند من الأرشيف أو نزّله بالاسم المحفوظ."] },
+  { Icon: Wallet, title: "المالية والأتعاب", description: "تابع الأتعاب والدفعات والسجلات المالية للمكتب.", steps: ["افتح المالية وراجع السجلات المسجلة.", "اربط البند بالملف المناسب وتابع الدفعات حسب صلاحيتك."] },
+  { Icon: BookOpen, title: "المكتبة وأحكام النقض", description: "ارجع إلى المصادر القانونية المتاحة أثناء تجهيز الملف.", steps: ["ابحث في المصادر المتاحة بعنوان الحكم أو موضوعه.", "افتح المصدر وراجعه قبل الاستشهاد به."] },
+  { Icon: BookOpenCheck, title: "راجح", description: "مساعد للبحث القانوني ومراجعة المصادر ضمن عمل المحامي.", steps: ["افتح راجح واطرح سؤالك القانوني.", "راجع الإجابة ومصادرها قبل استخدامها في ملف أو مذكرة."] },
+  { Icon: UserRoundCog, title: "فريق العمل والمتدربون", description: "تابع أعضاء المكتب والأدوار المرتبطة بعمل الفريق.", steps: ["افتح صفحة الفريق وراجع الأعضاء والأدوار.", "تابع توزيع العمل من المهام المرتبطة بالقضايا."] },
+  { Icon: ChartNoAxesCombined, title: "التقارير والإحصائيات", description: "راجع مؤشرات العمل والتقارير من داخل مساحة المكتب.", steps: ["افتح التقارير واختر العرض المناسب.", "راجع المؤشرات على ضوء السجلات المسجلة داخل المكتب."] },
+  { Icon: ShieldCheck, title: "إدارة المكتب", description: "راجع بيانات المكتب والأدوار الممنوحة لأعضائه.", steps: ["افتح إدارة المكتب وراجع بيانات المؤسسة.", "راجع عضويتك والدور الممنوح لحسابك."] },
 ];
 
 function Brand() {
@@ -116,49 +116,56 @@ export default function LoginPage() {
             <SignInPanel />
           </Suspense>
 
-          <section className={styles.product} aria-labelledby="product-title">
-            <div className={styles.productCopy}>
-              <p className={styles.category}>منصة إدارة مكاتب المحاماة</p>
-              <h2 id="product-title">من أول قيد القضية<br className={styles.desktopBreak} /> لآخر جلسة.</h2>
-              <p>تابع القضايا والجلسات، ونسّق عمل الفريق، وارجع لمستندات كل ملف من مساحة عمل واحدة.</p>
+          <section id="product-tour" className={styles.tour} aria-labelledby="tour-title">
+            <div className={styles.tourHeading}>
+              <h2 id="tour-title">شاهد AXIA Legal أثناء العمل</h2>
+              <p>لقطات من داخل النظام بتوضح إزاي تتابع المكتب والمهام وتشتغل على مسوداتك.</p>
             </div>
-            <div className={styles.productActions}>
-              <a href="#product-tour" className={styles.watchLink}>شاهد جولة النظام</a>
-              <Link href="/contact" className={styles.lightLink}>اطلب عرضًا لمكتبك <ArrowUpLeft size={16} aria-hidden="true" /></Link>
+            <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-poster.webp" aria-label="جولة من شاشات AXIA Legal" aria-describedby="tour-note">
+              <source src="/product/axia-tour.mp4" type="video/mp4" />
+              متصفحك لا يدعم تشغيل الفيديو. <a href="/product/axia-tour.mp4">افتح ملف الجولة</a>
+            </video>
+            <div className={styles.tourMeta}>
+              <p id="tour-note">١٨ ثانية · شاشات النظام ببيانات تجريبية</p>
+              <details id="tour-transcript" className={styles.transcript}>
+                <summary>محتوى الجولة مكتوبًا</summary>
+                <ol>
+                  <li>من «نظرة عامة»، راجع مؤشرات المكتب وسجل القضايا وجلسات اليوم.</li>
+                  <li>من «قلم المحضرين والمهام»، راجع ما يحتاج إجراءً أو متابعة.</li>
+                  <li>من «العقود والمستندات»، افتح المسودة وراجع حالة حفظها وسجل مراجعاتها.</li>
+                </ol>
+              </details>
             </div>
           </section>
         </div>
 
-        <section id="product-tour" className={styles.tour} aria-labelledby="tour-title">
-          <div className={styles.tourCopy}>
-            <h2 id="tour-title">جولة في يوم العمل</h2>
-            <p>شوف إزاي يبدأ العمل من ملف القضية، ويمر بمراجعة الجلسات والمواعيد، ويوصل للمستند المطلوب من الأرشيف.</p>
-            <p className={styles.tourNote}>٢٠ ثانية · عرض مرئي ببيانات وهمية</p>
-          </div>
-          <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-poster.webp" aria-label="جولة مرئية في AXIA Legal بالقضايا والجلسات والمستندات" aria-describedby="tour-transcript">
-            <source src="/product/axia-tour.mp4" type="video/mp4" />
-            متصفحك لا يدعم تشغيل الفيديو. <a href="/product/axia-tour.mp4">افتح ملف الجولة</a>
-          </video>
-          <details id="tour-transcript" className={styles.transcript}>
-            <summary>محتوى الجولة مكتوبًا</summary>
-            <ol>
-              <li>افتح ملف القضية للوصول للموكل والمذكرة والمستندات المرتبطة.</li>
-              <li>راجع رول الجلسات ورتّب المواعيد والمهام المرتبطة بالقضية.</li>
-              <li>اعرض المستند المطلوب من الأرشيف أو نزّله من ملف القضية.</li>
-            </ol>
-          </details>
-        </section>
-
         <section id="capabilities" className={styles.catalog} aria-labelledby="capabilities-title">
-          <h2 id="capabilities-title">كل قسم في مكانه</h2>
+          <h2 id="capabilities-title">استكشف أقسام النظام</h2>
           <ul className={styles.features}>
-            {features.map(({ Icon, title, description }) => (
+            {features.map(({ Icon, title, description, steps }) => (
               <li key={title}>
-                <Icon size={23} strokeWidth={1.6} aria-hidden="true" />
-                <div><h3>{title}</h3><p>{description}</p></div>
+                <details name="axia-capabilities" className={styles.feature}>
+                  <summary>
+                    <Icon className={styles.featureIcon} size={23} strokeWidth={1.6} aria-hidden="true" />
+                    <span className={styles.featureLabel}>
+                      <strong>{title}</strong>
+                      <span>{description}</span>
+                    </span>
+                    <ChevronDown className={styles.chevron} size={19} aria-hidden="true" />
+                  </summary>
+                  <ol className={styles.steps}>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
+                </details>
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className={styles.pitch} aria-labelledby="pitch-title">
+          <div>
+            <h2 id="pitch-title">خلّي ملف القضية نقطة البداية.</h2>
+            <p>لما يطلب الموكل تحديث، أو يحين موعد جلسة، فريقك يقدر يرجع للقضية ومستنداتها والمهام المرتبطة بها من نفس مساحة العمل. AXIA Legal بيجمع شغل المكتب اليومي في مكان واحد، من متابعة الملفات لحد مراجعة الأتعاب.</p>
+          </div>
+          <Link href="/contact" className={styles.pitchLink}>اطلب عرضًا لمكتبك <ArrowUpLeft size={17} aria-hidden="true" /></Link>
         </section>
 
         <section id="workspace-access" className={styles.access} aria-labelledby="access-title">
