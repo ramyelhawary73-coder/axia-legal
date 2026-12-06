@@ -268,7 +268,7 @@ try {
   const disabledDrafts=await fetch(base+"/api/drafts");assert.equal(disabledDrafts.status,503);assert.equal((await disabledDrafts.json()).enabled,false);
   if(process.env.AXIA_CAPTURE_TOUR==="1") {
     const today=new Date().toISOString().slice(0,10);
-    const matter={id:taskId,caseNumber:"AX-104",title:"مراجعة عقد توريد",clientName:"شركة المدار",court:"المحكمة الاقتصادية",circuit:"الدائرة التجارية",category:"تجاري",status:"مفتوحة",stage:"متداولة"};
+    const matter={id:taskId,caseNumber:"AX-104",title:"مراجعة عقد توريد",clientName:"شركة المدار",year:2026,clientRole:"مدعي",opponentName:"شركة الأفق",assignedLawyer:"فريق المكتب",nextHearingDate:today,nextHearingGoal:"مراجعة المستندات",agreedFees:"0",paidFees:"0",court:"المحكمة الاقتصادية",circuit:"الدائرة التجارية",category:"تجاري",status:"مفتوحة",stage:"متداولة"};
     const {context,identityControls}=await fixtureContext({width:1920,height:1080},"dark",{recordTour:true});
     identityControls.name="مكتب AXIA للمحاماة";
     identityControls.label="فريق المكتب";
@@ -277,6 +277,8 @@ try {
     await context.route("**/api/documents",r=>r.fulfill({json:{documents:[{id:storedDraftId,matterId:taskId,title:"مذكرة مراجعة العقد",mimeType:"application/pdf",createdAt:today,canDelete:false}]}}));
     const page=await context.newPage();
     const video=page.video();
+    page.on("pageerror",error=>console.error("Tour browser:",error));
+    try {
     await page.goto(base+"/");
     const navigation=page.getByRole("navigation",{name:"أقسام المكتب"});
     await navigation.waitFor();
@@ -299,10 +301,13 @@ try {
       await target.click();
       await page.waitForTimeout(4250);
     }
-    await context.close();
-    await video.saveAs(path.join(output,"axia-tour-capture.webm"));
-    await video.delete();
+    } finally {
+      await context.close();
+      await video.saveAs(path.join(output,"axia-tour-capture.webm"));
+      await video.delete();
+    }
     console.log("Captured the 1920×1080 AXIA application tour.");
+    if(process.env.AXIA_CAPTURE_ONLY==="1"){await browser.close();process.exit(0);}
   }
   await verifyPwa({browser,base,output,records,fits});
   await verifyNativeUi({browser,base,output,records,fits,fixtureContext});
