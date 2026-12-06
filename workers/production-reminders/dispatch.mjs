@@ -37,14 +37,18 @@ export async function dispatchCanary({ env, db, deliver, now = Date.now }) {
   const job = reserve.rows[0];
   if (!job) return "empty";
   const args = [...identity, job.record_kind, job.record_id, job.event_at];
-  const { rows: [current] } = await db.query(`
-    select ciphertext
-    from private.axia_reminder_device_candidates
-    where organization_id=$1 and recipient_id=$2 and device_id=$3
-      and record_kind=$4 and record_id=$5 and event_at=$6
-      and notify_at <= statement_timestamp() and event_at > statement_timestamp()
-  `, args);
-  if (!current || !active()) return "suppressed";
-  await deliver({ job, ciphertext: current.ciphertext });
+  const currentCiphertext = async () => {
+    if (!active()) return null;
+    const { rows: [current] } = await db.query(`
+      select ciphertext
+      from private.axia_reminder_device_candidates
+      where organization_id=$1 and recipient_id=$2 and device_id=$3
+        and record_kind=$4 and record_id=$5 and event_at=$6
+        and notify_at <= statement_timestamp() and event_at > statement_timestamp()
+    `, args);
+    return active() ? current?.ciphertext ?? null : null;
+  };
+  const ciphertext = await currentCiphertext();
+  if (!ciphertext || await deliver({ job, ciphertext, currentCiphertext }) === false) return "suppressed";
   return "submitted";
 }

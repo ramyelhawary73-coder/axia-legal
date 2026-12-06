@@ -19,6 +19,77 @@ revoke all on table private.axia_reminder_devices from public, anon, authenticat
 create unique index axia_reminder_live_endpoint
   on private.axia_reminder_devices(endpoint_hash) where revoked_at is null;
 
+-- A separate database gate limits enrollment to one approved user and office.
+create table private.axia_reminder_enrollment_gate (
+  singleton boolean primary key default true check (singleton),
+  organization_id uuid not null,
+  recipient_id uuid not null,
+  expires_at timestamptz not null
+);
+alter table private.axia_reminder_enrollment_gate enable row level security;
+revoke all on table private.axia_reminder_enrollment_gate from public, anon, authenticated;
+
+create function private.axia_enroll_reminder_device(p_office uuid, p_device uuid, p_hash text, p_ciphertext text)
+returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  actor uuid := auth.uid();
+  enrolled uuid;
+begin
+  -- Serialize all enrollments through the one configured pilot gate.
+  perform 1
+  from private.axia_reminder_enrollment_gate g
+  where actor is not null and g.recipient_id = actor and g.organization_id = p_office
+    and g.expires_at > clock_timestamp()
+  for update;
+  if not found or not exists (
+    select 1 from public.organization_members m join auth.users u on u.id = m.user_id
+    where m.user_id = actor and m.organization_id = p_office
+      and u.email_confirmed_at is not null and not coalesce(u.is_anonymous, false)
+      and (u.banned_until is null or u.banned_until <= clock_timestamp())
+      and not exists (
+        select 1 from auth.mfa_factors f where f.user_id = actor and f.status = 'verified'
+          and coalesce(auth.jwt()->>'aal', '') <> 'aal2'
+      )
+  ) or exists (
+    select 1 from private.office_controls o where o.organization_id = p_office
+    and (o.status <> 'active' or o.expires_at <= clock_timestamp())
+  ) or exists (
+    select 1 from private.office_member_access b
+    where b.organization_id = p_office and b.user_id = actor and b.blocked
+  ) then
+    raise exception using errcode = '42501', message = 'REMINDER_ENROLLMENT_CLOSED';
+  end if;
+
+  -- The canary has a single active device. A browser can re-enroll its exact
+  -- subscription idempotently, but cannot replace another active subscription.
+  insert into private.axia_reminder_devices(id, organization_id, recipient_id, endpoint_hash, ciphertext)
+  select p_device, p_office, actor, p_hash, p_ciphertext
+  where not exists (
+    select 1 from private.axia_reminder_devices d
+    where d.organization_id = p_office and d.recipient_id = actor and d.revoked_at is null
+      and d.id <> p_device
+  )
+  on conflict (id) do update set ciphertext = excluded.ciphertext
+  where axia_reminder_devices.organization_id = p_office and axia_reminder_devices.recipient_id = actor
+    and axia_reminder_devices.endpoint_hash = p_hash and axia_reminder_devices.revoked_at is null
+  returning id into enrolled;
+  if enrolled is null then
+    raise exception using errcode = '42501', message = 'REMINDER_DEVICE_UNAVAILABLE';
+  end if;
+  return enrolled;
+end;
+$$;
+revoke all on function private.axia_enroll_reminder_device(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function private.axia_enroll_reminder_device(uuid, uuid, text, text) to authenticated;
+
+create function public.axia_enroll_reminder_device(p_office uuid, p_device uuid, p_hash text, p_ciphertext text)
+returns uuid language sql security invoker set search_path = '' as $$
+  select private.axia_enroll_reminder_device(p_office, p_device, p_hash, p_ciphertext);
+$$;
+revoke all on function public.axia_enroll_reminder_device(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.axia_enroll_reminder_device(uuid, uuid, text, text) to authenticated;
+
 create table private.axia_reminder_dispatches (
   organization_id uuid not null,
   recipient_id uuid not null,
