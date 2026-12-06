@@ -154,6 +154,7 @@ export default function LoginPage() {
           <a href="#workspace-access">الخصوصية والصلاحيات</a>
         </nav>
         <div className={styles.headerActions}>
+          <PwaInstallButton className={styles.headerInstall} />
           <button type="button" className={styles.themeToggle} aria-label="تبديل المظهر" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
             <SunMoon size={19} aria-hidden="true" />
           </button>
@@ -233,7 +234,6 @@ export default function LoginPage() {
         <nav aria-label="روابط AXIA">
           <Link href="/support">الدعم الفني</Link>
           <Link href="/privacy">الخصوصية</Link>
-          <PwaInstallButton showIcon={false} className={styles.footerInstall} />
         </nav>
       </footer>
     </div>

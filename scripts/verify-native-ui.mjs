@@ -26,7 +26,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.ok(await page.getByRole('textbox',{name:'البريد الإلكتروني المهني',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
     const demo=header.getByRole('link',{name:'طلب عرض',exact:true});
     assert.equal(await demo.getAttribute('href'),'/contact');
-    const install=page.getByRole('contentinfo').getByRole('button',{name:'تثبيت التطبيق',exact:true});
+    const install=page.getByRole('banner').getByRole('button',{name:'تثبيت التطبيق',exact:true});
     assert.ok(await install.isVisible());
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('button')).scrollBehavior),'auto');
     const tour=page.locator('video');
@@ -97,13 +97,17 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     }
     records.push({check:'Login, playback, scroll-gated scene and identity specimens',width,theme});await context.close();
   }
+  const favicon=await fetch(base+'/favicon.ico',{redirect:'error'});
+  assert.equal(favicon.status,200);
+  assert.match(favicon.headers.get('content-type'),/^image\//);
+  assert.equal(Buffer.from(await favicon.arrayBuffer()).readUInt32LE(0),0x00010000);
   for (const platform of ['android','ios']) {
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,
       userAgent:platform==='ios'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/141.0.0.0 Mobile Safari/537.36'});
     await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
     const page=await context.newPage();
     await page.goto(base+'/login');
-    const install=page.getByRole('contentinfo').getByRole('button',{name:'تثبيت التطبيق',exact:true});
+    const install=page.getByRole('banner').getByRole('button',{name:'تثبيت التطبيق',exact:true});
     const guide=page.getByRole('dialog',{name:'تثبيت AXIA Legal',exact:true});
     if(platform==='android') {
       await install.click();
