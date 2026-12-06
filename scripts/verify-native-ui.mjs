@@ -146,6 +146,11 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');
     const page=await context.newPage();await page.goto(base+'/');
+    if(width===320) {
+      await page.getByRole('heading',{name:'أحدث القضايا المحفوظة',exact:true}).waitFor();
+      const canvas=page.locator('.axia-canvas');
+      assert.ok(await canvas.evaluate(element=>element.scrollWidth<=element.clientWidth+1),'overview canvas stays within the phone width');
+    }
     await page.locator('span[title="مكتب الاختبار المصرح به — اسم طويل للتحقق من عرض الحساب"]').waitFor({state:'attached'});
     await toolbarReachable(page);await fits(page,`native-workspace-${width}`);
     await page.screenshot({path:path.join(output,`native-workspace-${width}.png`),fullPage:true});
