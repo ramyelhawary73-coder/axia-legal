@@ -23,8 +23,8 @@ const records=[];
 const officeA="00000000-0000-4000-8000-000000000301",officeB="00000000-0000-4000-8000-000000000302";
 const storedDraftId="00000000-0000-4000-8000-000000000601";
 const syntheticDraft={id:storedDraftId,title:"مسودة اختبار محفوظة",docType:"مذكرة دفاع",clientName:"بدون ربط",contentHtml:'<p>نص آمن</p><img src=x onerror="window.axiaXss=true"><svg onload="window.axiaXss=true"></svg><a href="javascript:window.axiaXss=true">نص رابط</a>',versions:[],status:"مسودة قيد التحرير",createdAt:"2026-10-19T12:00:00Z",updatedAt:"2026-10-19T12:00:00Z",currentVersionNumber:"v1.0"};
-async function fixtureContext(viewport,theme,{autoExport=false,snapshotMode="legacy",registrationFlow=false,registrationEnabled=registrationFlow,platformMode=null,platformNoOffice=false,controlMode=false,draftMode=false,draftConflict=false}={}) {
-  const context=await browser.newContext({viewport,colorScheme:theme,locale:"ar-EG",acceptDownloads:true,...(controlMode?{timezoneId:"Africa/Cairo"}:{})});
+async function fixtureContext(viewport,theme,{autoExport=false,snapshotMode="legacy",registrationFlow=false,registrationEnabled=registrationFlow,platformMode=null,platformNoOffice=false,controlMode=false,draftMode=false,draftConflict=false,recordTour=false}={}) {
+  const context=await browser.newContext({viewport,colorScheme:theme,locale:"ar-EG",acceptDownloads:true,...(recordTour?{recordVideo:{dir:output,size:{width:1920,height:1080}}}:{}),...(controlMode?{timezoneId:"Africa/Cairo"}:{})});
   await context.addInitScript(({theme,autoExport,snapshotMode})=>{
     localStorage.setItem("theme",theme);
     if(snapshotMode==="legacy" && !localStorage.getItem("axia_daily_snapshot_config")) localStorage.setItem("axia_daily_snapshot_config",JSON.stringify({enabled:autoExport,autoDownloadOnAppOpen:autoExport,format:"json",destination:"download_folder"}));
@@ -266,6 +266,44 @@ try {
   const disabledControl=await fetch(base+"/api/platform/control",{method:"POST",headers:{Origin:base,"Content-Type":"application/json"},body:JSON.stringify({action:"capabilities"})});
   assert.equal(disabledControl.status,503);assert.equal((await disabledControl.json()).code,"CONTROL_DISABLED");
   const disabledDrafts=await fetch(base+"/api/drafts");assert.equal(disabledDrafts.status,503);assert.equal((await disabledDrafts.json()).enabled,false);
+  if(process.env.AXIA_CAPTURE_TOUR==="1") {
+    const today=new Date().toISOString().slice(0,10);
+    const matter={id:taskId,caseNumber:"AX-104",title:"مراجعة عقد توريد",clientName:"شركة المدار",court:"المحكمة الاقتصادية",circuit:"الدائرة التجارية",category:"تجاري",status:"مفتوحة",stage:"متداولة"};
+    const {context,identityControls}=await fixtureContext({width:1920,height:1080},"dark",{recordTour:true});
+    identityControls.name="مكتب AXIA للمحاماة";
+    identityControls.label="فريق المكتب";
+    await context.route("**/api/matters",r=>r.fulfill({json:{matters:[matter],clients:[]}}));
+    await context.route("**/api/hearings",r=>r.fulfill({json:{hearings:[{id:inviteId,matterId:taskId,hearingDate:today,hearingTime:"10:30",court:matter.court,circuit:matter.circuit,rollNumber:"12",purpose:"مراجعة المستندات",status:"scheduled",isArchived:false}]}}));
+    await context.route("**/api/documents",r=>r.fulfill({json:{documents:[{id:storedDraftId,matterId:taskId,title:"مذكرة مراجعة العقد",mimeType:"application/pdf",createdAt:today,canDelete:false}]}}));
+    const page=await context.newPage();
+    const video=page.video();
+    await page.goto(base+"/");
+    const navigation=page.getByRole("navigation",{name:"أقسام المكتب"});
+    await navigation.waitFor();
+    const dismiss=page.getByRole("button",{name:"إخفاء اقتراح التثبيت لهذه الزيارة"});
+    if(await dismiss.isVisible()) await dismiss.click();
+    await page.evaluate(()=>{
+      const cursor=document.createElement("div");
+      cursor.style.cssText="position:fixed;width:16px;height:16px;border:2px solid white;background:#ad7638;border-radius:50%;pointer-events:none;z-index:9999;left:-20px;top:-20px";
+      document.body.append(cursor);
+      addEventListener("pointermove",event=>{cursor.style.left=event.clientX-8+"px";cursor.style.top=event.clientY-8+"px";});
+    });
+    await page.locator("main").getByRole("heading",{name:"نظرة عامة",exact:true}).waitFor();
+    await page.waitForTimeout(3500);
+    for(const label of ["القضايا والملفات","الجلسات والتقويم","العقود والمستندات"]) {
+      const target=navigation.getByRole("button",{name:label,exact:true});
+      const box=await target.boundingBox();
+      assert.ok(box);
+      await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:16});
+      await page.waitForTimeout(280);
+      await target.click();
+      await page.waitForTimeout(4250);
+    }
+    await context.close();
+    await video.saveAs(path.join(output,"axia-tour-capture.webm"));
+    await video.delete();
+    console.log("Captured the 1920×1080 AXIA application tour.");
+  }
   await verifyPwa({browser,base,output,records,fits});
   await verifyNativeUi({browser,base,output,records,fits,fixtureContext});
   for(const {width,height,theme} of [{width:1440,height:900,theme:"dark"},{width:1024,height:620,theme:"light"},{width:390,height:844,theme:"dark"},{width:320,height:568,theme:"light"}]) {
