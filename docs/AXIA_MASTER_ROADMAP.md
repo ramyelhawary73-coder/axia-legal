@@ -13,6 +13,14 @@
 
 ---
 
+## Production reminder foundation — 6 December 2026
+
+Vercel Production for axialegal.app uses Supabase project qshgczulivsxztgrbqew. The new production source starts at main after PR #67 and keeps the existing temporary PR #68 enrollment and delivery path separate.
+
+This review stages private SQL for reminder candidates and unique delivery reservations. Candidate rows contain only record IDs, recipient IDs, and timing. The office membership, account status, office availability, and member block are checked when candidates are queried. The initial defaults are 09:00 Cairo on the preceding calendar day for assigned open tasks with date-only deadlines, and an hour before a scheduled hearing with a saved time and attendee. Unassigned items and hearings without a time do not produce a candidate.
+
+The isolated PostgreSQL-compatible fixture checks valid candidates, a changed deadline, a cancelled hearing, cross-office rejection, blocked members, duplicate reservations and API-role access. Production SQL is unapplied. Durable enrollment, the dispatch consumer including concurrent claim and retry policy, protected production keys, and a physical device canary are pending. Command-and-control flags and the public application are untouched.
+
 ## 1. Product Identity
 
 ### Product
