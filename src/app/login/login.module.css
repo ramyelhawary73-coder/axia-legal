@@ -238,7 +238,7 @@
   position: relative;
   width: min(66%, 550px);
   aspect-ratio: 2.02;
-  transform: rotateX(50deg) rotateZ(-17deg);
+  transform: translateY(clamp(8px, 1.8cqi, 20px)) rotateX(50deg) rotateZ(-17deg) scale(.91);
   transform-style: preserve-3d;
 }
 .deskModel :is(.deskSurface, .deskLeg, .caseFolder, .scaleBase, .scaleUpright, .scaleBeam, .folderStack) {
@@ -277,6 +277,14 @@
   background: linear-gradient(140deg, #a97b51, #855632 52%, #764a2c);
   box-shadow: inset 0 0 0 1px #dcb389;
   transform: translateZ(var(--leg-height));
+}
+.deskSurface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #754b32;
+  transform: translateZ(-.5px);
 }
 .deskEdge, .deskSide {
   position: absolute;
