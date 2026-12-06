@@ -3,11 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Download, Monitor, Smartphone, CheckCircle2, RefreshCw, WifiOff, ShieldCheck } from "lucide-react";
 import { usePwa } from "@/components/pwa-provider";
-const guides = {
-  desktop: { label: "كمبيوتر / لاب توب", steps: ["افتح AXIA في Chrome أو Edge على جهازك.", "اختار علامة التثبيت في شريط العنوان، أو «تثبيت هذا الموقع كتطبيق» من قائمة المتصفح.", "بعد التأكيد افتح AXIA من قائمة التطبيقات أو اختصار سطح المكتب."] },
-  android: { label: "أندرويد", steps: ["افتح الرابط في Chrome مباشرة، وليس داخل تطبيق تواصل.", "من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "أكد التثبيت، ثم افتح أيقونة AXIA على الشاشة الرئيسية."] },
-  ios: { label: "آيفون / آيباد", steps: ["افتح رابط AXIA في Safari على جهازك.", "اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».", "فعّل «فتح كتطبيق ويب» لو ظهر، ثم اضغط «إضافة» وافتح أيقونة AXIA."] },
-};
+import { guides } from "@/lib/pwa-install-guides";
 export function PwaInstallPanel() {
   const pwa = usePwa(), [guide, setGuide] = useState<keyof typeof guides>("desktop");
   return <>

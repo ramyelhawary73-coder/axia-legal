@@ -53,7 +53,24 @@
 .headerActions { display: flex; align-items: center; gap: 8px; }
 .themeToggle { display: grid; place-items: center; width: 44px; min-height: 44px; border-radius: 8px; cursor: pointer; color: var(--muted); }
 .themeToggle:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.headerLink { font-weight: 700; }
+.headerLink { font-weight: 700; white-space: nowrap; }
+.headerInstall {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  color: var(--accent);
+  font-size: .8125rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.headerInstall:hover { background: color-mix(in srgb, var(--accent) 15%, var(--paper)); }
 .headerLink:hover, .footer a:hover, .help a:hover { text-decoration: underline; }
 
 .main {
