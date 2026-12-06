@@ -552,3 +552,15 @@ Deno.test("readiness pg TLS: untrusted certificate and trusted wrong hostname fa
     await Deno.remove(dir, { recursive: true });
   }
 });
+
+Deno.test("Preview HMAC verifiers do not require a global Buffer", () => {
+  const valid = request();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "Buffer");
+  try {
+    Object.defineProperty(globalThis, "Buffer", { configurable: true, value: undefined });
+    assert.equal(authenticateReadiness(valid, secret, t), true);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "Buffer", descriptor);
+    else Reflect.deleteProperty(globalThis, "Buffer");
+  }
+});

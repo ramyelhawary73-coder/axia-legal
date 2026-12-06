@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { Agent } from "node:https";
 import { resolve4 } from "node:dns/promises";
 import { createCipheriv, createDecipheriv, createHash, createHmac, ECDH, hkdfSync, randomBytes } from "node:crypto";
