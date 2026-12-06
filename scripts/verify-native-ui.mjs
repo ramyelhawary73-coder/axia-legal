@@ -128,7 +128,12 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(new URL(page.url()).pathname,'/login');
     await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true}));
     const manifest=await (await context.request.get(base+'/manifest.webmanifest')).json();
+    assert.equal(manifest.display,'standalone');
     await page.goto(base+manifest.start_url);
+    assert.equal(new URL(page.url()).pathname,manifest.start_url);
+    await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).waitFor();
+    await page.getByRole('region',{name:'AXIA على جهازك'}).waitFor({state:'hidden'});
+    await page.goto(base+'/login');
     await page.getByRole('textbox',{name:'البريد الإلكتروني المهني',exact:true}).waitFor();
     await install.waitFor({state:'hidden'});
     records.push({check:'In-page PWA installation and standalone launch with emulated device capabilities',platform});
