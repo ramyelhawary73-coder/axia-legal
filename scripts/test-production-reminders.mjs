@@ -68,9 +68,11 @@ try {
     AXIA_REMINDER_DEVICE: device, AXIA_REMINDER_CANARY_UNTIL: new Date(Date.now()+300_000).toISOString() };
   const deliveries = [];
   assert.equal(await dispatchCanary({env: {}, db, deliver: () => assert.fail("disabled delivery")}), "disabled");
+  assert.equal(await dispatchCanary({env, db, deliver: () => assert.fail("unprovisioned delivery gate")}), "empty");
+  await db.query("insert into private.axia_reminder_delivery_gate(organization_id,recipient_id,device_id,expires_at) values ($1,$2,$3,$4)", [office,user,device,env.AXIA_REMINDER_CANARY_UNTIL]);
   const revokeDuringClaim = { async query(sql, args) {
     const result = await db.query(sql, args);
-    if (sql.includes("insert into private.axia_reminder_dispatches")) {
+    if (sql.includes("axia_reserve_reminder_canary")) {
       await db.query("update private.axia_reminder_devices set revoked_at=now() where id=$1", [device]);
     }
     return result;
@@ -80,10 +82,16 @@ try {
   await db.query("update public.hearings set hearing_time=hearing_time+interval '1 minute' where id=$1", [hearing]);
   assert.equal(await dispatchCanary({env, db, deliver: () => assert.fail("second reservation in the same window")}), "empty");
   env.AXIA_REMINDER_CANARY_UNTIL = new Date(Date.now()+360_000).toISOString();
+  await db.query("update private.axia_reminder_delivery_gate set expires_at=$1", [env.AXIA_REMINDER_CANARY_UNTIL]);
+  await db.exec("set role axia_reminder_canary");
+  await assert.rejects(db.query("select * from public.tasks"), /permission denied/);
+  await assert.rejects(db.query("select * from private.axia_reminder_devices"), /permission denied/);
+  await assert.rejects(db.query("update private.axia_reminder_delivery_gate set expires_at=now()"), /permission denied/);
   assert.equal(await dispatchCanary({env, db, deliver: value => deliveries.push(value)}), "submitted");
   assert.equal(await dispatchCanary({env, db, deliver: () => assert.fail("duplicated delivery")}), "empty");
   assert.equal(deliveries.length, 1);
   assert.equal(deliveries[0].job.device_id, device);
+  await db.exec("reset role");
   const key = randomBytes(32).toString("base64url");
   const ecdh = createECDH("prime256v1");
   const subscription = {endpoint: "https://fcm.googleapis.com/fcm/send/abcdefghijklmnopqrstuvwxyz",

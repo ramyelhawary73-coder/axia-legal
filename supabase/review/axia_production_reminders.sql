@@ -158,4 +158,64 @@ where d.revoked_at is null;
 
 revoke all on table private.axia_reminder_device_candidates from public, anon, authenticated;
 
+-- No login or credentials are created by this migration.
+create role axia_reminder_canary nologin noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+grant usage on schema private to axia_reminder_canary;
+
+create table private.axia_reminder_delivery_gate (
+  singleton boolean primary key default true check (singleton),
+  organization_id uuid not null,
+  recipient_id uuid not null,
+  device_id uuid not null,
+  expires_at timestamptz not null
+);
+alter table private.axia_reminder_delivery_gate enable row level security;
+revoke all on table private.axia_reminder_delivery_gate from public, anon, authenticated;
+
+create function private.axia_reserve_reminder_canary(p_office uuid, p_user uuid, p_device uuid, p_until timestamptz)
+returns table(organization_id uuid, recipient_id uuid, record_kind text, record_id uuid, event_at timestamptz, device_id uuid)
+language sql security definer set search_path = '' as $$
+  insert into private.axia_reminder_dispatches as d
+    (organization_id, recipient_id, record_kind, record_id, event_at, device_id, canary_until)
+  select c.organization_id, c.recipient_id, c.record_kind, c.record_id, c.event_at, c.device_id, g.expires_at
+  from private.axia_reminder_device_candidates c
+  join private.axia_reminder_delivery_gate g
+    on g.organization_id=c.organization_id and g.recipient_id=c.recipient_id and g.device_id=c.device_id
+  where g.organization_id=p_office and g.recipient_id=p_user and g.device_id=p_device and g.expires_at=p_until
+    and g.expires_at > statement_timestamp() and g.expires_at <= statement_timestamp()+interval '15 minutes'
+    and c.notify_at <= statement_timestamp() and c.event_at > statement_timestamp()
+    and not exists (
+      select 1 from private.axia_reminder_dispatches prior
+      where (prior.organization_id,prior.recipient_id,prior.record_kind,prior.record_id,prior.event_at,prior.device_id)
+        = (c.organization_id,c.recipient_id,c.record_kind,c.record_id,c.event_at,c.device_id)
+    )
+  order by c.notify_at,c.record_kind,c.record_id
+  limit 1
+  on conflict do nothing
+  returning d.organization_id,d.recipient_id,d.record_kind,d.record_id,d.event_at,d.device_id;
+$$;
+
+create function private.axia_recheck_reminder_canary(
+  p_office uuid, p_user uuid, p_device uuid, p_kind text, p_record uuid, p_at timestamptz, p_until timestamptz
+) returns table(ciphertext text)
+language sql security definer set search_path = '' as $$
+  select c.ciphertext
+  from private.axia_reminder_device_candidates c
+  join private.axia_reminder_delivery_gate g
+    on g.organization_id=c.organization_id and g.recipient_id=c.recipient_id and g.device_id=c.device_id
+  join private.axia_reminder_dispatches d
+    on (d.organization_id,d.recipient_id,d.record_kind,d.record_id,d.event_at,d.device_id)
+       = (c.organization_id,c.recipient_id,c.record_kind,c.record_id,c.event_at,c.device_id)
+    and d.canary_until=g.expires_at
+  where g.organization_id=p_office and g.recipient_id=p_user and g.device_id=p_device and g.expires_at=p_until
+    and c.record_kind=p_kind and c.record_id=p_record and c.event_at=p_at
+    and c.notify_at <= statement_timestamp() and c.event_at > statement_timestamp()
+    and g.expires_at > statement_timestamp() and g.expires_at <= statement_timestamp()+interval '15 minutes';
+$$;
+
+revoke all on function private.axia_reserve_reminder_canary(uuid,uuid,uuid,timestamptz) from public, anon, authenticated;
+revoke all on function private.axia_recheck_reminder_canary(uuid,uuid,uuid,text,uuid,timestamptz,timestamptz) from public, anon, authenticated;
+grant execute on function private.axia_reserve_reminder_canary(uuid,uuid,uuid,timestamptz) to axia_reminder_canary;
+grant execute on function private.axia_recheck_reminder_canary(uuid,uuid,uuid,text,uuid,timestamptz,timestamptz) to axia_reminder_canary;
+
 commit;
