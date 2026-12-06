@@ -2,14 +2,34 @@
 -- Candidate contents stay in the database. Push transport must send a generic notification.
 begin;
 
+-- Enrollment metadata is written by a trusted server after the browser grants permission.
+-- The endpoint and subscription credentials are encrypted together.
+create table private.axia_reminder_devices (
+  id uuid primary key,
+  organization_id uuid not null,
+  recipient_id uuid not null,
+  endpoint_hash text not null check (endpoint_hash ~ '^[a-f0-9]{64}$'),
+  ciphertext text not null check (length(ciphertext) between 40 and 8192 and ciphertext ~ '^[A-Za-z0-9_-]+$'),
+  consented_at timestamptz not null default clock_timestamp(),
+  revoked_at timestamptz
+);
+
+alter table private.axia_reminder_devices enable row level security;
+revoke all on table private.axia_reminder_devices from public, anon, authenticated;
+create unique index axia_reminder_live_endpoint
+  on private.axia_reminder_devices(endpoint_hash) where revoked_at is null;
+
 create table private.axia_reminder_dispatches (
   organization_id uuid not null,
   recipient_id uuid not null,
   record_kind text not null check (record_kind in ('task', 'hearing')),
   record_id uuid not null,
   event_at timestamptz not null,
+  device_id uuid not null,
   reserved_at timestamptz not null default clock_timestamp(),
-  primary key (organization_id, recipient_id, record_kind, record_id, event_at)
+  canary_until timestamptz,
+  unique (device_id, canary_until),
+  primary key (organization_id, recipient_id, record_kind, record_id, event_at, device_id)
 );
 
 alter table private.axia_reminder_dispatches enable row level security;
@@ -53,5 +73,18 @@ where u.email_confirmed_at is not null and not coalesce(u.is_anonymous, false)
   );
 
 revoke all on table private.axia_reminder_candidates from public, anon, authenticated;
+
+
+-- Re-query this view immediately before provider submission. It contains no case titles.
+create view private.axia_reminder_device_candidates
+with (security_invoker = true) as
+select c.organization_id, c.recipient_id, c.record_kind, c.record_id,
+       c.event_at, c.notify_at, d.id as device_id, d.ciphertext
+from private.axia_reminder_candidates c
+join private.axia_reminder_devices d
+  on d.organization_id = c.organization_id and d.recipient_id = c.recipient_id
+where d.revoked_at is null;
+
+revoke all on table private.axia_reminder_device_candidates from public, anon, authenticated;
 
 commit;
