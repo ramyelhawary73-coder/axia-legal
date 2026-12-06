@@ -59,7 +59,10 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     await scene.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.revealed==='true');
     assert.equal(await scene.locator('img,video').count(),0);
-    assert.equal(await scene.locator('[data-moving-part]').count(),3);
+    const movingParts=await scene.locator('[data-moving-part]').evaluateAll(
+      elements=>elements.map(element=>element.dataset.movingPart).sort(),
+    );
+    assert.deepEqual(movingParts,['beam','cover','pan','pan','sheet']);
     const animation=scene.locator('[data-moving-part="cover"]');
     assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationName),'none');
     if(width===390 || width===768 || width===1440) {
