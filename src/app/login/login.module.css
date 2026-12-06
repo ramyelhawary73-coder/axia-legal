@@ -220,10 +220,6 @@
   height: clamp(278px, 43vw, 465px);
   margin-inline: auto;
   overflow: hidden;
-  background: radial-gradient(ellipse at 48% 65%, #e4d9c7, #f3ede2 68%, var(--paper) 100%);
-}
-:global(.dark) .archiveScene {
-  background: radial-gradient(ellipse at 48% 65%, #2e332a, #20251e 68%, var(--paper) 100%);
 }
 .sceneCamera {
   position: absolute;
@@ -285,7 +281,7 @@
   position: absolute;
   inset: -4% -7% -9%;
   border-radius: 42%;
-  background: #35261985;
+  background: #241b174d;
   filter: blur(clamp(11px, 2.7cqi, 24px));
   transform: translate(-3%, 11%);
 }

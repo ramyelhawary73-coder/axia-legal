@@ -1,13 +1,12 @@
 .identity {
   --mark-primary: #183a34;
-  --mark-tile: #f1e6d0;
-  --mark-border: #c9b184;
   --axia-logo-highlight: #8a601e;
   --axia-logo-gold: #755019;
   --axia-logo-shade: #5f4014;
   display: inline-flex;
   align-items: center;
-  gap: .5em;
+  flex-direction: row-reverse;
+  gap: .35em;
   color: var(--mark-primary);
   white-space: nowrap;
   line-height: 1;
@@ -16,16 +15,12 @@
 }
 :global(.dark) .identity, .night .identity {
   --mark-primary: #f4efe3;
-  --mark-tile: #262820;
-  --mark-border: #776341;
   --axia-logo-highlight: #fff0bb;
   --axia-logo-gold: #e1bd70;
   --axia-logo-shade: #c99a50;
 }
 .day .identity {
   --mark-primary: #183a34;
-  --mark-tile: #f1e6d0;
-  --mark-border: #c9b184;
   --axia-logo-highlight: #8a601e;
   --axia-logo-gold: #755019;
   --axia-logo-shade: #5f4014;
@@ -34,16 +29,12 @@
   --axia-logo-filter: none;
   display: grid;
   place-items: center;
-  width: 1.8em;
+  width: 1.56em;
   aspect-ratio: 1;
   flex: none;
-  border: 1px solid var(--mark-border);
-  border-radius: 27%;
-  background: var(--mark-tile);
 }
-.symbol { width: 78%; height: 78%; }
+.symbol { display: block; width: 100%; height: 100%; }
 .identity[data-icon-only="true"] .sign { width: 24px; }
-.identity[data-icon-only="true"] .symbol { width: 92%; height: 92%; }
 .wordmark { display: inline-flex; align-items: baseline; gap: .29em; font-weight: 800; letter-spacing: -.06em; }
 .wordmark span { font-size: .7em; letter-spacing: -.02em; font-weight: 600; }
 .review {
