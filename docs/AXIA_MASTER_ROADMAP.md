@@ -9,7 +9,7 @@
 > **Last verified:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** public sign-in and customer entry, on `feat/axia-customer-entry`. See [NEXT ACTION](#23-next-action).
+> **Current package:** public sign-in, product marketing and video tour, on `feat/axia-customer-entry`. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -3428,8 +3428,8 @@ Before marking a PR ready:
 
 ### Customer entry and first-office acceptance — 2026-12-05
 
-1. Review the redesigned `/login` on Preview. The AXIA logo and name should read clearly, the sign-in form should be immediately usable on phones, and product copy should present only available workflows.
-2. Validate the existing sign-in action, error state, password visibility, destination after login, mobile layout with the PWA update banner, support/privacy/install links, and the demo link to `/contact`. The contact page uses the existing AXIA inbox path. No signup or billing activation is part of this release.
+1. Review the redesigned `/login` on Preview. The AXIA logo and name should read clearly, the sign-in form should be immediately usable on phones, and the page should explain the twelve product areas and show the optional short video tour. The clip illustrates workflows with synthetic content.
+2. Validate the existing sign-in action, error state, password visibility, destination after login, mobile layout with the PWA update banner, video metadata and playback controls, support/privacy/install links, and the demo link to `/contact`. The contact page uses the existing AXIA inbox path. No signup or billing activation is part of this release.
 3. After owner approval and green CI, merge and verify the production deployment against the exact main SHA. No SQL, Auth provider, Secrets, or permissions changes are required for this package.
 4. Run one first-office walkthrough using synthetic data: demo enquiry and reply, controlled office onboarding, private sign-in/MFA, and a case plus document. Confirm usable support and access within that office before admitting real client records.
 5. Track background Push delivery, physical iPhone acceptance, local server P2 and offline legal-data sync as separate pending work. Do not market them as available.

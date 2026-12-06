@@ -29,6 +29,15 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const install=page.getByRole('contentinfo').getByRole('link',{name:'تثبيت التطبيق',exact:true});
     assert.equal(await install.getAttribute('href'),'/install');
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('button')).scrollBehavior),'auto');
+    const tour=page.locator('video');
+    assert.equal(await tour.getAttribute('preload'),'none');
+    assert.equal(await tour.getAttribute('autoplay'),null);
+    assert.ok(await tour.evaluate(video=>video.controls && video.playsInline));
+    assert.equal(await tour.locator('source').getAttribute('src'),'/product/axia-tour.mp4');
+    assert.equal(await page.locator('#capabilities li').count(),12);
+    await page.getByText('محتوى الجولة مكتوبًا',{exact:true}).click();
+    assert.equal(await page.locator('#tour-transcript[open] li').count(),3);
+    await page.getByText('محتوى الجولة مكتوبًا',{exact:true}).click();
     await page.screenshot({path:path.join(output,`native-login-${width}-${theme}.png`),fullPage:true});
     records.push({check:'Native-style login: toolbar, readable inputs, demo and install links, and reduced motion',width,theme});await context.close();
   }
