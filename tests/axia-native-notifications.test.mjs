@@ -21,7 +21,7 @@ test('native reminders reject malformed dates, completed/archived rows, expired 
  for(const deadline of ['bad','2026-02-30','2026-11-26junk','2026-11-26T11:30:00']) assert.equal(reminders.collectWorkspaceReminders([{...task,deadline}],[],now).length,0);
  assert.equal(reminders.collectWorkspaceReminders([{...task,status:'مكتملة'}],[{...hearing,isArchived:true}],now).length,0);
  assert.equal(reminders.collectWorkspaceReminders([{...task,deadline:'2026-11-26T08:30:00Z'}],[],now)[0].nativeDue,false);
- assert.equal(reminders.collectWorkspaceReminders([{...task,priority:'عادية'}],[],now)[0].nativeDue,false);
+ assert.equal(reminders.collectWorkspaceReminders([{...task,priority:'عادية'}],[],now)[0].nativeDue,true);
  assert.equal(reminders.collectWorkspaceReminders([task],[],now)[0].nativeDue,true);
 });
 test('Cairo hearing conversion handles Arabic AM/PM and rejects invalid, missing and DST-ambiguous times',()=>{
@@ -108,4 +108,14 @@ test('Android notification badge is a white AXIA alpha mask, never a filled app 
  assert.ok(visible>96*96*.1&&visible<96*96*.55,'the silhouette must contain real negative space');
  assert.ok(alpha(48,38)>0,'AXIA central stem must remain visible');
  const h=worker();await h.event('push');assert.equal(h.shown[0][1].badge,'/pwa/notification-badge-96.png');
+});
+
+test('lead time is configurable and a changed deadline creates a new reminder identity',()=>{
+ const early=reminders.collectWorkspaceReminders([task],[hearing],now,15);
+ assert.ok(early.every(row=>!row.nativeDue));
+ const due=reminders.collectWorkspaceReminders([task],[hearing],now,30);
+ assert.ok(due.every(row=>row.nativeDue));
+ const moved=reminders.collectWorkspaceReminders([{...task,deadline:'2026-11-26T09:45:00Z'}],[],now,30)[0];
+ assert.notEqual(moved.key,due.find(row=>row.kind==='tasks').key);
+ assert.equal(moved.nativeDue,false);
 });

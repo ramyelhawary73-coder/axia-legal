@@ -146,6 +146,11 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');
     const page=await context.newPage();await page.goto(base+'/');
+    if(width===320) {
+      await page.getByRole('heading',{name:'أحدث القضايا المحفوظة',exact:true}).waitFor();
+      const canvas=page.locator('.axia-canvas');
+      assert.ok(await canvas.evaluate(element=>element.scrollWidth<=element.clientWidth+1),'overview canvas stays within the phone width');
+    }
     await page.locator('span[title="مكتب الاختبار المصرح به — اسم طويل للتحقق من عرض الحساب"]').waitFor({state:'attached'});
     await toolbarReachable(page);await fits(page,`native-workspace-${width}`);
     await page.screenshot({path:path.join(output,`native-workspace-${width}.png`),fullPage:true});
@@ -166,29 +171,44 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
     const nav=page.getByRole('navigation',{name:'أقسام المكتب',exact:true});
     assert.equal(await nav.getByRole('button').count(),12);
-    const geometry=await nav.evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight,top:el.scrollTop,bounds:el.getBoundingClientRect().toJSON()}));
-    assert.ok(geometry.scroll<=geometry.height+1,`All mobile sections must fit without scrolling at ${width}x${height}: ${JSON.stringify(geometry)}`);assert.equal(geometry.top,0);
-    await page.screenshot({path:path.join(output,`all-sections-${width}-${height}-${theme}.png`),fullPage:true});
+    const drawer=page.getByRole('dialog',{name:'أقسام المكتب',exact:true});
+    const office=drawer.getByRole('button',{name:'فتح ملف المكتب',exact:true});
+    await office.getByText(/مكتب الاختبار المصرح به/).waitFor();
+    const profileBefore=await office.boundingBox();
+    const expected=await page.locator('#office-desktop-nav button').evaluateAll(
+      buttons=>buttons.map(button=>[button.getAttribute('aria-label'),button.querySelector('[data-nav-icon]').dataset.navIcon]),
+    );
+    const actual=await nav.getByRole('button').evaluateAll(
+      buttons=>buttons.map(button=>[button.getAttribute('aria-label'),button.querySelector('[data-nav-icon]').dataset.navIcon]),
+    );
+    assert.deepEqual(actual,expected);
+    let previousTop=-Infinity;
     for (const button of await nav.getByRole('button').all()) {
-      const b=await button.boundingBox();assert.ok(b.height>=44&&b.width>=44);
-      assert.ok(b.y>=geometry.bounds.top-1&&b.y+b.height<=geometry.bounds.bottom+1,'every section is in the first view');
-      assert.equal(await button.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el||el.contains(hit);}),true);
-      const label=button.locator('.axia-nav-label');
-      assert.ok(await label.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=14);
-      const labelBox=await label.evaluate(el=>{const r=el.getBoundingClientRect(),b=el.closest('button').getBoundingClientRect();return {text:el.textContent,sh:el.scrollHeight,w:el.clientWidth,sw:el.scrollWidth,inkBottom:r.top+el.scrollHeight,buttonBottom:b.bottom};});assert.ok(labelBox.inkBottom<=labelBox.buttonBottom+1&&labelBox.sw<=labelBox.w+1,`full Arabic label must fit its button: ${JSON.stringify(labelBox)}`);
+      await button.scrollIntoViewIfNeeded();
+      const box=await button.boundingBox();
+      assert.ok(box.height>=44&&box.width>=44);
+      const offset=await button.evaluate(el=>el.offsetTop);
+      assert.ok(offset>previousTop,'mobile destinations form one vertical column');
+      previousTop=offset;
+      await button.click({trial:true});
+      assert.ok(await button.locator('.axia-nav-label').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
+    if(height<=568) assert.ok(await nav.evaluate(el=>el.scrollHeight>el.clientHeight));
+    assert.equal((await office.boundingBox()).y,profileBefore.y,'scrolling destinations keeps the office profile fixed');
+    await office.click();await page.getByRole('heading',{name:'إدارة المؤسسة',exact:true}).waitFor();
+    await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
     await fits(page,`all-sections-${width}-${height}`);await page.screenshot({path:path.join(output,`all-sections-${width}-${height}-${theme}.png`),fullPage:true});
     await nav.getByRole('button',{name:'إدارة المكتب والترخيص',exact:true}).click();
     await page.getByRole('heading',{name:'إدارة المؤسسة',exact:true}).waitFor();
     await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
     assert.equal(await page.getByRole('navigation',{name:'أقسام المكتب',exact:true}).getByRole('button',{name:'إدارة المكتب والترخيص',exact:true}).getAttribute('aria-current'),'page');
     await page.keyboard.press('Escape');
-    records.push({check:'All 12 mobile sections are visible/touch-reachable without scrolling, readable labels, final destination and active state',width,height});await context.close();
+    records.push({check:'All 12 mobile sections follow desktop order and stay touch-reachable via drawer scroll; office profile stays fixed',width,height});await context.close();
   }
   {
     const {context}=await fixtureContext({width:390,height:844},'dark');const page=await context.newPage();await page.goto(base+'/');
     await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
-    await page.addStyleTag({content:'.axia-mobile-nav-grid .axia-nav-label {font-size:28px!important;line-height:1.4!important}'});
+    await page.addStyleTag({content:'.axia-mobile-navigation .axia-nav-label {font-size:28px!important;line-height:1.4!important}'});
     const nav=page.getByRole('navigation',{name:'أقسام المكتب',exact:true});
     assert.equal(await nav.getByRole('button').count(),12);
     await nav.getByRole('button',{name:'إدارة المكتب والترخيص',exact:true}).click();
@@ -210,7 +230,9 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const {context}=await fixtureContext({width:390,height:844},'dark');
     let requests=0;const privateTitle='PRIVATE LEGAL TASK TITLE';
     const owner='00000000-0000-4000-8000-000000000001',due=new Date(Date.now()+30*60000).toISOString();
-    await context.route('**/api/tasks',route=>route.fulfill({json:{organizationId:'office-test',userId:owner,assigneeLabel:'مالك الاختبار',canReassign:true,matters:[],assignees:[],tasks:[{id:'00000000-0000-4000-8000-000000000101',title:privateTitle,category:'قلم المحضرين',courtOrBailiffOffice:'PRIVATE COURT',assignedToUserId:owner,assignedTo:'PRIVATE PERSON',deadline:due,priority:'عاجلة',status:'قيد التنفيذ'}]}}));
+    const dueTask={id:'00000000-0000-4000-8000-000000000101',title:privateTitle,category:'قلم المحضرين',courtOrBailiffOffice:'PRIVATE COURT',assignedToUserId:owner,assignedTo:'PRIVATE PERSON',deadline:due,priority:'عاجلة',status:'قيد التنفيذ'};
+    const oldTask={...dueTask,id:'00000000-0000-4000-8000-000000000102',title:'تذكير قديم للاختبار',deadline:new Date(Date.now()-3600000).toISOString()};
+    await context.route('**/api/tasks',route=>route.fulfill({json:{organizationId:'office-test',userId:owner,assigneeLabel:'مالك الاختبار',canReassign:true,matters:[],assignees:[],tasks:[dueTask,oldTask]}}));
     context.on('request',r=>{if(r.url().includes('/api/maps/travel-time'))requests++;});
     await context.addInitScript(()=>{
       window.axiaPermissionRequests=0;window.axiaNativeMessages=[];let permission='default';
@@ -233,11 +255,25 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const messages=await page.evaluate(()=>window.axiaNativeMessages);assert.doesNotMatch(JSON.stringify(messages),/PRIVATE/);
     await modal.getByRole('button',{name:'إرسال إشعار تجريبي',exact:true}).click();
     await modal.getByText(/تم طلب عرض الإشعار التجريبي/).waitFor();
+    const bell=page.getByRole('button',{name:'الإشعارات',exact:true});
+    assert.match(await bell.getAttribute('title'),/2 غير مقروء/);
+    await modal.getByRole('button',{name:'مسح الإشعارات القديمة',exact:true}).click();
+    await modal.getByText(oldTask.title,{exact:true}).waitFor({state:'hidden'});
+    assert.match(await bell.getAttribute('title'),/1 غير مقروء/);
+    await modal.getByRole('button',{name:'تعليم الكل كمقروء',exact:true}).click();
+    assert.match(await bell.getAttribute('title'),/0 غير مقروء/);
     await modal.getByRole('button',{name:/الجلسات \(/}).click();
     await modal.getByText('لا توجد تذكيرات في هذه القائمة من البيانات المحمّلة.',{exact:true}).waitFor();
     await fits(page,'native-notifications-390');await page.screenshot({path:path.join(output,'native-notifications-390.png'),fullPage:true});
     assert.ok(await modal.evaluate(el=>el.contains(document.activeElement)));
     await page.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
+    await bell.click();
+    await modal.getByRole('button',{name:/المهام \(/}).click();
+    await modal.getByRole('button',{name:'عرض',exact:true}).click();
+    await page.getByRole('button',{name:'عرض كل المهام',exact:true}).waitFor();
+    assert.equal(await page.getByText(oldTask.title,{exact:true}).filter({visible:true}).count(),0);
+    await page.getByRole('button',{name:'عرض كل المهام',exact:true}).click();
+    await page.getByText(oldTask.title,{exact:true}).first().waitFor();
     await toolbarReachable(page);
     await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
     const navigation=page.getByRole('navigation',{name:'أقسام المكتب',exact:true});

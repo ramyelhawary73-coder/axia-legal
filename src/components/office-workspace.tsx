@@ -52,6 +52,7 @@ export default function HomePage() {
   const [tasksLoading, setTasksLoading] = useState(true);
   const [isSnapshotManagerOpen, setIsSnapshotManagerOpen] = useState(false);
   const [isFocusMode, setIsFocusMode] = useState(false);
+  const [reminderRecord, setReminderRecord] = useState<{ kind: "tasks" | "hearings"; id: string } | null>(null);
   const [hearingActionRequest, setHearingActionRequest] = useState<{
     action: "add" | "reschedule";
     matterId: string;
@@ -285,7 +286,13 @@ export default function HomePage() {
     <>
       <AppShell 
         activeTab={activeTab} 
-        onNavigate={(tab) => { 
+        onOpenReminder={(kind, id) => {
+          setReminderRecord({ kind, id });
+          setIsFocusMode(false);
+          setActiveTab(kind);
+        }}
+        onNavigate={(tab) => {
+          setReminderRecord(null);
           setActiveTab(tab); 
           setSelectedMatterId(null);
           setSelectedClientId(null);
@@ -363,6 +370,8 @@ export default function HomePage() {
             onTasksChanged={refreshTaskWorkspace}
             onOpenMatter={handleOpenMatter}
             onOpenTasks={() => setActiveTab("tasks")}
+            reminderId={reminderRecord?.kind === "hearings" ? reminderRecord.id : undefined}
+            onClearReminder={() => setReminderRecord(null)}
             actionRequest={hearingActionRequest}
             onActionRequestHandled={() => setHearingActionRequest(null)}
           />
@@ -386,8 +395,12 @@ export default function HomePage() {
                 جارٍ تحميل المهام المحفوظة...
               </div>
             )}
-            <TasksView 
-              tasks={tasks}
+            {reminderRecord?.kind === "tasks" && (
+              <button type="button" className="axia-text-action mb-3" onClick={() => setReminderRecord(null)}>عرض كل المهام</button>
+            )}
+            <TasksView
+              key={reminderRecord?.kind === "tasks" ? reminderRecord.id : "all-tasks"}
+              tasks={reminderRecord?.kind === "tasks" ? tasks.filter(task => task.id === reminderRecord.id) : tasks}
               onToggleTaskStatus={handleToggleTaskStatus}
               onCreateTask={handleCreateTask}
               onBulkUpdateTaskStatus={handleBulkUpdateTaskStatus}

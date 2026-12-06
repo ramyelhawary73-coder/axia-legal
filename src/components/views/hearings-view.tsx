@@ -233,6 +233,8 @@ export function HearingsView({
   onOpenMatter,
   onOpenTasks,
   actionRequest,
+  reminderId,
+  onClearReminder,
   onActionRequestHandled,
 }: {
   isFocusMode?: boolean;
@@ -241,6 +243,8 @@ export function HearingsView({
   onTasksChanged?: () => void | Promise<void>;
   onOpenMatter?: (matterId: string) => void;
   onOpenTasks?: () => void;
+  reminderId?: string;
+  onClearReminder?: () => void;
   actionRequest?: {
     action: "add" | "reschedule";
     matterId: string;
@@ -327,7 +331,7 @@ export function HearingsView({
   };
 
   // Layout & Filtering states
-  const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar");
+  const [preferredViewMode, setViewMode] = useState<"calendar" | "list">("calendar");
   const [subTab, setSubTab] = useState<"active" | "archived">("active");
   const [calendarView, setCalendarView] = useState<"month" | "week" | "day">("month");
   const [activeTab, setActiveTab] = useState<"all" | "today" | "upcoming">("all");
@@ -337,6 +341,7 @@ export function HearingsView({
   const [showHearings, setShowHearings] = useState(true);
   const [showTasks, setShowTasks] = useState(true);
   const [showMatters, setShowMatters] = useState(true);
+  const viewMode = reminderId ? "list" : preferredViewMode;
   const [searchQuery, setSearchQuery] = useState("");
 
   // Base calendar date follows the real current day.
@@ -1185,6 +1190,7 @@ export function HearingsView({
 
   // Classic List filter calculation
   const filteredListHearings = useMemo(() => {
+    if (reminderId) return hearings.filter(h => h.id === reminderId);
     return hearings.filter((h) => {
       const shouldShow = subTab === "active" ? !h.isArchived : h.isArchived;
       if (!shouldShow) return false;
@@ -1193,7 +1199,7 @@ export function HearingsView({
       if (activeTab === "upcoming") return h.status === "قادمة";
       return true;
     });
-  }, [hearings, activeTab, subTab]);
+  }, [hearings, activeTab, subTab, reminderId]);
 
   // Handle navigation prev/next
   const handleCalendarNavigate = (direction: "prev" | "next") => {
@@ -1378,6 +1384,7 @@ export function HearingsView({
       </div>
 
       {/* RENDER MODE A: INTERACTIVE CALENDAR */}
+      {reminderId && <button type="button" className="axia-text-action mb-3" onClick={onClearReminder}>عرض كل الجلسات</button>}
       {viewMode === "calendar" ? (
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
           
