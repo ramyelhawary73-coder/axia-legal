@@ -188,7 +188,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border-radius: 10px;
 }
 .axia-mobile-nav-grid button[aria-current="page"] { background: var(--axia-gold-dim); }
-.axia-mobile-nav-grid .axia-nav-label { font-size: .9375rem; line-height: 1.35; }
+.axia-mobile-nav-grid .axia-nav-label { font-size: 1rem; line-height: 1.35; }
 .axia-mobile-nav-grid .axia-nav-icon { width: 20px; height: 20px; padding: 0; }
 .axia-mobile-nav-grid .axia-nav-badge {
   position: absolute;
