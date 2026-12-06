@@ -2,6 +2,7 @@
 import Image from "next/image";
 import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
+import { BackgroundPushPanel } from "@/components/background-push-panel";
 import {Bell,BellRing,CheckSquare,Gavel,ShieldCheck,X} from "lucide-react";
 import type {Hearing,LegalTask,NavigationTab} from "@/types/legal";
 import {revalidateWorkspaceReminder} from "@/lib/notification-reminders-client";
@@ -141,6 +142,7 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
           </div>
           {permission==="unsupported"||permission==="restricted"?<p role="status" className="mt-3 text-sm leading-7">إشعارات النظام غير متاحة في وضع المتصفح الحالي. التذكيرات داخل AXIA تظل متاحة.</p>:null}
           {permission==="denied"?<p role="status" className="mt-3 text-sm leading-7">الإذن محظور لهذا الموقع؛ لن نكرر طلبه تلقائيًا.</p>:null}
+          <BackgroundPushPanel key={scope} scope={scope}/>
           {message?<p role="status" className="mt-3 text-sm leading-7">{message}</p>:null}
         </section>
       </div>

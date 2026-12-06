@@ -13,6 +13,14 @@
 
 ---
 
+## Background Push Preview — 6 December 2026
+
+The independent Preview branch starts at main `299114a` after PR #67 and carries forward the reviewed generic Web Push test from [PR #59](https://github.com/ramyelhawary73-coder/axia-legal/pull/59). It keeps the mobile reminder inbox. Enrollment requires the exact Preview branch and test Supabase project, and the existing SQL preparation limits enabled delivery to the configured test account and office. The timer source starts with an empty Cron schedule. SQL deployment scripts remain under review, outside automatic migrations.
+
+Hosted metadata shows the test Edge function at version 23 with bundle `129afa6dab5807c0060c16f1c43c72e2b7d937064e11ef081505767ccc870f9d2`. The recorded 4 December probe matched worker startup to the gateway execution and showed an active diagnostic window. It returned 503 without the authentication verification header. The log query for that historical interval returned no retained entries. The captured evidence cannot distinguish dispatch/header, signature, or worker-path failures. The proposed source adds bounded diagnostic categories and keeps HMAC and TLS checks in place.
+
+The existing transport accepts FCM Android endpoints. Apple Web Push needs its own provider validation and delivery tests. Physical Android and iPhone lock-screen acceptance, hosted generic delivery and appointment scheduling are pending. Schedule changes may proceed after real generic delivery as requested. Production is outside this Preview.
+
 ## 1. Product Identity
 
 ### Product
