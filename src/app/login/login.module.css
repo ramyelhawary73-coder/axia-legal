@@ -215,3 +215,48 @@
 @media (min-width: 1050px) {
   .features { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 44px; align-items: start; }
 }
+
+.portal { --paper: #f7f4ec; --ink: #232522; --accent: #815527; }
+:global(.dark) .portal { --paper: #171b19; --ink: #faf6eb; --accent: #e6bd87; }
+.portal :is(h1, h2) { font-family: var(--axia-heading), sans-serif; line-height: 1.55; }
+.tourHeading h2 { font-size: clamp(1.4rem, 2.8vw, 2.4rem); }
+
+.tourStage { position: relative; isolation: isolate; margin-top: 26px; }
+.tourStage .video { position: relative; margin: 0; }
+.depthScene {
+  position: absolute;
+  inset: -18px 18px auto 12%;
+  height: 52px;
+  display: flex;
+  gap: 5px;
+  perspective: 380px;
+  pointer-events: none;
+  z-index: -1;
+}
+.depthScene i {
+  flex: 1;
+  transform-origin: bottom;
+  transform: rotateX(-13deg) skewX(-8deg) translateY(var(--rise));
+  border-radius: 5px 9px 0 0;
+  background: linear-gradient(104deg, #805538 0%, #c4976f 7%, #e1bc93 12%, #b68055 95%);
+  border-inline-end: 1px solid #896144;
+  box-shadow: 6px 6px 12px rgb(58 35 21 / 18%);
+  --rise: 5px;
+}
+.depthScene i:nth-child(2n) { --rise: -4px; }
+.depthScene i:nth-child(3) { --rise: -9px; }
+.depthScene i:nth-child(4) { --rise: 0px; }
+.tourMeta > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .86rem; text-underline-offset: 4px; }
+.tourMeta > a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .depthScene i { animation: axia-file-depth 1.55s cubic-bezier(.22,.68,.35,1) both; }
+  .depthScene i:nth-child(2) { animation-delay: .09s; }
+  .depthScene i:nth-child(3) { animation-delay: .18s; }
+  .depthScene i:nth-child(4) { animation-delay: .27s; }
+  .depthScene i:nth-child(5) { animation-delay: .36s; }
+}
+@keyframes axia-file-depth {
+  from { transform: rotateX(-31deg) skewX(-8deg) translateY(23px); }
+  to { transform: rotateX(-13deg) skewX(-8deg) translateY(var(--rise)); }
+}

@@ -74,8 +74,8 @@ test('PWA update activation requires an explicit same-origin app message',()=>{
 test('PWA exact public exceptions cannot open adjacent work or authentication routes',()=>{
   const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/proxy.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,require:()=>({})});
   const pattern=new RegExp('^'+exports.config.matcher[0]+'$');
-  for(const path of ['/install','/install/','/manifest.webmanifest','/axia-sw.js','/offline.html']) assert.equal(pattern.test(path),false,path);
-  for(const path of ['/','/platform','/api/platform/mfa','/api/matters','/auth/confirm','/install/private','/manifestXwebmanifest','/axia-swXjs','/offlineXhtml','/offline.html/private']) assert.equal(pattern.test(path),true,path);
+  for(const path of ['/install','/install/','/manifest.webmanifest','/axia-sw.js','/offline.html','/product/axia-tour-v2.mp4','/product/axia-tour-v2.webm']) assert.equal(pattern.test(path),false,path);
+  for(const path of ['/','/platform','/api/platform/mfa','/api/matters','/auth/confirm','/install/private','/manifestXwebmanifest','/axia-swXjs','/offlineXhtml','/offline.html/private','/product/private.mp4','/product/axia-tour-v2.mp4/private']) assert.equal(pattern.test(path),true,path);
 });
 test('PWA manifest is origin-relative with real PNG icons for normal, maskable and Apple installation',()=>{
   const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/app/manifest.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports});

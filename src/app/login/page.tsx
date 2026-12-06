@@ -3,12 +3,15 @@
 import { Suspense, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
+import localFont from "next/font/local";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
 import { useTheme } from "next-themes";
 import { login } from "@/app/login/actions";
 import { AxiaBrandLogo } from "@/components/axia-brand-logo";
 import styles from "./login.module.css";
+
+const headingFont = localFont({ src: "./fonts/NotoKufiArabic-Bold.ttf", variable: "--axia-heading", display: "swap" });
 
 const features = [
   { Icon: LayoutDashboard, title: "نظرة عامة", description: "شوف مواعيد اليوم والمهام المفتوحة وحالة العمل في المكتب.", steps: ["راجع مؤشرات العمل عند فتح مساحة المكتب.", "افتح سجل القضايا أو جلسات اليوم من الصفحة."] },
@@ -95,7 +98,7 @@ function SignInPanel() {
 export default function LoginPage() {
   const { resolvedTheme, setTheme } = useTheme();
   return (
-    <div className={styles.portal}>
+    <div className={`${styles.portal} ${headingFont.variable}`}>
       <header className={styles.header}>
         <Brand />
         <nav aria-label="استكشف AXIA" className={styles.productNav}>
@@ -121,12 +124,15 @@ export default function LoginPage() {
               <h2 id="tour-title">شاهد AXIA Legal أثناء العمل</h2>
               <p>لقطات من داخل النظام بتوضح إزاي تتابع المكتب والمهام وتشتغل على مسوداتك.</p>
             </div>
-            <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-poster.webp" aria-label="جولة من شاشات AXIA Legal" aria-describedby="tour-note">
-              <source src="/product/axia-tour.mp4" type="video/mp4" />
-              متصفحك لا يدعم تشغيل الفيديو. <a href="/product/axia-tour.mp4">افتح ملف الجولة</a>
-            </video>
+            <div className={styles.tourStage}>
+              <div className={styles.depthScene} aria-hidden="true"><i /><i /><i /><i /><i /></div>
+              <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-v2.webp" aria-label="جولة من شاشات AXIA Legal">
+                <source src="/product/axia-tour-v2.mp4" type="video/mp4" />
+                <source src="/product/axia-tour-v2.webm" type="video/webm" />
+              </video>
+            </div>
             <div className={styles.tourMeta}>
-              <p id="tour-note">١٨ ثانية · شاشات النظام ببيانات تجريبية</p>
+              <a href="/product/axia-tour-v2.mp4" target="_blank" rel="noopener">افتح الجولة في نافذة جديدة</a>
               <details id="tour-transcript" className={styles.transcript}>
                 <summary>محتوى الجولة مكتوبًا</summary>
                 <ol>

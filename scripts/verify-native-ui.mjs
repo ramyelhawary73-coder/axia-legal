@@ -34,7 +34,22 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await tour.getAttribute('preload'),'none');
     assert.equal(await tour.getAttribute('autoplay'),null);
     assert.ok(await tour.evaluate(video=>video.controls && video.playsInline));
-    assert.equal(await tour.locator('source').getAttribute('src'),'/product/axia-tour.mp4');
+    assert.deepEqual(await tour.locator('source').evaluateAll(items=>items.map(el=>el.getAttribute('src'))),[
+      '/product/axia-tour-v2.mp4','/product/axia-tour-v2.webm',
+    ]);
+    assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('light')),'first visit defaults to day mode even on a dark OS');
+    if(width===1440) {
+      const response=await context.request.get(base+'/product/axia-tour-v2.webm',{headers:{Range:'bytes=0-63'},maxRedirects:0});
+      assert.equal(response.status(),206);
+      assert.match(response.headers()['content-type'],/^video\/webm/);
+      await tour.evaluate(video=>{video.muted=true;void video.play().catch(()=>{});});
+      await page.waitForFunction(()=>document.querySelector('video').currentTime>.25);
+      await tour.evaluate(video=>video.pause());
+      await header.getByRole('button',{name:'تبديل المظهر'}).click();
+      await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
+      await page.reload();
+      await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
+    }
     assert.equal(await page.locator('#capabilities > ul > li').count(),12);
     const cases=page.locator('#capabilities details').filter({hasText:'القضايا والملفات'});
     await cases.locator('summary').click();
