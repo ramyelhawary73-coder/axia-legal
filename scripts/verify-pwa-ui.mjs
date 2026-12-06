@@ -93,12 +93,11 @@ export async function verifyPwa({browser,base,output,records,fits}) {
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base+'/login');
     const update=page.getByRole('complementary',{name:'تحديث AXIA',exact:true});await update.waitFor();
-    await page.getByRole('tab',{name:'طلب ترخيص مكتب',exact:true}).tap();
-    assert.equal(await page.getByRole('tab',{name:'طلب ترخيص مكتب',exact:true}).getAttribute('aria-selected'),'true');
-    await page.getByRole('tab',{name:'دخول الأعضاء',exact:true}).tap();
+    const demo=page.getByRole('link',{name:'طلب عرض',exact:true});
+    assert.equal(await demo.getAttribute('href'),'/contact');
     await page.getByRole('button',{name:'إظهار كلمة المرور',exact:true}).tap();
     await page.getByRole('button',{name:'إخفاء كلمة المرور',exact:true}).waitFor();
-    const submit=page.getByRole('button',{name:'الدخول الآمن إلى مساحة العمل',exact:true});
+    const submit=page.getByRole('button',{name:'تسجيل الدخول',exact:true});
     await submit.scrollIntoViewIfNeeded();
     const geometry=await submit.evaluate(el=>{
       const r=el.getBoundingClientRect(),content=document.querySelector('.axia-app-content').getBoundingClientRect(),banner=document.querySelector('.axia-update-banner').getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
@@ -113,7 +112,7 @@ export async function verifyPwa({browser,base,output,records,fits}) {
     await page.screenshot({path:path.join(output,`pwa-update-login-${width}-${height}.png`),fullPage:true});
     await update.getByRole('button',{name:'لاحقًا',exact:true}).tap();await update.waitFor({state:'hidden'});
     assert.equal(await page.evaluate(()=>window.axiaUpdateMessages),0);assert.deepEqual(errors,[]);
-    records.push({check:'Waiting PWA update reserves space; mobile login tabs, password toggle and submit remain touch-reachable without applying it',width,height});await context.close();
+    records.push({check:'Waiting PWA update reserves space; mobile demo link, password toggle and submit remain touch-reachable without applying it',width,height});await context.close();
   }
   {
     // Actual compiled assets + browser Service Worker. No mocked legal/Auth response or external host.

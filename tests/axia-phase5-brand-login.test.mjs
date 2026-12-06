@@ -34,13 +34,13 @@ test("Phase 5 login page surfaces authentication error states and preserves next
   assert.match(loginPage, /role="alert"/);
 });
 
-test("Phase 5 login page replaces open public self-registration with controlled office license onboarding", () => {
-  assert.match(loginPage, /طلب ترخيص مكتب/);
-  assert.match(loginPage, /لا يُتاح التسجيل العشوائي العام/);
-  assert.match(loginPage, /organization_id/);
+test("Public demo enquiries lead to the contact route without presenting account registration", () => {
+  assert.match(loginPage, /href="\/contact"[^>]*>طلب عرض/);
+  assert.equal((loginPage.match(/<form\b/g) ?? []).length, 1);
+  assert.doesNotMatch(loginPage, /licenseRequestCode|signUp/);
 });
 
-test("Phase 5 unifies AXIA brand symbol across login and AppShell", () => {
-  assert.match(loginPage, /AxiaBrandLogo/);
+test("Login uses the entry identity and AppShell retains its AXIA symbol", () => {
+  assert.match(loginPage, /<EntryIdentity \/>/);
   assert.match(appShell, /AxiaSymbolSvg/);
 });

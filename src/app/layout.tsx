@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html dir="rtl" lang="ar" suppressHydrationWarning>
       <body className="antialiased selection:bg-[var(--gold)] selection:text-white">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <AxiaFeedbackProvider>
             <PwaProvider preview={process.env.VERCEL_ENV === "preview"}>{children}</PwaProvider>
           </AxiaFeedbackProvider>

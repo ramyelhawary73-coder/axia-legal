@@ -24,11 +24,78 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await brand.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
     for(const button of await header.getByRole('button').all()) if(await button.isVisible()) assert.ok((await button.boundingBox()).height>=44,`Header button needs 44px at ${width}px: ${await button.innerText()}`);
     assert.ok(await page.getByRole('textbox',{name:'البريد الإلكتروني المهني',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
-    const promo=page.getByRole('region',{name:'AXIA على جهازك',exact:true});await promo.waitFor();
-    assert.ok(await promo.getByRole('link',{name:'طريقة التثبيت',exact:true}).count()===1||await promo.getByRole('button',{name:'تثبيت AXIA',exact:true}).count()===1);
+    const demo=header.getByRole('link',{name:'طلب عرض',exact:true});
+    assert.equal(await demo.getAttribute('href'),'/contact');
+    const install=page.getByRole('contentinfo').getByRole('link',{name:'تثبيت التطبيق',exact:true});
+    assert.equal(await install.getAttribute('href'),'/install');
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('button')).scrollBehavior),'auto');
+    const tour=page.locator('video');
+    if(width>=850) assert.ok(await tour.evaluate(el=>el.getBoundingClientRect().top<window.innerHeight),'the tour must appear in the first desktop view');
+    assert.equal(await tour.getAttribute('preload'),'none');
+    assert.equal(await tour.getAttribute('autoplay'),null);
+    assert.ok(await tour.evaluate(video=>video.controls && video.playsInline));
+    assert.deepEqual(await tour.locator('source').evaluateAll(items=>items.map(el=>el.getAttribute('src'))),[
+      '/product/axia-tour-v3.mp4','/product/axia-tour-v3.webm',
+    ]);
+    assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('light')),'first visit defaults to day mode even on a dark OS');
+    if(width===1440 || width===768 || width===390) {
+      const response=await context.request.get(base+'/product/axia-tour-v3.webm',{headers:{Range:'bytes=0-63'},maxRedirects:0});
+      assert.equal(response.status(),206);
+      assert.match(response.headers()['content-type'],/^video\/webm/);
+      await tour.evaluate(video=>{video.muted=true;void video.play().catch(()=>{});});
+      await page.waitForFunction(()=>document.querySelector('video').currentTime>.25);
+      await tour.evaluate(video=>video.pause());
+    }
+    if(width===1440) {
+      await header.getByRole('button',{name:'تبديل المظهر'}).click();
+      await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
+      await page.reload();
+      await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
+    }
+    assert.equal(await page.locator('#capabilities > ul > li').count(),12);
+    const scene=page.locator('[data-revealed]');
+    assert.equal(await page.locator('#product-tour [data-revealed]').count(),0);
+    assert.equal(await page.locator('#capabilities + [data-revealed] + section').count(),1);
+    await scene.scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.revealed==='true');
+    assert.equal(await scene.locator('img,video').count(),0);
+    const movingParts=await scene.locator('[data-moving-part]').evaluateAll(
+      elements=>elements.map(element=>element.dataset.movingPart).sort(),
+    );
+    assert.deepEqual(movingParts,['beam','cover','pan','pan','sheet']);
+    const animation=scene.locator('[data-moving-part="cover"]');
+    assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationName),'none');
+    if(width===390 || width===768 || width===1440) {
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationIterationCount),'infinite');
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'running');
+      await scene.getByRole('button',{name:'إيقاف الحركة'}).click();
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+      await scene.getByRole('button',{name:'تشغيل الحركة'}).click();
+      await header.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.playing==='false');
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+    }
+
+    const cases=page.locator('#capabilities details').filter({hasText:'القضايا والملفات'});
+    await cases.locator('summary').click();
+    assert.equal(await cases.locator('ol:visible li').count(),2);
+    await cases.locator('summary').click();
+    assert.equal(await cases.locator('ol:visible').count(),0);
+    await page.getByText('محتوى الجولة مكتوبًا',{exact:true}).click();
+    assert.equal(await page.locator('#tour-transcript[open] li').count(),3);
+    await page.getByText('محتوى الجولة مكتوبًا',{exact:true}).click();
     await page.screenshot({path:path.join(output,`native-login-${width}-${theme}.png`),fullPage:true});
-    records.push({check:'Native-style login: toolbar, readable inputs, install promotion and reduced motion',width,theme});await context.close();
+    if(width===390 || width===768 || width===1440) {
+      await page.goto(base+'/login/identity');
+      await page.getByRole('heading',{name:'شعار AXIA Legal'}).waitFor();
+      assert.equal(await page.locator('[data-icon-only="false"]').count(),2);
+      const icons=page.getByRole('img',{name:'AXIA Legal',exact:true});
+      assert.equal(await icons.count(),2);
+      for(const icon of await icons.all()) assert.equal(Math.round((await icon.boundingBox()).height),24);
+      await fits(page,`identity-${width}`);
+    }
+    records.push({check:'Login, playback, scroll-gated scene and identity specimens',width,theme});await context.close();
   }
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');
