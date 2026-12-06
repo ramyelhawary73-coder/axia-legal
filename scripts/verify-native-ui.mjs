@@ -38,7 +38,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
       '/product/axia-tour-v3.mp4','/product/axia-tour-v3.webm',
     ]);
     assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('light')),'first visit defaults to day mode even on a dark OS');
-    if(width===1440 || width===390) {
+    if(width===1440 || width===768 || width===390) {
       const response=await context.request.get(base+'/product/axia-tour-v3.webm',{headers:{Range:'bytes=0-63'},maxRedirects:0});
       assert.equal(response.status(),206);
       assert.match(response.headers()['content-type'],/^video\/webm/);
@@ -58,12 +58,11 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await page.locator('#capabilities + [data-revealed] + section').count(),1);
     await scene.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.revealed==='true');
-    const artwork=scene.locator('img');
-    await artwork.waitFor();
-    await page.waitForFunction(()=>document.querySelector('[data-revealed] img').naturalWidth>0);
-    const animation=scene.locator('div').first();
+    assert.equal(await scene.locator('img,video').count(),0);
+    assert.equal(await scene.locator('[data-moving-part]').count(),3);
+    const animation=scene.locator('[data-moving-part="cover"]');
     assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationName),'none');
-    if(width===390 || width===1440) {
+    if(width===390 || width===768 || width===1440) {
       await page.emulateMedia({reducedMotion:'no-preference'});
       assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationIterationCount),'infinite');
       assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'running');
@@ -84,15 +83,16 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await page.locator('#tour-transcript[open] li').count(),3);
     await page.getByText('محتوى الجولة مكتوبًا',{exact:true}).click();
     await page.screenshot({path:path.join(output,`native-login-${width}-${theme}.png`),fullPage:true});
-    if(width===390 || width===1440) {
+    if(width===390 || width===768 || width===1440) {
       await page.goto(base+'/login/identity');
-      await page.getByRole('heading',{name:'اتجاهان لهوية AXIA Legal'}).waitFor();
-      assert.equal(await page.locator('[data-direction="axis"]').count(),4);
-      assert.equal(await page.locator('[data-direction="ledger"]').count(),4);
-      assert.equal(await page.locator('[data-compact="true"]').count(),4);
+      await page.getByRole('heading',{name:'شعار AXIA Legal'}).waitFor();
+      assert.equal(await page.locator('[data-icon-only="false"]').count(),2);
+      const icons=page.getByRole('img',{name:'AXIA Legal',exact:true});
+      assert.equal(await icons.count(),2);
+      for(const icon of await icons.all()) assert.equal(Math.round((await icon.boundingBox()).height),24);
       await fits(page,`identity-${width}`);
     }
-    records.push({check:'Login, playback, scroll-gated scene and identity directions',width,theme});await context.close();
+    records.push({check:'Login, playback, scroll-gated scene and identity specimens',width,theme});await context.close();
   }
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');

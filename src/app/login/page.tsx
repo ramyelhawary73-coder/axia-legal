@@ -8,7 +8,6 @@ import { useSearchParams } from "next/navigation";
 import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
 import { useTheme } from "next-themes";
 import { login } from "@/app/login/actions";
-import Image from "next/image";
 import { EntryIdentity } from "./entry-identity";
 import styles from "./login.module.css";
 
@@ -46,9 +45,30 @@ function ArchiveScene() {
 
   return (
     <div ref={scene} className={styles.archiveScene} data-revealed={visible} data-playing={visible && !paused}>
-      <div className={styles.sceneVisual} aria-hidden="true">
-        <Image src="/product/axia-lawyer-desk.webp" alt="" fill unoptimized sizes="(max-width: 800px) 100vw, 1100px" />
-        <span className={styles.sceneLight} />
+      <div className={styles.sceneCamera} aria-hidden="true">
+        <div className={styles.deskModel}>
+          <div className={styles.deskShadow} />
+          <div className={styles.deskLeg}><i /></div>
+          <div className={styles.deskLeg}><i /></div>
+          <div className={styles.deskSurface}>
+            <i className={styles.deskEdge} />
+            <i className={styles.deskSide} />
+            <div className={styles.deskPad} />
+            <div className={styles.caseFolder}>
+              <i className={styles.folderCover} data-moving-part="cover" />
+              <i className={styles.folderSheet} data-moving-part="sheet" />
+            </div>
+            <div className={styles.folderStack}><i /><i /><i /></div>
+            <div className={styles.scaleBase}>
+              <div className={styles.scaleUpright}>
+                <i className={styles.scaleColumn} />
+                <div className={styles.scaleBeam} data-moving-part="beam">
+                  <i /><i />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <button className={styles.sceneToggle} type="button" onClick={() => setPaused(!paused)}>
         {paused ? "تشغيل الحركة" : "إيقاف الحركة"}
@@ -120,7 +140,7 @@ export default function LoginPage() {
   return (
     <div className={`${styles.portal} ${headingFont.variable}`}>
       <header className={styles.header}>
-        <EntryIdentity direction="axis" />
+        <EntryIdentity />
         <nav aria-label="استكشف AXIA" className={styles.productNav}>
           <a href="#product-tour">جولة في النظام</a>
           <a href="#capabilities">الإمكانات</a>

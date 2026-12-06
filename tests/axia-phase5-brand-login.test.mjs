@@ -41,6 +41,6 @@ test("Public demo enquiries lead to the contact route without presenting account
 });
 
 test("Login uses the entry identity and AppShell retains its AXIA symbol", () => {
-  assert.match(loginPage, /<EntryIdentity direction="axis"/);
+  assert.match(loginPage, /<EntryIdentity \/>/);
   assert.match(appShell, /AxiaSymbolSvg/);
 });
