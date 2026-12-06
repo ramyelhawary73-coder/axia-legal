@@ -14,7 +14,7 @@ export default function IdentityReview() {
       <header>
         <Link href="/login">الرجوع إلى واجهة الدخول</Link>
         <h1>شعار AXIA Legal</h1>
-        <p>عارضة الميزان هي الخط الأفقي لحرف A، وتحت طرفيها الكفّتان. الرمز متاح وحده بحجم ٢٤ بكسل.</p>
+        <p>العلامة الأصلية بحرف A وميزان العدالة، مع معاينة الرمز بحجم ٢٤ بكسل.</p>
       </header>
       <div className={styles.swatches}>
         {[{ className: styles.day, label: "نهاري" }, { className: styles.night, label: "ليلي" }].map(({ className, label }) => (

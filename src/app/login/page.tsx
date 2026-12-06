@@ -46,6 +46,11 @@ function ArchiveScene() {
   return (
     <div ref={scene} className={styles.archiveScene} data-revealed={visible} data-playing={visible && !paused}>
       <div className={styles.sceneCamera} aria-hidden="true">
+        <div className={styles.bookcase}>
+          {[0, 1, 2, 3].map((shelf) => (
+            <div key={shelf} className={styles.bookshelf}><i /><i /><i /><i /><i /></div>
+          ))}
+        </div>
         <div className={styles.deskModel}>
           <div className={styles.deskShadow} />
           <div className={styles.deskLeg}><i /></div>
@@ -63,7 +68,8 @@ function ArchiveScene() {
               <div className={styles.scaleUpright}>
                 <i className={styles.scaleColumn} />
                 <div className={styles.scaleBeam} data-moving-part="beam">
-                  <i /><i />
+                  <div className={styles.scaleHanger} data-moving-part="pan"><i /></div>
+                  <div className={styles.scaleHanger} data-moving-part="pan"><i /></div>
                 </div>
               </div>
             </div>
