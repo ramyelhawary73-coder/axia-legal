@@ -5,7 +5,7 @@ type InstallEvent = Event & { prompt(): Promise<void>; userChoice: Promise<{ out
 type PwaContextValue = {
   standalone: boolean; installed: boolean; canInstall: boolean; preview: boolean;
   shell: "preparing" | "ready" | "unavailable"; online: boolean | null; message: string;
-  install: () => Promise<void>; checkUpdate: () => Promise<void>;
+  install: () => Promise<boolean>; checkUpdate: () => Promise<void>;
 };
 const PwaContext = createContext<PwaContextValue | null>(null);
 export function usePwa() {
@@ -64,10 +64,10 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
     };
   }, []);
   async function install() {
-    const event = installEvent.current; if (!event) return;
+    const event = installEvent.current; if (!event) return false;
     installEvent.current = null; setCanInstall(false);
-    try { await event.prompt(); const choice = await event.userChoice; setMessage(choice.outcome === "accepted" ? "تم قبول طلب التثبيت. راجع تأكيد المتصفح." : "يمكنك التثبيت لاحقًا من قائمة المتصفح."); }
-    catch { setMessage("استخدم خيار التثبيت من قائمة المتصفح."); }
+    try { await event.prompt(); const choice = await event.userChoice; setMessage(choice.outcome === "accepted" ? "تم قبول طلب التثبيت. راجع تأكيد المتصفح." : "يمكنك التثبيت لاحقًا من قائمة المتصفح."); return true; }
+    catch { setMessage("استخدم خيار التثبيت من قائمة المتصفح."); return false; }
   }
   async function checkUpdate() {
     if (!registration.current) { setMessage("تعذر فحص التحديث الآن. تأكد من الاتصال وأعد فتح الصفحة."); return; }

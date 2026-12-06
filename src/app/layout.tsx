@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "AXIA Legal",
   appleWebApp: { capable: true, title: "AXIA Legal", statusBarStyle: "default" },
-  icons: { apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
+  icons: { apple: [{ url: "/pwa/apple-touch-icon.png?v=axia-mark-2", sizes: "180x180", type: "image/png" }] },
   description: "Egyptian Legal Practice & Intelligence OS with global search (Ctrl+K) across matters, clients, and documents, keyboard shortcuts (Ctrl+N for rapid task creation), Legal Document Templates library, and RAJIH AI",
 };
 

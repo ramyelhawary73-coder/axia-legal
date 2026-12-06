@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
 import { useTheme } from "next-themes";
 import { login } from "@/app/login/actions";
+import { PwaInstallButton } from "@/components/pwa-install-promotion";
 import { EntryIdentity } from "./entry-identity";
 import styles from "./login.module.css";
 
@@ -232,7 +233,7 @@ export default function LoginPage() {
         <nav aria-label="روابط AXIA">
           <Link href="/support">الدعم الفني</Link>
           <Link href="/privacy">الخصوصية</Link>
-          <Link href="/install" prefetch={false}>تثبيت التطبيق</Link>
+          <PwaInstallButton showIcon={false} className={styles.footerInstall} />
         </nav>
       </footer>
     </div>

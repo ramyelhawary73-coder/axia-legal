@@ -41,6 +41,7 @@
 
 .headerLink,
 .footer a,
+.footerInstall,
 .help a {
   display: inline-flex;
   min-height: 44px;
@@ -518,3 +519,6 @@
   31%, 61% { transform: rotateZ(6deg); }
   45%, 73% { transform: rotateZ(-5deg); }
 }
+
+.footerInstall { cursor: pointer; }
+.footerInstall:hover { text-decoration: underline; }

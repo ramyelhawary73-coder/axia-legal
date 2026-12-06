@@ -26,8 +26,8 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.ok(await page.getByRole('textbox',{name:'البريد الإلكتروني المهني',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
     const demo=header.getByRole('link',{name:'طلب عرض',exact:true});
     assert.equal(await demo.getAttribute('href'),'/contact');
-    const install=page.getByRole('contentinfo').getByRole('link',{name:'تثبيت التطبيق',exact:true});
-    assert.equal(await install.getAttribute('href'),'/install');
+    const install=page.getByRole('contentinfo').getByRole('button',{name:'تثبيت التطبيق',exact:true});
+    assert.ok(await install.isVisible());
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('button')).scrollBehavior),'auto');
     const tour=page.locator('video');
     if(width>=850) assert.ok(await tour.evaluate(el=>el.getBoundingClientRect().top<window.innerHeight),'the tour must appear in the first desktop view');
@@ -96,6 +96,43 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
       await fits(page,`identity-${width}`);
     }
     records.push({check:'Login, playback, scroll-gated scene and identity specimens',width,theme});await context.close();
+  }
+  for (const platform of ['android','ios']) {
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+      userAgent:platform==='ios'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/141.0.0.0 Mobile Safari/537.36'});
+    await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+    const page=await context.newPage();
+    await page.goto(base+'/login');
+    const install=page.getByRole('contentinfo').getByRole('button',{name:'تثبيت التطبيق',exact:true});
+    const guide=page.getByRole('dialog',{name:'تثبيت AXIA Legal',exact:true});
+    if(platform==='android') {
+      await install.click();
+      await guide.waitFor();
+      await guide.getByRole('button',{name:'إغلاق إرشادات التثبيت'}).click();
+      await page.evaluate(()=>{
+        const event=new Event('beforeinstallprompt',{cancelable:true});
+        event.prompt=async()=>{document.body.dataset.nativeInstall='called';};
+        event.userChoice=Promise.resolve({outcome:'accepted'});
+        window.dispatchEvent(event);
+      });
+      await install.click();
+      await page.waitForFunction(()=>document.body.dataset.nativeInstall==='called');
+      assert.equal(await guide.isVisible(),false);
+    } else {
+      await install.click();
+      await guide.getByText(/إضافة إلى الشاشة الرئيسية/).waitFor();
+      assert.match(await guide.innerText(),/Safari/);
+      await guide.getByRole('button',{name:'إغلاق إرشادات التثبيت'}).click();
+      await guide.waitFor({state:'hidden'});
+    }
+    assert.equal(new URL(page.url()).pathname,'/login');
+    await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true}));
+    const manifest=await (await context.request.get(base+'/manifest.webmanifest')).json();
+    await page.goto(base+manifest.start_url);
+    await page.getByRole('textbox',{name:'البريد الإلكتروني المهني',exact:true}).waitFor();
+    await install.waitFor({state:'hidden'});
+    records.push({check:'In-page PWA installation and standalone launch with emulated device capabilities',platform});
+    await context.close();
   }
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');

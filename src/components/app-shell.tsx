@@ -31,7 +31,6 @@ import {
   type LucideIcon
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { NavigationTab, LegalTask, Matter, Client, LegalDocument, Hearing } from "@/types/legal";
 import { logout } from "@/app/login/actions";
 import { AxiaSymbolSvg } from "@/components/axia-brand-logo";
@@ -39,7 +38,7 @@ import { loadAdministrationWorkspace, type AdministrationWorkspace } from "@/lib
 import { PlatformAccessLink } from "@/components/platform-access-link";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { getUpcomingDeadlineTasks, getHighPriorityTasksDueWithinHour } from "@/lib/task-utils";
-import { PwaInstallLink, PwaInstallPromotion } from "@/components/pwa-install-promotion";
+import { PwaInstallButton, PwaInstallPromotion } from "@/components/pwa-install-promotion";
 import { UrgentDeadlineBanner } from "@/components/urgent-deadline-banner";
 import { VoiceControlTrigger } from "@/components/voice-control-trigger";
 import { useGlobalKeyboardShortcuts } from "@/hooks/use-global-keyboard-shortcuts";
@@ -309,7 +308,7 @@ export function AppShell({
                 </div>
               </div>
             </button>
-            <PwaInstallLink />
+            <PwaInstallButton />
           </div>
 
           {/* Global Omni-Search Bar (Matters, Clients, Documents) */}
@@ -472,10 +471,7 @@ export function AppShell({
                         اللقطة اليومية المحلية
                       </button>
                     )}
-                    <Link href="/install" prefetch={false} onClick={() => setIsProfileOpen(false)} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--accent)]">
-                      <Download aria-hidden="true" className="size-4 shrink-0" />
-                      تثبيت AXIA على جهازك
-                    </Link>
+                    <PwaInstallButton label="تثبيت AXIA على جهازك" className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--accent)]" />
                   </div>
 
                   {/* Actions: Sign out */}
