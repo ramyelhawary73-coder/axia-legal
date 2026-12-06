@@ -279,28 +279,28 @@ try {
     const video=page.video();
     page.on("pageerror",error=>console.error("Tour browser:",error));
     try {
-    await page.goto(base+"/");
-    const navigation=page.getByRole("navigation",{name:"أقسام المكتب"});
-    await navigation.waitFor();
-    const dismiss=page.getByRole("button",{name:"إخفاء اقتراح التثبيت لهذه الزيارة"});
-    if(await dismiss.isVisible()) await dismiss.click();
-    await page.evaluate(()=>{
-      const cursor=document.createElement("div");
-      cursor.style.cssText="position:fixed;width:16px;height:16px;border:2px solid white;background:#ad7638;border-radius:50%;pointer-events:none;z-index:9999;left:-20px;top:-20px";
-      document.body.append(cursor);
-      addEventListener("pointermove",event=>{cursor.style.left=event.clientX-8+"px";cursor.style.top=event.clientY-8+"px";});
-    });
-    await page.locator("main").getByRole("heading",{name:"نظرة عامة",exact:true}).waitFor();
-    await page.waitForTimeout(3500);
-    for(const label of ["القضايا والملفات","الجلسات والتقويم","العقود والمستندات"]) {
-      const target=navigation.getByRole("button",{name:label,exact:true});
-      const box=await target.boundingBox();
-      assert.ok(box);
-      await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:16});
-      await page.waitForTimeout(280);
-      await target.click();
-      await page.waitForTimeout(4250);
-    }
+      await page.goto(base+"/");
+      const navigation=page.getByRole("navigation",{name:"أقسام المكتب"});
+      await navigation.waitFor();
+      const dismiss=page.getByRole("button",{name:"إخفاء اقتراح التثبيت لهذه الزيارة"});
+      if(await dismiss.isVisible()) await dismiss.click();
+      await page.evaluate(()=>{
+        const cursor=document.createElement("div");
+        cursor.style.cssText="position:fixed;width:16px;height:16px;border:2px solid white;background:#ad7638;border-radius:50%;pointer-events:none;z-index:9999;left:-20px;top:-20px";
+        document.body.append(cursor);
+        addEventListener("pointermove",event=>{cursor.style.left=event.clientX-8+"px";cursor.style.top=event.clientY-8+"px";});
+      });
+      await page.locator("main").getByRole("heading",{name:"نظرة عامة",exact:true}).waitFor();
+      await page.waitForTimeout(3500);
+      for(const label of ["القضايا والملفات","الجلسات والتقويم","العقود والمستندات"]) {
+        const target=navigation.getByRole("button",{name:label,exact:true});
+        const box=await target.boundingBox();
+        assert.ok(box);
+        await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:16});
+        await page.waitForTimeout(280);
+        await target.click();
+        await page.waitForTimeout(4250);
+      }
     } finally {
       await context.close();
       await video.saveAs(path.join(output,"axia-tour-capture.webm"));

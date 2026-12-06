@@ -35,22 +35,31 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await tour.getAttribute('autoplay'),null);
     assert.ok(await tour.evaluate(video=>video.controls && video.playsInline));
     assert.deepEqual(await tour.locator('source').evaluateAll(items=>items.map(el=>el.getAttribute('src'))),[
-      '/product/axia-tour-v2.mp4','/product/axia-tour-v2.webm',
+      '/product/axia-tour-v3.mp4','/product/axia-tour-v3.webm',
     ]);
     assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('light')),'first visit defaults to day mode even on a dark OS');
-    if(width===1440) {
-      const response=await context.request.get(base+'/product/axia-tour-v2.webm',{headers:{Range:'bytes=0-63'},maxRedirects:0});
+    if(width===1440 || width===390) {
+      const response=await context.request.get(base+'/product/axia-tour-v3.webm',{headers:{Range:'bytes=0-63'},maxRedirects:0});
       assert.equal(response.status(),206);
       assert.match(response.headers()['content-type'],/^video\/webm/);
       await tour.evaluate(video=>{video.muted=true;void video.play().catch(()=>{});});
       await page.waitForFunction(()=>document.querySelector('video').currentTime>.25);
       await tour.evaluate(video=>video.pause());
+    }
+    if(width===1440) {
       await header.getByRole('button',{name:'تبديل المظهر'}).click();
       await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
       await page.reload();
       await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
     }
     assert.equal(await page.locator('#capabilities > ul > li').count(),12);
+    const scene=page.locator('[data-revealed]');
+    assert.equal(await page.locator('#product-tour [data-revealed]').count(),0);
+    assert.equal(await page.locator('#capabilities + [data-revealed] + section').count(),1);
+    await scene.scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.revealed==='true');
+    assert.equal(await scene.locator('span').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+
     const cases=page.locator('#capabilities details').filter({hasText:'القضايا والملفات'});
     await cases.locator('summary').click();
     assert.equal(await cases.locator('ol:visible li').count(),2);

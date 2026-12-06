@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import localFont from "next/font/local";
@@ -33,6 +33,38 @@ function Brand() {
     <div className={styles.brand}>
       <AxiaBrandLogo mode="mark" size="md" />
       <span dir="ltr" data-brand-wordmark>AXIA <strong>Legal</strong></span>
+    </div>
+  );
+}
+
+function ArchiveScene() {
+  const scene = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const element = scene.current;
+    if (!element || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setRevealed(true);
+      observer.disconnect();
+    }, { threshold: 0.25 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={scene} className={styles.archiveScene} data-revealed={revealed} aria-hidden="true">
+      <div className={styles.sceneStage}>
+        <div className={styles.sceneShadow} />
+        <div className={styles.sceneFiles}>
+          <span className={styles.folder}><i /><b /><em /></span>
+          <span className={styles.folder}><i /><b /><em /></span>
+          <span className={styles.folder}><i /><b /><em /></span>
+          <span className={styles.folder}><i /><b /><em /></span>
+          <span className={styles.folder}><i /><b /><em /></span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -122,23 +154,20 @@ export default function LoginPage() {
           <section id="product-tour" className={styles.tour} aria-labelledby="tour-title">
             <div className={styles.tourHeading}>
               <h2 id="tour-title">شاهد AXIA Legal أثناء العمل</h2>
-              <p>لقطات من داخل النظام بتوضح إزاي تتابع المكتب والمهام وتشتغل على مسوداتك.</p>
+              <p>جولة من داخل النظام، من متابعة القضايا والجلسات لحد الوصول للمستند المطلوب.</p>
             </div>
-            <div className={styles.tourStage}>
-              <div className={styles.depthScene} aria-hidden="true"><i /><i /><i /><i /><i /></div>
-              <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-v2.webp" aria-label="جولة من شاشات AXIA Legal">
-                <source src="/product/axia-tour-v2.mp4" type="video/mp4" />
-                <source src="/product/axia-tour-v2.webm" type="video/webm" />
-              </video>
-            </div>
+            <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-v3.webp" aria-label="جولة من شاشات AXIA Legal">
+              <source src="/product/axia-tour-v3.mp4" type="video/mp4" />
+              <source src="/product/axia-tour-v3.webm" type="video/webm" />
+            </video>
             <div className={styles.tourMeta}>
-              <a href="/product/axia-tour-v2.mp4" target="_blank" rel="noopener">افتح الجولة في نافذة جديدة</a>
+              <a href="/product/axia-tour-v3.mp4" target="_blank" rel="noopener">افتح الجولة في نافذة جديدة</a>
               <details id="tour-transcript" className={styles.transcript}>
                 <summary>محتوى الجولة مكتوبًا</summary>
                 <ol>
                   <li>من «نظرة عامة»، راجع مؤشرات المكتب وسجل القضايا وجلسات اليوم.</li>
-                  <li>من «قلم المحضرين والمهام»، راجع ما يحتاج إجراءً أو متابعة.</li>
-                  <li>من «العقود والمستندات»، افتح المسودة وراجع حالة حفظها وسجل مراجعاتها.</li>
+                  <li>افتح سجل القضايا ثم التقويم لمراجعة الجلسات المرتبطة بملفاتك.</li>
+                  <li>من «العقود والمستندات»، راجع الأرشيف والملفات المرتبطة بالقضية.</li>
                 </ol>
               </details>
             </div>
@@ -165,6 +194,8 @@ export default function LoginPage() {
             ))}
           </ul>
         </section>
+
+        <ArchiveScene />
 
         <section className={styles.pitch} aria-labelledby="pitch-title">
           <div>

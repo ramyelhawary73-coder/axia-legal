@@ -221,42 +221,115 @@
 .portal :is(h1, h2) { font-family: var(--axia-heading), sans-serif; line-height: 1.55; }
 .tourHeading h2 { font-size: clamp(1.4rem, 2.8vw, 2.4rem); }
 
-.tourStage { position: relative; isolation: isolate; margin-top: 26px; }
-.tourStage .video { position: relative; margin: 0; }
-.depthScene {
-  position: absolute;
-  inset: -18px 18px auto 12%;
-  height: 52px;
-  display: flex;
-  gap: 5px;
-  perspective: 380px;
-  pointer-events: none;
-  z-index: -1;
-}
-.depthScene i {
-  flex: 1;
-  transform-origin: bottom;
-  transform: rotateX(-13deg) skewX(-8deg) translateY(var(--rise));
-  border-radius: 5px 9px 0 0;
-  background: linear-gradient(104deg, #805538 0%, #c4976f 7%, #e1bc93 12%, #b68055 95%);
-  border-inline-end: 1px solid #896144;
-  box-shadow: 6px 6px 12px rgb(58 35 21 / 18%);
-  --rise: 5px;
-}
-.depthScene i:nth-child(2n) { --rise: -4px; }
-.depthScene i:nth-child(3) { --rise: -9px; }
-.depthScene i:nth-child(4) { --rise: 0px; }
 .tourMeta > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .86rem; text-underline-offset: 4px; }
 .tourMeta > a:hover { text-decoration: underline; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .depthScene i { animation: axia-file-depth 1.55s cubic-bezier(.22,.68,.35,1) both; }
-  .depthScene i:nth-child(2) { animation-delay: .09s; }
-  .depthScene i:nth-child(3) { animation-delay: .18s; }
-  .depthScene i:nth-child(4) { animation-delay: .27s; }
-  .depthScene i:nth-child(5) { animation-delay: .36s; }
+
+.archiveScene {
+  margin-inline: auto;
+  max-width: 1200px;
+  height: clamp(205px, 34vw, 380px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  contain: paint;
+  background: radial-gradient(ellipse at 50% 70%, rgb(164 117 70 / 15%), transparent 61%);
 }
-@keyframes axia-file-depth {
-  from { transform: rotateX(-31deg) skewX(-8deg) translateY(23px); }
-  to { transform: rotateX(-13deg) skewX(-8deg) translateY(var(--rise)); }
+
+.sceneStage {
+  position: relative;
+  isolation: isolate;
+  width: min(82%, 570px);
+  height: 75%;
+  display: grid;
+  place-items: center;
+  perspective: 950px;
+}
+
+.sceneShadow {
+  position: absolute;
+  inset: auto 4% 3%;
+  height: 19%;
+  border-radius: 50%;
+  background: rgb(71 44 24 / 31%);
+  filter: blur(22px);
+  transform: rotate(-5deg);
+}
+
+.sceneFiles {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-11deg) rotateY(-16deg) rotateZ(-7deg);
+}
+
+.folder {
+  --depth: 0px;
+  --shift: 0%;
+  --lift: 0%;
+  --surface: #c79766;
+  position: absolute;
+  inset: 15% 26% 17%;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--shift),var(--lift),var(--depth));
+}
+
+.folder:nth-child(1) { --shift: 45%; --lift: -20%; --depth: -88px; --surface: #ead9c0; --lag: 0ms; }
+.folder:nth-child(2) { --shift: 23%; --lift: -12%; --depth: -45px; --surface: #dabc9a; --lag: 45ms; }
+.folder:nth-child(3) { --shift: 0%; --lift: -4%; --depth: 0px; --surface: #cda47b; --lag: 90ms; }
+.folder:nth-child(4) { --shift: -23%; --lift: 4%; --depth: 45px; --surface: #bb885d; --lag: 135ms; }
+.folder:nth-child(5) { --shift: -46%; --lift: 12%; --depth: 88px; --surface: #a66f47; --lag: 180ms; }
+
+.folder i, .folder b, .folder em { position: absolute; display: block; }
+.folder i {
+  inset: 5% 0 0;
+  border-radius: 8px 5px 7px 7px;
+  background: color-mix(in srgb, var(--surface) 70%, #492e1f);
+  transform: translateZ(-15px);
+}
+.folder i::before {
+  content: "";
+  position: absolute;
+  inset: -11% auto auto 7%;
+  width: 37%;
+  height: 17%;
+  border-radius: 5px 10px 0 0;
+  background: inherit;
+}
+.folder b {
+  inset: 9% 7% 5%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(to bottom,#f7f0de 0 2px,#ddd0b9 2px 3px);
+  transform: translateZ(-6px) rotateZ(2deg);
+  box-shadow: 0 2px 6px rgb(48 31 20 / 30%);
+}
+.folder em {
+  inset: 20% 0 0;
+  border: 1px solid rgb(250 225 193 / 40%);
+  border-radius: 5px 4px 8px 8px;
+  background: linear-gradient(130deg, color-mix(in srgb,var(--surface) 70%,#f8e4c2), var(--surface) 65%, color-mix(in srgb,var(--surface) 84%,#523323));
+  box-shadow: 6px 13px 17px rgb(49 30 17 / 19%);
+  transform-origin: bottom;
+  transform: rotateX(-9deg);
+}
+.folder em::after {
+  content: "";
+  position: absolute;
+  inset: 17% 9% auto auto;
+  width: 22%;
+  height: 8%;
+  border-radius: 1px;
+  background: rgb(255 238 210 / 56%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .archiveScene[data-revealed="true"] .folder {
+    animation: archive-fan 950ms cubic-bezier(.2,.68,.28,1) var(--lag) both;
+  }
+}
+
+@keyframes archive-fan {
+  from { transform: translate3d(0, 18%, var(--depth)) rotateZ(7deg); }
+  to { transform: translate3d(var(--shift), var(--lift), var(--depth)) rotateZ(0); }
 }
