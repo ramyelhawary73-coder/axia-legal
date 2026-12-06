@@ -40,7 +40,7 @@ test("Public demo enquiries lead to the contact route without presenting account
   assert.doesNotMatch(loginPage, /licenseRequestCode|signUp/);
 });
 
-test("Phase 5 unifies AXIA brand symbol across login and AppShell", () => {
-  assert.match(loginPage, /AxiaBrandLogo/);
+test("Login uses the entry identity and AppShell retains its AXIA symbol", () => {
+  assert.match(loginPage, /<EntryIdentity direction="axis"/);
   assert.match(appShell, /AxiaSymbolSvg/);
 });

@@ -1,0 +1,68 @@
+.identity {
+  --mark-primary: #183a34;
+  --mark-detail: #8c572e;
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--mark-primary);
+  white-space: nowrap;
+  line-height: 1;
+  font-family: Arial, sans-serif;
+  font-size: clamp(1.1rem,2.6vw,1.75rem);
+}
+:global(.dark) .identity, .night .identity {
+  --mark-primary: #f4efe3;
+  --mark-detail: #d8a678;
+}
+.day .identity {
+  --mark-primary: #183a34;
+  --mark-detail: #8c572e;
+}
+.identity[data-compact="true"] { font-size: .75rem; }
+.sign {
+  display: block;
+  position: relative;
+  width: 1.55em;
+  height: 1.55em;
+  flex: none;
+}
+.sign i { position: absolute; inset: 0; background: var(--mark-primary); }
+.sign i:nth-child(1) { clip-path: polygon(39% 4%,55% 4%,25% 96%,5% 96%); }
+.sign i:nth-child(2) { clip-path: polygon(49% 4%,62% 4%,95% 96%,75% 96%); }
+.sign i:nth-child(3) {
+  background: var(--mark-detail);
+  clip-path: polygon(31% 64%,68% 51%,73% 64%,26% 79%);
+}
+.wordmark { display: inline-flex; align-items: baseline; gap: .29em; font-weight: 800; letter-spacing: -.06em; }
+.wordmark span { font-size: .7em; letter-spacing: -.02em; font-weight: 600; }
+.identity[data-direction="ledger"] .sign i:nth-child(1) {
+  clip-path: polygon(10% 12%,65% 12%,65% 29%,29% 29%,29% 87%,10% 87%);
+}
+.identity[data-direction="ledger"] .sign i:nth-child(2) {
+  clip-path: polygon(39% 40%,88% 40%,88% 87%,39% 87%,39% 71%,71% 71%,71% 56%,39% 56%);
+}
+.identity[data-direction="ledger"] .sign i:nth-child(3) {
+  clip-path: polygon(73% 12%,88% 12%,88% 29%,73% 29%);
+}
+.identity[data-direction="ledger"] .wordmark {
+  font-family: Georgia, serif;
+  letter-spacing: -.065em;
+  font-weight: 700;
+}
+.review {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: clamp(20px,5vw,65px);
+  color: var(--text);
+}
+.review header { margin-block-end: 42px; }
+.review h1 { margin-block: 20px 8px; font-size: clamp(1.8rem,5vw,3rem); line-height: 1.35; }
+.review p { color: var(--text-muted); line-height: 1.8; }
+.review a { text-decoration: underline; text-underline-offset: .3em; }
+.direction { margin-block: 35px; }
+.direction h2 { font-size: 1.35rem; font-weight: 700; }
+.swatches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 16px; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.swatches > div { display: grid; gap: 16px; align-content: center; min-height: 138px; padding: 16px clamp(12px,3vw,32px); }
+.day { background: #faf7ef; color: #183a34; }
+.night { background: #171e1c; color: #f4efe3; }
+.swatches small { font-size: .8rem; }

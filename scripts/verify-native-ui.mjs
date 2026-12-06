@@ -58,7 +58,22 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await page.locator('#capabilities + [data-revealed] + section').count(),1);
     await scene.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.revealed==='true');
-    assert.equal(await scene.locator('span').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+    const artwork=scene.locator('img');
+    await artwork.waitFor();
+    await page.waitForFunction(()=>document.querySelector('[data-revealed] img').naturalWidth>0);
+    const animation=scene.locator('div').first();
+    assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationName),'none');
+    if(width===390 || width===1440) {
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationIterationCount),'infinite');
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'running');
+      await scene.getByRole('button',{name:'إيقاف الحركة'}).click();
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+      await scene.getByRole('button',{name:'تشغيل الحركة'}).click();
+      await header.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.querySelector('[data-revealed]').dataset.playing==='false');
+      assert.equal(await animation.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+    }
 
     const cases=page.locator('#capabilities details').filter({hasText:'القضايا والملفات'});
     await cases.locator('summary').click();
@@ -69,7 +84,15 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await page.locator('#tour-transcript[open] li').count(),3);
     await page.getByText('محتوى الجولة مكتوبًا',{exact:true}).click();
     await page.screenshot({path:path.join(output,`native-login-${width}-${theme}.png`),fullPage:true});
-    records.push({check:'Native-style login: toolbar, readable inputs, demo and install links, and reduced motion',width,theme});await context.close();
+    if(width===390 || width===1440) {
+      await page.goto(base+'/login/identity');
+      await page.getByRole('heading',{name:'اتجاهان لهوية AXIA Legal'}).waitFor();
+      assert.equal(await page.locator('[data-direction="axis"]').count(),4);
+      assert.equal(await page.locator('[data-direction="ledger"]').count(),4);
+      assert.equal(await page.locator('[data-compact="true"]').count(),4);
+      await fits(page,`identity-${width}`);
+    }
+    records.push({check:'Login, playback, scroll-gated scene and identity directions',width,theme});await context.close();
   }
   for (const width of [320,768,1024,1440]) {
     const {context}=await fixtureContext({width,height:900},'dark');

@@ -8,7 +8,8 @@ import { useSearchParams } from "next/navigation";
 import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
 import { useTheme } from "next-themes";
 import { login } from "@/app/login/actions";
-import { AxiaBrandLogo } from "@/components/axia-brand-logo";
+import Image from "next/image";
+import { EntryIdentity } from "./entry-identity";
 import styles from "./login.module.css";
 
 const headingFont = localFont({ src: "./fonts/NotoKufiArabic-Bold.ttf", variable: "--axia-heading", display: "swap" });
@@ -28,43 +29,30 @@ const features = [
   { Icon: ShieldCheck, title: "إدارة المكتب", description: "راجع بيانات المكتب والأدوار الممنوحة لأعضائه.", steps: ["افتح إدارة المكتب وراجع بيانات المؤسسة.", "راجع عضويتك والدور الممنوح لحسابك."] },
 ];
 
-function Brand() {
-  return (
-    <div className={styles.brand}>
-      <AxiaBrandLogo mode="mark" size="md" />
-      <span dir="ltr" data-brand-wordmark>AXIA <strong>Legal</strong></span>
-    </div>
-  );
-}
-
 function ArchiveScene() {
   const scene = useRef<HTMLDivElement>(null);
-  const [revealed, setRevealed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const element = scene.current;
     if (!element || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setRevealed(true);
-      observer.disconnect();
+      setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.25);
     }, { threshold: 0.25 });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={scene} className={styles.archiveScene} data-revealed={revealed} aria-hidden="true">
-      <div className={styles.sceneStage}>
-        <div className={styles.sceneShadow} />
-        <div className={styles.sceneFiles}>
-          <span className={styles.folder}><i /><b /><em /></span>
-          <span className={styles.folder}><i /><b /><em /></span>
-          <span className={styles.folder}><i /><b /><em /></span>
-          <span className={styles.folder}><i /><b /><em /></span>
-          <span className={styles.folder}><i /><b /><em /></span>
-        </div>
+    <div ref={scene} className={styles.archiveScene} data-revealed={visible} data-playing={visible && !paused}>
+      <div className={styles.sceneVisual} aria-hidden="true">
+        <Image src="/product/axia-lawyer-desk.webp" alt="" fill unoptimized sizes="(max-width: 800px) 100vw, 1100px" />
+        <span className={styles.sceneLight} />
       </div>
+      <button className={styles.sceneToggle} type="button" onClick={() => setPaused(!paused)}>
+        {paused ? "تشغيل الحركة" : "إيقاف الحركة"}
+      </button>
     </div>
   );
 }
@@ -132,7 +120,7 @@ export default function LoginPage() {
   return (
     <div className={`${styles.portal} ${headingFont.variable}`}>
       <header className={styles.header}>
-        <Brand />
+        <EntryIdentity direction="axis" />
         <nav aria-label="استكشف AXIA" className={styles.productNav}>
           <a href="#product-tour">جولة في النظام</a>
           <a href="#capabilities">الإمكانات</a>
