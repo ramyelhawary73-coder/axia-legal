@@ -1,6 +1,6 @@
 import type { Hearing, LegalTask } from "@/types/legal";
 
-export type WorkspaceReminder = { key:string; kind:"tasks"|"hearings"; title:string; detail:string; date:string; dueAt:number|null; nativeDue:boolean };
+export type WorkspaceReminder = { key:string; id:string; kind:"tasks"|"hearings"; title:string; detail:string; date:string; dueAt:number|null; nativeDue:boolean };
 const cairo = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 function parts(instant:number) {
   return Object.fromEntries(cairo.formatToParts(new Date(instant)).filter(p=>p.type!=="literal").map(p=>[p.type,Number(p.value)]));
@@ -32,7 +32,7 @@ export function cairoHearingInstant(date:string,time:string):number|null {
   });
   return candidates.length===1?candidates[0]:null;
 }
-export function collectWorkspaceReminders(tasks:LegalTask[],hearings:Hearing[],now=Date.now()):WorkspaceReminder[] {
+export function collectWorkspaceReminders(tasks:LegalTask[],hearings:Hearing[],now=Date.now(),leadMinutes=60):WorkspaceReminder[] {
   const today=cairoCalendarDate(now),lastDay=cairoCalendarDate(now+7*86400000),rows:WorkspaceReminder[]=[];
   for(const task of tasks) {
     if(task.status==="مكتملة"||!validDate(task.deadline.slice(0,10)))continue;
@@ -42,13 +42,13 @@ export function collectWorkspaceReminders(tasks:LegalTask[],hearings:Hearing[],n
     if(explicit&&!Number.isFinite(timestamp))continue;
     const day=explicit?cairoCalendarDate(timestamp):task.deadline;
     if(day>lastDay)continue;
-    const nativeDue=explicit&&timestamp>now&&timestamp-now<=3600000&&(task.priority==="عاجلة"||task.priority.includes("حرجة"));
-    rows.push({key:`task:${task.id}:${task.deadline}`,kind:"tasks",title:task.title,detail:day<today?"مهمة متأخرة":day===today?"موعد اليوم":"موعد قادم",date:day,dueAt:explicit?timestamp:null,nativeDue});
+    const nativeDue=explicit&&timestamp>now&&timestamp-now<=leadMinutes*60000;
+    rows.push({key:`task:${task.id}:${task.deadline}`,id:task.id,kind:"tasks",title:task.title,detail:day<today?"مهمة متأخرة":day===today?"موعد اليوم":"موعد قادم",date:day,dueAt:explicit?timestamp:null,nativeDue});
   }
   for(const hearing of hearings) {
     if(hearing.isArchived||hearing.status==="منتهية"||!validDate(hearing.hearingDate)||hearing.hearingDate<today||hearing.hearingDate>lastDay)continue;
     const dueAt=cairoHearingInstant(hearing.hearingDate,hearing.hearingTime);
-    rows.push({key:`hearing:${hearing.id}:${hearing.hearingDate}:${hearing.hearingTime}`,kind:"hearings",title:hearing.court,detail:hearing.hearingDate===today?"جلسة اليوم":"جلسة قادمة",date:hearing.hearingDate,dueAt,nativeDue:dueAt!==null&&dueAt>now&&dueAt-now<=3600000});
+    rows.push({key:`hearing:${hearing.id}:${hearing.hearingDate}:${hearing.hearingTime}`,id:hearing.id,kind:"hearings",title:hearing.court,detail:hearing.hearingDate===today?"جلسة اليوم":"جلسة قادمة",date:hearing.hearingDate,dueAt,nativeDue:dueAt!==null&&dueAt>now&&dueAt-now<=leadMinutes*60000});
   }
   return rows.sort((a,b)=>a.date.localeCompare(b.date)||(a.dueAt??Infinity)-(b.dueAt??Infinity));
 }

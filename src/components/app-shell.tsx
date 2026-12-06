@@ -59,6 +59,7 @@ interface AppShellProps {
   notificationDataReady?: boolean;
   notificationDataError?: boolean;
   notificationScope?: string;
+  onOpenReminder: (kind: "tasks" | "hearings", id: string) => void;
   onToggleTaskStatus?: (taskId: string) => void;
   onCreateTask?: (task: LegalTask) => boolean | void | Promise<boolean | void>;
   taskMatterOptions?: TaskMatterOption[];
@@ -130,8 +131,8 @@ function OfficeNavigation({
       </button>
     </li>;
   };
-  return <nav id={id} aria-label="أقسام المكتب" className={`axia-office-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 ${mobile ? "axia-mobile-navigation" : "space-y-3"}`}>
-    {mobile ? <ul className="axia-mobile-nav-grid">{navItems.map(renderItem)}</ul> : navSections.map(({title,items},index)=><div key={title} role="group" aria-label={title} className={index ? "border-t border-[var(--border)] pt-2" : undefined}>
+  return <nav id={id} aria-label="أقسام المكتب" className={`axia-office-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 space-y-3 ${mobile ? "axia-mobile-navigation" : ""}`}>
+    {navSections.map(({title,items},index)=><div key={title} role="group" aria-label={title} className={index ? "border-t border-[var(--border)] pt-2" : undefined}>
       {!collapsed && <p className="axia-nav-group-title px-3 pb-1 text-sm font-semibold leading-6 text-[var(--text-muted)]">{title}</p>}
       <ul className="space-y-1">{items.map(renderItem)}</ul>
     </div>)}
@@ -149,6 +150,7 @@ export function AppShell({
   notificationDataReady = false,
   notificationDataError = false,
   notificationScope,
+  onOpenReminder,
   onToggleTaskStatus,
   onCreateTask,
   taskMatterOptions = [],
@@ -387,6 +389,7 @@ export function AppShell({
             {/* Notifications Popover */}
             <NotificationsPopover
               scope={notificationScope}
+              onOpenReminder={onOpenReminder}
               tasks={activeTasks}
               hearings={hearings}
               dataReady={notificationDataReady}
@@ -533,9 +536,10 @@ export function AppShell({
           ref={mobileMenu}
           id="office-mobile-menu"
           aria-labelledby="office-mobile-menu-title"
+          onCancel={(event) => { event.preventDefault(); setMobileMenuOpen(false); }}
           onClose={() => setMobileMenuOpen(false)}
           onClick={(event) => { if (event.target === event.currentTarget) setMobileMenuOpen(false); }}
-          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-[var(--text)] backdrop:bg-black/60"
+          className="axia-mobile-drawer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-[var(--text)] backdrop:bg-black/60"
         >
           <div className="axia-mobile-sidebar flex h-full w-[calc(100%_-_1rem)] max-w-[28rem] flex-col border-e border-[var(--border)] bg-[var(--panel)] shadow-2xl">
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2">
@@ -552,6 +556,16 @@ export function AppShell({
                 <X aria-hidden="true" className="size-5" />
               </button>
             </div>
+            <button type="button" aria-label="فتح ملف المكتب" disabled={!officeIdentity} onClick={() => {
+              onNavigate("administration");
+              setMobileMenuOpen(false);
+            }} className="mx-3 mt-3 flex min-h-12 shrink-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3 text-start">
+              <Building2 aria-hidden="true" className="size-5 shrink-0 text-[var(--axia-gold)]" />
+              <span className="min-w-0">
+                <span className="block break-words font-semibold">{officeName}</span>
+                {officeIdentity && <span className="block text-sm text-[var(--text-muted)]">{officeIdentity.currentUser.roleLabel}</span>}
+              </span>
+            </button>
             <OfficeNavigation mobile activeTab={activeTab} onNavigate={(tab) => { onNavigate(tab); setMobileMenuOpen(false); }} upcomingTasksCount={upcomingTasksCount} />
           </div>
         </dialog>

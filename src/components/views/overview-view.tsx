@@ -134,8 +134,8 @@ export function OverviewView({
         })}
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 space-y-6 xl:col-span-2">
           <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-sm">
             <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3">
               <h2 className="text-sm font-semibold">أحدث القضايا المحفوظة</h2>
@@ -147,7 +147,20 @@ export function OverviewView({
                 <ChevronLeft className="mr-1 size-3" />
               </button>
             </div>
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-[var(--border)] sm:hidden">
+              {matters.slice(0, 6).map((matter) => (
+                <button key={matter.id} type="button" onClick={() => onOpenMatter(matter.id)}
+                  className="block w-full space-y-1 px-4 py-3 text-start [overflow-wrap:anywhere] hover:bg-[var(--accent)]">
+                  <span className="block font-semibold"><bdi>{matter.caseNumber}</bdi></span>
+                  <span className="block text-sm">{matter.title}</span>
+                  <span className="block text-sm text-[var(--text-muted)]">الموكل · {matter.clientName}</span>
+                  <span className="block text-sm text-[var(--text-muted)]">{matter.court} — {matter.circuit}</span>
+                  <span className="block text-sm">{matter.status || "مفتوحة"}</span>
+                </button>
+              ))}
+              {matters.length === 0 && <p className="px-4 py-8 text-center text-sm">لا توجد قضايا حقيقية محفوظة بعد.</p>}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-right text-xs">
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-[var(--bg)]/30 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
