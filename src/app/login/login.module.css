@@ -275,7 +275,7 @@
   position: relative;
   width: min(76%, 580px);
   aspect-ratio: 2.02;
-  transform: translateY(clamp(50px, 9cqi, 98px)) rotateX(55deg);
+  transform: translateY(clamp(46px, 8cqi, 86px)) rotateX(55deg);
   transform-style: preserve-3d;
 }
 .deskModel :is(.deskSurface, .deskLeg, .caseFolder, .scaleBase, .scaleUpright, .scaleBeam, .folderStack) {
@@ -302,9 +302,10 @@
 .deskLeg:nth-of-type(3) { left: 74%; }
 .deskLeg i {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 0;
+  width: 42%;
   background: #4e3225;
-  transform: rotateY(-90deg);
+  transform: rotateY(90deg);
   transform-origin: left;
 }
 .deskSurface {
