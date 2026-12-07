@@ -13,7 +13,7 @@ export function usePwa() {
   if (!value) throw new Error("PWA provider unavailable");
   return value;
 }
-export function PwaProvider({ children, preview = false }: { children: ReactNode; preview?: boolean }) {
+export function PwaProvider({ children, preview = false, release }: { children: ReactNode; preview?: boolean; release?: string }) {
   const [standalone, setStandalone] = useState(false), [installed, setInstalled] = useState(false);
   const [canInstall, setCanInstall] = useState(false), [message, setMessage] = useState("");
   const [shell, setShell] = useState<PwaContextValue["shell"]>("preparing");
@@ -23,6 +23,19 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
   const registration = useRef<ServiceWorkerRegistration | null>(null), reloadRequested = useRef(false);
   useEffect(() => {
     let live = true;
+    let hasInteracted = false;
+    const markInteraction = () => { hasInteracted = true; };
+    const startupDeadline = performance.now() + 5000;
+    const interactionEvents = ["pointerdown", "keydown", "input", "change", "submit"] as const;
+    for (const event of interactionEvents) window.addEventListener(event, markInteraction, true);
+    const offerUpdate = (worker: ServiceWorker) => {
+      if (display.matches && !hasInteracted && performance.now() < startupDeadline &&
+          document.visibilityState === "visible" && !document.querySelector("dialog[open]")) {
+        reloadRequested.current = true;
+        worker.postMessage({ type: "AXIA_ACTIVATE_UPDATE" });
+      }
+      setWaiting(worker);
+    };
     const display = window.matchMedia("(display-mode: standalone)");
     const syncDisplay = () => setStandalone(display.matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
     const syncOnline = () => setOnline(navigator.onLine);
@@ -34,18 +47,33 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
     window.addEventListener("beforeinstallprompt", beforeInstall); window.addEventListener("appinstalled", onInstalled);
     queueMicrotask(() => { if (live) { syncDisplay(); syncOnline(); } });
     const cleaners: (() => void)[] = [];
+    const checkOnResume = () => {
+      const reg = registration.current;
+      if (document.visibilityState !== "visible" || !navigator.onLine || !reg) return;
+      void reg.update().then(() => {
+        if (live && reg.waiting && reg.active) offerUpdate(reg.waiting);
+      }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", checkOnResume);
+    window.addEventListener("online", checkOnResume);
+    window.addEventListener("pageshow", checkOnResume);
+    cleaners.push(() => {
+      document.removeEventListener("visibilitychange", checkOnResume);
+      window.removeEventListener("online", checkOnResume);
+      window.removeEventListener("pageshow", checkOnResume);
+    });
     if (window.isSecureContext && "serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
       void navigator.serviceWorker.register("/axia-sw.js", { scope: "/", updateViaCache: "none" }).then(reg => {
         if (!live) return;
         registration.current = reg;
         if (reg.active) setShell("ready");
-        if (reg.waiting && reg.active) setWaiting(reg.waiting);
+        if (reg.waiting && reg.active) offerUpdate(reg.waiting);
         const track = (worker: ServiceWorker) => {
           const onState = () => {
             if (!live) return;
             if (worker.state === "activated") { setShell("ready"); setWaiting(current => current === worker ? null : current); }
-            if (worker.state === "installed" && reg.waiting && reg.active) setWaiting(reg.waiting);
+            if (worker.state === "installed" && reg.waiting && reg.active) offerUpdate(reg.waiting);
             if (worker.state === "redundant" && !reg.active) setShell("unavailable");
           };
           worker.addEventListener("statechange", onState); cleaners.push(() => worker.removeEventListener("statechange", onState)); onState();
@@ -53,10 +81,13 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
         const onUpdate = () => { if (reg.installing) track(reg.installing); };
         reg.addEventListener("updatefound", onUpdate); cleaners.push(() => reg.removeEventListener("updatefound", onUpdate));
         if (reg.installing) track(reg.installing);
+        checkOnResume();
       }).catch(() => { if (live) setShell("unavailable"); });
     } else queueMicrotask(() => { if (live) setShell("unavailable"); });
     return () => {
-      live = false; display.removeEventListener("change", syncDisplay);
+      live = false;
+      for (const event of interactionEvents) window.removeEventListener(event, markInteraction, true);
+      display.removeEventListener("change", syncDisplay);
       window.removeEventListener("online", syncOnline); window.removeEventListener("offline", syncOnline);
       window.removeEventListener("beforeinstallprompt", beforeInstall); window.removeEventListener("appinstalled", onInstalled);
       if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
@@ -77,6 +108,13 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
   return <PwaContext.Provider value={{ standalone, installed, canInstall, preview, shell, online, install, checkUpdate, message }}>
     <div className="axia-app-frame">
     <div className="axia-app-content">{children}</div>
+    {preview && release && (
+      <button type="button" onClick={() => void checkUpdate()}
+        className="shrink-0 bg-[var(--panel)] px-3 py-1 text-xs text-[var(--text-muted)]">
+        نسخة الاختبار <bdi>{release}</bdi> · فحص التحديث
+      </button>
+    )}
+    {preview && message && <p role="status" className="shrink-0 px-3 text-xs">{message}</p>}
     {waiting ? <aside aria-label="تحديث AXIA" className="axia-update-banner">
       <div className="axia-update-inner">
       <div className="min-w-0 flex-1"><p className="text-base font-bold">تحديث جديد جاهز</p>

@@ -93,38 +93,37 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
     setBusy(true);
     const result=await requestBrowserNotificationPermission();setPermission(result);setBusy(false);
     setEnabledScope(result==="granted"?scope:null);
-    setMessage(result==="granted"?"تم السماح بالتذكيرات أثناء فتح التطبيق على هذا الجهاز. الإرسال بعد الإغلاق غير مفعّل.":result==="denied"?"الإشعارات محظورة لهذا الموقع. يمكن تغييرها من إعدادات المتصفح باختيارك.":"لم تُفعّل الإشعارات. يمكنك استخدام قائمة التذكيرات داخل AXIA.");
+    setMessage(result==="granted"?"تذكيرات هذه الجلسة مفعّلة على جهازك.":result==="denied"?"الإشعارات محظورة لهذا الموقع. يمكن تغييرها من إعدادات المتصفح باختيارك.":"لم تُفعّل الإشعارات. يمكنك استخدام قائمة التذكيرات داخل AXIA.");
   }
-  async function testNotification() {
-    setBusy(true);const ok=await sendPublicWorkspaceNotification({test:true});setBusy(false);
-    setMessage(ok?"تم طلب عرض الإشعار التجريبي على هذا الجهاز؛ قد تخفيه إعدادات النظام أو التركيز.":"تعذر عرض الإشعار الآن. تأكد من السماح بالإشعارات وجاهزية التطبيق، ثم حاول مجددًا.");
+  function closeNotifications() {
+    dialog.current?.close();
+    setOpen(false);
   }
   const visible=visibleReminders.filter(r=>r.kind===segment);
   return <>
     <button type="button" aria-label="الإشعارات" title={`الإشعارات والتذكيرات · ${unread} غير مقروء`} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)} className="axia-icon-action axia-notification-trigger relative">
       <Bell size={20} aria-hidden="true"/>{unread>0?<span aria-hidden="true" className="axia-notification-count">{unread>99?"99+":unread}</span>:null}
     </button>
-    <dialog ref={dialog} aria-labelledby="axia-notifications-title" className="axia-notifications-dialog" onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
-      <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] p-5">
-        <div className="flex items-center gap-3"><Image src="/pwa/apple-touch-icon.png" width={36} height={36} alt="" className="rounded-lg" /><h2 id="axia-notifications-title" className="text-lg font-bold">الإشعارات والتذكيرات</h2></div>
-        <button type="button" aria-label="إغلاق الإشعارات" className="axia-icon-action" onClick={()=>setOpen(false)}><X size={20} aria-hidden="true"/></button>
+    <dialog ref={dialog} aria-labelledby="axia-notifications-title" className="axia-notifications-dialog" onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget)closeNotifications();}}>
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
+        <div className="flex items-center gap-3"><Image src="/pwa/apple-touch-icon.png" width={36} height={36} alt="" className="rounded-lg" /><h2 id="axia-notifications-title" className="text-base font-bold">الإشعارات والتذكيرات</h2></div>
+        <button type="button" aria-label="إغلاق الإشعارات" className="axia-icon-action" onClick={closeNotifications}><X size={20} aria-hidden="true"/></button>
       </header>
       <div className="axia-notifications-body">
         <div role="group" aria-label="نوع التذكيرات" className="axia-segmented-control">
           <button type="button" aria-pressed={segment==="tasks"} onClick={()=>setSegment("tasks")}><CheckSquare size={18} aria-hidden="true"/>المهام ({visibleReminders.filter(r=>r.kind==="tasks").length})</button>
           <button type="button" aria-pressed={segment==="hearings"} onClick={()=>setSegment("hearings")}><Gavel size={18} aria-hidden="true"/>الجلسات ({visibleReminders.filter(r=>r.kind==="hearings").length})</button>
         </div>
-        <p className="my-3 text-sm leading-6 text-[var(--text-muted)]">حسب آخر بيانات محمّلة ومواعيد القاهرة. راجع السجل الأصلي قبل أي إجراء.</p>
         <div className="mb-3 flex flex-wrap gap-2">
           <button type="button" className="axia-text-action" disabled={!unread} onClick={()=>updateRows(visibleReminders,{read:true})}>تعليم الكل كمقروء</button>
           <button type="button" className="axia-text-action" disabled={!old.length} onClick={()=>updateRows(old,{read:true,hidden:true})}>مسح الإشعارات القديمة</button>
         </div>
         {dataError?<p role="status" className="axia-notification-empty">تعذر تحميل بيانات التذكيرات. افتح سجل المهام أو الجلسات للمراجعة وإعادة المحاولة.</p>:!dataReady?<p role="status" className="axia-notification-empty">جارٍ تحميل بيانات المكتب المصرّح بها…</p>:visible.length===0?<p className="axia-notification-empty">لا توجد تذكيرات في هذه القائمة من البيانات المحمّلة.</p>:<ul className="space-y-2" aria-label="التذكيرات المحفوظة">{visible.slice(0,50).map(row=><li key={row.key} className="axia-reminder-row">
           <div className="min-w-0"><p className="font-semibold leading-7 break-words"><span>{row.title}</span>{!ledger[row.key]?.read && <span className="ms-2 text-xs text-[var(--text-muted)]">غير مقروء</span>}</p><p className="mt-1 text-sm text-[var(--text-muted)]">{row.detail} · <bdi>{row.date}</bdi></p></div>
-          <button type="button" className="axia-text-action" onClick={()=>{updateRows([row],{read:true});setOpen(false);onOpenReminder(row.kind,row.id);}}>عرض</button>
+          <button type="button" className="axia-text-action" onClick={()=>{updateRows([row],{read:true});closeNotifications();onOpenReminder(row.kind,row.id);}}>عرض</button>
           {row.kind==="tasks"&&onToggleTaskStatus?<button type="button" className="axia-icon-action" aria-label={`تمييز المهمة ${row.title} كمكتملة`} onClick={()=>{const task=tasks.find(t=>row.key===`task:${t.id}:${t.deadline}`);if(task)onToggleTaskStatus(task.id);}}><CheckSquare size={18} aria-hidden="true"/></button>:null}
         </li>)}</ul>}
-        <button type="button" className="axia-text-action my-3" onClick={()=>{setOpen(false);onNavigate(segment);}}>فتح السجل الكامل</button>
+        <button type="button" className="axia-text-action my-3" onClick={()=>{closeNotifications();onNavigate(segment);}}>فتح السجل الكامل</button>
         <section aria-label="إعدادات إشعارات الجهاز" className="axia-notification-settings">
           <div className="flex items-center gap-2"><BellRing size={20} aria-hidden="true"/><h3 className="font-bold">إشعارات هذا الجهاز</h3></div>
           <label className="mt-3 flex flex-wrap items-center gap-2">وقت التذكير قبل الموعد
@@ -132,13 +131,11 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
               <option value={15}>١٥ دقيقة</option><option value={30}>٣٠ دقيقة</option><option value={60}>ساعة</option>
             </select>
           </label>
-          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">التذكيرات متاحة أثناء فتح AXIA. على آيفون، ثبّته وافتحه من الشاشة الرئيسية أولًا. دعم الإشعارات يختلف حسب النظام والمتصفح.</p>
-          <p className="mt-2 text-sm leading-7"><strong>الإرسال بعد إغلاق التطبيق: غير مفعّل بعد.</strong> يحتاج خدمة Push وإعدادات خادم معتمدة.</p>
+          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">لتفعيل إشعارات آيفون، افتح AXIA من أيقونته على الشاشة الرئيسية.</p>
           <p className="mt-2 flex items-start gap-2 text-sm leading-7 text-[var(--text-muted)]"><ShieldCheck size={18} className="mt-1 shrink-0" aria-hidden="true"/>الإشعار الخارجي عام؛ لا يعرض أسماء موكلين أو أرقام قضايا.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className="axia-primary-action" disabled={busy||(!enabled&&(!dataReady||dataError||permission==="unsupported"||permission==="restricted"||permission==="denied"))} onClick={()=>void toggleReminders()}>{enabled?"إيقاف التذكيرات لهذه الجلسة":"السماح بتذكيرات الجهاز"}</button>
-            <button type="button" className="axia-text-action" disabled={busy||permission!=="granted"} onClick={()=>void testNotification()}>إرسال إشعار تجريبي</button>
-            <Link href="/install" prefetch={false} className="axia-text-action">دليل تثبيت التطبيق</Link>
+            <Link href="/install" onClick={closeNotifications} prefetch={false} className="axia-text-action">دليل تثبيت التطبيق</Link>
           </div>
           {permission==="unsupported"||permission==="restricted"?<p role="status" className="mt-3 text-sm leading-7">إشعارات النظام غير متاحة في وضع المتصفح الحالي. التذكيرات داخل AXIA تظل متاحة.</p>:null}
           {permission==="denied"?<p role="status" className="mt-3 text-sm leading-7">الإذن محظور لهذا الموقع؛ لن نكرر طلبه تلقائيًا.</p>:null}

@@ -35,7 +35,7 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => (await (await caches.open(CACHE_NAME)).match(url.href)) || fetch(request))());
   } else if (request.mode === "navigate") {
     event.respondWith((async () => {
-      try { return await fetch(request); }
+      try { return await fetch(request, { cache: "no-store" }); }
       catch { return (await (await caches.open(CACHE_NAME)).match(new URL("/offline.html", self.location.origin).href)) || Response.error(); }
     })());
   }

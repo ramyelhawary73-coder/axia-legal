@@ -19,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased selection:bg-[var(--gold)] selection:text-white">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <AxiaFeedbackProvider>
-            <PwaProvider preview={process.env.VERCEL_ENV === "preview"}>{children}</PwaProvider>
+            <PwaProvider preview={process.env.VERCEL_ENV === "preview"} release={process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)}>{children}</PwaProvider>
           </AxiaFeedbackProvider>
         </ThemeProvider>
       </body>

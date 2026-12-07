@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceDialog } from "@/components/workspace-dialog";
+
 import { useState, useRef, useEffect } from "react";
 import { 
   Plus, 
@@ -99,14 +101,14 @@ export function TaskCreationModal({
       const recognition = new SpeechConstructor();
       recognition.lang = "ar-EG";
       recognition.continuous = false;
-      recognition.interimResults = true;
+      recognition.interimResults = false;
 
       recognition.onstart = () => {
         setIsDictatingTitle(true);
       };
 
       recognition.onresult = (e: SpeechRecognitionEvent) => {
-        const text = Array.from(e.results)
+        const text = Array.from(e.results).slice(e.resultIndex).filter(result => result.isFinal)
           .map((r) => r[0].transcript)
           .join("");
         if (text) {
@@ -117,9 +119,16 @@ export function TaskCreationModal({
         }
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (event) => {
         setIsDictatingTitle(false);
-        setSpeechError("تعذر التقاط الصوت، يرجى التأكد من صلاحية الميكروفون.");
+        if (event.error === "aborted") return;
+        const messages: Record<string, string> = {
+          "not-allowed": "اسمح لـ AXIA باستخدام الميكروفون من إعدادات الموقع.",
+          "audio-capture": "الميكروفون غير متاح حاليًا. جرّب إغلاق أي تطبيق يستخدمه.",
+          "no-speech": "لم يُلتقط كلام. قرّب الميكروفون وجرّب مرة تانية.",
+          network: "خدمة الإملاء الصوتي غير متاحة حاليًا. يمكنك الكتابة أو استخدام إملاء لوحة المفاتيح.",
+        };
+        setSpeechError(messages[event.error] ?? "تعذّر الإملاء الصوتي. يمكنك استخدام إملاء لوحة المفاتيح.");
       };
 
       recognition.onend = () => {
@@ -200,34 +209,24 @@ export function TaskCreationModal({
   };
 
   // Keyboard shortcut inside modal: Ctrl+Enter or Cmd+Enter to submit
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      handleSubmit();
-    }
-  };
-
   if (!isOpen) return null;
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-150"
-      onKeyDown={handleKeyDown}
-    >
-      <div className="relative h-[94vh] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-xl overflow-y-auto rounded-t-[28px] sm:rounded-3xl border-t sm:border border-[var(--axia-gold-dim)] bg-[var(--panel)] p-6 lg:p-8 shadow-2xl animate-in zoom-in-95 duration-150">
+    <WorkspaceDialog label="إضافة مهمة" onClose={onClose}>
+      <div className="relative max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-xl overflow-y-auto overscroll-contain rounded-t-[28px] sm:rounded-3xl border-t sm:border border-[var(--axia-gold-dim)] bg-[var(--panel)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8 shadow-2xl animate-in zoom-in-95 duration-150">
         
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute left-6 top-6 grid size-8 place-items-center rounded-full bg-[var(--accent)] text-[var(--text-muted)] hover:bg-[var(--accent-hover)] hover:text-[var(--text)] transition"
+          className="absolute left-4 top-3 grid size-11 place-items-center rounded-full bg-[var(--accent)] text-[var(--text-muted)] hover:bg-[var(--accent-hover)] hover:text-[var(--text)] transition"
           title="إغلاق النافذة (Esc)"
         >
           <X className="size-4" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--axia-gold-light)]">
+        <div className="flex flex-wrap items-center gap-2 pe-14 text-xs font-semibold text-[var(--axia-gold-light)]">
           <div className="grid size-6 place-items-center rounded-lg bg-[var(--axia-gold)]/15 border border-[var(--axia-gold)]/30 text-[var(--axia-gold)]">
             <Plus className="size-3.5" />
           </div>
@@ -237,7 +236,7 @@ export function TaskCreationModal({
               {sourceLabel}
             </span>
           )}
-          <span className="mr-auto inline-flex items-center gap-1 rounded bg-[var(--accent)] border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">
+          <span className="mr-auto hidden sm:inline-flex items-center gap-1 rounded bg-[var(--accent)] border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">
             <kbd>Ctrl+N</kbd>
           </span>
         </div>
@@ -426,6 +425,6 @@ export function TaskCreationModal({
           </div>
         </form>
       </div>
-    </div>
+    </WorkspaceDialog>
   );
 }

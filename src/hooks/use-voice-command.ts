@@ -171,8 +171,10 @@ export function useVoiceCommand({
           setErrorMessage("لم يتم اكتشاف صوت، يمكنك المحاولة مرة أخرى.");
         } else if (event.error === "network") {
           setErrorMessage("تعذر الاتصال بخدمة التعرف على الصوت (تأكد من الاتصال بالإنترنت).");
-        } else {
-          setErrorMessage(`تنبيه الميكروفون: ${event.error}`);
+        } else if (event.error === "audio-capture") {
+          setErrorMessage("الميكروفون غير متاح. تأكد إنه مش مستخدم في تطبيق تاني.");
+        } else if (event.error !== "aborted") {
+          setErrorMessage("تعذّر التعرف على الأمر. جرّب مرة تانية.");
         }
       };
 

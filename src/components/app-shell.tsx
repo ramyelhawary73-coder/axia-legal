@@ -168,6 +168,10 @@ export function AppShell({
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
+  function closeMobileMenu() {
+    mobileMenu.current?.close();
+    setMobileMenuOpen(false);
+  }
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
@@ -279,9 +283,9 @@ export function AppShell({
     <div className="axia-workspace h-dvh w-full flex flex-col overflow-hidden bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--axia-gold-dim)] selection:text-[var(--text)]">
       {/* Top Navbar - Premium Apple-like compact header */}
       <header className="axia-toolbar shrink-0 z-40 border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl">
-        <div className="mx-auto flex min-h-14 w-full flex-wrap items-center justify-between gap-y-2 px-4 py-2 sm:min-h-16 lg:flex-nowrap sm:py-0 lg:px-6">
+        <div className="axia-toolbar-inner mx-auto flex min-h-14 w-full flex-wrap items-center justify-between gap-y-2 px-4 py-2 sm:min-h-16 lg:flex-nowrap sm:py-0 lg:px-6">
           {/* Brand & Mobile Hamburger */}
-          <div className="flex w-full min-w-0 items-center gap-3 lg:w-auto lg:flex-none">
+          <div className="axia-toolbar-brand flex w-full min-w-0 items-center gap-3 lg:w-auto lg:flex-none">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -304,7 +308,7 @@ export function AppShell({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="whitespace-nowrap text-base font-bold tracking-tight">AXIA Legal</span>
-                  <span className="rounded bg-[var(--axia-gold)]/10 border border-[var(--axia-gold)]/20 px-1 py-0.5 text-[9px] font-bold text-[var(--axia-gold)]">
+                  <span className="hidden lg:inline rounded bg-[var(--axia-gold)]/10 border border-[var(--axia-gold)]/20 px-1 py-0.5 text-[9px] font-bold text-[var(--axia-gold)]">
                     ERP
                   </span>
                 </div>
@@ -369,7 +373,7 @@ export function AppShell({
             </button>
 
             {/* Voice Control (Web Speech API) */}
-            <div className="hidden 2xl:block"><VoiceControlTrigger
+            <div className="lg:hidden 2xl:block"><VoiceControlTrigger
               onNavigate={onNavigate}
               onCreateTask={onCreateTask}
               onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
@@ -536,9 +540,8 @@ export function AppShell({
           ref={mobileMenu}
           id="office-mobile-menu"
           aria-labelledby="office-mobile-menu-title"
-          onCancel={(event) => { event.preventDefault(); setMobileMenuOpen(false); }}
           onClose={() => setMobileMenuOpen(false)}
-          onClick={(event) => { if (event.target === event.currentTarget) setMobileMenuOpen(false); }}
+          onClick={(event) => { if (event.target === event.currentTarget) closeMobileMenu(); }}
           className="axia-mobile-drawer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-[var(--text)] backdrop:bg-black/60"
         >
           <div className="axia-mobile-sidebar flex h-full w-[calc(100%_-_1rem)] max-w-[28rem] flex-col border-e border-[var(--border)] bg-[var(--panel)] shadow-2xl">
@@ -549,7 +552,7 @@ export function AppShell({
               </div>
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMobileMenu}
                 aria-label="إغلاق قائمة التنقل"
                 className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--accent)] text-[var(--text)] hover:bg-[var(--accent-hover)]"
               >
@@ -557,8 +560,8 @@ export function AppShell({
               </button>
             </div>
             <button type="button" aria-label="فتح ملف المكتب" disabled={!officeIdentity} onClick={() => {
+              closeMobileMenu();
               onNavigate("administration");
-              setMobileMenuOpen(false);
             }} className="mx-3 mt-3 flex min-h-12 shrink-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3 text-start">
               <Building2 aria-hidden="true" className="size-5 shrink-0 text-[var(--axia-gold)]" />
               <span className="min-w-0">
@@ -566,12 +569,12 @@ export function AppShell({
                 {officeIdentity && <span className="block text-sm text-[var(--text-muted)]">{officeIdentity.currentUser.roleLabel}</span>}
               </span>
             </button>
-            <OfficeNavigation mobile activeTab={activeTab} onNavigate={(tab) => { onNavigate(tab); setMobileMenuOpen(false); }} upcomingTasksCount={upcomingTasksCount} />
+            <OfficeNavigation mobile activeTab={activeTab} onNavigate={(tab) => { closeMobileMenu(); onNavigate(tab); }} upcomingTasksCount={upcomingTasksCount} />
           </div>
         </dialog>
 
         {/* Main Content Area - Apple-like canvas */}
-        <main className="axia-canvas flex-1 min-w-0 flex flex-col overflow-y-auto relative z-0 scroll-smooth bg-[var(--bg)] custom-scrollbar">
+        <main className="axia-canvas flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto relative z-0 scroll-smooth bg-[var(--bg)] custom-scrollbar">
 
           {/* Breadcrumb Navigation */}
           {!isFocusMode && (

@@ -28,7 +28,7 @@ async function session(request: Request) {
 
 export async function GET(request: Request) {
   const state = await session(request);
-  return state ? reply({ enabled: true, publicKey: state.publicKey }) : reply({ enabled: false });
+  return state ? reply({ enabled: true, publicKey: state.publicKey, expiresAt: process.env.AXIA_REMINDER_ENROLLMENT_UNTIL }) : reply({ enabled: false });
 }
 
 export async function POST(request: Request) {
