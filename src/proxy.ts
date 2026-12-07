@@ -1,7 +1,10 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview" && request.nextUrl.pathname === "/start-preview") {
+    return NextResponse.next();
+  }
   return updateSession(request);
 }
 
