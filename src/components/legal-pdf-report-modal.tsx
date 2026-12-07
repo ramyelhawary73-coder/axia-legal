@@ -167,7 +167,7 @@ export function LegalPdfReportModal({
       <div className="axia-report-panel relative flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-6xl rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--border)] bg-[var(--panel)] shadow-2xl overflow-hidden">
         
         {/* Top Header & Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)] px-5 py-3.5 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg)] px-3 py-2 sm:px-5 sm:py-3.5 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="grid size-9 place-items-center rounded-xl bg-[var(--axia-gold-dim)] border border-[var(--axia-gold)]/30 text-[var(--axia-gold)]">
               <FileSpreadsheet className="size-5" />
@@ -243,6 +243,7 @@ export function LegalPdfReportModal({
         </div>
 
         {/* Configuration Bar */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="border-b border-[var(--border)] bg-[var(--panel-glass)] px-5 py-3 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             {/* Report Type Selector */}
@@ -389,13 +390,13 @@ export function LegalPdfReportModal({
         </div>
 
         {/* Live A4 Preview Canvas Container */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 bg-slate-950/20 custom-scrollbar">
+        <div className="p-3 sm:p-6 bg-slate-950/20">
           
           {/* Printable Element - Styled as Authentic High-End White A4 Document */}
           <div
             ref={documentRef}
             id="legal-pdf-document"
-            className="mx-auto max-w-[840px] bg-white text-slate-900 shadow-2xl p-8 sm:p-10 rounded-sm border border-slate-200 print:shadow-none print:border-none print:p-0"
+            className="mx-auto max-w-[840px] bg-white text-slate-900 shadow-2xl p-4 sm:p-10 rounded-sm border border-slate-200 print:shadow-none print:border-none print:p-0"
             style={{ direction: "rtl", fontFamily: "inherit" }}
           >
             {/* AXIA system report header */}
@@ -740,6 +741,8 @@ export function LegalPdfReportModal({
             </div>
 
           </div>
+        </div>
+
         </div>
 
         {/* Modal Bottom Status / Hint */}

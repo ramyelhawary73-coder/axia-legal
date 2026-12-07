@@ -23,6 +23,19 @@ export function PwaProvider({ children, preview = false, release }: { children: 
   const registration = useRef<ServiceWorkerRegistration | null>(null), reloadRequested = useRef(false);
   useEffect(() => {
     let live = true;
+    let hasInteracted = false;
+    const markInteraction = () => { hasInteracted = true; };
+    const startupDeadline = performance.now() + 5000;
+    const interactionEvents = ["pointerdown", "keydown", "input", "change", "submit"] as const;
+    for (const event of interactionEvents) window.addEventListener(event, markInteraction, true);
+    const offerUpdate = (worker: ServiceWorker) => {
+      if (display.matches && !hasInteracted && performance.now() < startupDeadline &&
+          document.visibilityState === "visible" && !document.querySelector("dialog[open]")) {
+        reloadRequested.current = true;
+        worker.postMessage({ type: "AXIA_ACTIVATE_UPDATE" });
+      }
+      setWaiting(worker);
+    };
     const display = window.matchMedia("(display-mode: standalone)");
     const syncDisplay = () => setStandalone(display.matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
     const syncOnline = () => setOnline(navigator.onLine);
@@ -38,7 +51,7 @@ export function PwaProvider({ children, preview = false, release }: { children: 
       const reg = registration.current;
       if (document.visibilityState !== "visible" || !navigator.onLine || !reg) return;
       void reg.update().then(() => {
-        if (live && reg.waiting && reg.active) setWaiting(reg.waiting);
+        if (live && reg.waiting && reg.active) offerUpdate(reg.waiting);
       }).catch(() => {});
     };
     document.addEventListener("visibilitychange", checkOnResume);
@@ -55,12 +68,12 @@ export function PwaProvider({ children, preview = false, release }: { children: 
         if (!live) return;
         registration.current = reg;
         if (reg.active) setShell("ready");
-        if (reg.waiting && reg.active) setWaiting(reg.waiting);
+        if (reg.waiting && reg.active) offerUpdate(reg.waiting);
         const track = (worker: ServiceWorker) => {
           const onState = () => {
             if (!live) return;
             if (worker.state === "activated") { setShell("ready"); setWaiting(current => current === worker ? null : current); }
-            if (worker.state === "installed" && reg.waiting && reg.active) setWaiting(reg.waiting);
+            if (worker.state === "installed" && reg.waiting && reg.active) offerUpdate(reg.waiting);
             if (worker.state === "redundant" && !reg.active) setShell("unavailable");
           };
           worker.addEventListener("statechange", onState); cleaners.push(() => worker.removeEventListener("statechange", onState)); onState();
@@ -72,7 +85,9 @@ export function PwaProvider({ children, preview = false, release }: { children: 
       }).catch(() => { if (live) setShell("unavailable"); });
     } else queueMicrotask(() => { if (live) setShell("unavailable"); });
     return () => {
-      live = false; display.removeEventListener("change", syncDisplay);
+      live = false;
+      for (const event of interactionEvents) window.removeEventListener(event, markInteraction, true);
+      display.removeEventListener("change", syncDisplay);
       window.removeEventListener("online", syncOnline); window.removeEventListener("offline", syncOnline);
       window.removeEventListener("beforeinstallprompt", beforeInstall); window.removeEventListener("appinstalled", onInstalled);
       if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
