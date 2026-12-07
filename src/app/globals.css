@@ -253,3 +253,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+.axia-workspace-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.axia-workspace-dialog::backdrop { background: #0009; }
+.axia-workspace-dialog > * { margin-inline: auto; }
+
+@media (min-width: 640px) {
+  .axia-workspace-dialog { inset: 0; margin: auto; width: min(100%, 74rem); }
+}
+
+@media (max-width: 639px) {
+  .axia-report-panel { min-width: 0; overflow-wrap: anywhere; }
+  .axia-report-panel input, .axia-report-panel select { min-width: 0; max-width: 100%; }
+}

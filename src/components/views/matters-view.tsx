@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceDialog } from "@/components/workspace-dialog";
+
 import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useState, useEffect } from "react";
 import { 
@@ -967,8 +969,11 @@ export function MattersView({
 
       {/* Dossier Modal / View details */}
       {activeMatter && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
-          <div className="relative h-[94vh] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-2xl overflow-y-auto rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--border)] bg-[var(--panel)] p-6 shadow-2xl animate-in zoom-in-95 duration-200 custom-scrollbar">
+        <WorkspaceDialog label="ملف القضية" onClose={() => {
+          setLocalActiveMatterId(null);
+          onCloseMatterModal?.();
+        }}>
+          <div className="relative max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-2xl overflow-y-auto overscroll-contain rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--border)] bg-[var(--panel)] p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-200 custom-scrollbar">
             <button
               onClick={() => {
                 setLocalActiveMatterId(null);
@@ -1156,7 +1161,7 @@ export function MattersView({
               </button>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {/* New Matter Modal */}

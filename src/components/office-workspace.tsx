@@ -40,6 +40,29 @@ export default function HomePage() {
   const [selectedMatterId, setSelectedMatterId] = useState<string | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 1023px)");
+    if (!mobile.matches) return;
+    function restore(event: PopStateEvent) {
+      const tab = event.state?.axiaWorkspaceTab as NavigationTab | undefined;
+      setSelectedMatterId(null);
+      setSelectedClientId(null);
+      setSelectedDocumentId(null);
+      setActiveTab(tab ?? "overview");
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    const previous = window.history.state?.axiaWorkspaceTab;
+    if (previous === activeTab) return;
+    const state = { ...window.history.state, axiaWorkspaceTab: activeTab };
+    if (previous === undefined) window.history.replaceState(state, "");
+    else window.history.pushState(state, "");
+  }, [activeTab]);
   const [tasks, setTasks] = useState<LegalTask[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [matters, setMatters] = useState<Matter[]>([]);

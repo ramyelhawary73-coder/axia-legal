@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceDialog } from "@/components/workspace-dialog";
+
 import { useState, useRef, useMemo } from "react";
 import { 
   X, 
@@ -161,8 +163,8 @@ export function LegalPdfReportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="relative flex flex-col h-[94vh] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-6xl rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--border)] bg-[var(--panel)] shadow-2xl overflow-hidden">
+    <WorkspaceDialog label="معاينة التقرير" onClose={onClose}>
+      <div className="axia-report-panel relative flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-6xl rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--border)] bg-[var(--panel)] shadow-2xl overflow-hidden">
         
         {/* Top Header & Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)] px-5 py-3.5 shrink-0">
@@ -387,7 +389,7 @@ export function LegalPdfReportModal({
         </div>
 
         {/* Live A4 Preview Canvas Container */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-950/20 custom-scrollbar">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 bg-slate-950/20 custom-scrollbar">
           
           {/* Printable Element - Styled as Authentic High-End White A4 Document */}
           <div
@@ -756,6 +758,6 @@ export function LegalPdfReportModal({
         </div>
 
       </div>
-    </div>
+    </WorkspaceDialog>
   );
 }
