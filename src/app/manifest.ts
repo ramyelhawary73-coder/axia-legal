@@ -7,9 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "ar", dir: "rtl", start_url: "/", scope: "/", display: "standalone",
     background_color: "#0B0C10", theme_color: "#0B0C10",
     icons: [
-      { src: "/pwa/axia-navy-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/pwa/axia-navy-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/pwa/axia-navy-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/pwa/axia-onyx-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/pwa/axia-onyx-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/pwa/axia-onyx-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
