@@ -128,7 +128,7 @@ export function LegalPdfReportModal({
     const filename = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.pdf`;
 
     try {
-      const blob = await createPdfBlob(documentRef.current, { scale: 2 });
+      const blob = await createPdfBlob(documentRef.current, { scale: 2, layoutWidth: 794 });
       setPdfFile({ url: URL.createObjectURL(blob), filename });
     } catch {
       setPdfError(true);

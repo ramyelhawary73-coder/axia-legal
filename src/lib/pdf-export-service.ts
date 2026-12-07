@@ -5,6 +5,7 @@ export interface ExportPdfOptions {
   filename?: string;
   quality?: number;
   scale?: number;
+  layoutWidth?: number;
 }
 
 /**
@@ -24,7 +25,15 @@ export async function createPdfBlob(
     useCORS: true,
     logging: false,
     backgroundColor: "#ffffff",
-    windowWidth: element.scrollWidth,
+    windowWidth: options.layoutWidth ? Math.max(1024, options.layoutWidth) : element.scrollWidth,
+    onclone: (_document, cloned) => {
+      if (options.layoutWidth) {
+        cloned.style.width = `${options.layoutWidth}px`;
+        cloned.style.maxWidth = "none";
+      }
+      const textNodes = cloned.querySelectorAll<HTMLElement>("*");
+      for (const node of textNodes) node.style.letterSpacing = "normal";
+    },
   });
 
   const imgData = canvas.toDataURL("image/jpeg", quality);
