@@ -13,7 +13,7 @@ export function usePwa() {
   if (!value) throw new Error("PWA provider unavailable");
   return value;
 }
-export function PwaProvider({ children, preview = false }: { children: ReactNode; preview?: boolean }) {
+export function PwaProvider({ children, preview = false, release }: { children: ReactNode; preview?: boolean; release?: string }) {
   const [standalone, setStandalone] = useState(false), [installed, setInstalled] = useState(false);
   const [canInstall, setCanInstall] = useState(false), [message, setMessage] = useState("");
   const [shell, setShell] = useState<PwaContextValue["shell"]>("preparing");
@@ -68,6 +68,7 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
         const onUpdate = () => { if (reg.installing) track(reg.installing); };
         reg.addEventListener("updatefound", onUpdate); cleaners.push(() => reg.removeEventListener("updatefound", onUpdate));
         if (reg.installing) track(reg.installing);
+        checkOnResume();
       }).catch(() => { if (live) setShell("unavailable"); });
     } else queueMicrotask(() => { if (live) setShell("unavailable"); });
     return () => {
@@ -92,6 +93,13 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
   return <PwaContext.Provider value={{ standalone, installed, canInstall, preview, shell, online, install, checkUpdate, message }}>
     <div className="axia-app-frame">
     <div className="axia-app-content">{children}</div>
+    {preview && release && (
+      <button type="button" onClick={() => void checkUpdate()}
+        className="shrink-0 bg-[var(--panel)] px-3 py-1 text-xs text-[var(--text-muted)]">
+        نسخة الاختبار <bdi>{release}</bdi> · فحص التحديث
+      </button>
+    )}
+    {preview && message && <p role="status" className="shrink-0 px-3 text-xs">{message}</p>}
     {waiting ? <aside aria-label="تحديث AXIA" className="axia-update-banner">
       <div className="axia-update-inner">
       <div className="min-w-0 flex-1"><p className="text-base font-bold">تحديث جديد جاهز</p>
