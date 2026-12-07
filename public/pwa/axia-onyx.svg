@@ -1,24 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2=".28" y2="1">
-      <stop stop-color="#f5deb0"/>
-      <stop offset=".42" stop-color="#dcb46a"/>
-      <stop offset=".52" stop-color="#bb8740"/>
-      <stop offset=".68" stop-color="#ddad62"/>
-      <stop offset="1" stop-color="#8d5929"/>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="9" y1="4" x2="51" y2="60">
+      <stop stop-color="#f8da89"/>
+      <stop offset=".38" stop-color="#edc15e"/>
+      <stop offset=".62" stop-color="#e0a841"/>
+      <stop offset="1" stop-color="#cc8e2e"/>
     </linearGradient>
-    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5">
-      <feDropShadow dx="0" dy="1.4" stdDeviation=".3" flood-color="#543519" flood-opacity=".85"/>
-    </filter>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="49" y2="57">
+      <stop stop-color="#d49a3c"/>
+      <stop offset=".55" stop-color="#a66b24"/>
+      <stop offset="1" stop-color="#80501b"/>
+    </linearGradient>
+    <path id="outline" d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z"/>
+    <path id="scales" d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42"/>
+    <path id="pans" d="m14 24-4 10h8zm36 0-4 10h8z"/>
   </defs>
-  <rect width="512" height="512" fill="#000000"/>
-  <g transform="translate(44 44) scale(6.625)" fill="none" filter="url(#shadow)">
-    <g transform="translate(8 8) scale(.75)" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z" stroke="url(#gold)" stroke-width="1.4"/>
-    <path d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42" stroke="url(#gold)" stroke-width="2.7"/>
-    <path d="m14 24-4 10h8zm36 0-4 10h8z" fill="#9d7036" stroke="url(#gold)" stroke-width="1.8"/>
-    <circle cx="32" cy="10" r="2.2" fill="#d8b775"/>
-    <circle cx="32" cy="24" r="1.7" fill="#c3a063"/>
-  </g>
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(97 97) scale(4.96875)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#outline" stroke="url(#bevel)" stroke-width="2"/>
+    <use href="#outline" stroke="url(#face)" stroke-width="1.25"/>
+    <use href="#scales" stroke="url(#bevel)" stroke-width="3.6"/>
+    <use href="#scales" stroke="url(#face)" stroke-width="2.75"/>
+    <use href="#pans" fill="#c18b37" stroke="url(#bevel)" stroke-width="2.3"/>
+    <use href="#pans" stroke="url(#face)" stroke-width="1.55"/>
+    <circle cx="32" cy="10" r="2.15" fill="#edc15e"/>
   </g>
 </svg>
