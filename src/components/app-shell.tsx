@@ -373,7 +373,7 @@ export function AppShell({
             </button>
 
             {/* Voice Control (Web Speech API) */}
-            <div className="hidden 2xl:block"><VoiceControlTrigger
+            <div className="lg:hidden 2xl:block"><VoiceControlTrigger
               onNavigate={onNavigate}
               onCreateTask={onCreateTask}
               onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
@@ -574,7 +574,7 @@ export function AppShell({
         </dialog>
 
         {/* Main Content Area - Apple-like canvas */}
-        <main className="axia-canvas flex-1 min-w-0 flex flex-col overflow-y-auto relative z-0 scroll-smooth bg-[var(--bg)] custom-scrollbar">
+        <main className="axia-canvas flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto relative z-0 scroll-smooth bg-[var(--bg)] custom-scrollbar">
 
           {/* Breadcrumb Navigation */}
           {!isFocusMode && (

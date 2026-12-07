@@ -973,34 +973,25 @@ export function MattersView({
           setLocalActiveMatterId(null);
           onCloseMatterModal?.();
         }}>
-          <div className="relative max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90vh] w-full sm:max-w-2xl overflow-y-auto overscroll-contain rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--border)] bg-[var(--panel)] p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-200 custom-scrollbar">
-            <button
-              onClick={() => {
-                setLocalActiveMatterId(null);
-                if (onCloseMatterModal) onCloseMatterModal();
-              }}
-              className="absolute left-4 top-4 grid size-8 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--accent)] hover:text-[var(--text)] transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1">
-              <Briefcase className="size-3.5" />
-              <span>ملف القضية المعتمد</span>
-            </div>
-            
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="text-xl font-bold text-[var(--text)]">
-                {activeMatter.caseNumber}
-              </h2>
+          <div className="axia-dossier-panel flex w-full min-w-0 flex-col bg-[var(--panel)] sm:max-w-2xl sm:rounded-2xl">
+            <header className="flex shrink-0 items-start gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-6">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-[var(--text-muted)]">ملف القضية</p>
+                <h2 className="mt-1 break-words text-lg font-bold">{activeMatter.caseNumber}</h2>
+              </div>
+              <button type="button" aria-label="إغلاق ملف القضية"
+                onClick={() => { setLocalActiveMatterId(null); onCloseMatterModal?.(); }}
+                className="axia-icon-action shrink-0">
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </header>
+            <div className="axia-dossier-scroll min-h-0 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6">
+              <p className="break-words text-[var(--text-muted)]">{activeMatter.title}</p>
               {activeMatter.category && (
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${getCategoryStyle(activeMatter.category)}`}>
+                <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${getCategoryStyle(activeMatter.category)}`}>
                   {activeMatter.category}
                 </span>
               )}
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-muted)] pb-4 border-b border-[var(--border)]">{activeMatter.title}</p>
-
             <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/50 p-4">
                 <span className="text-[10px] text-[var(--text-muted)] uppercase">المحكمة والدائرة</span>
@@ -1159,6 +1150,7 @@ export function MattersView({
               >
                 إغلاق
               </button>
+            </div>
             </div>
           </div>
         </WorkspaceDialog>
