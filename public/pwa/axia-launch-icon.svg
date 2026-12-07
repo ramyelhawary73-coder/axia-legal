@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<rect width="512" height="512" fill="#182820"/>
+<g fill="none" transform="translate(112 65) scale(4.5)">
+  <g transform="translate(8 8) scale(.75)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z" stroke="#a1834c" stroke-width="1.4"/>
+    <path d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42" stroke="#f0cc82" stroke-width="2.7"/>
+    <path d="m14 24-4 10h8zm36 0-4 10h8z" fill="#b78943" stroke="#f0cc82" stroke-width="1.8"/>
+    <circle cx="32" cy="10" r="2.6" fill="#fff0bb"/>
+    <circle cx="32" cy="24" r="2.2" fill="#fff0bb"/>
+  </g>
+</g>
+<text x="256" y="370" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="37" fill="#fff0bb">AXIA Legal</text>
+</svg>
