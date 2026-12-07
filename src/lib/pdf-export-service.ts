@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import html2canvas from "html2canvas-pro";
 
 export interface ExportPdfOptions {
   filename?: string;
@@ -10,62 +10,75 @@ export interface ExportPdfOptions {
 /**
  * Exports an HTML element directly to a downloadable multi-page A4 PDF file.
  */
-export async function exportElementToPdf(
+export async function createPdfBlob(
   element: HTMLElement,
   options: ExportPdfOptions = {}
-): Promise<boolean> {
+): Promise<Blob> {
   const {
-    filename = "axia-legal-report.pdf",
     quality = 0.98,
     scale = 2, // 2x resolution ensures sharp text and fine borders
   } = options;
 
-  try {
-    const canvas = await html2canvas(element, {
-      scale,
-      useCORS: true,
-      logging: false,
-      backgroundColor: "#ffffff",
-      windowWidth: element.scrollWidth,
-    });
+  const canvas = await html2canvas(element, {
+    scale,
+    useCORS: true,
+    logging: false,
+    backgroundColor: "#ffffff",
+    windowWidth: element.scrollWidth,
+  });
 
-    const imgData = canvas.toDataURL("image/jpeg", quality);
+  const imgData = canvas.toDataURL("image/jpeg", quality);
+  if (!imgData.startsWith("data:image/jpeg")) throw new Error("Report image unavailable");
 
-    // Standard A4 in millimeters: 210mm x 297mm
-    const pdf = new jsPDF({
-      orientation: "portrait",
-      unit: "mm",
-      format: "a4",
-      compress: true,
-    });
+  // Standard A4 in millimeters: 210mm x 297mm
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+    compress: true,
+  });
 
-    const pdfWidth = pdf.internal.pageSize.getWidth(); // 210
-    const pdfHeight = pdf.internal.pageSize.getHeight(); // 297
+  const pdfWidth = pdf.internal.pageSize.getWidth(); // 210
+  const pdfHeight = pdf.internal.pageSize.getHeight(); // 297
 
-    const imgWidth = pdfWidth;
-    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+  const imgWidth = pdfWidth;
+  const imgHeight = (canvas.height * pdfWidth) / canvas.width;
 
-    let heightLeft = imgHeight;
-    let position = 0;
+  let heightLeft = imgHeight;
+  let position = 0;
 
-    // Add first page
+  // Add first page
+  pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight, undefined, "FAST");
+  heightLeft -= pdfHeight;
+
+  // Add subsequent pages if content overflows A4 height
+  while (heightLeft > 2) {
+    position = heightLeft - imgHeight;
+    pdf.addPage();
     pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight, undefined, "FAST");
     heightLeft -= pdfHeight;
+  }
 
-    // Add subsequent pages if content overflows A4 height
-    while (heightLeft > 2) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight, undefined, "FAST");
-      heightLeft -= pdfHeight;
-    }
+  return pdf.output("blob");
+}
 
-    // Trigger download
-    const cleanFilename = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
-    pdf.save(cleanFilename);
+export async function exportElementToPdf(
+  element: HTMLElement,
+  options: ExportPdfOptions = {},
+): Promise<boolean> {
+  try {
+    const blob = await createPdfBlob(element, options);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const filename = options.filename ?? "axia-legal-report.pdf";
+    link.download = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     return true;
-  } catch (error) {
-    console.error("Failed to generate PDF:", error);
+  } catch {
     return false;
   }
 }

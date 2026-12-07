@@ -2,7 +2,7 @@
 
 import { WorkspaceDialog } from "@/components/workspace-dialog";
 
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { 
   X, 
   Download, 
@@ -21,7 +21,7 @@ import {
   Loader2
 } from "lucide-react";
 import { Matter, LegalTask } from "@/types/legal";
-import { exportElementToPdf, printReportElement, generateReportRef } from "@/lib/pdf-export-service";
+import { createPdfBlob, printReportElement, generateReportRef } from "@/lib/pdf-export-service";
 import { analyzeTaskDeadline } from "@/lib/task-utils";
 
 export type ReportType = "matters" | "tasks" | "executive" | "single-matter";
@@ -55,7 +55,13 @@ export function LegalPdfReportModal({
   const [customRemarks, setCustomRemarks] = useState<string>("");
 
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
-  const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [pdfFile, setPdfFile] = useState<{ url: string; filename: string } | null>(null);
+  const [pdfError, setPdfError] = useState(false);
+  const pdfUrl = pdfFile?.url;
+  useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
+  useEffect(() => {
+    if (!isOpen) queueMicrotask(() => setPdfFile(null));
+  }, [isOpen]);
   const [shareSuccess, setShareSuccess] = useState(false);
 
   const documentRef = useRef<HTMLDivElement>(null);
@@ -113,22 +119,21 @@ export function LegalPdfReportModal({
   const handleDownloadPdf = async () => {
     if (!documentRef.current) return;
     setIsGeneratingPdf(true);
-    setDownloadSuccess(false);
+    setPdfError(false);
+    setPdfFile(null);
 
     const safeTitle = reportTitle
       .replace(/[\s/\\:]+/g, "_")
       .slice(0, 40);
     const filename = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.pdf`;
 
-    const ok = await exportElementToPdf(documentRef.current, {
-      filename,
-      scale: 2,
-    });
-
-    setIsGeneratingPdf(false);
-    if (ok) {
-      setDownloadSuccess(true);
-      setTimeout(() => setDownloadSuccess(false), 3500);
+    try {
+      const blob = await createPdfBlob(documentRef.current, { scale: 2 });
+      setPdfFile({ url: URL.createObjectURL(blob), filename });
+    } catch {
+      setPdfError(true);
+    } finally {
+      setIsGeneratingPdf(false);
     }
   };
 
@@ -219,15 +224,15 @@ export function LegalPdfReportModal({
                   <Loader2 className="size-3.5 animate-spin" />
                   <span>جاري إنشاء PDF...</span>
                 </>
-              ) : downloadSuccess ? (
+              ) : pdfFile ? (
                 <>
                   <Check className="size-3.5 text-black" />
-                  <span>تم التنزيل بنجاح ✓</span>
+                  <span>الملف جاهز للتنزيل</span>
                 </>
               ) : (
                 <>
                   <Download className="size-3.5" />
-                  <span>تحميل ملف PDF</span>
+                  <span>تجهيز ملف PDF</span>
                 </>
               )}
             </button>
@@ -745,6 +750,13 @@ export function LegalPdfReportModal({
 
         </div>
 
+        {pdfError && <p role="alert" className="px-3 py-2 text-sm text-red-600">
+          تعذّر تجهيز ملف PDF. حاول مرة تانية أو استخدم خيار الطباعة والحفظ.
+        </p>}
+        {pdfFile && <div className="flex shrink-0 flex-wrap gap-2 border-t border-[var(--border)] p-3">
+          <a className="axia-primary-action" href={pdfFile.url} download={pdfFile.filename}>تنزيل ملف PDF</a>
+          <a className="axia-text-action" href={pdfFile.url} target="_blank" rel="noopener">فتح ملف PDF</a>
+        </div>}
         {/* Modal Bottom Status / Hint */}
         <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg)] px-5 py-2.5 text-xs text-[var(--text-muted)] shrink-0">
           <div className="flex items-center gap-2">
