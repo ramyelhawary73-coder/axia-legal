@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="navy" cx=".38" cy=".28" r=".85">
+      <stop stop-color="#233552"/>
+      <stop offset=".63" stop-color="#121d30"/>
+      <stop offset="1" stop-color="#090e18"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".3" y2="1">
+      <stop stop-color="#e8cb8a"/>
+      <stop offset=".54" stop-color="#cfa65d"/>
+      <stop offset="1" stop-color="#9d7036"/>
+    </linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#050b07" flood-opacity=".48"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#navy)"/>
+  <g transform="translate(44 44) scale(6.625)" fill="none" filter="url(#shadow)">
+    <g transform="translate(8 8) scale(.75)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z" stroke="#a1834c" stroke-width="1.4"/>
+    <path d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42" stroke="url(#gold)" stroke-width="2.7"/>
+    <path d="m14 24-4 10h8zm36 0-4 10h8z" fill="#9d7036" stroke="url(#gold)" stroke-width="1.8"/>
+    <circle cx="32" cy="10" r="2.2" fill="#d8b775"/>
+    <circle cx="32" cy="24" r="1.7" fill="#c3a063"/>
+  </g>
+  </g>
+</svg>
