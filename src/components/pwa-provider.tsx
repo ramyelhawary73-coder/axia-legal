@@ -34,6 +34,21 @@ export function PwaProvider({ children, preview = false }: { children: ReactNode
     window.addEventListener("beforeinstallprompt", beforeInstall); window.addEventListener("appinstalled", onInstalled);
     queueMicrotask(() => { if (live) { syncDisplay(); syncOnline(); } });
     const cleaners: (() => void)[] = [];
+    const checkOnResume = () => {
+      const reg = registration.current;
+      if (document.visibilityState !== "visible" || !navigator.onLine || !reg) return;
+      void reg.update().then(() => {
+        if (live && reg.waiting && reg.active) setWaiting(reg.waiting);
+      }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", checkOnResume);
+    window.addEventListener("online", checkOnResume);
+    window.addEventListener("pageshow", checkOnResume);
+    cleaners.push(() => {
+      document.removeEventListener("visibilitychange", checkOnResume);
+      window.removeEventListener("online", checkOnResume);
+      window.removeEventListener("pageshow", checkOnResume);
+    });
     if (window.isSecureContext && "serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
       void navigator.serviceWorker.register("/axia-sw.js", { scope: "/", updateViaCache: "none" }).then(reg => {

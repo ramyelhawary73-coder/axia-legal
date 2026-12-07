@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 const endpoint = "/api/reminders/device";
 
 export function ReminderEnrollment({ scope }: { scope: string }) {
+  const [expiresAt, setExpiresAt] = useState(0);
   const [key, setKey] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,6 +20,7 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
       .then(async response => response.ok ? response.json() : null)
       .then(config => {
         if (!controller.signal.aborted && config?.enabled && typeof config.publicKey === "string") {
+          setExpiresAt(Date.parse(config.expiresAt ?? ""));
           setKey(config.publicKey);
         }
       }).catch(() => {});
@@ -30,6 +32,11 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
   async function enroll() {
     setBusy(true);
     setMessage("");
+    if (Number.isFinite(expiresAt) && expiresAt <= Date.now()) {
+      setMessage("انتهت مهلة تسجيل جهاز الاختبار. يلزم فتح نافذة تسجيل جديدة.");
+      setBusy(false);
+      return;
+    }
     let created: PushSubscription | null = null;
     try {
       const permission = Notification.permission === "default" ?
@@ -56,6 +63,11 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
       const response = await fetch(endpoint, { method: "POST", credentials: "same-origin",
         headers: { "content-type": "application/json", "x-axia-reminder-client": "1", "x-axia-organization-id": office },
         body: JSON.stringify({ id: deviceId, subscription: subscription.toJSON() }) });
+      if (response.status === 403 && (await response.json()).code === "DISABLED") {
+        if (created) await created.unsubscribe().catch(() => {});
+        setMessage("التسجيل مغلق الآن. يلزم فتح نافذة تسجيل جديدة لحساب الاختبار.");
+        return;
+      }
       if (!response.ok) throw new Error("registration");
       setMessage("تم تسجيل الجهاز لاختبار إشعارات AXIA.");
     } catch {
