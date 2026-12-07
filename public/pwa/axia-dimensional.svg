@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="base" x2=".7" y2="1">
+      <stop stop-color="#315347"/>
+      <stop offset=".52" stop-color="#192f27"/>
+      <stop offset="1" stop-color="#0b1815"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#92b1a4" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#06130e" stop-opacity=".6"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".36" cy=".21" r=".75">
+      <stop stop-color="#a0ccb1" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#13271e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#050b07" flood-opacity=".75"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#base)"/>
+  <rect width="512" height="512" fill="url(#light)"/>
+  <rect x="46" y="46" width="420" height="420" rx="105" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g transform="translate(69 69) scale(5.84375)" fill="none" filter="url(#shadow)">
+    <g transform="translate(8 8) scale(.75)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z" stroke="#a1834c" stroke-width="1.4"/>
+    <path d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42" stroke="#f0cc82" stroke-width="2.7"/>
+    <path d="m14 24-4 10h8zm36 0-4 10h8z" fill="#b78943" stroke="#f0cc82" stroke-width="1.8"/>
+    <circle cx="32" cy="10" r="2.6" fill="#fff0bb"/>
+    <circle cx="32" cy="24" r="2.2" fill="#fff0bb"/>
+  </g>
+  </g>
+</svg>
