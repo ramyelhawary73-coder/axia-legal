@@ -21,7 +21,7 @@ import {
   Loader2
 } from "lucide-react";
 import { Matter, LegalTask } from "@/types/legal";
-import { createPdfBlob, printReportElement, generateReportRef } from "@/lib/pdf-export-service";
+import { createPdfBlob, downloadPdfUrl, printReportElement, generateReportRef } from "@/lib/pdf-export-service";
 import { analyzeTaskDeadline } from "@/lib/task-utils";
 
 export type ReportType = "matters" | "tasks" | "executive" | "single-matter";
@@ -122,14 +122,17 @@ export function LegalPdfReportModal({
     setPdfError(false);
     setPdfFile(null);
 
-    const safeTitle = reportTitle
-      .replace(/[\s/\\:]+/g, "_")
-      .slice(0, 40);
-    const filename = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    const name = reportType === "single-matter" && selectedMatter
+      ? [selectedMatter.title, selectedMatter.caseNumber].filter(Boolean).join(" - ")
+      : reportTitle;
+    const safeTitle = name.replace(/[^\p{L}\p{M}\p{N} ._()-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 110);
+    const filename = `${safeTitle || "تقرير AXIA"}.pdf`;
 
     try {
       const blob = await createPdfBlob(documentRef.current, { scale: 2, layoutWidth: 794 });
-      setPdfFile({ url: URL.createObjectURL(blob), filename });
+      const url = URL.createObjectURL(blob);
+      setPdfFile({ url, filename });
+      downloadPdfUrl(url, filename);
     } catch {
       setPdfError(true);
     } finally {
@@ -224,15 +227,10 @@ export function LegalPdfReportModal({
                   <Loader2 className="size-3.5 animate-spin" />
                   <span>جاري إنشاء PDF...</span>
                 </>
-              ) : pdfFile ? (
-                <>
-                  <Check className="size-3.5 text-black" />
-                  <span>الملف جاهز للتنزيل</span>
-                </>
               ) : (
                 <>
                   <Download className="size-3.5" />
-                  <span>تجهيز ملف PDF</span>
+                  <span>تحميل ملف PDF</span>
                 </>
               )}
             </button>
@@ -754,7 +752,7 @@ export function LegalPdfReportModal({
           تعذّر تجهيز ملف PDF. حاول مرة تانية أو استخدم خيار الطباعة والحفظ.
         </p>}
         {pdfFile && <div className="flex shrink-0 flex-wrap gap-2 border-t border-[var(--border)] p-3">
-          <a className="axia-primary-action" href={pdfFile.url} download={pdfFile.filename}>تنزيل ملف PDF</a>
+          <a className="axia-primary-action" href={pdfFile.url} download={pdfFile.filename}>إعادة تنزيل PDF</a>
           <a className="axia-text-action" href={pdfFile.url} target="_blank" rel="noopener">فتح ملف PDF</a>
         </div>}
         {/* Modal Bottom Status / Hint */}
