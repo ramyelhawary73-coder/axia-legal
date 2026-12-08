@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const origin='https://axia.example';
 const template=fs.readFileSync('src/pwa/service-worker.js','utf8');
-function worker({offline=false,badAsset=false,redirect=false}={}) {
+function worker({offline=false,badAsset=false,redirect=false,abortSignal=AbortSignal}={}) {
   const listeners={},store=new Map(),requests=[];let skips=0,claims=0;
   const cache={put:async(key,response)=>store.set(String(key),response.clone()),match:async key=>store.get(String(key))?.clone()};
   const names=['axia-pwa-public-old','another-app-cache','axia-offline-records'];const deleted=[];
@@ -19,13 +19,13 @@ function worker({offline=false,badAsset=false,redirect=false}={}) {
     if(redirect) Object.defineProperty(response,'redirected',{value:true});
     return response;
   };
-  vm.runInNewContext(template.replace('__AXIA_RELEASE__','test-release'),{self,caches:{open:async()=>cache,keys:async()=>names,delete:async name=>{deleted.push(name);}},Request,Response,URL,fetch});
+  vm.runInNewContext(template.replace('__AXIA_RELEASE__','test-release'),{self,caches:{open:async()=>cache,keys:async()=>names,delete:async name=>{deleted.push(name);}},Request,Response,URL,AbortSignal:abortSignal,fetch});
   async function lifecycle(name) {let work;listeners[name]({waitUntil:p=>{work=p;}});await work;}
   async function get(url,{method='GET',mode='navigate',network}={}) {
     const request={url:new URL(url,origin).href,method,mode};let response;
     // Replace only transport, keeping the actual worker's fetch policy under test.
     if(network) {
-      const context={self,caches:{open:async()=>cache},Request,Response,URL,fetch:network};
+      const context={self,caches:{open:async()=>cache},Request,Response,URL,AbortSignal:abortSignal,fetch:network};
       vm.runInNewContext(template.replace('__AXIA_RELEASE__','test-release'),context);
     }
     listeners.fetch({request,respondWith:p=>{response=p;}});return response;
@@ -57,6 +57,20 @@ test('PWA transport failure shows only the public shell and does not retain a re
   const h=worker();await h.lifecycle('install');const keys=[...h.store.keys()];
   const response=await h.get('/?private-search=not-to-store',{network:async()=>{throw new TypeError('offline');}});
   assert.equal(await response.text(),'public offline screen');assert.deepEqual([...h.store.keys()],keys);
+});
+test('PWA stalled navigation aborts and displays the public retry screen',async()=>{
+  const h=worker({abortSignal:{timeout(ms) {
+    assert.equal(ms,15000);
+    const controller=new AbortController();
+    queueMicrotask(()=>controller.abort());
+    return controller.signal;
+  }}});
+  await h.lifecycle('install');
+  const response=await h.get('/',{network:(_request,{cache,signal})=>new Promise((_,reject)=>{
+    assert.equal(cache,'no-store');
+    signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+  })});
+  assert.equal(await response.text(),'public offline screen');
 });
 test('PWA never intercepts APIs, callbacks, framework requests, foreign hosts or writes',async()=>{
   for(const [url,options] of [['/api/matters',{}],['/api/platform/mfa',{}],['/auth/confirm?code=synthetic',{}],['/_next/static/test.js',{}],['https://another.example/',{}],['/',{method:'POST'}]]) {
