@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/preserve-manual-memoization */
 "use client";
 
+import { AxiaMark } from "@/components/axia-brand-logo";
+
 import { useAxiaFeedback } from "@/components/axia-feedback";
 import { useState, useMemo, useEffect } from "react";
 import { 
@@ -2490,6 +2492,7 @@ export function HearingsView({
         <div className="border-b-2 border-amber-600 pb-5 mb-6 text-right">
           <div className="flex items-center justify-between">
             <div className="text-right">
+              <AxiaMark className="mb-2 size-12" />
               <h1 className="text-2xl font-black text-slate-900 tracking-wide">أكسيا للمحاماة والاستشارات القانونية</h1>
               <p className="text-[10px] text-amber-700 font-bold tracking-widest mt-1">AXIA LAW FIRM & LEGAL ARBITRATION</p>
             </div>

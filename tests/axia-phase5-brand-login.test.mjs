@@ -10,11 +10,11 @@ const appShell = fs.readFileSync("src/components/app-shell.tsx", "utf8");
 
 test("Phase 5 creates reusable AXIA brand logo component and vector app icon", () => {
   assert.match(brandLogo, /export function AxiaBrandLogo/);
-  assert.match(brandLogo, /export function AxiaSymbolSvg/);
+  assert.match(brandLogo, /export function AxiaMark/);
   assert.match(brandLogo, /mode\?: "mark" \| "lockup" \| "hero"/);
   assert.match(brandLogo, /Egyptian Legal Practice &amp; Intelligence OS/);
   assert.match(appIcon, /<svg/);
-  assert.match(appIcon, /axia-icon-gold/);
+  assert.match(appIcon, /finished-pan/);
 });
 
 test("Phase 5 login page connects directly to the real Supabase SSR login server action", () => {
@@ -42,5 +42,5 @@ test("Public demo enquiries lead to the contact route without presenting account
 
 test("Login uses the entry identity and AppShell retains its AXIA symbol", () => {
   assert.match(loginPage, /<EntryIdentity \/>/);
-  assert.match(appShell, /AxiaSymbolSvg/);
+  assert.match(appShell, /AxiaMark/);
 });

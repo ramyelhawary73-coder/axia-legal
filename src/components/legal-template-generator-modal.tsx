@@ -1,5 +1,7 @@
 "use client";
 
+import { AxiaMark } from "@/components/axia-brand-logo";
+
 import { useState, useMemo } from "react";
 import { 
   FileText, 
@@ -344,7 +346,7 @@ export function LegalTemplateGeneratorModal({
                     <p>بالنقض والدستورية العليا والإدارية</p>
                   </div>
                   <div className="size-12 grid place-items-center rounded-2xl bg-[var(--axia-gold)]/10 border border-[var(--axia-gold)]/30 text-[var(--axia-gold)]">
-                    <Scale className="size-6" />
+                    <AxiaMark className="size-10" />
                   </div>
                   <div className="text-left">
                     <p className="font-bold text-[var(--text)]">جمهورية مصر العربية</p>

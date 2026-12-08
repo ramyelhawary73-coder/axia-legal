@@ -1,18 +1,38 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="16" fill="#0B0C10"/>
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#C59B27" stroke-opacity="0.35" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="axia-icon-gold" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F5D061"/>
-      <stop offset="50%" stop-color="#C59B27"/>
-      <stop offset="100%" stop-color="#8F6B10"/>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="9" y1="4" x2="51" y2="60">
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".38" stop-color="#E8BA52"/>
+      <stop offset=".62" stop-color="#E8BA52"/>
+      <stop offset="1" stop-color="#DEA946"/>
     </linearGradient>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="49" y2="57">
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".55" stop-color="#CB953B"/>
+      <stop offset="1" stop-color="#B77B25"/>
+    </linearGradient>
+    <path id="outline" d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z"/>
+    <path id="scales" d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42"/>
+    <linearGradient id="pan-face" gradientUnits="userSpaceOnUse" x1="0" y1="35" x2="0" y2="40">
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".42" stop-color="#E8BA52"/>
+      <stop offset="1" stop-color="#B77B25"/>
+    </linearGradient>
+    <g id="finished-pan">
+      <path d="M9 35L14 24 19 35M14 25V35" fill="none" stroke="#E8BA52" stroke-width="1.05"/>
+      <path d="M8.6 35H19.4C18.9 38.1 16.8 39.7 14 39.7S9.1 38.1 8.6 35Z"
+        fill="url(#pan-face)" stroke="#CB953B" stroke-width=".7"/>
+      <path d="M8.6 35H19.4" stroke="#FFE39A" stroke-width=".85"/>
+    </g>
   </defs>
-  <path d="M32 7 L50 14 L56 32 L50 50 L32 57 L14 50 L8 32 L14 14 Z" stroke="url(#axia-icon-gold)" stroke-width="1.5" stroke-opacity="0.35" stroke-linejoin="round"/>
-  <path d="M32 12 V50 M24 50 H40" stroke="url(#axia-icon-gold)" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M32 12 L18 47 M32 12 L46 47 M22.5 36 H41.5" stroke="url(#axia-icon-gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 25 H52" stroke="#F5D061" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M15 25 L11.5 34 H18.5 L15 25 Z M49 25 L45.5 34 H52.5 L49 25 Z" stroke="url(#axia-icon-gold)" stroke-width="1.5" stroke-linejoin="round" fill="#C59B27" fill-opacity="0.22"/>
-  <circle cx="32" cy="12" r="2.8" fill="#F7D97E"/>
-  <circle cx="32" cy="25" r="2.2" fill="#C59B27"/>
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(97 97) scale(4.96875)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#outline" stroke="url(#bevel)" stroke-width="2"/>
+    <use href="#outline" stroke="url(#face)" stroke-width="1.25"/>
+    <use href="#scales" stroke="url(#bevel)" stroke-width="3.6"/>
+    <use href="#scales" stroke="url(#face)" stroke-width="2.75"/>
+    <use href="#finished-pan"/>
+    <use href="#finished-pan" transform="translate(64 0) scale(-1 1)"/>
+    <circle cx="32" cy="10" r="2.15" fill="#E8BA52"/>
+  </g>
 </svg>

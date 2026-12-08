@@ -33,7 +33,7 @@ import {
 import { useRouter } from "next/navigation";
 import { NavigationTab, LegalTask, Matter, Client, LegalDocument, Hearing } from "@/types/legal";
 import { logout } from "@/app/login/actions";
-import { AxiaSymbolSvg } from "@/components/axia-brand-logo";
+import { AxiaMark } from "@/components/axia-brand-logo";
 import { loadAdministrationWorkspace, type AdministrationWorkspace } from "@/lib/administration-client";
 import { PlatformAccessLink } from "@/components/platform-access-link";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -303,7 +303,7 @@ export function AppShell({
               className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 group"
             >
               <div className="grid size-10 place-items-center rounded-[14px] border border-[var(--axia-gold-dim)] bg-gradient-to-br from-[var(--axia-gold)]/20 to-transparent text-[var(--axia-gold-light)] shadow-sm group-hover:shadow transition-all">
-                <AxiaSymbolSvg className="size-5" idPrefix="axia-shell-header" />
+                <AxiaMark className="size-5" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -547,7 +547,7 @@ export function AppShell({
           <div className="axia-mobile-sidebar flex h-full w-[calc(100%_-_1rem)] max-w-[28rem] flex-col border-e border-[var(--border)] bg-[var(--panel)] shadow-2xl">
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2">
               <div className="flex items-center gap-2">
-                <AxiaSymbolSvg className="size-6" idPrefix="axia-shell-mobile" />
+                <AxiaMark className="size-6" />
                 <span id="office-mobile-menu-title" className="text-base font-bold">أقسام المكتب</span>
               </div>
               <button
