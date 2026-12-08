@@ -1,8 +1,6 @@
 .identity {
   --mark-primary: #183a34;
-  --axia-logo-highlight: #8a601e;
-  --axia-logo-gold: #755019;
-  --axia-logo-shade: #5f4014;
+  --mark-finish: brightness(.76) saturate(1.15);
   display: inline-flex;
   align-items: center;
   flex-direction: row-reverse;
@@ -15,25 +13,20 @@
 }
 :global(.dark) .identity, .night .identity {
   --mark-primary: #f4efe3;
-  --axia-logo-highlight: #fff0bb;
-  --axia-logo-gold: #e1bd70;
-  --axia-logo-shade: #c99a50;
+  --mark-finish: none;
 }
 .day .identity {
   --mark-primary: #183a34;
-  --axia-logo-highlight: #8a601e;
-  --axia-logo-gold: #755019;
-  --axia-logo-shade: #5f4014;
+  --mark-finish: brightness(.76) saturate(1.15);
 }
 .sign {
-  --axia-logo-filter: none;
   display: grid;
   place-items: center;
   width: 1.56em;
   aspect-ratio: 1;
   flex: none;
 }
-.symbol { display: block; width: 100%; height: 100%; }
+.symbol { display: block; width: 100%; height: 100%; filter: var(--mark-finish); }
 .identity[data-icon-only="true"] .sign { width: 24px; }
 .wordmark { display: inline-flex; align-items: baseline; gap: .29em; font-weight: 800; letter-spacing: -.06em; }
 .wordmark span { font-size: .7em; letter-spacing: -.02em; font-weight: 600; }
