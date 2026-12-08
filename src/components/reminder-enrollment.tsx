@@ -47,15 +47,24 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
       }
       const registration = await navigator.serviceWorker.getRegistration("/");
       if (registration?.active?.scriptURL !== new URL("/axia-sw.js", location.origin).href) {
-        throw new Error("worker");
+        setMessage("AXIA لسه بيجهّز الإشعارات على الجهاز. حدّث التطبيق وافتحه مرة تانية.");
+        return;
       }
       const bytes = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), char => char.charCodeAt(0));
       let subscription = await registration.pushManager.getSubscription();
       if (subscription) {
         const existing = new Uint8Array(subscription.options.applicationServerKey ?? new ArrayBuffer(0));
-        if (existing.length !== bytes.length || existing.some((value, index) => value !== bytes[index])) throw new Error("key");
+        if (existing.length !== bytes.length || existing.some((value, index) => value !== bytes[index])) {
+          setMessage("الجهاز مرتبط بإعداد إشعارات قديم. يلزم تحديث اشتراك الجهاز.");
+          return;
+        }
       } else {
-        created = subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+        try {
+          created = subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+        } catch {
+          setMessage("المتصفح ما قدرش ينشئ اشتراك الإشعارات. راجع إذن الإشعارات واتصال الجهاز.");
+          return;
+        }
       }
       const storageKey = `axia:reminder-device:${scope}`;
       const deviceId = localStorage.getItem(storageKey) ?? crypto.randomUUID();
@@ -63,12 +72,17 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
       const response = await fetch(endpoint, { method: "POST", credentials: "same-origin",
         headers: { "content-type": "application/json", "x-axia-reminder-client": "1", "x-axia-organization-id": office },
         body: JSON.stringify({ id: deviceId, subscription: subscription.toJSON() }) });
-      if (response.status === 403 && (await response.json()).code === "DISABLED") {
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        const issues: Record<string, string> = {
+          DISABLED: "التسجيل مغلق الآن. يلزم فتح نافذة تسجيل جديدة لحساب الاختبار.",
+          INVALID_SUBSCRIPTION: "الخادم لم يقبل بيانات الاشتراك من هذا المتصفح.",
+          ENROLLMENT_DENIED: "تعذّر حفظ الاشتراك لحساب ومكتب الاختبار.",
+        };
         if (created) await created.unsubscribe().catch(() => {});
-        setMessage("التسجيل مغلق الآن. يلزم فتح نافذة تسجيل جديدة لحساب الاختبار.");
+        setMessage(issues[result?.code] ?? "تعذّر الاتصال بخدمة تسجيل الإشعارات.");
         return;
       }
-      if (!response.ok) throw new Error("registration");
       setMessage("تم تسجيل الجهاز لاختبار إشعارات AXIA.");
     } catch {
       if (created) await created.unsubscribe().catch(() => {});

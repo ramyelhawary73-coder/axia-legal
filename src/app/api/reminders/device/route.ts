@@ -39,15 +39,29 @@ export async function POST(request: Request) {
   const state = await session(request);
   if (!state) return reply({ code: "DISABLED" }, 403);
 
+  const maxBytes = 8192;
   const declared = request.headers.get("content-length");
-  if (!declared || !/^\d{1,4}$/.test(declared) || Number(declared) > 8192) {
+  if (declared !== null && (!/^\d{1,4}$/.test(declared) || Number(declared) > maxBytes)) {
     return reply({ code: "INVALID_SUBSCRIPTION" }, 413);
   }
+  const reader = request.body?.getReader();
+  if (!reader) return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
   const { ctx, key } = state;
   try {
-    const bytes = await request.arrayBuffer();
-    if (bytes.byteLength !== Number(declared)) return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
-    const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    const bytes = new Uint8Array(maxBytes);
+    let length = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (length + value.byteLength > maxBytes) {
+        await reader.cancel();
+        return reply({ code: "INVALID_SUBSCRIPTION" }, 413);
+      }
+      bytes.set(value, length);
+      length += value.byteLength;
+    }
+    if (declared !== null && length !== Number(declared)) return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
+    const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, length)));
     if (!input || typeof input.id !== "string" || !uuid.test(input.id) || Object.keys(input).length !== 2) {
       return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
     }
@@ -57,8 +71,13 @@ export async function POST(request: Request) {
       p_office: ctx.organizationId, p_device: input.id,
       p_hash: endpointHash(input.subscription, key), p_ciphertext: sealSubscription(input.subscription, binding, key),
     });
-    return !error && data === input.id ? reply({ id: data }, 201) : reply({ code: "ENROLLMENT_DENIED" }, 403);
+    if (!error && data === input.id) return reply({ id: data }, 201);
+    console.warn("axia_reminder_enrollment_denied");
+    return reply({ code: "ENROLLMENT_DENIED" }, 403);
   } catch {
+    console.warn("axia_reminder_subscription_invalid");
     return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
+  } finally {
+    reader.releaseLock();
   }
 }
