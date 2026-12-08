@@ -9,6 +9,8 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
   const [key, setKey] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [code, setCode] = useState("");
   const office = scope.split(":")[0];
 
   useEffect(() => {
@@ -22,12 +24,41 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
         if (!controller.signal.aborted && config?.enabled && typeof config.publicKey === "string") {
           setExpiresAt(Date.parse(config.expiresAt ?? ""));
           setKey(config.publicKey);
+          setNeedsVerification(config.needsVerification === true);
         }
       }).catch(() => {});
     return () => controller.abort();
   }, [office]);
 
   if (!key) return null;
+
+  async function verify() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", "x-axia-reminder-client": "1",
+          "x-axia-organization-id": office, "x-axia-reminder-action": "verify" },
+        body: JSON.stringify({ code }),
+      });
+      const result = await response.json();
+      if (response.ok && result.verified) {
+        setNeedsVerification(false);
+        setMessage("تم التحقق. اضغط زر تفعيل الإشعارات لتسجيل الجهاز.");
+      } else {
+        setMessage(result.code === "MFA_UNAVAILABLE" ? "تعذّر الوصول لتطبيق المصادقة المرتبط بالحساب."
+          : result.code === "DISABLED" ? "نافذة التسجيل مقفولة."
+          : "تعذّر التحقق من الرمز. جرّب الرمز الحالي من تطبيق المصادقة بعد لحظات.");
+      }
+    } catch {
+      setMessage("تعذّر الاتصال بخدمة التحقق.");
+    } finally {
+      setCode("");
+      setBusy(false);
+    }
+  }
 
   async function enroll() {
     setBusy(true);
@@ -80,6 +111,11 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
           ENROLLMENT_DENIED: "تعذّر حفظ الاشتراك لحساب ومكتب الاختبار.",
         };
         if (created) await created.unsubscribe().catch(() => {});
+        if (result?.code === "MFA_REQUIRED") {
+          setNeedsVerification(true);
+          setMessage("أكمل التحقق بخطوتين قبل تسجيل الجهاز.");
+          return;
+        }
         setMessage(issues[result?.code] ?? "تعذّر الاتصال بخدمة تسجيل الإشعارات.");
         return;
       }
@@ -93,9 +129,18 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
   }
 
   return <div className="mt-4">
-    <button type="button" className="axia-primary-action" disabled={busy} onClick={() => void enroll()}>
+    {needsVerification ? <div className="flex flex-wrap items-end gap-2">
+      <label className="grid gap-1">
+        رمز تطبيق المصادقة
+        <input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+          value={code} onChange={event => setCode(event.target.value.replace(/\D/g, ""))}
+          className="w-32 rounded-lg border border-[var(--border)] px-2" />
+      </label>
+      <button type="button" className="axia-primary-action" disabled={busy || code.length !== 6}
+        onClick={() => void verify()}>تحقّق من الرمز</button>
+    </div> : <button type="button" className="axia-primary-action" disabled={busy} onClick={() => void enroll()}>
       فعّل إشعارات AXIA على هذا الجهاز
-    </button>
+    </button>}
     {message && <p role="status" className="mt-2 text-sm">{message}</p>}
   </div>;
 }
