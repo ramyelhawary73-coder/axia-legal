@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="9" y1="4" x2="51" y2="60">
-      <stop stop-color="#f8da89"/>
-      <stop offset=".38" stop-color="#edc15e"/>
-      <stop offset=".62" stop-color="#e0a841"/>
-      <stop offset="1" stop-color="#cc8e2e"/>
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".38" stop-color="#E8BA52"/>
+      <stop offset=".62" stop-color="#E8BA52"/>
+      <stop offset="1" stop-color="#DEA946"/>
     </linearGradient>
     <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="49" y2="57">
-      <stop stop-color="#d49a3c"/>
-      <stop offset=".55" stop-color="#a66b24"/>
-      <stop offset="1" stop-color="#80501b"/>
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".55" stop-color="#CB953B"/>
+      <stop offset="1" stop-color="#B77B25"/>
     </linearGradient>
     <path id="outline" d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z"/>
     <path id="scales" d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42"/>
@@ -21,8 +21,8 @@
     <use href="#outline" stroke="url(#face)" stroke-width="1.25"/>
     <use href="#scales" stroke="url(#bevel)" stroke-width="3.6"/>
     <use href="#scales" stroke="url(#face)" stroke-width="2.75"/>
-    <use href="#pans" fill="#c18b37" stroke="url(#bevel)" stroke-width="2.3"/>
+    <use href="#pans" fill="#E8BA52" stroke="url(#bevel)" stroke-width="2.3"/>
     <use href="#pans" stroke="url(#face)" stroke-width="1.55"/>
-    <circle cx="32" cy="10" r="2.15" fill="#edc15e"/>
+    <circle cx="32" cy="10" r="2.15" fill="#E8BA52"/>
   </g>
 </svg>
