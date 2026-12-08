@@ -1,7 +1,7 @@
 /* Only a public error shell and brand icons enter Cache Storage. */
 const CACHE_PREFIX = "axia-pwa-public-";
 const CACHE_NAME = CACHE_PREFIX + "__AXIA_RELEASE__";
-const PUBLIC_ASSETS = ["/offline.html", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/maskable-512.png", "/pwa/apple-touch-icon.png", "/pwa/notification-badge-96.png"];
+const PUBLIC_ASSETS = ["/offline.html", "/pwa/axia-floating-mark.png", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/maskable-512.png", "/pwa/apple-touch-icon.png", "/pwa/notification-badge-96.png"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);

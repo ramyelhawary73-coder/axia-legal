@@ -32,7 +32,7 @@ export function PwaInstallButton({ className = "axia-install-shortcut", label = 
     }}>
       <div className="p-5 sm:p-6">
         <div className="flex items-center gap-3">
-          <Image src="/pwa/icon-192.png?v=axia-mark-2" alt="" width={44} height={44} unoptimized className="rounded-xl" />
+          <Image src="/pwa/axia-floating-mark.png" alt="" width={44} height={44} unoptimized className="rounded-xl" />
           <h2 id={title} className="flex-1 text-lg font-bold">تثبيت AXIA Legal</h2>
           <button type="button" className="axia-icon-action" aria-label="إغلاق إرشادات التثبيت" onClick={() => dialog.current?.close()}><X size={19} aria-hidden="true" /></button>
         </div>
@@ -47,7 +47,7 @@ export function PwaInstallPromotion() {
   const pwa=usePwa(),[dismissed,setDismissed]=useState(false);
   if(pwa.standalone||pwa.installed||dismissed)return null;
   return <section aria-label="AXIA على جهازك" className="axia-install-promotion">
-    <Image src="/pwa/icon-192.png?v=axia-mark-2" alt="" width={48} height={48} unoptimized className="rounded-[14px] shrink-0"/>
+    <Image src="/pwa/axia-floating-mark.png" alt="" width={48} height={48} unoptimized className="rounded-[14px] shrink-0"/>
     <div className="min-w-0 flex-1"><p className="font-bold text-base">AXIA على جهازك {pwa.preview?<span className="axia-preview-label">نسخة مراجعة</span>:null}</p><p className="mt-1 text-sm leading-6 text-[var(--text-muted)]">أيقونة واحدة. نافذة مستقلة. وصول أسرع لمكتبك.</p></div>
     <PwaInstallButton className="axia-primary-action" label="تثبيت AXIA" />
     <button type="button" aria-label="إخفاء اقتراح التثبيت لهذه الزيارة" className="axia-icon-action" onClick={()=>setDismissed(true)}><X size={18} aria-hidden="true"/></button>

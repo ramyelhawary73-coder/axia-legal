@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="104 104 304 304">
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="11" y1="5" x2="52" y2="60">
+      <stop stop-color="#fff0bc"/>
+      <stop offset=".31" stop-color="#e9bc60"/>
+      <stop offset=".56" stop-color="#c58a37"/>
+      <stop offset=".76" stop-color="#f2cb77"/>
+      <stop offset="1" stop-color="#d4a047"/>
+    </linearGradient>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="12" y1="5" x2="53" y2="56">
+      <stop stop-color="#c48d39"/>
+      <stop offset=".43" stop-color="#85501a"/>
+      <stop offset="1" stop-color="#693f19"/>
+    </linearGradient>
+    <path id="outline" d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z"/>
+    <path id="scales" d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42"/>
+    <linearGradient id="pan-face" gradientUnits="userSpaceOnUse" x1="0" y1="35" x2="0" y2="40">
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".42" stop-color="#E8BA52"/>
+      <stop offset="1" stop-color="#B77B25"/>
+    </linearGradient>
+    <g id="finished-pan">
+      <path d="M9 35L14 24 19 35M14 25V35" fill="none" stroke="#E8BA52" stroke-width="1.05"/>
+      <path d="M8.6 35H19.4C18.9 38.1 16.8 39.7 14 39.7S9.1 38.1 8.6 35Z"
+        fill="url(#pan-face)" stroke="#CB953B" stroke-width=".7"/>
+      <path d="M8.6 35H19.4" stroke="#FFE39A" stroke-width=".85"/>
+    </g>
+  </defs>
+  <g transform="translate(97 97) scale(4.96875)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(.85 1.25)" stroke="#754619">
+      <use href="#outline" stroke-width="2.4"/>
+      <use href="#scales" stroke-width="3.85"/>
+    </g>
+    <use href="#outline" stroke="url(#bevel)" stroke-width="2.4"/>
+    <use href="#outline" stroke="url(#face)" stroke-width="1.65"/>
+    <use href="#scales" stroke="url(#bevel)" stroke-width="3.85"/>
+    <use href="#scales" stroke="url(#face)" stroke-width="2.8"/>
+    <use href="#finished-pan"/>
+    <use href="#finished-pan" transform="translate(64 0) scale(-1 1)"/>
+    <circle cx="32" cy="10" r="2.15" fill="#E8BA52"/>
+  </g>
+</svg>

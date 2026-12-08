@@ -1,5 +1,7 @@
 "use client";
 
+import { AxiaMark } from "@/components/axia-brand-logo";
+
 import { WorkspaceDialog } from "@/components/workspace-dialog";
 
 import { useState, useRef, useMemo, useEffect } from "react";
@@ -9,7 +11,6 @@ import {
   Printer, 
   Share2, 
   Check, 
-  Scale, 
   Calendar, 
   Briefcase, 
   Clock, 
@@ -421,9 +422,7 @@ export function LegalPdfReportModal({
                 </div>
 
                 <div className="text-left flex flex-col items-end">
-                  <div className="grid size-12 place-items-center rounded-full bg-amber-50 border border-amber-300 text-amber-700 mb-2">
-                    <Scale className="size-6 text-amber-700" />
-                  </div>
+                  <AxiaMark className="mb-2 size-11" />
                   <div className="text-[10px] text-slate-500 font-mono space-y-0.5 text-left">
                     <div>مرجع التقرير: <strong className="text-slate-800">{reportRef}</strong></div>
                     <div>تاريخ الإنشاء: <span className="text-slate-700">{reportDate}</span></div>
@@ -729,7 +728,7 @@ export function LegalPdfReportModal({
                   </div>
 
                   <div className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-center">
-                    <Scale className="mx-auto mb-1 size-4 text-amber-800" />
+                    <AxiaMark className="mx-auto mb-1 size-7" />
                     <span className="block text-[8px] font-black text-slate-800">AXIA LEGAL ERP</span>
                     <span className="block text-[7px] text-slate-500">SYSTEM GENERATED REPORT</span>
                   </div>

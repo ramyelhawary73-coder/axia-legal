@@ -88,7 +88,7 @@ export function AxiaFeedbackProvider({ children }: { children: ReactNode }) {
           <div className="p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-bold">
-                <Image src="/pwa/apple-touch-icon.png" width={32} height={32} alt="" className="rounded-lg" />
+                <Image src="/pwa/axia-floating-mark.png" width={32} height={32} alt="" className="rounded-lg" />
                 AXIA Legal
               </div>
               <span className={`grid size-10 place-items-center rounded-xl ${confirmation.danger ? "bg-rose-500/10 text-rose-600 dark:text-rose-300" : "bg-[var(--axia-gold-dim)] text-[var(--axia-gold)]"}`}>
