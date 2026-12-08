@@ -33,3 +33,5 @@ update_*.js
 /supabase/.temp/
 # Generated per build from the tracked public-only worker template.
 /public/axia-sw.js
+
+/public/axia-release.json
