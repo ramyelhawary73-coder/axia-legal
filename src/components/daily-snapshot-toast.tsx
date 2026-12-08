@@ -70,7 +70,7 @@ export function DailySnapshotToast({
     }`}>
       <div className="flex items-start gap-3">
         <div className="grid size-9 place-items-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-          <Image src="/pwa/apple-touch-icon.png" width={36} height={36} alt="" className="rounded-xl" />
+          <Image src="/pwa/axia-floating-mark.png" width={36} height={36} alt="" className="rounded-xl" />
         </div>
 
         <div className="flex-1 min-w-0">

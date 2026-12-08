@@ -172,12 +172,12 @@ export default function LoginPage() {
               <h2 id="tour-title">شاهد AXIA Legal أثناء العمل</h2>
               <p>جولة من داخل النظام، من متابعة القضايا والجلسات لحد الوصول للمستند المطلوب.</p>
             </div>
-            <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-v3.webp?v=axia-onyx" aria-label="جولة من شاشات AXIA Legal">
-              <source src="/product/axia-tour-v3.mp4?v=axia-onyx" type="video/mp4" />
-              <source src="/product/axia-tour-v3.webm?v=axia-onyx" type="video/webm" />
+            <video className={styles.video} controls playsInline preload="none" poster="/product/axia-tour-v3.webp?v=axia-floating-mark" aria-label="جولة من شاشات AXIA Legal">
+              <source src="/product/axia-tour-v3.mp4?v=axia-floating-mark" type="video/mp4" />
+              <source src="/product/axia-tour-v3.webm?v=axia-floating-mark" type="video/webm" />
             </video>
             <div className={styles.tourMeta}>
-              <a href="/product/axia-tour-v3.mp4?v=axia-onyx" target="_blank" rel="noopener">افتح الجولة في نافذة جديدة</a>
+              <a href="/product/axia-tour-v3.mp4?v=axia-floating-mark" target="_blank" rel="noopener">افتح الجولة في نافذة جديدة</a>
               <details id="tour-transcript" className={styles.transcript}>
                 <summary>محتوى الجولة مكتوبًا</summary>
                 <ol>

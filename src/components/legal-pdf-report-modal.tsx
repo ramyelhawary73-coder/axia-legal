@@ -422,9 +422,7 @@ export function LegalPdfReportModal({
                 </div>
 
                 <div className="text-left flex flex-col items-end">
-                  <div className="grid size-12 place-items-center rounded-full bg-amber-50 border border-amber-300 text-amber-700 mb-2">
-                    <AxiaMark className="size-9" />
-                  </div>
+                  <AxiaMark className="mb-2 size-11" />
                   <div className="text-[10px] text-slate-500 font-mono space-y-0.5 text-left">
                     <div>مرجع التقرير: <strong className="text-slate-800">{reportRef}</strong></div>
                     <div>تاريخ الإنشاء: <span className="text-slate-700">{reportDate}</span></div>

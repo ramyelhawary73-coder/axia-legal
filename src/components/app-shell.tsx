@@ -302,9 +302,7 @@ export function AppShell({
               onClick={() => onNavigate("overview")}
               className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 group"
             >
-              <div className="grid size-10 place-items-center rounded-[14px] border border-[var(--axia-gold-dim)] bg-gradient-to-br from-[var(--axia-gold)]/20 to-transparent text-[var(--axia-gold-light)] shadow-sm group-hover:shadow transition-all">
-                <AxiaMark className="size-5" />
-              </div>
+              <AxiaMark className="size-9 shrink-0" />
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="whitespace-nowrap text-base font-bold tracking-tight">AXIA Legal</span>
