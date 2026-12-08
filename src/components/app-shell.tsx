@@ -167,7 +167,7 @@ export function AppShell({
   onOpenSnapshotManager,
 }: AppShellProps) {
   const router = useRouter();
-  const { release } = usePwa();
+  const { release, checkUpdate, message } = usePwa();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
   function closeMobileMenu() {
@@ -312,7 +312,6 @@ export function AppShell({
                     ERP
                   </span>
                 </div>
-                {release && <span className="block text-start text-xs leading-tight text-[var(--text-muted)]">إصدار <bdi>{release}</bdi></span>}
               </div>
             </button>
             <PwaInstallButton />
@@ -481,6 +480,15 @@ export function AppShell({
                     )}
                     <PwaInstallButton label="تثبيت AXIA على جهازك" className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--accent)]" />
                   </div>
+
+                  <details className="border-b border-[var(--border)] py-2">
+                    <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">حول AXIA</summary>
+                    <div className="pb-2 text-sm text-[var(--text-muted)]">
+                      <p>AXIA Legal{release && <> · الإصدار <bdi>{release}</bdi></>}</p>
+                      <button type="button" onClick={() => void checkUpdate()} className="mt-1 min-h-11 underline">فحص التحديثات</button>
+                      {message && <p role="status">{message}</p>}
+                    </div>
+                  </details>
 
                   {/* Actions: Sign out */}
                   <div className="pt-3">
