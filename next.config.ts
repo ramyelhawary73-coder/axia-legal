@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/axia-release.json",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
         source: "/offline.html",
         headers: [
           { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },

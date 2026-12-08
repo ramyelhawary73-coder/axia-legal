@@ -137,6 +137,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .axia-install-promotion .axia-primary-action { flex: 1; }
   .axia-notifications-dialog { inset: auto 12px max(12px,env(safe-area-inset-bottom)); width: calc(100% - 24px); max-height: 85dvh; }
   .axia-notifications-dialog::backdrop { background: #0006; backdrop-filter: none; }
+  .axia-notifications-dialog, .axia-notifications-body { touch-action: pan-y; }
   .axia-notifications-body { padding: 12px 14px; overflow-wrap: anywhere; }
   .axia-toolbar-inner { padding-inline: 12px; gap: 4px; }
   .axia-toolbar-brand { gap: 8px; }
@@ -283,6 +284,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .axia-dossier-panel { max-height: 90dvh; overflow: hidden; }
 .axia-dossier-scroll { overflow-wrap: anywhere; }
 @media (max-width: 639px) {
+  .axia-workspace-dialog,
+  .axia-workspace-dialog > *,
+  .axia-dossier-scroll,
+  .axia-report-panel > .overflow-y-auto { touch-action: pan-x pan-y; }
   .axia-dossier-panel { height: calc(100dvh - env(safe-area-inset-top)); max-height: none; }
   .axia-dossier-scroll { flex: 1; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 }

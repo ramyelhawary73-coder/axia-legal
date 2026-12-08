@@ -7,11 +7,12 @@ const reply = (body: unknown, status = 200) => Response.json(body, {
   status, headers: { "Cache-Control": "private, no-store", Vary: "Cookie, Origin" },
 });
 
-async function session(request: Request) {
+async function session(request: Request, allowClosed = false) {
   const remaining = Date.parse(process.env.AXIA_REMINDER_ENROLLMENT_UNTIL ?? "") - Date.now();
+  const enabled = process.env.AXIA_REMINDER_ENROLLMENT_MODE === "canary" &&
+    Number.isFinite(remaining) && remaining > 0 && remaining <= 15 * 60_000;
   if (process.env.VERCEL_ENV !== "production" || process.env.VERCEL_GIT_COMMIT_REF !== "main" ||
-      process.env.AXIA_REMINDER_ENROLLMENT_MODE !== "canary" ||
-      !Number.isFinite(remaining) || remaining <= 0 || remaining > 15 * 60_000 ||
+      (!enabled && !allowClosed) ||
       new URL(request.url).origin !== origin || request.headers.get("sec-fetch-site") !== "same-origin" ||
       request.headers.get("x-axia-reminder-client") !== "1") return null;
   const key = process.env.AXIA_REMINDER_SUBSCRIPTION_KEY_V1 ?? "";
@@ -23,12 +24,13 @@ async function session(request: Request) {
       ctx.organizationId !== process.env.AXIA_REMINDER_OFFICE) return null;
   const { data, error } = await ctx.supabase.auth.getUser();
   if (error || data.user?.id !== ctx.userId || !data.user.email_confirmed_at || data.user.is_anonymous) return null;
-  return { ctx, key, publicKey };
+  return { ctx, key, publicKey, enabled };
 }
 
 export async function GET(request: Request) {
-  const state = await session(request);
+  const state = await session(request, true);
   if (!state) return reply({ enabled: false });
+  if (!state.enabled) return reply({ enabled: false, enrollmentClosed: true });
   const assurance = await state.ctx.supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   return reply({
     enabled: true,

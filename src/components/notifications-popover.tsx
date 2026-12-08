@@ -113,6 +113,10 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
         <button type="button" aria-label="إغلاق الإشعارات" className="axia-icon-action" onClick={closeNotifications}><X size={20} aria-hidden="true"/></button>
       </header>
       <div className="axia-notifications-body">
+        <button type="button" className="axia-text-action mb-3"
+          onClick={() => dialog.current?.querySelector("#axia-notification-device-settings")?.scrollIntoView({ block: "start" })}>
+          إعدادات إشعارات الجهاز
+        </button>
         <div role="group" aria-label="نوع التذكيرات" className="axia-segmented-control">
           <button type="button" aria-pressed={segment==="tasks"} onClick={()=>setSegment("tasks")}><CheckSquare size={18} aria-hidden="true"/>المهام ({visibleReminders.filter(r=>r.kind==="tasks").length})</button>
           <button type="button" aria-pressed={segment==="hearings"} onClick={()=>setSegment("hearings")}><Gavel size={18} aria-hidden="true"/>الجلسات ({visibleReminders.filter(r=>r.kind==="hearings").length})</button>
@@ -127,14 +131,13 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
           {row.kind==="tasks"&&onToggleTaskStatus?<button type="button" className="axia-icon-action" aria-label={`تمييز المهمة ${row.title} كمكتملة`} onClick={()=>{const task=tasks.find(t=>row.key===`task:${t.id}:${t.deadline}`);if(task)onToggleTaskStatus(task.id);}}><CheckSquare size={18} aria-hidden="true"/></button>:null}
         </li>)}</ul>}
         <button type="button" className="axia-text-action my-3" onClick={()=>{closeNotifications();onNavigate(segment);}}>فتح السجل الكامل</button>
-        <section aria-label="إعدادات إشعارات الجهاز" className="axia-notification-settings">
+        <section id="axia-notification-device-settings" aria-label="إعدادات إشعارات الجهاز" className="axia-notification-settings">
           <div className="flex items-center gap-2"><BellRing size={20} aria-hidden="true"/><h3 className="font-bold">إشعارات هذا الجهاز</h3></div>
           <label className="mt-3 flex flex-wrap items-center gap-2">وقت التذكير قبل الموعد
             <select className="rounded-lg border border-[var(--border)] px-2" value={leadMinutes} onChange={event=>setLeadMinutes(Number(event.target.value))}>
               <option value={15}>١٥ دقيقة</option><option value={30}>٣٠ دقيقة</option><option value={60}>ساعة</option>
             </select>
           </label>
-          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">لتفعيل إشعارات آيفون، افتح AXIA من أيقونته على الشاشة الرئيسية.</p>
           <p className="mt-2 flex items-start gap-2 text-sm leading-7 text-[var(--text-muted)]"><ShieldCheck size={18} className="mt-1 shrink-0" aria-hidden="true"/>الإشعار الخارجي عام؛ لا يعرض أسماء موكلين أو أرقام قضايا.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className="axia-primary-action" disabled={busy||(!enabled&&(!dataReady||dataError||permission==="unsupported"||permission==="restricted"||permission==="denied"))} onClick={()=>void toggleReminders()}>{enabled?"إيقاف التذكيرات لهذه الجلسة":"السماح بتذكيرات الجهاز"}</button>
