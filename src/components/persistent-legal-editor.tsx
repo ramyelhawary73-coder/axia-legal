@@ -95,7 +95,7 @@ export function PersistentLegalEditor({ bootstrap, clients, matters, onClose, re
       setHistory(body);
     } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر تحميل سجل الحفظ."); }
   };
-  return <div className="space-y-4">
+  return <div className="space-y-4" data-axia-unsaved={entries.some(e => e.dirty) ? "" : undefined}>
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-bold">مسودات المكتب — حفظ دائم وسجل مراجعات</h2><span role="status" className="text-sm text-[var(--text-muted)]">{busy ? "جارٍ الحفظ في المكتب…" : entries.some(e => e.dirty) ? "توجد تعديلات لم يؤكد الخادم حفظها" : "كل التعديلات محفوظة في المكتب"}</span></div>
       <div className="flex flex-wrap gap-2">

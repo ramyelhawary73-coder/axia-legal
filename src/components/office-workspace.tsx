@@ -41,6 +41,37 @@ export default function HomePage() {
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
 
+  const [restoringNavigation, setRestoringNavigation] = useState(true);
+  useEffect(() => {
+    const { axiaUpdateScreen, ...state } = window.history.state ?? {};
+    if (axiaUpdateScreen) window.history.replaceState(state, "");
+    queueMicrotask(() => {
+      if (axiaUpdateScreen) {
+        setActiveTab(axiaUpdateScreen.tab);
+        setSelectedMatterId(axiaUpdateScreen.matterId);
+        setSelectedClientId(axiaUpdateScreen.clientId);
+        setSelectedDocumentId(axiaUpdateScreen.documentId);
+      }
+      setRestoringNavigation(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    function captureUpdateScreen() {
+      window.history.replaceState({
+        ...window.history.state,
+        axiaUpdateScreen: {
+          tab: activeTab,
+          matterId: activeTab === "matters" ? selectedMatterId : null,
+          clientId: activeTab === "clients" ? selectedClientId : null,
+          documentId: activeTab === "documents" ? selectedDocumentId : null,
+        },
+      }, "");
+    }
+    window.addEventListener("axia:before-update", captureUpdateScreen);
+    return () => window.removeEventListener("axia:before-update", captureUpdateScreen);
+  }, [activeTab, selectedMatterId, selectedClientId, selectedDocumentId]);
+
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 1023px)");
     if (!mobile.matches) return;
@@ -56,13 +87,13 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    if (restoringNavigation || !window.matchMedia("(max-width: 1023px)").matches) return;
     const previous = window.history.state?.axiaWorkspaceTab;
     if (previous === activeTab) return;
     const state = { ...window.history.state, axiaWorkspaceTab: activeTab };
     if (previous === undefined) window.history.replaceState(state, "");
     else window.history.pushState(state, "");
-  }, [activeTab]);
+  }, [activeTab, restoringNavigation]);
   const [tasks, setTasks] = useState<LegalTask[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [matters, setMatters] = useState<Matter[]>([]);
