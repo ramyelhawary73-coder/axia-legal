@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="104 104 304 304">
   <defs>
-    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="9" y1="4" x2="51" y2="60">
-      <stop stop-color="#FFE39A"/>
-      <stop offset=".38" stop-color="#E8BA52"/>
-      <stop offset=".62" stop-color="#E8BA52"/>
-      <stop offset="1" stop-color="#DEA946"/>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="11" y1="5" x2="52" y2="60">
+      <stop stop-color="#fff0bc"/>
+      <stop offset=".31" stop-color="#e9bc60"/>
+      <stop offset=".56" stop-color="#c58a37"/>
+      <stop offset=".76" stop-color="#f2cb77"/>
+      <stop offset="1" stop-color="#d4a047"/>
     </linearGradient>
-    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="14" y1="8" x2="49" y2="57">
-      <stop stop-color="#FFE39A"/>
-      <stop offset=".55" stop-color="#CB953B"/>
-      <stop offset="1" stop-color="#B77B25"/>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="12" y1="5" x2="53" y2="56">
+      <stop stop-color="#c48d39"/>
+      <stop offset=".43" stop-color="#85501a"/>
+      <stop offset="1" stop-color="#693f19"/>
     </linearGradient>
     <path id="outline" d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z"/>
     <path id="scales" d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42"/>
@@ -26,10 +27,14 @@
     </g>
   </defs>
   <g transform="translate(97 97) scale(4.96875)" fill="none" stroke-linejoin="round" stroke-linecap="round">
-    <use href="#outline" stroke="url(#bevel)" stroke-width="2"/>
-    <use href="#outline" stroke="url(#face)" stroke-width="1.25"/>
-    <use href="#scales" stroke="url(#bevel)" stroke-width="3.6"/>
-    <use href="#scales" stroke="url(#face)" stroke-width="2.75"/>
+    <g transform="translate(.85 1.25)" stroke="#754619">
+      <use href="#outline" stroke-width="2.4"/>
+      <use href="#scales" stroke-width="3.85"/>
+    </g>
+    <use href="#outline" stroke="url(#bevel)" stroke-width="2.4"/>
+    <use href="#outline" stroke="url(#face)" stroke-width="1.65"/>
+    <use href="#scales" stroke="url(#bevel)" stroke-width="3.85"/>
+    <use href="#scales" stroke="url(#face)" stroke-width="2.8"/>
     <use href="#finished-pan"/>
     <use href="#finished-pan" transform="translate(64 0) scale(-1 1)"/>
     <circle cx="32" cy="10" r="2.15" fill="#E8BA52"/>
