@@ -38,6 +38,7 @@ import { loadAdministrationWorkspace, type AdministrationWorkspace } from "@/lib
 import { PlatformAccessLink } from "@/components/platform-access-link";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { getUpcomingDeadlineTasks, getHighPriorityTasksDueWithinHour } from "@/lib/task-utils";
+import { usePwa } from "@/components/pwa-provider";
 import { PwaInstallButton, PwaInstallPromotion } from "@/components/pwa-install-promotion";
 import { UrgentDeadlineBanner } from "@/components/urgent-deadline-banner";
 import { VoiceControlTrigger } from "@/components/voice-control-trigger";
@@ -166,6 +167,7 @@ export function AppShell({
   onOpenSnapshotManager,
 }: AppShellProps) {
   const router = useRouter();
+  const { release } = usePwa();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
   function closeMobileMenu() {
@@ -310,6 +312,7 @@ export function AppShell({
                     ERP
                   </span>
                 </div>
+                {release && <span className="block text-start text-xs leading-tight text-[var(--text-muted)]">إصدار <bdi>{release}</bdi></span>}
               </div>
             </button>
             <PwaInstallButton />

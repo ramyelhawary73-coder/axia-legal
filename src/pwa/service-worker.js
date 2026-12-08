@@ -1,4 +1,5 @@
 /* Only a public error shell and brand icons enter Cache Storage. */
+const NAVIGATION_TIMEOUT_MS = 15000;
 const CACHE_PREFIX = "axia-pwa-public-";
 const CACHE_NAME = CACHE_PREFIX + "__AXIA_RELEASE__";
 const PUBLIC_ASSETS = ["/offline.html", "/pwa/axia-floating-mark.png", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/maskable-512.png", "/pwa/apple-touch-icon.png", "/pwa/notification-badge-96.png"];
@@ -35,7 +36,7 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => (await (await caches.open(CACHE_NAME)).match(url.href)) || fetch(request))());
   } else if (request.mode === "navigate") {
     event.respondWith((async () => {
-      try { return await fetch(request, { cache: "no-store" }); }
+      try { return await fetch(request, { cache: "no-store", signal: AbortSignal.timeout(NAVIGATION_TIMEOUT_MS) }); }
       catch { return (await (await caches.open(CACHE_NAME)).match(new URL("/offline.html", self.location.origin).href)) || Response.error(); }
     })());
   }

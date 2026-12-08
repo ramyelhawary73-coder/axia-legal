@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 type InstallEvent = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 type PwaContextValue = {
   standalone: boolean; installed: boolean; canInstall: boolean; preview: boolean;
+  release?: string;
   shell: "preparing" | "ready" | "unavailable"; online: boolean | null; message: string;
   install: () => Promise<boolean>; checkUpdate: () => Promise<void>;
 };
@@ -146,7 +147,7 @@ export function PwaProvider({ children, preview = false, release }: { children: 
     try { await registration.current.update(); if (registration.current.waiting && registration.current.active) setWaiting(registration.current.waiting); setMessage("تم طلب فحص التحديث. لو توفرت نسخة جديدة سيظهر تنبيه قبل إعادة التحميل."); }
     catch { setMessage("تعذر فحص التحديث الآن. حاول بعد عودة الاتصال."); }
   }
-  return <PwaContext.Provider value={{ standalone, installed, canInstall, preview, shell, online, install, checkUpdate, message }}>
+  return <PwaContext.Provider value={{ standalone, installed, canInstall, preview, release, shell, online, install, checkUpdate, message }}>
     <div className="axia-app-frame">
     <div className="axia-app-content">{children}</div>
     {preview && release && (
