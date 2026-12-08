@@ -63,7 +63,10 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
   },[]);
   useEffect(()=>{
     const modal=dialog.current;if(!modal)return;
-    if(open&&!modal.open)modal.showModal();else if(!open&&modal.open)modal.close();
+    if (open && !modal.open) {
+      modal.showModal();
+      modal.querySelector<HTMLElement>(".axia-notifications-body")?.scrollTo(0, 0);
+    } else if (!open && modal.open) modal.close();
   },[open]);
   useEffect(()=>{
     if(!enabled||!scope||permission!=="granted"||!dataReady||dataError||saved?.key!==storageKey||document.visibilityState!=="visible")return;

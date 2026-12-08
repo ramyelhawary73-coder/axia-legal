@@ -28,7 +28,14 @@ async function session(request: Request) {
 
 export async function GET(request: Request) {
   const state = await session(request);
-  return state ? reply({ enabled: true, publicKey: state.publicKey, expiresAt: process.env.AXIA_REMINDER_ENROLLMENT_UNTIL }) : reply({ enabled: false });
+  if (!state) return reply({ enabled: false });
+  const assurance = await state.ctx.supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return reply({
+    enabled: true,
+    publicKey: state.publicKey,
+    expiresAt: process.env.AXIA_REMINDER_ENROLLMENT_UNTIL,
+    needsVerification: assurance.data?.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2",
+  });
 }
 
 export async function POST(request: Request) {
@@ -62,6 +69,17 @@ export async function POST(request: Request) {
     }
     if (declared !== null && length !== Number(declared)) return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
     const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, length)));
+    if (request.headers.get("x-axia-reminder-action") === "verify") {
+      if (!input || typeof input.code !== "string" || !/^\d{6}$/.test(input.code) || Object.keys(input).length !== 1) {
+        return reply({ code: "INVALID_CODE" }, 400);
+      }
+      const { data, error } = await ctx.supabase.auth.mfa.listFactors();
+      const factors = data?.totp ?? [];
+      if (error || factors.length !== 1) return reply({ code: "MFA_UNAVAILABLE" }, 409);
+      const verified = await ctx.supabase.auth.mfa.challengeAndVerify({ factorId: factors[0].id, code: input.code });
+      if (verified.error) return reply({ code: "INVALID_CODE" }, verified.error.status === 429 ? 429 : 403);
+      return reply({ verified: true });
+    }
     if (!input || typeof input.id !== "string" || !uuid.test(input.id) || Object.keys(input).length !== 2) {
       return reply({ code: "INVALID_SUBSCRIPTION" }, 400);
     }
@@ -72,6 +90,10 @@ export async function POST(request: Request) {
       p_hash: endpointHash(input.subscription, key), p_ciphertext: sealSubscription(input.subscription, binding, key),
     });
     if (!error && data === input.id) return reply({ id: data }, 201);
+    const assurance = await ctx.supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance.data?.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2") {
+      return reply({ code: "MFA_REQUIRED" }, 403);
+    }
     console.warn("axia_reminder_enrollment_denied");
     return reply({ code: "ENROLLMENT_DENIED" }, 403);
   } catch {
