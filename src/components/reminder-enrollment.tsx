@@ -8,6 +8,7 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
   const [expiresAt, setExpiresAt] = useState(0);
   const [key, setKey] = useState("");
   const [message, setMessage] = useState("");
+  const [closed, setClosed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [code, setCode] = useState("");
@@ -21,7 +22,9 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
       headers: { "x-axia-reminder-client": "1", "x-axia-organization-id": office } })
       .then(async response => response.ok ? response.json() : null)
       .then(config => {
-        if (!controller.signal.aborted && config?.enabled && typeof config.publicKey === "string") {
+        if (controller.signal.aborted) return;
+        setClosed(config?.enrollmentClosed === true);
+        if (config?.enabled && typeof config.publicKey === "string") {
           setExpiresAt(Date.parse(config.expiresAt ?? ""));
           setKey(config.publicKey);
           setNeedsVerification(config.needsVerification === true);
@@ -30,6 +33,13 @@ export function ReminderEnrollment({ scope }: { scope: string }) {
     return () => controller.abort();
   }, [office]);
 
+  useEffect(() => {
+    if (!Number.isFinite(expiresAt) || expiresAt <= 0) return;
+    const timer = window.setTimeout(() => setClosed(true), Math.max(0, expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [expiresAt]);
+
+  if (closed) return <p role="status" className="mt-4 text-sm">نافذة تسجيل إشعارات الاختبار مقفولة حاليًا.</p>;
   if (!key) return null;
 
   async function verify() {
