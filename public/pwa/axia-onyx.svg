@@ -13,7 +13,16 @@
     </linearGradient>
     <path id="outline" d="M32 4 52 12 59 32 52 52 32 60 12 52 5 32 12 12Z"/>
     <path id="scales" d="M32 10 17 48M32 10 47 48M22 36h20M32 10v42m-9 0h18M11 24h42"/>
-    <path id="pans" d="m14 24-4 10h8zm36 0-4 10h8z"/>
+    <linearGradient id="pan-face" gradientUnits="userSpaceOnUse" x1="0" y1="24" x2="0" y2="34">
+      <stop stop-color="#FFE39A"/>
+      <stop offset=".35" stop-color="#E8BA52"/>
+      <stop offset="1" stop-color="#DEA946"/>
+    </linearGradient>
+    <path id="pan" d="m14 24-4 10h8z"/>
+    <g id="finished-pan">
+      <use href="#pan" fill="url(#pan-face)" stroke="#B77B25" stroke-width="2.3"/>
+      <use href="#pan" stroke="url(#pan-face)" stroke-width="1.55"/>
+    </g>
   </defs>
   <rect width="512" height="512" fill="#000"/>
   <g transform="translate(97 97) scale(4.96875)" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -21,8 +30,8 @@
     <use href="#outline" stroke="url(#face)" stroke-width="1.25"/>
     <use href="#scales" stroke="url(#bevel)" stroke-width="3.6"/>
     <use href="#scales" stroke="url(#face)" stroke-width="2.75"/>
-    <use href="#pans" fill="#E8BA52" stroke="url(#bevel)" stroke-width="2.3"/>
-    <use href="#pans" stroke="url(#face)" stroke-width="1.55"/>
+    <use href="#finished-pan"/>
+    <use href="#finished-pan" transform="translate(64 0) scale(-1 1)"/>
     <circle cx="32" cy="10" r="2.15" fill="#E8BA52"/>
   </g>
 </svg>
