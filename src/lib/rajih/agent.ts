@@ -8,6 +8,7 @@ import {
   isProviderFailoverEligible,
   type ProviderFailure,
   type ProviderMessage,
+  type StartResearchTiming,
 } from "@/lib/rajih/provider";
 import {
   executeRajihTool,
@@ -148,6 +149,7 @@ async function runSingleModelAgent(input: {
   model: string;
   researchDate: string;
   signal?: AbortSignal;
+  startTiming?: StartResearchTiming;
 }): Promise<SingleModelResult> {
   const messages: ProviderMessage[] = [
     { role: "system", content: agentSystemPrompt(input.researchDate) },
@@ -175,6 +177,7 @@ async function runSingleModelAgent(input: {
       tools: RAJIH_TOOL_DEFINITIONS,
       model: input.model,
       signal: input.signal,
+      startTiming: input.startTiming,
     });
 
     if (providerResult.status === "failed") {
@@ -217,12 +220,18 @@ async function runSingleModelAgent(input: {
 
     for (const toolCall of toolCalls) {
       input.signal?.throwIfAborted();
-      const result = await executeRajihTool({
-        supabase: input.supabase,
-        name: toolCall.function.name,
-        rawArguments: toolCall.function.arguments,
-        researchDate: input.researchDate,
-      });
+      const endTool = input.startTiming?.(toolCall.function.name === "search_law" ? "law_search" : "workspace_read");
+      let result: Awaited<ReturnType<typeof executeRajihTool>>;
+      try {
+        result = await executeRajihTool({
+          supabase: input.supabase,
+          name: toolCall.function.name,
+          rawArguments: toolCall.function.arguments,
+          researchDate: input.researchDate,
+        });
+      } finally {
+        endTool?.();
+      }
 
       trace.push({
         step,
@@ -271,6 +280,7 @@ export async function runRajihAgent(input: {
   previousQuestions?: string[];
   researchDate?: string;
   signal?: AbortSignal;
+  startTiming?: StartResearchTiming;
 }): Promise<RajihAgentResult> {
   const researchDate = input.researchDate ?? cairoResearchDate();
   const modelCandidates = getProviderModelCandidates();

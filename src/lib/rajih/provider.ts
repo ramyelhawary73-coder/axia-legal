@@ -55,6 +55,11 @@ export type ProviderFailure = {
 
 export type ProviderResult = ProviderSuccess | ProviderFailure;
 
+export type StartResearchTiming = (
+  phase: "article_lookup" | "law_search" | "workspace_read" | "provider" | "provider_retry",
+  attempt?: number,
+) => (httpStatus?: number) => void;
+
 const MAX_PROVIDER_ATTEMPTS = 3;
 const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
 const GEMINI_MODEL_FAILOVER_CHAIN = [
@@ -194,6 +199,7 @@ export async function callRajihProvider(input: {
   tools?: ProviderToolDefinition[];
   model?: string;
   signal?: AbortSignal;
+  startTiming?: StartResearchTiming;
 }): Promise<ProviderResult> {
   const configuredUrl = process.env.RAJIH_AI_BASE_URL?.trim();
   const apiKey = process.env.RAJIH_AI_API_KEY?.trim();
@@ -209,6 +215,7 @@ export async function callRajihProvider(input: {
 
   for (let attempt = 1; attempt <= MAX_PROVIDER_ATTEMPTS; attempt += 1) {
     input.signal?.throwIfAborted();
+    const endAttempt = input.startTiming?.("provider", attempt);
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -242,12 +249,18 @@ export async function callRajihProvider(input: {
             }>;
           }
         | null;
+      endAttempt?.(response.status);
 
       if (!response.ok) {
         const safeMessage = readSafeProviderMessage(payload);
 
         if (RETRYABLE_STATUS_CODES.has(response.status) && attempt < MAX_PROVIDER_ATTEMPTS) {
-          await wait(retryDelayMilliseconds(attempt, response.headers.get("retry-after")), undefined, { signal: input.signal });
+          const endRetry = input.startTiming?.("provider_retry", attempt);
+          try {
+            await wait(retryDelayMilliseconds(attempt, response.headers.get("retry-after")), undefined, { signal: input.signal });
+          } finally {
+            endRetry?.();
+          }
           continue;
         }
 
@@ -284,9 +297,15 @@ export async function callRajihProvider(input: {
         },
       };
     } catch {
+      endAttempt?.();
       input.signal?.throwIfAborted();
       if (attempt < MAX_PROVIDER_ATTEMPTS) {
-        await wait(retryDelayMilliseconds(attempt, null), undefined, { signal: input.signal });
+        const endRetry = input.startTiming?.("provider_retry", attempt);
+        try {
+          await wait(retryDelayMilliseconds(attempt, null), undefined, { signal: input.signal });
+        } finally {
+          endRetry?.();
+        }
         continue;
       }
 

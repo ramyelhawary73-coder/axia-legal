@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
 import { cairoResearchDate } from "@/lib/rajih/policy";
+import type { StartResearchTiming } from "@/lib/rajih/provider";
 import { lookupPublishedArticle } from "@/lib/rajih/retrieval";
 import { createClient } from "@/lib/supabase/server";
 import { resolveWorkspace } from "@/lib/api/workspace";
@@ -81,6 +82,24 @@ export async function POST(request: Request) {
   }
 
   const researchDate = cairoResearchDate();
+  const startedAt = performance.now();
+  const preview = process.env.VERCEL_ENV === "preview";
+  const timings: {
+    phase: Parameters<StartResearchTiming>[0];
+    attempt?: number;
+    start: number;
+    completedAt?: number;
+    httpStatus?: number;
+  }[] = [];
+  const startTiming: StartResearchTiming | undefined = preview ? (phase, attempt) => {
+    const entry: typeof timings[number] = { phase, attempt, start: performance.now() };
+    timings.push(entry);
+    return (httpStatus) => {
+      if (entry.completedAt !== undefined) return;
+      entry.completedAt = performance.now();
+      entry.httpStatus = httpStatus;
+    };
+  } : undefined;
   const deadline = new AbortController();
   const signal = AbortSignal.any([deadline.signal, request.signal]);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -91,11 +110,17 @@ export async function POST(request: Request) {
     }, RESEARCH_TIMEOUT_MS);
   });
 
-  let result: RajihAgentResult | null;
+  let result: RajihAgentResult | null = null;
   try {
     const research = async (): Promise<RajihAgentResult> => {
       if (!payload.matterId) {
-        const article = await lookupPublishedArticle(supabase, prompt, previousQuestions, researchDate);
+        const endLookup = startTiming?.("article_lookup");
+        let article: Awaited<ReturnType<typeof lookupPublishedArticle>>;
+        try {
+          article = await lookupPublishedArticle(supabase, prompt, previousQuestions, researchDate);
+        } finally {
+          endLookup?.();
+        }
         if (article) return {
           status: "ok",
           answer: article,
@@ -113,6 +138,7 @@ export async function POST(request: Request) {
         organizationId: payload.organizationId,
         researchDate,
         signal,
+        startTiming,
       });
     };
 
@@ -125,6 +151,21 @@ export async function POST(request: Request) {
     result = null;
   } finally {
     clearTimeout(timer);
+    if (preview) {
+      const finishedAt = performance.now();
+      const status = result?.status ?? (deadline.signal.aborted ? "deadline" : request.signal.aborted ? "cancelled" : "error");
+      console.info("[RAJIH timing]", JSON.stringify({
+        status,
+        elapsedMs: Math.round(finishedAt - startedAt),
+        phases: timings.slice(0, 60).map(({ phase, attempt, start, completedAt, httpStatus }) => ({
+          phase,
+          attempt,
+          elapsedMs: Math.round((completedAt ?? finishedAt) - start),
+          inProgress: completedAt === undefined,
+          httpStatus,
+        })),
+      }));
+    }
   }
 
   if (!result) {
