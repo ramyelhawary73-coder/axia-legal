@@ -1,31 +1,17 @@
-# RAJIH implementation status
+# راجح — حالة التنفيذ وقبول الإصدار
 
-## Current milestone
+المسار الحالي هو واجهة راجح ← `POST /api/rajih` بجلسة Supabase موثقة ← نموذج يدعم استدعاء الأدوات ← بحث في المكتبة المنشورة واستعلامات للقراءة ← رد عربي بإحالات. الأدوات تخضع لصلاحيات حساب المستخدم.
 
-This branch establishes the first safe foundation for RAJIH. The agent is treated as a legal research assistant and never as a substitute for a qualified lawyer. The server endpoint fails closed when there are no approved, published sources; it does not fabricate an answer or fall back to the demo responses.
+## نتيجة الفحص
 
-## Implemented
+- قاعدة AXIA المرتبطة بالإنتاج تحتوي على مصدر منشور واحد به 551 مقطعاً، وهو **قانون الإجراءات الجنائية، القانون رقم 174 لسنة 2025**. نسخة القانون المدني في حالة `parsed` ومعلّمة `is_test_only` وبها 1093 مقطعاً. ده يفسّر نقص السند للأسئلة خارج التغطية، حتى مع مزوّد سليم. نتيجة القراءة المجمّعة تثبت وجود السجلات، ويظل اختبار ظهورها للحساب عبر RLS مطلوباً. [مراجعة القانون المدني](LEGAL_PILOT_REVIEW.md)
+- الكود على `main` كان يقبل رد النموذج حتى بدون استرجاع أدلة ويعرض عنوان المرجع دون المقتطف أو الرابط. الواجهة كانت ترسل السؤال الحالي وحده.
+- فرع الإصدار يمرر حتى ثلاثة أسئلة سابقة، ويطلب إحالات مرقّمة من النموذج، ويعيد فقط المقتطفات المشار إليها ضمن نتائج البحث الحقيقية. امتنع الخادم عند غياب السند أو وجود رقم إحالة غير موجود. عند تحديد القانون بسنة ورقم والمادة برقم، يُطلب المقطع برقم المادة مباشرة، ويتوقف البحث إذا غاب بدل استبداله بقانون آخر. التحقق البرمجي يطابق أرقام الإحالات ووجود المقتطف، ويظل على المحامي التحقق من أن الاستنتاج يتبع النص.
+- سياق القضية النشطة وسجل الجلسات الكامل والأسئلة عن الصيغة السارية في تاريخ قديم تحتاج قبولاً مستقلاً. الإصدار الحالي يتطلب سنداً من المكتبة لأي إجابة حرة، بما فيها المسودة أو تحليل القضية. يُعرض تاريخ السريان المتاح للمراجعة.
 
-- A dedicated branch for RAJIH work.
-- An independent commit synchronizing `package.json` and `package-lock.json`.
-- Supabase migration for organizations, memberships, clients, matters, matter members, documents, audit logs, legal sources, versioned legal knowledge documents, and knowledge chunks.
-- RLS policies and helper functions for organization and matter-level access.
-- Version, effective-date, approval-status, source-authority, and content-hash fields for legal knowledge.
-- Server-side `/api/rajih` endpoint with an explicit abstention response when approved retrieval is unavailable.
-- Provider configuration is server-only through `RAJIH_AI_BASE_URL`, `RAJIH_AI_API_KEY`, and `RAJIH_AI_MODEL`.
-- The RAJIH UI no longer uses the hard-coded legal answers; it calls the server endpoint and displays returned citations.
+## إعداد مزوّد الاختبار
 
-## Not yet enabled by design
-
-The retrieval function is intentionally empty until Supabase Auth, RLS, and the approved ingestion workflow are connected to a staging project. This prevents an unscoped search or a public AI answer from being mistaken for a trustworthy legal result.
-
-The next implementation step is to add authenticated server-side Supabase access, an approved-document ingestion job, full-text search, and vector retrieval. Only documents with `published` status should be returned to RAJIH. Matter retrieval must always require both organization membership and matter access.
-
-## Required review before production
-
-- Review and apply the migration in a disposable Supabase staging project.
-- Verify RLS with at least two organizations and two matters.
-- Configure a provider without exposing its key to browser code.
-- Add citation validation, audit events, rate limits, retention rules, and red-team tests.
-- Establish a legal editorial process for source approval and supersession.
-- Run the complete CI gate with `npm ci` after this lockfile commit.
+1. استخدم إعداد Preview الحالي وسجّل قيم `RAJIH_AI_BASE_URL` و`RAJIH_AI_API_KEY` و`RAJIH_AI_MODEL` في أسرار الخادم حسب المزوّد المتاح. اترك `RAJIH_EMBEDDING_MODEL` فارغاً إذا لم يتحقق توافق واجهة التضمين والأبعاد والفهرس.
+2. لو نجرب **Grok من xAI**، العنوان المتوافق `https://api.x.ai/v1`. اختر معرف موديل يدعم استدعاء الأدوات ومتاح فعلاً للحساب، وتحقق من الرصيد والتسعير وسياسة الاحتفاظ قبل الاستخدام. لو المقصود **GroqCloud**، عنوانه `https://api.groq.com/openai/v1` مع موديل متاح للحساب يدعم الأدوات. ابدأ بالمزوّد الحالي إذا كان متاحاً لتقليل المتغيرات. [واجهة xAI](https://docs.x.ai/developers/rest-api-reference) · [واجهة GroqCloud المتوافقة](https://console.groq.com/docs/openai)
+3. بحساب اختبار، جرّب مادة راجعها المحامي من القانون المنشور ثم سؤال متابعة يغيّر رقم المادة. اطلب أيضاً مادة غائبة، وسؤالاً خارج النطاق، واختبر انتهاء الجلسة وردود المزوّد 401 و429 و5xx ببيانات اختبار.
+4. سجّل رمز الخطأ وعدد الإحالات ومدة الطلب فقط. اتفق على حصة الطلبات والميزانية والبيانات المسموح بإرسالها للمزوّد. تحقّق من نطاق المكتب والقضية للبيانات التي قد تُرسل، خصوصاً مستخدم متعدد العضويات. القبول مع بيانات حقيقية يتوقف على سياسة الخصوصية وضوابط الصلاحيات.

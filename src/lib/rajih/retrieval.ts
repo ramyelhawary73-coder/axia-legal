@@ -113,6 +113,7 @@ export function normalizeArabic(value: string) {
 }
 
 const NORMALIZED_SEARCH_STOP_WORDS = new Set([...SEARCH_STOP_WORDS].map(normalizeArabic));
+const ARTICLE_REFERENCE = /(?:^| )(?:ال)?ماده (\d{1,5})(?: |$)/;
 
 function extractLawReference(prompt: string): LawReference {
   const normalized = normalizeArabic(prompt);
@@ -137,14 +138,14 @@ function extractSearchTerms(prompt: string) {
 }
 
 function scoreDocument(document: KnowledgeDocumentRow, prompt: string, reference: LawReference) {
+  const documentReference = extractLawReference(`${document.title} ${document.version}`);
   const haystack = normalizeArabic(`${document.title} ${document.version}`);
   const promptTerms = normalizeArabic(prompt).split(" ").filter((term) => term.length >= 4);
   let score = 0;
 
-  if (reference.number && haystack.includes(reference.number)) score += 6;
-  if (reference.year && haystack.includes(reference.year)) score += 6;
-  if (reference.number && reference.year && haystack.includes(reference.number) && haystack.includes(reference.year)) {
-    score += 8;
+  if (reference.number && reference.year) {
+    if (documentReference.number !== reference.number || documentReference.year !== reference.year) return 0;
+    score += 20;
   }
 
   for (const term of promptTerms) {
@@ -216,16 +217,17 @@ async function retrieveByMetadata(
     .slice(0, 3)
     .map((item) => item.document);
 
-  const result = await supabase
+  const article = normalizeArabic(prompt).match(ARTICLE_REFERENCE)?.[1];
+  let query = supabase
     .from("legal_knowledge_chunks")
     .select("id,document_id,chunk_index,content,heading,article_number")
-    .in("document_id", matchedDocuments.map((document) => document.id))
-    .order("chunk_index", { ascending: true })
-    .limit(120);
+    .in("document_id", matchedDocuments.map((document) => document.id));
+  if (article) query = query.eq("article_number", article);
+  const result = await query.order("chunk_index", { ascending: true }).limit(120);
 
   if (result.error) throw result.error;
 
-  const chunks = selectBestChunks((result.data ?? []) as ChunkRow[], prompt, true);
+  const chunks = selectBestChunks((result.data ?? []) as ChunkRow[], prompt, Boolean(article));
   return { chunks, matchedDocuments };
 }
 
@@ -340,12 +342,19 @@ export async function retrieveApprovedSources(
 
   let chunks: ChunkRow[] = [];
   let strategy: RetrievalStrategy = "lexical";
+  const lawReference = extractLawReference(input.prompt ?? "");
+  const explicitLaw = Boolean(lawReference.number && lawReference.year);
+  const explicitArticle = ARTICLE_REFERENCE.test(normalizeArabic(input.prompt ?? ""));
 
   try {
     const metadataResult = await retrieveByMetadata(supabase, documents, input.prompt ?? "");
     if (metadataResult?.chunks.length) {
       chunks = metadataResult.chunks;
       strategy = "metadata";
+    } else if (explicitLaw && !explicitArticle && metadataResult) {
+      const lexical = await retrieveLexically(supabase, metadataResult.matchedDocuments, input.prompt ?? "");
+      if (lexical.error) throw lexical.error;
+      chunks = lexical.chunks;
     }
   } catch {
     return {
@@ -357,7 +366,9 @@ export async function retrieveApprovedSources(
     };
   }
 
-  if (chunks.length === 0) {
+  // A fallback across the library can return a different law or article.
+  const allowFallback = !explicitLaw && !explicitArticle;
+  if (chunks.length === 0 && allowFallback) {
     const vectorChunks = await retrieveByVector(supabase, input.prompt ?? "");
     if (vectorChunks?.length) {
       chunks = vectorChunks;
@@ -365,7 +376,7 @@ export async function retrieveApprovedSources(
     }
   }
 
-  if (chunks.length === 0) {
+  if (chunks.length === 0 && allowFallback) {
     const lexicalResult = await retrieveLexically(supabase, documents, input.prompt ?? "");
     if (lexicalResult.error) {
       return {

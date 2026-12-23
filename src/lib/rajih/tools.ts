@@ -153,15 +153,6 @@ async function searchLaw(
     citations,
     data: {
       strategy: result.strategy,
-      evidence: citations.map((citation) => ({
-        documentId: citation.documentId,
-        title: citation.title,
-        version: citation.version,
-        authority: citation.sourceAuthority,
-        effectiveFrom: citation.effectiveFrom ?? null,
-        effectiveTo: citation.effectiveTo ?? null,
-        excerpt: citation.excerpt,
-      })),
     },
   };
 }

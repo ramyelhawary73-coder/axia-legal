@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
-import { RAJIH_SYSTEM_POLICY } from "@/lib/rajih/policy";
+import { abstain, RAJIH_SYSTEM_POLICY } from "@/lib/rajih/policy";
 import {
   callRajihProvider,
   getProviderConfigSummary,
@@ -83,6 +83,8 @@ function agentSystemPrompt() {
     "Use this structure when the question supports it: (1) الخلاصة القانونية, (2) الأساس القانوني, (3) التطبيق على السؤال أو الوقائع, (4) ما يحتاج إلى تحقق أو الإجراء التالي.",
     "Keep the opening conclusion concise, then explain only the reasoning needed to support it. Avoid repetitive disclaimers and generic filler.",
     "Quote or identify article numbers only when they are present in the approved evidence. Never manufacture a citation.",
+    "After using the tools, return only JSON with an answer string. Include the marker [1], [2], etc. next to each legal proposition, using only the reference number returned with the corresponding evidence.",
+    "If the evidence does not answer the question, return a JSON object with an empty answer. Do not fill gaps with unstated assumptions.",
     "Final answers must clearly distinguish known case facts from legal analysis and from facts that are still missing.",
     "If a legal source has an effective date later than today, state prominently that it is published but not yet in force, explain the practical consequence, and do not apply it as current law.",
     "End with one short professional-review note, not repeated warnings throughout the answer.",
@@ -105,13 +107,35 @@ function dedupeCitations(citations: RajihCitation[]) {
   });
 }
 
-function safeToolPayload(value: unknown) {
+function groundedAnswer(text: string, evidence: RajihCitation[]): RajihAnswer {
+  const unavailable = () => abstain([
+    "حدّد القانون أو رقم المادة أو تاريخ الواقعة ليتسنى تضييق نطاق البحث.",
+  ]);
+  if (evidence.length === 0) return unavailable();
+
+  let answer: unknown;
   try {
-    const json = JSON.stringify(value);
-    return json.length <= 12_000 ? json : `${json.slice(0, 12_000)}…`;
+    answer = (JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/gi, "")) as { answer?: unknown } | null)?.answer;
   } catch {
-    return JSON.stringify({ ok: false, error: "Tool result could not be serialized." });
+    return unavailable();
   }
+  if (typeof answer !== "string" || !answer.trim()) return unavailable();
+
+  const markers = Array.from(answer.matchAll(/\[(\d+)\]/g), (match) => Number(match[1]));
+  const references = [...new Set(markers)];
+  if (!references.length || references.some((reference) => !evidence[reference - 1])) {
+    return unavailable();
+  }
+
+  // Numbered references in the answer and returned evidence share the same labels.
+  return {
+    status: "answered",
+    answer: answer.trim(),
+    citations: references.map((reference) => ({ ...evidence[reference - 1], reference })),
+    confidence: "medium",
+    needsLawyerReview: true,
+    missingInformation: [],
+  };
 }
 
 async function runSingleModelAgent(input: {
@@ -119,10 +143,12 @@ async function runSingleModelAgent(input: {
   prompt: string;
   matterId?: string;
   organizationId?: string;
+  previousQuestions?: string[];
   model: string;
 }): Promise<SingleModelResult> {
   const messages: ProviderMessage[] = [
     { role: "system", content: agentSystemPrompt() },
+    ...(input.previousQuestions ?? []).map((content): ProviderMessage => ({ role: "user", content })),
     {
       role: "user",
       content: [
@@ -174,20 +200,11 @@ async function runSingleModelAgent(input: {
         };
       }
 
-      const citations = dedupeCitations(collectedCitations);
-
       return {
         status: "ok",
         model: providerResult.model,
         trace,
-        answer: {
-          status: "answered",
-          answer: finalText,
-          citations,
-          confidence: citations.length > 0 ? "medium" : "low",
-          needsLawyerReview: true,
-          missingInformation: [],
-        },
+        answer: groundedAnswer(finalText, collectedCitations),
       };
     }
 
@@ -206,19 +223,23 @@ async function runSingleModelAgent(input: {
         ok: result.ok,
       });
 
-      if (result.citations?.length) {
-        collectedCitations.push(...result.citations);
-      }
+      const evidence = (result.ok && result.tool === "search_law" ? result.citations ?? [] : [])
+        .map((citation) => {
+          collectedCitations.push(citation);
+          return { ...citation, reference: collectedCitations.length };
+        });
+      const data = evidence.length ? { evidence } : result.data;
+      const payload = JSON.stringify({ ok: result.ok, data, error: result.error });
+
+      if (payload.length > 12_000) collectedCitations.length -= evidence.length;
 
       messages.push({
         role: "tool",
         tool_call_id: toolCall.id,
         name: toolCall.function.name,
-        content: safeToolPayload({
-          ok: result.ok,
-          data: result.data,
-          error: result.error,
-        }),
+        content: payload.length <= 12_000
+          ? payload
+          : JSON.stringify({ ok: false, error: "Result too large. Ask for more specific information." }),
       });
     }
   }
@@ -237,6 +258,7 @@ export async function runRajihAgent(input: {
   prompt: string;
   matterId?: string;
   organizationId?: string;
+  previousQuestions?: string[];
 }): Promise<RajihAgentResult> {
   const modelCandidates = getProviderModelCandidates();
   const attemptedModels: string[] = [];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
 import {
   ArrowUp,
   BookOpen,
@@ -26,26 +27,27 @@ type Message = {
   id: string;
   sender: "user" | "rajih";
   text: string;
-  citations?: string[];
+  citations?: RajihCitation[];
+  missingInformation?: string[];
 };
 
 const samplePrompts = [
   {
     title: "بحث في نص قانوني",
     description: "ابحث في نص قانوني منشور ومقارنته بتاريخ الواقعة.",
-    query: "ما النصوص السارية التي تنظم شرط التحكيم في عقود المقاولات؟",
+    query: "متى يبدأ سريان قانون الإجراءات الجنائية رقم ١٧٤ لسنة ٢٠٢٥؟ اذكر نص مادة الإصدار.",
     icon: Scale,
   },
   {
-    title: "تحليل ملف قضية",
-    description: "لخّص الخط الزمني والنقاط التي تحتاج إلى تحقق.",
-    query: "لخّص آخر تطورات القضية وحدد المواعيد والمعلومات الناقصة.",
+    title: "تحليل واقعة افتراضية",
+    description: "اربط الوقائع بالنص وحدّد المعلومات الناقصة.",
+    query: "في واقعة افتراضية، تم القبض على شخص خارج حالة التلبس. ما النصوص ذات الصلة في قانون الإجراءات الجنائية رقم ١٧٤ لسنة ٢٠٢٥، وما المعلومات الناقصة للتقييم؟",
     icon: FileSearch,
   },
   {
     title: "مسودة قانونية",
     description: "أنشئ مسودة أولية مع مصادرها للمراجعة البشرية.",
-    query: "أنشئ هيكلاً أولياً لمذكرة دفاع مع بيان المصادر المطلوبة.",
+    query: "اقترح هيكلاً لمذكرة أولية عن مشروعية القبض وفق قانون الإجراءات الجنائية رقم ١٧٤ لسنة ٢٠٢٥، مع بيان المواد ذات الصلة والوقائع اللازمة لاستكمالها.",
     icon: Gavel,
   },
 ];
@@ -74,19 +76,17 @@ export function RajihAiView() {
       const response = await fetch("/api/rajih", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: text }),
+        body: JSON.stringify({
+          prompt: text,
+          previousQuestions: messages
+            .filter((message) => message.sender === "user")
+            .slice(-3)
+            .map((message) => message.text.slice(0, 1_200)),
+        }),
       });
-      const result = (await response.json().catch(() => null)) as {
-        status?: "answered" | "abstained";
-        answer?: string;
-        citations?: Array<{
-          title: string;
-          version: string;
-          sourceAuthority: string;
-          effectiveFrom?: string;
-        }>;
-        error?: string;
-      } | null;
+      const result = (await response.json().catch(() => null)) as
+        | (Partial<RajihAnswer> & { error?: string })
+        | null;
 
       const baseText =
         result?.answer ??
@@ -98,16 +98,8 @@ export function RajihAiView() {
           id: nextMessageId("raj"),
           sender: "rajih",
           text: baseText,
-          citations: Array.from(
-            new Set(
-              (result?.citations ?? []).map((citation) => {
-                const effectiveLabel = citation.effectiveFrom
-                  ? ` — يبدأ السريان: ${citation.effectiveFrom}`
-                  : "";
-                return `${citation.title} — ${citation.sourceAuthority} — الإصدار ${citation.version}${effectiveLabel}`;
-              }),
-            ),
-          ),
+          citations: result?.citations,
+          missingInformation: result?.missingInformation,
         },
       ]);
     } catch {
@@ -143,7 +135,7 @@ export function RajihAiView() {
               راجح <span className="text-[var(--axia-gold-light)]">RAJIH</span>
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--text-muted)] sm:text-base">
-              ابحث في المصادر القانونية المعتمدة، حلّل مستنداتك المصرح بها، وأنشئ مسودات قابلة للمراجعة — مع مصدر كل نتيجة وتاريخ سريانها.
+              ابحث في النصوص المنشورة بالمكتبة، وراجع المقتطفات وتواريخ السريان المتاحة قبل استخدام أي تحليل أو مسودة.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[420px]">
@@ -198,7 +190,7 @@ export function RajihAiView() {
         <div className="flex flex-col gap-3 border-b border-[var(--border)] bg-[var(--accent)]/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3">
             <div className="grid size-10 place-items-center rounded-2xl bg-[var(--axia-gold)]/15 text-[var(--axia-gold-light)]"><Sparkles className="size-5" /></div>
-            <div><h2 className="text-sm font-bold text-[var(--text)]">جلسة بحث راجح</h2><p className="text-[10px] text-[var(--text-muted)]">المصادر والنتائج محفوظة للتدقيق عند التفعيل</p></div>
+            <div><h2 className="text-sm font-bold text-[var(--text)]">جلسة بحث راجح</h2><p className="text-[10px] text-[var(--text-muted)]">سياق الأسئلة متاح أثناء فتح صفحة راجح</p></div>
           </div>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300"><ShieldCheck className="size-3" /> مراجعة بشرية إلزامية</span>
         </div>
@@ -214,10 +206,33 @@ export function RajihAiView() {
                   </div>
                   <div className={`max-w-[90%] rounded-2xl p-4 text-sm leading-7 sm:max-w-[78%] ${isRajih ? "rounded-tr-sm border border-[var(--border)] bg-[var(--accent-hover)] text-[var(--text)]" : "rounded-tl-sm bg-cyan-950/40 text-[var(--text)]"}`}>
                     <p className="whitespace-pre-wrap">{message.text}</p>
+                    {Boolean(message.missingInformation?.length) && (
+                      <ul className="mt-2 list-inside list-disc text-[var(--text-muted)]">
+                        {message.missingInformation?.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    )}
                     {message.citations && message.citations.length > 0 && (
                       <div className="mt-4 border-t border-[var(--border)] pt-3">
-                        <p className="mb-2 text-[10px] font-bold text-[var(--axia-gold-light)]">المصادر المستخدمة</p>
-                        <div className="flex flex-wrap gap-1.5">{message.citations.map((citation) => <span key={citation} className="rounded-lg border border-[var(--border)] bg-[var(--accent)] px-2 py-1 text-[10px] text-[var(--text-muted)]">{citation}</span>)}</div>
+                        <p className="mb-2 text-xs font-bold text-[var(--axia-gold-light)]">المصادر القانونية</p>
+                        <div className="space-y-2">
+                          {message.citations.map((citation) => (
+                            <details key={`${citation.documentId}-${citation.reference ?? citation.excerpt}`} className="rounded-lg border border-[var(--border)] bg-[var(--accent)] px-3 py-2 text-xs">
+                              <summary className="cursor-pointer">
+                                {citation.reference ? `[${citation.reference}] ` : ""}{citation.title} — {citation.sourceAuthority} — الإصدار {citation.version}
+                              </summary>
+                              {(citation.effectiveFrom || citation.effectiveTo) && (
+                                <p className="mt-2 text-[var(--text-muted)]">
+                                  {citation.effectiveFrom ? `السريان من ${citation.effectiveFrom}` : ""}
+                                  {citation.effectiveTo ? ` حتى ${citation.effectiveTo}` : ""}
+                                </p>
+                              )}
+                              <blockquote className="mt-2 whitespace-pre-wrap">{citation.excerpt}</blockquote>
+                              {citation.sourceUrl && /^https?:\/\//i.test(citation.sourceUrl) && (
+                                <a href={citation.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline">فتح المرجع القانوني</a>
+                              )}
+                            </details>
+                          ))}
+                        </div>
                       </div>
                     )}
                     {isRajih && <button type="button" onClick={() => copyAnswer(message)} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 text-[10px] text-[var(--text-muted)] transition hover:text-[var(--text)]">{copiedId === message.id ? <><Check className="size-3 text-emerald-400" /> تم النسخ</> : <><Clipboard className="size-3" /> نسخ الإجابة</>}</button>}
@@ -230,7 +245,7 @@ export function RajihAiView() {
 
           <div className="border-t border-[var(--border)] bg-[var(--accent)]/40 p-3 sm:p-4">
             <form onSubmit={(event) => { event.preventDefault(); void handleSend(); }} className="flex items-end gap-2 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-2 focus-within:border-[var(--axia-gold)]/60">
-              <textarea value={inputPrompt} onChange={(event) => setInputPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void handleSend(); } }} rows={2} placeholder="اكتب سؤالك القانوني أو اطلب تحليل مستند…" className="min-h-12 flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-6 text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]" />
+              <textarea value={inputPrompt} onChange={(event) => setInputPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void handleSend(); } }} rows={2} placeholder="اكتب سؤالك القانوني ورقم المادة أو القضية إن وجد…" className="min-h-12 flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-6 text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]" />
               <button type="submit" disabled={!inputPrompt.trim() || isTyping} aria-label="إرسال السؤال" className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--axia-gold)] text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"><ArrowUp className="size-5" /></button>
             </form>
             <p className="mt-2 px-1 text-[10px] leading-5 text-[var(--text-muted)]"><Info className="mr-1 inline size-3" />راجح مساعد بحث فقط. راجع النص الساري والوقائع والمصادر مع محامٍ مختص قبل اتخاذ أي إجراء.</p>

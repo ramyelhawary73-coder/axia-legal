@@ -1,5 +1,6 @@
 export type RajihCitation = {
   documentId: string;
+  reference?: number;
   title: string;
   sourceAuthority: string;
   sourceUrl?: string;

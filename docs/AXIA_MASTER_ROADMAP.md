@@ -6,10 +6,10 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Last verified:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
+> **Last deployment SHA verified in this file:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** public sign-in, product marketing and video tour, on `feat/axia-customer-entry`. See [NEXT ACTION](#23-next-action).
+> **Current package:** first-office readiness, RAJIH acceptance and the customer operating guide, on `feat/axia-rajih-client-launch`. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -89,6 +89,14 @@ Statements under **Current State** should be treated as verified only when a liv
 ---
 
 # 3. Current State
+
+## 2026-12-23 first-office readiness and RAJIH review
+
+- Verified source baseline: remote `main` at `8b65a0d` (PR #84, update panel and workspace navigation). Public `/login` and `/install` returned HTTP 200. The running deployment SHA and signed-in workflows were not verified in this review.
+- Implemented in main source or recorded as shipped historically: Arabic web workspace, core persisted workflow, public contact/support/privacy/install, and permission and audit foundations. The separate historical H1/R1 receipts do not close the current first-client gate.
+- Read-only AXIA Supabase inventory returned one published non-test legal document (Criminal Procedure Law No. 174/2025, 551 chunks) and one parsed test-only Civil Code draft (1,093 chunks). That confirms the searchable subject coverage is narrow. A signed-in retrieval check and live provider response are pending.
+- This candidate branch adds source-required RAJIH answers and numbered evidence, exact article lookup when a source can be identified, bounded follow-up context and the Arabic [customer operating guide](AXIA_OPERATING_GUIDE_AR.md). [RAJIH verification and provider setup](RAJIH_IMPLEMENTATION.md).
+- Local candidate verification passed `npm run check`: TypeScript, strict ESLint, 207 tests and all 20 required build routes. The signed-in Preview gate remains open.
 
 ## 2026-11-27 Android acceptance: all-sections menu and notification-mask correction
 
@@ -3434,17 +3442,32 @@ Before marking a PR ready:
 
 # 23. NEXT ACTION
 
-### Customer entry and first-office acceptance — 2026-12-05
+### تسليم كل خطوة
 
-1. Review the redesigned `/login` on Preview. The AXIA logo and name should read clearly, the sign-in form should be immediately usable on phones, and the page should explain the twelve product areas with expandable steps. The optional video sits alongside sign-in and uses a 1080p browser recording navigating the running AXIA interface in the isolated synthetic CI workspace. Verify anonymous media responses and playback on Preview. The entry uses a scroll-aware CSS 3D desk with separately animated file cover, page and scale beam after the capabilities list. Review the A-and-scales mark at `/login/identity` in both color modes and at 24px before applying it beyond the entry page, a local Arabic heading font, and a light first-visit default with saved user choice.
-2. Validate the existing sign-in action, error state, password visibility, destination after login, mobile layout with the PWA update banner, video metadata and playback controls, support/privacy/install links, and the demo link to `/contact`. The contact page uses the existing AXIA inbox path. No signup or billing activation is part of this release.
-3. After owner approval and green CI, merge and verify the production deployment against the exact main SHA. No SQL, Auth provider, Secrets, or permissions changes are required for this package.
-4. Run one first-office walkthrough using synthetic data: demo enquiry and reply, controlled office onboarding, private sign-in/MFA, and a case plus document. Confirm usable support and access within that office before admitting real client records.
-5. Track background Push delivery, physical iPhone acceptance, local server P2 and offline legal-data sync as separate pending work. Do not market them as available.
+نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
+
+**أمر التنفيذ الحالي**
+
+> كمّل الخطوة 1 في خطة AXIA. ثبّت نسخة Preview للفرع `feat/axia-rajih-client-launch` وتحقق أن الـPreview يطابق التغييرات التي اجتازت الاختبارات المحلية. استخدم حساباً تجريبياً لاختبار الدخول والتنقل، وافتح `/install` على الهاتف للتحقق من خطوات التثبيت. سجّل ما اتعمل ونتيجة كل اختبار، ثم اكتب أمر تنفيذ الخطوة التالية. استخدم إعداد الاستضافة الحالي وبيانات اختبار فقط.
+
+### خطة إطلاق أول مكتب محاماة — 2026-12-23
+
+النطاق المقترح هو تشغيل الويب لمكتب واحد أولاً على الإعداد الحالي. يبدأ البيع بخطوة قبول واضحة للعميل بعد العرض، ويُحدد نطاق راجح حسب المصادر التي اجتازت المراجعة.
+
+| الخطوة | المسؤول | شرط الانتقال | الحالة |
+| --- | --- | --- | --- |
+| 1. تثبيت نسخة الاختبار | المطوّر | تشغيل `npm run check` على رأس الفرع، ثم تجربة الدخول والتنقل والتثبيت على نسخة Preview والحساب التجريبي. | `IN_PROGRESS` |
+| 2. قبول راجح بالقانون المنشور | المطوّر ومحامٍ مراجع | تشغيل مزوّد متاح في Preview، واعتماد أمثلة على المادة الصحيحة وسؤال متابعة ومادة غائبة وسؤال خارج التغطية، وتوثيق سياسة ما يصل للمزوّد وحدود الاستخدام. | `READY_FOR_SCOPE` |
+| 3. تحديد التغطية المعروضة | المالك ومحامٍ مراجع | تثبيت قائمة الموضوعات المعتمدة قبل العرض. إتمام مراجعة المصادر الرسمية لأي مجال إضافي والتحقق من النص والإصدار وتواريخ السريان، ثم نشره بعد الاعتماد. إذا تأخرت مراجعة مجال، اعرض التغطية الحالية فقط. | `READY_FOR_SCOPE` |
+| 4. قبول أول مكتب ببيانات اصطناعية | المالك والمطوّر | تجربة دعوة ودخول موظف بدور مقيد، وإثبات أن دوراً أو مكتباً آخر عاجز عن فتح البيانات، ثم موكل ← قضية ← مهمة وجلسة ← مستند وتنزيل ← مراجعة أو مسودة حسب النطاق. اختبر انتهاء الجلسة على سطح المكتب وهاتف. | `PLANNED` |
+| 5. نسخ واسترداد وتسليم | المالك والدعم | اختبار تصدير مشفر واسترداد في هدف معزول إذا شمله العرض، وتوثيق البديل والاسترداد قبل قبول بيانات حقيقية. تسليم دليل التشغيل ونطاق الصلاحيات ووسيلة الدعم ومسؤول النسخ. | `PLANNED` |
+| 6. إطلاق محدود ومتابعة | المالك والمطوّر | موافقة اعتماد النسخة، تحقق من الإصدار المنشور ثم تجربة مكتب واحد أولاً. سجّل أخطاء الدخول وراجح والرفع وأثرها، ثم قرّر فتح مكتب ثانٍ بعد قبول الأول. | `PLANNED` |
+
+الأعمال المؤجلة عن تسليم الويب الأول: التوسّع في المدفوعات، المزامنة دون اتصال، تشغيل الخادم المحلي، تكامل Android الكامل، واعتماد توصيل Push في الخلفية على الأجهزة.
 
 # 24. NEW CHAT HANDOFF
 
-Current handoff: `feat/axia-customer-entry` follows production PR #64. Review the public entry and real demo contact path on Preview, then obtain approval to release. Continue with a single synthetic first-office walkthrough. Keep control-center activation and background Push outside this package.
+ابدأ من رأس `main` الفعلي ومن فرع اختبار راجح. شغّل Preview مع حساب اختبار ومزوّد صالح، ثم نفّذ خطوة قبول النتائج القانونية قبل عرض راجح على العملاء. استخدم [دليل التشغيل](AXIA_OPERATING_GUIDE_AR.md) وقائمة التسليم في تجربة أول مكتب.
 
 When opening a new ChatGPT conversation for AXIA, use this instruction:
 

@@ -9,6 +9,7 @@ type RajihRequest = {
   prompt?: string;
   organizationId?: string;
   matterId?: string;
+  previousQuestions?: string[];
 };
 
 export async function POST(request: Request) {
@@ -19,13 +20,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "تعذر قراءة الطلب." }, { status: 400 });
   }
 
-  const prompt = payload.prompt?.trim();
+  const prompt = typeof payload?.prompt === "string" ? payload.prompt.trim() : "";
   if (!prompt) {
     return NextResponse.json({ error: "اكتب سؤالك القانوني أولاً." }, { status: 400 });
   }
 
   if (prompt.length > 8_000) {
     return NextResponse.json({ error: "السؤال أطول من الحد المسموح به." }, { status: 413 });
+  }
+
+  const previousQuestions = payload.previousQuestions ?? [];
+  if (
+    !Array.isArray(previousQuestions) ||
+    previousQuestions.length > 3 ||
+    previousQuestions.some((question) => typeof question !== "string" || question.length > 1_200)
+  ) {
+    return NextResponse.json({ error: "سياق البحث السابق غير صالح." }, { status: 400 });
   }
 
   let supabase: Awaited<ReturnType<typeof createClient>>;
@@ -69,6 +79,7 @@ export async function POST(request: Request) {
   const result = await runRajihAgent({
     supabase,
     prompt,
+    previousQuestions,
     matterId: payload.matterId,
     organizationId: payload.organizationId,
   });
@@ -101,7 +112,6 @@ export async function POST(request: Request) {
       attemptedModels: result.attemptedModels,
       failedModel: result.failedModel,
       httpStatus: result.httpStatus,
-      safeMessage: result.safeMessage,
       citationCount: result.citations.length,
     });
 
