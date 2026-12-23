@@ -21,11 +21,21 @@ async function transportGate(base) {
 }
 
 export async function mockWaitingPwaUpdate(context) {
+  await context.route('**/axia-release.json',async route=>{
+    const response=await route.fetch();
+    const {release}=await response.json();
+    await route.fulfill({json:{release:release==='fffffff'?'eeeeeee':'fffffff'}});
+  });
   await context.addInitScript(()=>{
-    window.axiaUpdateMessages=0;
+    window.axiaUpdateMessages=Number(sessionStorage.getItem('axiaTestUpdateMessages')??0);
     const service=new EventTarget(),registration=new EventTarget();
     registration.active={state:'activated'};registration.installing=null;
-    registration.waiting={postMessage:message=>{if(message.type==='AXIA_ACTIVATE_UPDATE')window.axiaUpdateMessages++;}};
+    registration.waiting={postMessage:message=>{
+      if(message.type==='AXIA_ACTIVATE_UPDATE') {
+        window.axiaUpdateMessages++;
+        sessionStorage.setItem('axiaTestUpdateMessages',String(window.axiaUpdateMessages));
+      }
+    }};
     registration.update=async()=>{};service.register=async()=>registration;
     Object.defineProperty(navigator,'serviceWorker',{value:service,configurable:true});
   });
@@ -77,13 +87,16 @@ export async function verifyPwa({browser,base,output,records,fits}) {
     const context=await browser.newContext();
     await mockWaitingPwaUpdate(context);
     const page=await context.newPage();await page.goto(base+'/install');
-    const update=page.getByRole('complementary',{name:'تحديث AXIA'});await update.waitFor();
+    const update=page.getByRole('complementary',{name:'تحديث AXIA جاهز'});await update.waitFor();
     assert.equal(await page.evaluate(()=>window.axiaUpdateMessages),0);
     await update.getByRole('button',{name:'لاحقًا',exact:true}).click();assert.equal(await update.count(),0);
     await page.getByRole('button',{name:'فحص تحديث AXIA',exact:true}).click();await update.waitFor();
     assert.equal(await page.evaluate(()=>window.axiaUpdateMessages),0);
-    await update.getByRole('button',{name:'حفظت عملي، أعد التحميل',exact:true}).click();
-    assert.equal(await page.evaluate(()=>window.axiaUpdateMessages),1);
+    await Promise.all([
+      page.waitForNavigation({waitUntil:'load'}),
+      update.getByRole('button',{name:'حدّث الآن',exact:true}).click(),
+    ]);
+    await page.waitForFunction(()=>window.axiaUpdateMessages===1);
     records.push({check:'PWA update deferral/reopen/explicit message (synthetic registration)'});await context.close();
   }
   for(const [width,height] of [[320,568],[390,844],[390,400]]) {
@@ -92,7 +105,7 @@ export async function verifyPwa({browser,base,output,records,fits}) {
     await mockWaitingPwaUpdate(context);
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base+'/login');
-    const update=page.getByRole('complementary',{name:'تحديث AXIA',exact:true});await update.waitFor();
+    const update=page.getByRole('complementary',{name:'تحديث AXIA جاهز',exact:true});await update.waitFor();
     const demo=page.getByRole('link',{name:'طلب عرض',exact:true});
     assert.equal(await demo.getAttribute('href'),'/contact');
     await page.getByRole('button',{name:'إظهار كلمة المرور',exact:true}).tap();
@@ -121,12 +134,15 @@ export async function verifyPwa({browser,base,output,records,fits}) {
     try {
     let page=await context.newPage();await page.goto(workerBase+'/install');
     await page.getByText('شاشة انقطاع الاتصال جاهزة على هذا المتصفح.',{exact:true}).waitFor({timeout:20000});
-    assert.equal(await page.getByRole('complementary',{name:'تحديث AXIA',exact:true}).count(),0,'first installation must not claim an update is waiting');
+    assert.equal(await page.getByRole('complementary',{name:'تحديث AXIA جاهز',exact:true}).count(),0,'first installation must not claim an update is waiting');
     await page.reload();
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     const cached=await page.evaluate(async()=>{const names=(await caches.keys()).filter(n=>n.startsWith('axia-pwa-public-'));return Promise.all(names.map(async name=>({name,urls:(await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname)})));});
-    assert.equal(cached.length,1);assert.equal(cached[0].urls.length,6);
-    assert.ok(cached[0].urls.every(url=>url==='/offline.html'||url.startsWith('/pwa/')));
+    assert.equal(cached.length,1);
+    assert.deepEqual(cached[0].urls.sort(),[
+      '/offline.html', '/pwa/apple-touch-icon.png', '/pwa/axia-floating-mark.png',
+      '/pwa/icon-192.png', '/pwa/icon-512.png', '/pwa/maskable-512.png', '/pwa/notification-badge-96.png',
+    ]);
     assert.match(await page.evaluate(async()=>{const name=(await caches.keys()).find(n=>n.startsWith('axia-pwa-public-'));return (await (await caches.open(name)).match('/offline.html')).text();}),/الاتصال غير متاح حاليًا/);
     await context.setOffline(true);gate.setOffline(true);
     // Cold launch from a fresh page exercises document navigation, independent of the active Next router.
