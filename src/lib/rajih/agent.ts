@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
-import { abstain, RAJIH_SYSTEM_POLICY } from "@/lib/rajih/policy";
+import { abstain, cairoResearchDate, RAJIH_SYSTEM_POLICY } from "@/lib/rajih/policy";
 import {
   callRajihProvider,
   getProviderConfigSummary,
@@ -64,9 +64,10 @@ type SingleModelResult =
       citations: RajihCitation[];
     };
 
-function agentSystemPrompt() {
+function agentSystemPrompt(researchDate: string) {
   return [
     RAJIH_SYSTEM_POLICY,
+    `The trusted current date in Egypt is ${researchDate} (YYYY-MM-DD). Use it when no case or requested reference date is specified. A start date on or before the reference date has already arrived. Do not infer transitional rules or current applicability from a date alone.`,
     "",
     "You are operating as the RAJIH legal agent inside AXIA Legal.",
     "You have read-only tools. Use them to gather evidence before answering.",
@@ -145,9 +146,11 @@ async function runSingleModelAgent(input: {
   organizationId?: string;
   previousQuestions?: string[];
   model: string;
+  researchDate: string;
+  signal?: AbortSignal;
 }): Promise<SingleModelResult> {
   const messages: ProviderMessage[] = [
-    { role: "system", content: agentSystemPrompt() },
+    { role: "system", content: agentSystemPrompt(input.researchDate) },
     ...(input.previousQuestions ?? []).map((content): ProviderMessage => ({ role: "user", content })),
     {
       role: "user",
@@ -166,10 +169,12 @@ async function runSingleModelAgent(input: {
   const collectedCitations: RajihCitation[] = [];
 
   for (let step = 1; step <= MAX_AGENT_STEPS; step += 1) {
+    input.signal?.throwIfAborted();
     const providerResult = await callRajihProvider({
       messages,
       tools: RAJIH_TOOL_DEFINITIONS,
       model: input.model,
+      signal: input.signal,
     });
 
     if (providerResult.status === "failed") {
@@ -211,10 +216,12 @@ async function runSingleModelAgent(input: {
     messages.push(assistantMessage);
 
     for (const toolCall of toolCalls) {
+      input.signal?.throwIfAborted();
       const result = await executeRajihTool({
         supabase: input.supabase,
         name: toolCall.function.name,
         rawArguments: toolCall.function.arguments,
+        researchDate: input.researchDate,
       });
 
       trace.push({
@@ -226,7 +233,10 @@ async function runSingleModelAgent(input: {
       const evidence = (result.ok && result.tool === "search_law" ? result.citations ?? [] : [])
         .map((citation) => {
           collectedCitations.push(citation);
-          return { ...citation, reference: collectedCitations.length };
+          const effectiveFromReached = citation.effectiveFrom
+            ? citation.effectiveFrom <= input.researchDate
+            : null;
+          return { ...citation, effectiveFromReached, reference: collectedCitations.length };
         });
       const data = evidence.length ? { evidence } : result.data;
       const payload = JSON.stringify({ ok: result.ok, data, error: result.error });
@@ -259,7 +269,10 @@ export async function runRajihAgent(input: {
   matterId?: string;
   organizationId?: string;
   previousQuestions?: string[];
+  researchDate?: string;
+  signal?: AbortSignal;
 }): Promise<RajihAgentResult> {
+  const researchDate = input.researchDate ?? cairoResearchDate();
   const modelCandidates = getProviderModelCandidates();
   const attemptedModels: string[] = [];
   const collectedFailureCitations: RajihCitation[] = [];
@@ -281,6 +294,7 @@ export async function runRajihAgent(input: {
 
     const attempt = await runSingleModelAgent({
       ...input,
+      researchDate,
       model,
     });
 

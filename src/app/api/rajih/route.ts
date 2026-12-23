@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
-import { runRajihAgent } from "@/lib/rajih/agent";
+import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
+import { cairoResearchDate } from "@/lib/rajih/policy";
+import { lookupPublishedArticle } from "@/lib/rajih/retrieval";
 import { createClient } from "@/lib/supabase/server";
 import { resolveWorkspace } from "@/lib/api/workspace";
 import { workspaceErrorResponse } from "@/lib/api/errors";
 import { PLATFORM_UUID } from "@/lib/platform-control";
+
+const RESEARCH_TIMEOUT_MS = 45_000;
 
 type RajihRequest = {
   prompt?: string;
@@ -76,13 +80,59 @@ export async function POST(request: Request) {
     payload.organizationId = workspace.organizationId;
   }
 
-  const result = await runRajihAgent({
-    supabase,
-    prompt,
-    previousQuestions,
-    matterId: payload.matterId,
-    organizationId: payload.organizationId,
+  const researchDate = cairoResearchDate();
+  const deadline = new AbortController();
+  const signal = AbortSignal.any([deadline.signal, request.signal]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(null);
+      deadline.abort();
+    }, RESEARCH_TIMEOUT_MS);
   });
+
+  let result: RajihAgentResult | null;
+  try {
+    const research = async (): Promise<RajihAgentResult> => {
+      if (!payload.matterId) {
+        const article = await lookupPublishedArticle(supabase, prompt, previousQuestions, researchDate);
+        if (article) return {
+          status: "ok",
+          answer: article,
+          trace: [{ step: 1, tool: "search_law", ok: article.status === "answered" }],
+          model: "published-library",
+          attemptedModels: [],
+        };
+      }
+      signal.throwIfAborted();
+      return runRajihAgent({
+        supabase,
+        prompt,
+        previousQuestions,
+        matterId: payload.matterId,
+        organizationId: payload.organizationId,
+        researchDate,
+        signal,
+      });
+    };
+
+    result = await Promise.race([research(), timeout]);
+  } catch {
+    if (!signal.aborted) {
+      console.warn("[RAJIH research failed]");
+      return NextResponse.json({ error: "تعذر استكمال البحث في راجح. حاول مرة أخرى." }, { status: 503 });
+    }
+    result = null;
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!result) {
+    return NextResponse.json(
+      { error: "استغرق البحث وقتاً أطول من المتوقع. حاول مجدداً بسؤال أقصر أو برقم المادة والقانون." },
+      { status: 504 },
+    );
+  }
 
   if (payload.organizationId) {
     await supabase.from("audit_logs").insert({
@@ -101,7 +151,7 @@ export async function POST(request: Request) {
         attempted_models: result.attemptedModels,
         selected_model: result.status === "ok" ? result.model : null,
       },
-    });
+    }).abortSignal(AbortSignal.timeout(3_000));
   }
 
   if (result.status === "failed") {

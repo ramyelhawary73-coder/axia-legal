@@ -72,9 +72,11 @@ export function RajihAiView() {
     setInputPrompt("");
     setIsTyping(true);
 
+    const timeout = AbortSignal.timeout(55_000);
     try {
       const response = await fetch("/api/rajih", {
         method: "POST",
+        signal: timeout,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: text,
@@ -108,7 +110,9 @@ export function RajihAiView() {
         {
           id: nextMessageId("raj"),
           sender: "rajih",
-          text: "تعذر الاتصال بخادم راجح. لم يتم إنشاء إجابة بديلة غير موثقة.",
+          text: timeout.aborted
+            ? "استغرق اتصال راجح وقتاً أطول من المتوقع. حاول مجدداً."
+            : "تعذر الاتصال بخادم راجح. حاول مجدداً.",
         },
       ]);
     } finally {
@@ -227,8 +231,10 @@ export function RajihAiView() {
                                 </p>
                               )}
                               <blockquote className="mt-2 whitespace-pre-wrap">{citation.excerpt}</blockquote>
-                              {citation.sourceUrl && /^https?:\/\//i.test(citation.sourceUrl) && (
+                              {citation.sourceUrl && /^https?:\/\//i.test(citation.sourceUrl) ? (
                                 <a href={citation.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline">فتح المرجع القانوني</a>
+                              ) : (
+                                <p className="mt-2 text-[var(--text-muted)]">لا يوجد رابط منشور في سجل المصدر.</p>
                               )}
                             </details>
                           ))}

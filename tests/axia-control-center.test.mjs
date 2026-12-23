@@ -125,15 +125,17 @@ test('suspended, expired and blocked workspaces report their real status without
 });
 test('RAJIH checks office entitlement before any provider call',async()=>{
   for(const entitlement of [{data:false,error:null},{data:null,error:{message:'private-detail'}}]){
-    let providers=0;const api=load('src/app/api/rajih/route.ts',{
+    let providers=0, lookups=0;const api=load('src/app/api/rajih/route.ts',{
       'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
       '@/lib/rajih/agent':{runRajihAgent:async()=>{providers++;throw new Error('unexpected provider');}},
+      '@/lib/rajih/policy':{cairoResearchDate:()=>{throw new Error('unexpected research date');}},
+      '@/lib/rajih/retrieval':{lookupPublishedArticle:async()=>{lookups++;throw new Error('unexpected lookup');}},
       '@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}})},rpc:async()=>entitlement})},
       '@/lib/api/workspace':{resolveWorkspace:async()=>({ok:true,userId:uid,organizationId:office})},
       '@/lib/api/errors':{workspaceErrorResponse:()=>Response.json({}, {status:403})},
       '@/lib/platform-control':{PLATFORM_UUID:/^[0-9a-f-]{36}$/i},
     },{AXIA_CONTROL_CENTER_ENABLED:'1'});
     const r=await api.POST(new Request(origin+'/api/rajih',{method:'POST',body:JSON.stringify({prompt:'synthetic legal question',organizationId:office})}));
-    assert.equal(r.status,entitlement.error?503:403);assert.equal(providers,0);assert.doesNotMatch(await r.text(),/private-detail/);
+    assert.equal(r.status,entitlement.error?503:403);assert.equal(providers,0);assert.equal(lookups,0);assert.doesNotMatch(await r.text(),/private-detail/);
   }
 });

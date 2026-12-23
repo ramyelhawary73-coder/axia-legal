@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { setTimeout as wait } from "node:timers/promises";
 import ts from "typescript";
 
-function loadModule(name, dependencies = {}) {
+function loadModule(name, dependencies = {}, globals = {}) {
   const path = `src/lib/rajih/${name}.ts`;
   const { outputText } = ts.transpileModule(fs.readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -13,6 +14,7 @@ function loadModule(name, dependencies = {}) {
   vm.runInNewContext(outputText, {
     exports,
     process,
+    ...globals,
     require: (specifier) => {
       assert.ok(specifier in dependencies, specifier);
       return dependencies[specifier];
@@ -74,6 +76,7 @@ test("RAJIH abstains when a provider skips retrieval, returns no evidence, or ci
 test("RAJIH forwards recent questions and returns only the excerpts cited by the provider", async () => {
   const other = { ...citation, excerpt: "151: مقتطف آخر" };
   const { result, messages } = await runAgent(JSON.stringify({ answer: "المادة ١٥٠ [1]" }), [citation, other]);
+  assert.match(messages[0][0].content, /trusted current date in Egypt is \d{4}-\d{2}-\d{2}/);
   assert.equal(messages[0][1].content, "ما القانون رقم ١٢٣ لسنة ٢٠٢٠؟");
   assert.equal(JSON.parse(messages[1].at(-1).content).data.evidence[1].reference, 2);
   assert.equal(result.answer.status, "answered");
@@ -83,9 +86,9 @@ test("RAJIH forwards recent questions and returns only the excerpts cited by the
 });
 
 test("RAJIH fetches an explicit article directly and abstains on a different law or absent article", async () => {
-  const { retrieveApprovedSources } = loadModule("retrieval");
+  const { retrieveApprovedSources, lookupPublishedArticle } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy") });
   const source = { id: "gazette", authority: citation.sourceAuthority, source_url: null };
-  const document = { id: "law", title: citation.title, version: "القانون رقم ١٢٣ لسنة ٢٠٢٠", source_id: source.id };
+  const document = { id: "law", title: citation.title, version: "القانون رقم ١٢٣ لسنة ٢٠٢٠", source_id: source.id, effective_from: "2026-10-01" };
   const chunk = { id: "chunk", document_id: "law", chunk_index: 149, content: "نص المادة", article_number: "150" };
   const requests = [];
   const supabase = {
@@ -111,7 +114,7 @@ test("RAJIH fetches an explicit article directly and abstains on a different law
       };
     },
   };
-  const match = await retrieveApprovedSources(supabase, { prompt: "المادة ١٥٠ من قانون رقم ١٢٣ لسنة ٢٠٢٠" });
+  const match = await retrieveApprovedSources(supabase, { prompt: "المادة ١٥٠ من قانون رقم ١٢٣ لسنة ٢٠٢٠", researchDate: "2026-12-23" });
   assert.equal(match.status, "ok");
   assert.equal(match.citations[0].excerpt, citation.excerpt);
   for (const prompt of [
@@ -122,4 +125,41 @@ test("RAJIH fetches an explicit article directly and abstains on a different law
     assert.equal(miss.code, "NO_CHUNK_MATCH");
   }
   assert.equal(requests.filter((table) => table === "legal_knowledge_chunks").length, 2);
+
+  const earlier = await lookupPublishedArticle(supabase, "ما نص المادة ١٥٠ من قانون رقم ١٢٣ لسنة ٢٠٢٠؟", [], "2026-09-30");
+  assert.equal(earlier.status, "answered");
+  assert.match(earlier.answer, /بعد تاريخ البحث 2026-09-30/);
+
+  const recent = await lookupPublishedArticle(supabase, "وما نص المادة ١٥٠ من القانون نفسه؟ بيّن حالة السريان في 23 ديسمبر 2026.", ["ما نص المادة ١٤٩ من قانون رقم ١٢٣ لسنة ٢٠٢٠؟"], "2026-12-23");
+  assert.equal(recent.status, "answered");
+  assert.equal(recent.citations[0].sourceUrl, undefined);
+  assert.match(recent.answer, /وقد حلّ بحلول تاريخ البحث 2026-12-23/);
+
+  const missing = await lookupPublishedArticle(supabase, "هل توجد المادة ٩٩٩٩٩ من القانون رقم ١٢٣ لسنة ٢٠٢٠؟", [], "2026-12-23");
+  assert.equal(missing.status, "abstained");
+  const outside = await lookupPublishedArticle(supabase, "ما نص المادة ١٤٨ من القانون المدني رقم ١٣١ لسنة ١٩٤٨؟", [], "2026-12-23");
+  assert.equal(outside.status, "abstained");
+  const analysis = await lookupPublishedArticle(supabase, "ما نص المادة ١٥٠ من قانون رقم ١٢٣ لسنة ٢٠٢٠؟ اشرح تطبيقها على الوقائع.", [], "2026-12-23");
+  assert.equal(analysis, null);
+
+});
+
+test("RAJIH cancels a hanging provider call without starting another attempt", async () => {
+  const controller = new AbortController();
+  let attempts = 0;
+  const { callRajihProvider } = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
+    process: { env: { RAJIH_AI_BASE_URL: "https://provider.example.invalid/v1", RAJIH_AI_API_KEY: "test", RAJIH_AI_MODEL: "fixture" } },
+    fetch: async (_url, options) => {
+      attempts++;
+      assert.equal(options.signal, controller.signal);
+      return new Promise((_, reject) => {
+        options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
+      });
+    },
+  });
+
+  const request = callRajihProvider({ messages: [], signal: controller.signal });
+  controller.abort();
+  await assert.rejects(request, { name: "AbortError" });
+  assert.equal(attempts, 1);
 });

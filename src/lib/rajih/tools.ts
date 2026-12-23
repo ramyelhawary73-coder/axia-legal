@@ -124,13 +124,14 @@ function readString(args: Record<string, unknown>, key: string) {
 async function searchLaw(
   supabase: SupabaseClient,
   args: Record<string, unknown>,
+  researchDate?: string,
 ): Promise<ToolExecutionResult> {
   const query = readString(args, "query");
   if (!query) {
     return { ok: false, tool: "search_law", data: null, error: "query is required" };
   }
 
-  const result = await retrieveApprovedSources(supabase, { prompt: query });
+  const result = await retrieveApprovedSources(supabase, { prompt: query, researchDate });
 
   if (result.status === "failed") {
     return {
@@ -336,12 +337,13 @@ export async function executeRajihTool(input: {
   supabase: SupabaseClient;
   name: string;
   rawArguments: string;
+  researchDate?: string;
 }): Promise<ToolExecutionResult> {
   const args = parseArguments(input.rawArguments);
 
   switch (input.name as RajihToolName) {
     case "search_law":
-      return searchLaw(input.supabase, args);
+      return searchLaw(input.supabase, args, input.researchDate);
     case "find_matter":
       return findMatter(input.supabase, args);
     case "get_matter_context":

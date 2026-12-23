@@ -1,10 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { RajihCitation } from "@/lib/rajih/policy";
+import { abstain, cairoResearchDate, type RajihAnswer, type RajihCitation } from "@/lib/rajih/policy";
 
 export type RajihRequest = {
   prompt?: string;
   organizationId?: string;
   matterId?: string;
+  researchDate?: string;
 };
 
 export type RetrievalDiagnosticCode =
@@ -312,7 +313,7 @@ export async function retrieveApprovedSources(
     }
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = input.researchDate ?? cairoResearchDate();
   const documentResult = await supabase
     .from("legal_knowledge_documents")
     .select("id,title,version,source_id,source_url,effective_from,effective_to,is_test_only,status")
@@ -460,5 +461,72 @@ export async function retrieveApprovedSources(
     strategy,
     documentCount: documents.length,
     chunkCount: chunks.length,
+  };
+}
+
+/** A pure article lookup can quote the approved record without asking the model to interpret it. */
+export async function lookupPublishedArticle(
+  supabase: SupabaseClient,
+  prompt: string,
+  previousQuestions: string[],
+  researchDate: string,
+): Promise<RajihAnswer | null> {
+  const question = normalizeArabic(prompt);
+  const requested = question.match(/^(?:و ?)?(?:ما (?:هو )?نص|هل توجد) (?:ال)?ماده (\d{1,5})(?: |$)/);
+  if (!requested || /(?:تحليل|حلل|فسر|اشرح|انطباق|طبقا|طبق|قارن|استنتج|ذكرت|تعديل|نسخه|تاريخ الواقعه)/.test(question)) return null;
+
+  const [, article] = requested;
+  const remainder = question.slice(requested[0].length);
+  if (/^(?:مكرر|مكررا)(?: |$)|(?:^| )(?:ال)?ماده \d/.test(remainder)) return null;
+
+  let law = extractLawReference(question);
+  if (!law.number && /(?:^| )القانون نفسه(?: |$)/.test(question)) {
+    for (const previous of [...previousQuestions].reverse()) {
+      law = extractLawReference(previous);
+      if (law.number) break;
+    }
+  }
+  if (!law.number || !law.year) return null;
+
+  // Historical questions still need the normal research flow.
+  const asOf = toAsciiDigits(prompt).match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
+  if (asOf && asOf !== researchDate) return null;
+  const writtenDate = question.match(/(?:في|بتاريخ) (\d{1,2} \p{L}+ \d{4})/u)?.[1];
+  if (writtenDate) {
+    const todayInArabic = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+      timeZone: "Africa/Cairo",
+      dateStyle: "long",
+    }).format(new Date(`${researchDate}T12:00:00Z`));
+    if (writtenDate !== normalizeArabic(todayInArabic)) return null;
+  }
+
+  const outcome = await retrieveApprovedSources(supabase, {
+    prompt: `المادة ${article} من القانون رقم ${law.number} لسنة ${law.year}`,
+    researchDate,
+  });
+  if (outcome.status === "failed") {
+    if (outcome.code !== "NO_DOCUMENTS" && outcome.code !== "NO_CHUNK_MATCH") return null;
+    return { ...abstain([]), answer: "لم أجد نص المادة المطلوبة في المصادر المنشورة والمعتمدة المتاحة في مكتبة راجح." };
+  }
+
+  const citations = outcome.citations.map((citation, index) => ({ ...citation, reference: index + 1 }));
+  // Some laws have multiple texts with the same article number. Display the matched editions
+  // as recorded rather than inferring an answer from a single excerpt.
+  const answer = citations.map((citation) => {
+    const effective = citation.effectiveFrom
+      ? citation.effectiveFrom > researchDate
+        ? `يبدأ السريان المسجّل في ${citation.effectiveFrom} بعد تاريخ البحث ${researchDate}.`
+        : `تاريخ بدء السريان المسجّل ${citation.effectiveFrom}، وقد حلّ بحلول تاريخ البحث ${researchDate}.`
+      : "تاريخ بدء السريان غير مسجّل في المكتبة.";
+    return `المادة ${article} من ${citation.title}، ${citation.version} [${citation.reference}].\n${effective}\n\n${citation.excerpt}`;
+  }).join("\n\n");
+
+  return {
+    status: "answered",
+    answer: `${answer}\n\nراجع النص مع محامٍ مختص قبل الاعتماد عليه.`,
+    citations,
+    confidence: "medium",
+    needsLawyerReview: true,
+    missingInformation: [],
   };
 }

@@ -19,6 +19,10 @@ export type RajihAnswer = {
   missingInformation: string[];
 };
 
+export function cairoResearchDate(now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(now);
+}
+
 export const RAJIH_SYSTEM_POLICY = [
   "You are RAJIH, a legal research assistant, not a lawyer and not a substitute for professional judgment.",
   "Use only approved and published sources supplied by the retrieval layer.",
