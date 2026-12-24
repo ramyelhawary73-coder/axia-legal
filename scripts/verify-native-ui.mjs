@@ -52,8 +52,8 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
       await page.reload();
       await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
     }
-    assert.equal(await page.locator('#capabilities > ul > li').count(),12);
-    const scene=page.locator('[data-revealed]');
+    assert.equal(await page.locator('#capabilities > ul > li:visible').count(),12);
+    const scene=page.locator('[data-revealed]:visible');
     assert.equal(await page.locator('#product-tour [data-revealed]').count(),0);
     assert.equal(await page.locator('#capabilities + [data-revealed] + section').count(),1);
     await scene.scrollIntoViewIfNeeded();
