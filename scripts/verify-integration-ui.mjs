@@ -180,9 +180,12 @@ async function fits(page,label) {
   records.push({label,...metrics});
 }
 async function nav(page,name) {
-  const mobile=page.getByRole("button",{name:"فتح قائمة التنقل",exact:true});
-  if(await mobile.isVisible()) await mobile.click();
-  await page.getByRole("button",{name:new RegExp(name)}).click();
+  if(await page.evaluate(()=>matchMedia("(max-width: 1023px)").matches)) {
+    const drawer=page.getByRole("dialog",{name:"أقسام المكتب",exact:true});
+    if(!await drawer.isVisible()) await page.getByRole("button",{name:"فتح قائمة التنقل",exact:true}).click();
+  }
+  const navigation=page.getByRole("navigation",{name:"أقسام المكتب",exact:true});
+  await navigation.getByRole("button",{name,exact:true}).click();
 }
 async function verifyOfficeNavigation(page,{width,height,theme}) {
   const labels=["نظرة عامة","القضايا والملفات","الجلسات والتقويم","الموكلين والتوكيلات","قلم المحضرين والمهام","العقود والمستندات","المالية والأتعاب","المكتبة وأحكام النقض","راجح الذكاء الاصطناعي","فريق العمل والمتدربون","التقارير والإحصائيات","إدارة المكتب والترخيص"];
