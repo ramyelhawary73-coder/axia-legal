@@ -35,7 +35,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await tour.getAttribute('autoplay'),null);
     assert.ok(await tour.evaluate(video=>video.controls && video.playsInline));
     assert.deepEqual(await tour.locator('source').evaluateAll(items=>items.map(el=>el.getAttribute('src'))),[
-      '/product/axia-tour-v3.mp4','/product/axia-tour-v3.webm',
+      '/product/axia-tour-v3.mp4?v=axia-floating-mark','/product/axia-tour-v3.webm?v=axia-floating-mark',
     ]);
     assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('light')),'first visit defaults to day mode even on a dark OS');
     if(width===1440 || width===768 || width===390) {
