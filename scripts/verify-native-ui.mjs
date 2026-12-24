@@ -175,6 +175,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const office=drawer.getByRole('button',{name:'فتح ملف المكتب',exact:true});
     await office.getByText(/مكتب الاختبار المصرح به/).waitFor();
     const profileBefore=await office.boundingBox();
+    await page.waitForFunction(()=>document.querySelectorAll('#office-desktop-nav button').length===12);
     const expected=await page.locator('#office-desktop-nav button').evaluateAll(
       buttons=>buttons.map(button=>[button.getAttribute('aria-label'),button.querySelector('[data-nav-icon]').dataset.navIcon]),
     );
@@ -218,7 +219,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
   {
     const {context}=await fixtureContext({width:390,height:844},'dark');await mockWaitingPwaUpdate(context);
     const page=await context.newPage();await page.goto(base+'/');
-    const update=page.getByRole('complementary',{name:'تحديث AXIA',exact:true});await update.waitFor();
+    const update=page.getByRole('complementary',{name:'تحديث AXIA جاهز',exact:true});await update.waitFor();
     await toolbarReachable(page);
     assert.ok(await page.locator('.axia-workspace').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.axia-update-banner').getBoundingClientRect().top+1));
     await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
