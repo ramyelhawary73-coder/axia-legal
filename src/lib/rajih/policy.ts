@@ -1,5 +1,6 @@
 export type RajihCitation = {
   documentId: string;
+  reference?: number;
   title: string;
   sourceAuthority: string;
   sourceUrl?: string;
@@ -17,6 +18,10 @@ export type RajihAnswer = {
   needsLawyerReview: true;
   missingInformation: string[];
 };
+
+export function cairoResearchDate(now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(now);
+}
 
 export const RAJIH_SYSTEM_POLICY = [
   "You are RAJIH, a legal research assistant, not a lawyer and not a substitute for professional judgment.",

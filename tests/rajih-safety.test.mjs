@@ -56,7 +56,7 @@ test("RAJIH provider supports OpenAI-compatible Gemini tool calling", () => {
   assert.match(provider, /thought_signature/);
   assert.match(provider, /PROVIDER_UNAUTHORIZED/);
   assert.match(provider, /PROVIDER_RATE_LIMITED/);
-  assert.match(provider, /MAX_PROVIDER_ATTEMPTS = 3/);
+  assert.match(provider, /MAX_PROVIDER_ATTEMPTS = 2/);
   assert.match(provider, /RETRYABLE_STATUS_CODES/);
   assert.match(provider, /retry-after/);
   assert.doesNotMatch(provider, /console\.log\(.*apiKey/);
@@ -70,7 +70,6 @@ test("RAJIH uses stable model failover only for transient provider failures", ()
   assert.match(provider, /isProviderFailoverEligible/);
   assert.match(agent, /runSingleModelAgent/);
   assert.match(agent, /attemptedModels/);
-  assert.match(agent, /for \(const model of modelCandidates\)/);
   assert.match(agent, /isProviderFailoverEligible/);
 });
 

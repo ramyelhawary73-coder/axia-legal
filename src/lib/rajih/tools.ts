@@ -124,13 +124,15 @@ function readString(args: Record<string, unknown>, key: string) {
 async function searchLaw(
   supabase: SupabaseClient,
   args: Record<string, unknown>,
+  researchDate?: string,
+  skipEmbedding?: boolean,
 ): Promise<ToolExecutionResult> {
   const query = readString(args, "query");
   if (!query) {
     return { ok: false, tool: "search_law", data: null, error: "query is required" };
   }
 
-  const result = await retrieveApprovedSources(supabase, { prompt: query });
+  const result = await retrieveApprovedSources(supabase, { prompt: query, researchDate, skipEmbedding });
 
   if (result.status === "failed") {
     return {
@@ -153,15 +155,6 @@ async function searchLaw(
     citations,
     data: {
       strategy: result.strategy,
-      evidence: citations.map((citation) => ({
-        documentId: citation.documentId,
-        title: citation.title,
-        version: citation.version,
-        authority: citation.sourceAuthority,
-        effectiveFrom: citation.effectiveFrom ?? null,
-        effectiveTo: citation.effectiveTo ?? null,
-        excerpt: citation.excerpt,
-      })),
     },
   };
 }
@@ -345,12 +338,14 @@ export async function executeRajihTool(input: {
   supabase: SupabaseClient;
   name: string;
   rawArguments: string;
+  researchDate?: string;
+  skipEmbedding?: boolean;
 }): Promise<ToolExecutionResult> {
   const args = parseArguments(input.rawArguments);
 
   switch (input.name as RajihToolName) {
     case "search_law":
-      return searchLaw(input.supabase, args);
+      return searchLaw(input.supabase, args, input.researchDate, input.skipEmbedding);
     case "find_matter":
       return findMatter(input.supabase, args);
     case "get_matter_context":

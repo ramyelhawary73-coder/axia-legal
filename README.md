@@ -42,6 +42,11 @@ Use Node.js 22 as in CI, then install with `npm ci` and run `npm run dev`. Confi
 
 Run `npm run check` for Typecheck, Lint, application tests and the production build. The build also checks twenty required compiled web routes, so an empty `/404`-only build cannot be reported as a valid release. CI adds isolated SQL/concurrency and browser checks. These do not establish a real employee Auth/MFA session or successful email delivery.
 
+### Customer handover
+
+- [دليل تشغيل AXIA Legal للمكاتب](docs/AXIA_OPERATING_GUIDE_AR.md)
+- [خطة إطلاق أول مكتب](docs/AXIA_MASTER_ROADMAP.md#23-next-action)
+
 ### Installable app and three operating modes
 
 `/install` provides desktop/laptop, Android and iPhone/iPad installation guidance. The manifest and existing-brand icons support standalone launch. Build/dev preparation generates a versioned public-only service worker; the worker caches only a generic offline error screen and brand icons. Business pages and APIs remain online and authenticated. Updates wait for an explicit save-work/reload choice. This foundation does not implement offline legal-data editing or synchronization.

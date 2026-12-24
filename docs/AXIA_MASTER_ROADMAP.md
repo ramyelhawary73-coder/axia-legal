@@ -6,10 +6,10 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Last verified:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
+> **Last deployment SHA verified in this file:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** public sign-in, product marketing and video tour, on `feat/axia-customer-entry`. See [NEXT ACTION](#23-next-action).
+> **Current package:** first-office readiness, RAJIH acceptance and the customer operating guide, on `feat/axia-rajih-client-launch`. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -89,6 +89,14 @@ Statements under **Current State** should be treated as verified only when a liv
 ---
 
 # 3. Current State
+
+## 2026-12-23 first-office readiness and RAJIH review
+
+- Verified source baseline: remote `main` at `8b65a0d` (PR #84, update panel and workspace navigation). Public `/login` and `/install` returned HTTP 200. The running deployment SHA and signed-in workflows were not verified in this review.
+- Implemented in main source or recorded as shipped historically: Arabic web workspace, core persisted workflow, public contact/support/privacy/install, and permission and audit foundations. The separate historical H1/R1 receipts do not close the current first-client gate.
+- Read-only AXIA Supabase inventory returned one published non-test legal document (Criminal Procedure Law No. 174/2025, 551 chunks) and one parsed test-only Civil Code draft (1,093 chunks). That confirms the searchable subject coverage is narrow. A signed-in retrieval check and live provider response are pending.
+- This candidate branch adds source-required RAJIH answers and numbered evidence, exact article lookup when a source can be identified, bounded follow-up context and the Arabic [customer operating guide](AXIA_OPERATING_GUIDE_AR.md). [RAJIH verification and provider setup](RAJIH_IMPLEMENTATION.md).
+- Local candidate verification passed `npm run check`: TypeScript, strict ESLint, 207 tests and all 20 required build routes. The signed-in Preview gate remains open.
 
 ## 2026-11-27 Android acceptance: all-sections menu and notification-mask correction
 
@@ -3434,17 +3442,88 @@ Before marking a PR ready:
 
 # 23. NEXT ACTION
 
-### Customer entry and first-office acceptance — 2026-12-05
+### تسليم كل خطوة
 
-1. Review the redesigned `/login` on Preview. The AXIA logo and name should read clearly, the sign-in form should be immediately usable on phones, and the page should explain the twelve product areas with expandable steps. The optional video sits alongside sign-in and uses a 1080p browser recording navigating the running AXIA interface in the isolated synthetic CI workspace. Verify anonymous media responses and playback on Preview. The entry uses a scroll-aware CSS 3D desk with separately animated file cover, page and scale beam after the capabilities list. Review the A-and-scales mark at `/login/identity` in both color modes and at 24px before applying it beyond the entry page, a local Arabic heading font, and a light first-visit default with saved user choice.
-2. Validate the existing sign-in action, error state, password visibility, destination after login, mobile layout with the PWA update banner, video metadata and playback controls, support/privacy/install links, and the demo link to `/contact`. The contact page uses the existing AXIA inbox path. No signup or billing activation is part of this release.
-3. After owner approval and green CI, merge and verify the production deployment against the exact main SHA. No SQL, Auth provider, Secrets, or permissions changes are required for this package.
-4. Run one first-office walkthrough using synthetic data: demo enquiry and reply, controlled office onboarding, private sign-in/MFA, and a case plus document. Confirm usable support and access within that office before admitting real client records.
-5. Track background Push delivery, physical iPhone acceptance, local server P2 and offline legal-data sync as separate pending work. Do not market them as available.
+نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
+
+**أمر التنفيذ الحالي**
+
+> كمّل قبول الخطوة 2 على Preview من الفرع `feat/axia-rajih-client-launch` بعد تفعيل مفتاح Groq للاختبار ودخول حساب المكتب التجريبي. أعد نفس واقعة المادة 1 وافحص توقيت البحث والسند والتحليل والمزوّد الذي رد في سجل التشغيل. طابق تاريخ السريان مع نص التعديل المنشور في الجريدة الرسمية. أعطني أمر الخطوة 3 بعد نجاح التحليل المسند في المهلة والتحقق من السريان.
+
+### نتيجة الخطوة 1 على Preview
+
+- نسخة Vercel Preview الأولى أعادت `002933f` من `/axia-release.json`، وهو معرّف GitHub للفرع وقت الاختبار. رجعت صفحتا الدخول والتثبيت HTTP 200 عبر الاتصال المصرّح.
+- نجح `npm run check` بـ207 اختباراً و20 مسار بناء. نجحت محاكاة إرسال نموذج الدخول وفتح سجل الموكلين بمقاس هاتف 390×844 محلياً، ونجح دليل iOS وAndroid و11 فحصاً موجهاً للتثبيت والتحديث. تم تحديث محاكاة الإصدار وقائمة ملفات الكاش في الاختبارات لتطابق عقد الإصدار الحالي.
+- فحص المتصفح الشامل توقف عند توقع قديم في اختبار صفحة الدخول العامة يتجاهل معامل إصدار ملفات الفيديو. تثبيت التطبيق على جهاز فعلي ما زال خارج التحقق المسجّل هنا.
+- على Preview بالإصدار `ca32088`، نجح الدخول بحساب المكتب التجريبي، ونجح طي الشريط الجانبي وإعادة فتح قائمة أقسام المكتب، وتحميل سجل الموكلين والشركات، ثم الرجوع إلى نظرة عامة. الاختبار كان للقراءة والتنقل في Chrome المشترك.
+
+### نتائج قبول راجح والإصلاح
+
+- في اختبار `ca32088` بحساب المكتب التجريبي، طابق راجح رقم ومقتطف المادة الأولى مع السجل المنشور، لكنه وصف بدء السريان في 2026-10-01 كموعد مستقبلي في اختبار 2026-12-23. سجل المصدر والوثيقة واللقطة المرتبطة لم يعرض أي رابط.
+- أسئلة متابعة المادة الثانية، والمادة 99999، والمادة 148 من القانون المدني بقيت قيد البحث أثناء الرصد. نتيجة الامتناع لم تُثبت على ذلك الإصدار. القراءة المجمّعة تحققت من وجود أول مادتين ومن غياب المادة 99999 ضمن المصدر المنشور.
+- يعالج Preview بالإصدار `1dc8f46` طلب نص مادة محددة من المكتبة مباشرة، ويحسب بدء السريان بتاريخ القاهرة، ويعرض غياب الرابط كما هو مسجل، ويحدّ انتظار مسار التحليل. نجح `npm run check` بـ208 اختباراً و20 مسار بناء. أُبقي المزوّد القائم لمسار التحليل الذي يحتاجه. تمت إعادة القبول الوظيفي بالحساب التجريبي بعد تسجيل الدخول.
+
+- في التحقق التمهيدي للإصدار `1dc8f46`، نجحت الأسئلة الأربعة محلياً ببيانات مماثلة لسجل النشر. تحقق فحص المكتبة الفعلي من نشر المادتين 1 و2 من قانون 174 لسنة 2025، ومن غياب المادة 99999. المادة 148 من القانون المدني موجودة في نسخة اختبارية مستبعدة من البحث المنشور.
+- نجحت الحالات الأربع على Preview بالإصدار `1dc8f46` في جلسة المكتب التجريبي يوم 2026-12-23. الزمن من بدء النقر على الإرسال إلى ظهور الرد في المتصفح، ويشمل زمن الشبكة والواجهة.
+
+| حالة الاختبار | نتيجة Preview | الزمن |
+| --- | --- | --- |
+| المادة 1 من قانون الإجراءات الجنائية 174 لسنة 2025 | أعاد مقتطف اختصاص النيابة العامة بالتحقيق وتحريك ومباشرة الدعوى الجنائية بإحالة للمادة 1. طابق سجل النشر وأثبت أن تاريخ بدء السريان المسجل 2026-10-01 قد حلّ. | 3.41 ث |
+| متابعة بالمادة 2 من القانون نفسه | حلّ مرجع المتابعة إلى القانون الصحيح، وأعاد مقتطف مباشرة النائب العام الدعوى بنفسه أو بواسطة أحد أعضاء النيابة، مع تاريخ السريان نفسه. | 0.74 ث |
+| المادة 99999 من القانون نفسه | امتنع لأن المادة غير موجودة في المصادر المنشورة المتاحة، دون إحالة إلى نص بديل. | 0.96 ث |
+| المادة 148 من القانون المدني 131 لسنة 1948 | امتنع لأن السجل المدني المتاح للاختبار مستبعد من مصادر البحث المنشورة. | 0.73 ث |
+
+- عرضت بطاقتا المصدر تاريخ 2026-10-01 وغياب رابط منشور من سجل الجريدة الرسمية. اجتاز الاسترجاع المباشر والمتابعة والامتناع القبول الوظيفي. يظل اعتماد الخطوة 2 كاملاً معلقاً على اختبار التحليل بالمزوّد وتوثيق حدود استخدامه. رابط المرجع الرسمي ما زال مطلوباً لعرضه للعميل.
+
+### اختبار التحليل بالمزوّد على Preview `1dc8f46`
+
+- استُخدمت واقعة افتراضية بلا بيانات موكلين عن جهة إدارية تحاول التحقيق الجنائي أو وقف سير الدعوى بلا سند. ضابط المطابقة مع مقتطف المادة الأولى هو اختصاص النيابة العامة أصلاً بالتحقيق وتحريك ومباشرة الدعوى، وخضوع أي استثناء أو وقف للحالات المحددة في القانون.
+- المحاولة الأولى كانت قيد البحث عند 41.8 ثانية وظهرت رسالة «استغرق البحث وقتاً أطول من المتوقع» بحلول 58.2 ثانية. تكررت الرسالة بحلول 53.6 ثانية مع سؤال مختصر في جلسة راجح جديدة. هذه أزمنة رصد في المتصفح وليست قياسات لحظة وصول الاستجابة. مهلة البحث في الخادم 45 ثانية. لم يُعرض تحليل أو سند يمكن مطابقته في المحاولتين، ولم يحدد فحص السجل أي مرحلة استهلكت المهلة.
+- سجل المكتبة يعرض 2026-10-01 بلا رابط رسمي. تقارير منشورة في 30 سبتمبر و1 أكتوبر 2026 تشير إلى تأجيل العمل حتى 1 أكتوبر 2027. لم يتسنَّ التحقق من رابط رسمي مباشر للأصل أو التعديل. لا يُعتمد تاريخ السريان المعروض للعميل حتى مطابقة نص التعديل وبيانات نشره. [نتائج التقارير العامة](https://news.google.com/rss/search?q=%22%D8%A7%D9%84%D8%A5%D8%AC%D8%B1%D8%A7%D8%A1%D8%A7%D8%AA+%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A6%D9%8A%D8%A9%22+%22%D8%A3%D9%83%D8%AA%D9%88%D8%A8+2027%22&hl=ar&gl=EG&ceid=EG:ar)
+- اجتازت الحالات الأربع السابقة فحص الاسترجاع وفق بيانات المكتبة يوم الاختبار. يظل قبول الخطوة 2 مفتوحاً بسبب مهلة التحليل وتضارب بيانات السريان مع التقارير عن التعديل. تفاصيل الإرسال إلى المزوّد وحدود التشغيل موثَّقة في [دليل تنفيذ راجح](RAJIH_IMPLEMENTATION.md#ما-يصل-إلى-المزوّد-وحدود-الاختبار).
+
+### قياس مهلة تحليل راجح
+
+- Preview `e05adbc` يضيف سجلّ توقيت لطلب البحث المباشر والبحث القانوني وقراءة مساحة العمل ومحاولات المزوّد وانتظار إعادة المحاولة. يُسجّل المدة والحالة الرقمية والمرحلة التي لم تكتمل عند انتهاء المهلة. حقول القياس تقتصر على البيانات التشغيلية، ويُفعّل السجل في Preview.
+- تطابق الإصدار من مسار المراجعة مع رأس GitHub. نجح `npm run check` بـ208 اختباراً و20 مسار بناء. أثبت اختبار محلي مختصر أن سجل المهلة يحتوي على المحاولة وحالة HTTP ومرحلة البحث والعمل الجاري، ويستبعد نص السؤال ومعرّفات الاختبار. أُعيدت الواقعة بعد دخول حساب المكتب التجريبي على نطاق Preview الجديد.
+- فحص المكتبة وجد سجلاً واحداً لقانون الإجراءات الجنائية بتاريخ السريان الأصلي، بلا رابط، ولم يجد نص التعديل ضمن السجلات المقابلة. تعذّر الوصول إلى النص المنشور للتعديل عبر المنافذ الرسمية التي جرى فحصها. موعد السريان يظل قيد التحقق من الجريدة الرسمية.
+
+### نتيجة القياس الفعلي على `e05adbc`
+
+- انتهى طلب التحليل لنفس واقعة المادة 1 عند **45,002 مللي ثانية** بحسب الخادم، وظهرت رسالة انتهاء المهلة في المتصفح بعد نحو **46.4 ثانية**. استغرق فحص الاسترجاع المباشر أقل من مللي ثانية، ولم يسجّل الطلب دخول مرحلة البحث القانوني أو قراءة القضية.
+- سجّل المزوّد الأول ثلاث استجابات 503 بعد **1.938** و**5.551** و**2.518** ثانية، وبينها انتظارا إعادة محاولة **0.752** و**1.501** ثانية. بعد الانتقال إلى الموديل التالي، عاد 429 بعد **0.081** و**0.142** ثانية، وبين المحاولات انتظارا **0.750** و**1.500** ثانية. كانت المحاولة الأخيرة مستمرة منذ **30.267** ثانية عند الإلغاء، بلا حالة HTTP مسجّلة.
+- مكان التعطل هو استدعاءات المزوّد وسياسة إعادة المحاولة، قبل البحث في المكتبة. رمز 429 يبيّن رفض الطلبات عند حد لدى المزوّد، ويظل السبب الدقيق داخل الحساب غير متحقق. لم يرجع تحليل أو إحالة في الاختبار.
+- ما زال نص تعديل السريان في الجريدة الرسمية غير متاح للتحقق في هذا العمل. يُحجب اعتماد التاريخ المدوّن للعرض حتى تتوفر نسخة منشورة يمكن مطابقتها. تظل الخطوة 2 مفتوحة.
+
+### ضبط إعادة المحاولة والتحقق من إعداد المزوّد
+
+- التعديل يوقف المحاولة بعد 10 ثوانٍ، ويقيد 503 بإعادة قصيرة واحدة، ويشترط مهلة قصيرة صريحة لإعادة 429 على الموديل نفسه. حُذف الموديل المكرر من سلسلة البدائل لأن Google تحوّل 3.7 إلى 3.8. بقي 3.6 كبديل موثَّق مع نفس المزوّد والمفتاح المهيأ.
+- تحقق إعداد Preview في Vercel من الموديل الأساسي `gemini-3.8-flash` ووجود مفتاح حساس. تعذّر التحقق من حصة مشروع Gemini الفعلية بهذه الصلاحيات. [سياسة المزوّد والتحقق من الموديل](RAJIH_IMPLEMENTATION.md#مهلة-المحاولة-والتحقق-من-الموديل)
+- اجتاز `npm run check` كل مراحله بـ211 اختباراً و20 مسار بناء. نُشر التعديل على Vercel Preview وأعاد `/axia-release.json` معرّف الفرع المتوقع `63dfa2d`.
+- مقارَنة تاريخ بدء السريان بنص التعديل المنشور ومعاودة قبول التحليل على Preview تظلان مفتوحتين.
+
+### اختبار التحويل إلى Groq
+
+- نجحت محاكاة تحويل واقعة المادة 1 عند 429 و503 وانتهاء مهلة Gemini. تحققت المحاكاة من أن Groq يستدعي البحث ثم يرجع تحليلًا بإحالة من السند، وأنه لا ينفّذ أدوات بيانات المكتب. حساب Groq الفعلي وقياس زمن البحث والتحليل على Preview يحتاجان إعادة اختبار بعد تفعيل المفتاح في بيئة Preview.
+
+### خطة إطلاق أول مكتب محاماة — 2026-12-23
+
+النطاق المقترح هو تشغيل الويب لمكتب واحد أولاً على الإعداد الحالي. يبدأ البيع بخطوة قبول واضحة للعميل بعد العرض، ويُحدد نطاق راجح حسب المصادر التي اجتازت المراجعة.
+
+| الخطوة | المسؤول | شرط الانتقال | الحالة |
+| --- | --- | --- | --- |
+| 1. تثبيت نسخة الاختبار | المطوّر | نجح `npm run check`، والدخول والتنقل في Preview بالحساب التجريبي، وفحص دليل التثبيت بمحاكاة الهاتف. | `VERIFIED` |
+| 2. قبول راجح بالقانون المنشور | المطوّر ومحامٍ مراجع | تشغيل مزوّد متاح في Preview، واعتماد أمثلة على المادة الصحيحة وسؤال متابعة ومادة غائبة وسؤال خارج التغطية، وتوثيق سياسة ما يصل للمزوّد وحدود الاستخدام. | `IN_PROGRESS` |
+| 3. تحديد التغطية المعروضة | المالك ومحامٍ مراجع | تثبيت قائمة الموضوعات المعتمدة قبل العرض. إتمام مراجعة المصادر الرسمية لأي مجال إضافي والتحقق من النص والإصدار وتواريخ السريان، ثم نشره بعد الاعتماد. إذا تأخرت مراجعة مجال، اعرض التغطية الحالية فقط. | `READY_FOR_SCOPE` |
+| 4. قبول أول مكتب ببيانات اصطناعية | المالك والمطوّر | تجربة دعوة ودخول موظف بدور مقيد، وإثبات أن دوراً أو مكتباً آخر عاجز عن فتح البيانات، ثم موكل ← قضية ← مهمة وجلسة ← مستند وتنزيل ← مراجعة أو مسودة حسب النطاق. اختبر انتهاء الجلسة على سطح المكتب وهاتف. | `PLANNED` |
+| 5. نسخ واسترداد وتسليم | المالك والدعم | اختبار تصدير مشفر واسترداد في هدف معزول إذا شمله العرض، وتوثيق البديل والاسترداد قبل قبول بيانات حقيقية. تسليم دليل التشغيل ونطاق الصلاحيات ووسيلة الدعم ومسؤول النسخ. | `PLANNED` |
+| 6. إطلاق محدود ومتابعة | المالك والمطوّر | موافقة اعتماد النسخة، تحقق من الإصدار المنشور ثم تجربة مكتب واحد أولاً. سجّل أخطاء الدخول وراجح والرفع وأثرها، ثم قرّر فتح مكتب ثانٍ بعد قبول الأول. | `PLANNED` |
+
+الأعمال المؤجلة عن تسليم الويب الأول: التوسّع في المدفوعات، المزامنة دون اتصال، تشغيل الخادم المحلي، تكامل Android الكامل، واعتماد توصيل Push في الخلفية على الأجهزة.
 
 # 24. NEW CHAT HANDOFF
 
-Current handoff: `feat/axia-customer-entry` follows production PR #64. Review the public entry and real demo contact path on Preview, then obtain approval to release. Continue with a single synthetic first-office walkthrough. Keep control-center activation and background Push outside this package.
+ابدأ من رأس `main` الفعلي ومن فرع اختبار راجح. شغّل Preview مع حساب اختبار ومزوّد صالح، ثم نفّذ خطوة قبول النتائج القانونية قبل عرض راجح على العملاء. استخدم [دليل التشغيل](AXIA_OPERATING_GUIDE_AR.md) وقائمة التسليم في تجربة أول مكتب.
 
 When opening a new ChatGPT conversation for AXIA, use this instruction:
 

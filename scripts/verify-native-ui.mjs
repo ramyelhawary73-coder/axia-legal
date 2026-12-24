@@ -35,7 +35,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await tour.getAttribute('autoplay'),null);
     assert.ok(await tour.evaluate(video=>video.controls && video.playsInline));
     assert.deepEqual(await tour.locator('source').evaluateAll(items=>items.map(el=>el.getAttribute('src'))),[
-      '/product/axia-tour-v3.mp4','/product/axia-tour-v3.webm',
+      '/product/axia-tour-v3.mp4?v=axia-floating-mark','/product/axia-tour-v3.webm?v=axia-floating-mark',
     ]);
     assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('light')),'first visit defaults to day mode even on a dark OS');
     if(width===1440 || width===768 || width===390) {
@@ -52,8 +52,8 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
       await page.reload();
       await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
     }
-    assert.equal(await page.locator('#capabilities > ul > li').count(),12);
-    const scene=page.locator('[data-revealed]');
+    assert.equal(await page.locator('#capabilities > ul > li:visible').count(),12);
+    const scene=page.locator('[data-revealed]:visible');
     assert.equal(await page.locator('#product-tour [data-revealed]').count(),0);
     assert.equal(await page.locator('#capabilities + [data-revealed] + section').count(),1);
     await scene.scrollIntoViewIfNeeded();
@@ -175,6 +175,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const office=drawer.getByRole('button',{name:'فتح ملف المكتب',exact:true});
     await office.getByText(/مكتب الاختبار المصرح به/).waitFor();
     const profileBefore=await office.boundingBox();
+    await page.waitForFunction(()=>document.querySelectorAll('#office-desktop-nav button').length===12);
     const expected=await page.locator('#office-desktop-nav button').evaluateAll(
       buttons=>buttons.map(button=>[button.getAttribute('aria-label'),button.querySelector('[data-nav-icon]').dataset.navIcon]),
     );
@@ -218,7 +219,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
   {
     const {context}=await fixtureContext({width:390,height:844},'dark');await mockWaitingPwaUpdate(context);
     const page=await context.newPage();await page.goto(base+'/');
-    const update=page.getByRole('complementary',{name:'تحديث AXIA',exact:true});await update.waitFor();
+    const update=page.getByRole('complementary',{name:'تحديث AXIA جاهز',exact:true});await update.waitFor();
     await toolbarReachable(page);
     assert.ok(await page.locator('.axia-workspace').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.axia-update-banner').getBoundingClientRect().top+1));
     await page.getByRole('button',{name:'فتح قائمة التنقل',exact:true}).click();
@@ -253,8 +254,8 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),1);
     await page.waitForFunction(()=>window.axiaNativeMessages.length>0);
     const messages=await page.evaluate(()=>window.axiaNativeMessages);assert.doesNotMatch(JSON.stringify(messages),/PRIVATE/);
-    await modal.getByRole('button',{name:'إرسال إشعار تجريبي',exact:true}).click();
-    await modal.getByText(/تم طلب عرض الإشعار التجريبي/).waitFor();
+    await modal.getByRole('button',{name:'إيقاف التذكيرات لهذه الجلسة',exact:true}).click();
+    await modal.getByText('تم إيقاف التذكيرات لهذه الجلسة.',{exact:true}).waitFor();
     const bell=page.getByRole('button',{name:'الإشعارات',exact:true});
     assert.match(await bell.getAttribute('title'),/2 غير مقروء/);
     await modal.getByRole('button',{name:'مسح الإشعارات القديمة',exact:true}).click();

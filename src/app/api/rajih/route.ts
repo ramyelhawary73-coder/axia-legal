@@ -1,14 +1,23 @@
 import { NextResponse } from "next/server";
-import { runRajihAgent } from "@/lib/rajih/agent";
+import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
+import { CASE_REVIEW_PROMPT, CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
+import { cairoResearchDate } from "@/lib/rajih/policy";
+import type { StartResearchTiming } from "@/lib/rajih/provider";
+import { lookupPublishedArticle } from "@/lib/rajih/retrieval";
 import { createClient } from "@/lib/supabase/server";
 import { resolveWorkspace } from "@/lib/api/workspace";
 import { workspaceErrorResponse } from "@/lib/api/errors";
 import { PLATFORM_UUID } from "@/lib/platform-control";
 
+const RESEARCH_TIMEOUT_MS = 45_000;
+
 type RajihRequest = {
   prompt?: string;
   organizationId?: string;
   matterId?: string;
+  previousQuestions?: string[];
+  caseText?: string;
+  caseConsent?: boolean;
 };
 
 export async function POST(request: Request) {
@@ -19,13 +28,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "تعذر قراءة الطلب." }, { status: 400 });
   }
 
-  const prompt = payload.prompt?.trim();
+  const caseText = typeof payload?.caseText === "string" ? payload.caseText.trim() : "";
+  if (payload?.caseText !== undefined && (!caseText || payload.caseConsent !== true)) {
+    return NextResponse.json({ error: "أدخل نص القضية وأكّد موافقتك على إرسال النص للمراجعة." }, { status: 400 });
+  }
+  if (caseText.length > CASE_TEXT_LIMIT) {
+    return NextResponse.json({ error: "نص القضية أطول من الحد المسموح به." }, { status: 413 });
+  }
+  const prompt = caseText ? CASE_REVIEW_PROMPT : typeof payload?.prompt === "string" ? payload.prompt.trim() : "";
   if (!prompt) {
     return NextResponse.json({ error: "اكتب سؤالك القانوني أولاً." }, { status: 400 });
   }
 
   if (prompt.length > 8_000) {
     return NextResponse.json({ error: "السؤال أطول من الحد المسموح به." }, { status: 413 });
+  }
+
+  const previousQuestions = caseText ? [] : payload.previousQuestions ?? [];
+  if (
+    !Array.isArray(previousQuestions) ||
+    previousQuestions.length > 3 ||
+    previousQuestions.some((question) => typeof question !== "string" || question.length > 1_200)
+  ) {
+    return NextResponse.json({ error: "سياق البحث السابق غير صالح." }, { status: 400 });
   }
 
   let supabase: Awaited<ReturnType<typeof createClient>>;
@@ -66,12 +91,112 @@ export async function POST(request: Request) {
     payload.organizationId = workspace.organizationId;
   }
 
-  const result = await runRajihAgent({
-    supabase,
-    prompt,
-    matterId: payload.matterId,
-    organizationId: payload.organizationId,
+  const researchDate = cairoResearchDate();
+  const startedAt = performance.now();
+  const hosted = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
+  const timings: {
+    phase: Parameters<StartResearchTiming>[0];
+    attempt?: number;
+    provider?: Parameters<StartResearchTiming>[2];
+    model?: string;
+    start: number;
+    completedAt?: number;
+    httpStatus?: number;
+    timedOut?: boolean;
+  }[] = [];
+  const startTiming: StartResearchTiming | undefined = hosted ? (phase, attempt, provider, model) => {
+    const entry: typeof timings[number] = { phase, attempt, provider, model, start: performance.now() };
+    timings.push(entry);
+    return (httpStatus, timedOut) => {
+      if (entry.completedAt !== undefined) return;
+      entry.completedAt = performance.now();
+      entry.httpStatus = httpStatus;
+      entry.timedOut = timedOut || undefined;
+    };
+  } : undefined;
+  const deadline = new AbortController();
+  const signal = AbortSignal.any([deadline.signal, request.signal]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(null);
+      deadline.abort();
+    }, RESEARCH_TIMEOUT_MS);
   });
+
+  let result: RajihAgentResult | null = null;
+  try {
+    const research = async (): Promise<RajihAgentResult> => {
+      if (!payload.matterId && !caseText) {
+        const endLookup = startTiming?.("article_lookup");
+        let article: Awaited<ReturnType<typeof lookupPublishedArticle>>;
+        try {
+          article = await lookupPublishedArticle(supabase, prompt, previousQuestions, researchDate);
+        } finally {
+          endLookup?.();
+        }
+        if (article) return {
+          status: "ok",
+          answer: article,
+          trace: [{ step: 1, tool: "search_law", ok: article.status === "answered" }],
+          model: "published-library",
+          provider: "published-library",
+          attemptedModels: [],
+        };
+      }
+      signal.throwIfAborted();
+      return runRajihAgent({
+        supabase,
+        prompt,
+        caseText,
+        previousQuestions,
+        matterId: payload.matterId,
+        organizationId: payload.organizationId,
+        researchDate,
+        signal,
+        startTiming,
+      });
+    };
+
+    result = await Promise.race([research(), timeout]);
+  } catch {
+    if (!signal.aborted) {
+      console.warn("[RAJIH research failed]");
+      return NextResponse.json({ error: "تعذر استكمال البحث في راجح. حاول مرة أخرى." }, { status: 503 });
+    }
+    result = null;
+  } finally {
+    clearTimeout(timer);
+    if (hosted) {
+      const finishedAt = performance.now();
+      const status = result?.status ?? (deadline.signal.aborted ? "deadline" : request.signal.aborted ? "cancelled" : "error");
+      console.info("[RAJIH timing]", JSON.stringify({
+        status,
+        failureCode: result?.status === "failed" ? result.code : undefined,
+        answerStatus: result?.status === "ok" ? result.answer.status : undefined,
+        provider: result?.status === "ok" ? result.provider : undefined,
+        citationCount: result?.status === "ok" ? result.answer.citations.length : undefined,
+        elapsedMs: Math.round(finishedAt - startedAt),
+        phases: timings.slice(0, 60).map(({ phase, attempt, provider, model, start, completedAt, httpStatus, timedOut }) => ({
+          phase,
+          attempt,
+          provider,
+          model,
+          elapsedMs: Math.round((completedAt ?? finishedAt) - start),
+          inProgress: completedAt === undefined,
+          httpStatus,
+          timedOut,
+        })),
+      }));
+    }
+  }
+
+  if (!result) {
+    return NextResponse.json(
+      { error: "استغرق البحث وقتاً أطول من المتوقع. حاول مجدداً بسؤال أقصر أو برقم المادة والقانون." },
+      { status: 504 },
+    );
+  }
 
   if (payload.organizationId) {
     await supabase.from("audit_logs").insert({
@@ -90,7 +215,7 @@ export async function POST(request: Request) {
         attempted_models: result.attemptedModels,
         selected_model: result.status === "ok" ? result.model : null,
       },
-    });
+    }).abortSignal(AbortSignal.timeout(3_000));
   }
 
   if (result.status === "failed") {
@@ -101,7 +226,6 @@ export async function POST(request: Request) {
       attemptedModels: result.attemptedModels,
       failedModel: result.failedModel,
       httpStatus: result.httpStatus,
-      safeMessage: result.safeMessage,
       citationCount: result.citations.length,
     });
 

@@ -1,31 +1,43 @@
-# RAJIH implementation status
+# راجح — حالة التنفيذ وقبول الإصدار
 
-## Current milestone
+المسار الحالي هو واجهة راجح ← `POST /api/rajih` بجلسة Supabase موثقة ← نموذج يدعم استدعاء الأدوات ← بحث في المكتبة المنشورة واستعلامات للقراءة ← رد عربي بإحالات. الأدوات تخضع لصلاحيات حساب المستخدم.
 
-This branch establishes the first safe foundation for RAJIH. The agent is treated as a legal research assistant and never as a substitute for a qualified lawyer. The server endpoint fails closed when there are no approved, published sources; it does not fabricate an answer or fall back to the demo responses.
+## نتيجة الفحص
 
-## Implemented
+- قاعدة AXIA المرتبطة بالإنتاج تحتوي على مصدر منشور واحد به 551 مقطعاً، وهو **قانون الإجراءات الجنائية، القانون رقم 174 لسنة 2025**. نسخة القانون المدني في حالة `parsed` ومعلّمة `is_test_only` وبها 1093 مقطعاً. ده يفسّر نقص السند للأسئلة خارج التغطية، حتى مع مزوّد سليم. نتيجة القراءة المجمّعة تثبت وجود السجلات، ويظل اختبار ظهورها للحساب عبر RLS مطلوباً. [مراجعة القانون المدني](LEGAL_PILOT_REVIEW.md)
+- الكود على `main` كان يقبل رد النموذج حتى بدون استرجاع أدلة ويعرض عنوان المرجع دون المقتطف أو الرابط. الواجهة كانت ترسل السؤال الحالي وحده.
+- فرع الإصدار يمرر حتى ثلاثة أسئلة سابقة، ويطلب إحالات مرقّمة من النموذج، ويعيد فقط المقتطفات المشار إليها ضمن نتائج البحث الحقيقية. امتنع الخادم عند غياب السند أو وجود رقم إحالة غير موجود. عند تحديد القانون بسنة ورقم والمادة برقم، يُطلب المقطع برقم المادة مباشرة، ويتوقف البحث إذا غاب بدل استبداله بقانون آخر. التحقق البرمجي يطابق أرقام الإحالات ووجود المقتطف، ويظل على المحامي التحقق من أن الاستنتاج يتبع النص.
+- سياق القضية النشطة وسجل الجلسات الكامل والأسئلة عن الصيغة السارية في تاريخ قديم تحتاج قبولاً مستقلاً. الإصدار الحالي يتطلب سنداً من المكتبة لأي إجابة حرة، بما فيها المسودة أو تحليل القضية. يُعرض تاريخ السريان المتاح للمراجعة.
 
-- A dedicated branch for RAJIH work.
-- An independent commit synchronizing `package.json` and `package-lock.json`.
-- Supabase migration for organizations, memberships, clients, matters, matter members, documents, audit logs, legal sources, versioned legal knowledge documents, and knowledge chunks.
-- RLS policies and helper functions for organization and matter-level access.
-- Version, effective-date, approval-status, source-authority, and content-hash fields for legal knowledge.
-- Server-side `/api/rajih` endpoint with an explicit abstention response when approved retrieval is unavailable.
-- Provider configuration is server-only through `RAJIH_AI_BASE_URL`, `RAJIH_AI_API_KEY`, and `RAJIH_AI_MODEL`.
-- The RAJIH UI no longer uses the hard-coded legal answers; it calls the server endpoint and displays returned citations.
+## إعداد مزوّد الاختبار
 
-## Not yet enabled by design
+1. استخدم إعداد Preview الحالي وسجّل قيم `RAJIH_AI_BASE_URL` و`RAJIH_AI_API_KEY` و`RAJIH_AI_MODEL` في أسرار الخادم حسب المزوّد المتاح. اترك `RAJIH_EMBEDDING_MODEL` فارغاً إذا لم يتحقق توافق واجهة التضمين والأبعاد والفهرس.
+2. لو نجرب **Grok من xAI**، العنوان المتوافق `https://api.x.ai/v1`. اختر معرف موديل يدعم استدعاء الأدوات ومتاح فعلاً للحساب، وتحقق من الرصيد والتسعير وسياسة الاحتفاظ قبل الاستخدام. لو المقصود **GroqCloud**، عنوانه `https://api.groq.com/openai/v1` مع موديل متاح للحساب يدعم الأدوات. ابدأ بالمزوّد الحالي إذا كان متاحاً لتقليل المتغيرات. [واجهة xAI](https://docs.x.ai/developers/rest-api-reference) · [واجهة GroqCloud المتوافقة](https://console.groq.com/docs/openai)
+3. بحساب اختبار، جرّب مادة راجعها المحامي من القانون المنشور ثم سؤال متابعة يغيّر رقم المادة. اطلب أيضاً مادة غائبة، وسؤالاً خارج النطاق، واختبر انتهاء الجلسة وردود المزوّد 401 و429 و5xx ببيانات اختبار.
+4. سجّل رمز الخطأ وعدد الإحالات ومدة الطلب فقط. اتفق على حصة الطلبات والميزانية والبيانات المسموح بإرسالها للمزوّد. تحقّق من نطاق المكتب والقضية للبيانات التي قد تُرسل، خصوصاً مستخدم متعدد العضويات. القبول مع بيانات حقيقية يتوقف على سياسة الخصوصية وضوابط الصلاحيات.
 
-The retrieval function is intentionally empty until Supabase Auth, RLS, and the approved ingestion workflow are connected to a staging project. This prevents an unscoped search or a public AI answer from being mistaken for a trustworthy legal result.
 
-The next implementation step is to add authenticated server-side Supabase access, an approved-document ingestion job, full-text search, and vector retrieval. Only documents with `published` status should be returned to RAJIH. Matter retrieval must always require both organization membership and matter access.
+## ما يصل إلى المزوّد وحدود الاختبار
 
-## Required review before production
+- **التحليل** يرسل الخادم السؤال الحالي حتى 8000 حرف، وحتى ثلاثة أسئلة سابقة بطول 1200 حرف لكل سؤال، وتعليمات النظام التي تشمل تاريخ القاهرة، وتعريفات أدوات البحث والقراءة. قد يرسل معرّف المكتب أو القضية إذا كان سياقهما متاحاً. في الخطوات اللاحقة يرسل المقتطفات القانونية أو مخرجات أدوات القراءة، والتي قد تشمل بيانات القضية أو اسم الموكل وبيانات وصف المستند حسب الأداة والصلاحيات. أُجري اختبار التحليل بوقائع افتراضية وسياق أسئلة قانونية عامة.
+- الطلب إلى واجهة المزوّد يستخدم مفتاح API من الخادم للتوثيق. صيغة الاستعلام الخارجي لا تتضمن كوكي جلسة AXIA أو رمز جلسة Supabase. عند تفعيل التضمين وتشغيل مساره، يُرسل نص استعلام البحث أيضاً إلى واجهة التضمين المهيأة.
+- **طلب نص مادة محددة** الذي يمكن حله مباشرة من المكتبة يعيد النص أو الامتناع من الخادم، دون إرسال السؤال إلى مزوّد المحادثة.
+- مهلة البحث 45 ثانية على الخادم ومهلة الاتصال 55 ثانية في الواجهة، مع ما يصل إلى ست خطوات للوكيل لكل موديل ومحاولتين لكل استدعاء ضمن مهلة الخادم. حصة الحساب وسياسة الاحتفاظ بالبيانات واستخدامها لدى المزوّد لم تُتحقق. يقتصر اختبار Preview على الأسئلة القانونية العامة والوقائع الافتراضية حتى اعتماد شروط التعامل مع البيانات.
 
-- Review and apply the migration in a disposable Supabase staging project.
-- Verify RLS with at least two organizations and two matters.
-- Configure a provider without exposing its key to browser code.
-- Add citation validation, audit events, rate limits, retention rules, and red-team tests.
-- Establish a legal editorial process for source approval and supersession.
-- Run the complete CI gate with `npm ci` after this lockfile commit.
+
+### مهلة المحاولة والتحقق من الموديل
+
+- مهلة الاستدعاء الواحد للمزوّد 10 ثوانٍ، وتشمل قراءة جسم الرد. عند انتهاء المهلة ينتقل راجح إلى الموديل البديل المتاح ضمن مهلة البحث الكلية البالغة 45 ثانية.
+- عند 503 توجد إعادة واحدة لنفس الموديل ما دام الانتظار المقترح ضمن 1.5 ثانية. عند 429 لا يُعاد الطلب على نفس الموديل إلا إذا حدّد المزوّد اتجاهاً لإعادة المحاولة عبر `Retry-After` ضمن نفس المدة. لا يُقصَّر انتظار طويل أرسله المزوّد.
+- إعداد Vercel العلني لـPreview يحدد `gemini-3.8-flash`. وثائق Google توثّق أنه يدعم استدعاء الأدوات وأن معرّف `gemini-3.7-flash` يُحوَّل إليه، ولذلك يُستدعى كمرشح واحد، مع `gemini-3.6-flash` كبديل مستقل. [توثيق 3.8](https://aistudio.google.com/docs/models/gemini-3.8-flash) · [توثيق تحويل 3.7](https://aistudio.google.com/docs/models/gemini-3.7-flash) · [توثيق 3.6](https://aistudio.google.com/docs/models/gemini-3.6-flash)
+- المفتاح محفوظ كمتغير حساس. لا تكشف بيانات Vercel المتاحة حصة مشروع Gemini أو الاستخدام المتبقي. يلزم التحقق من شاشة حدود مشروع المزوّد لتأكيد الحصة إذا استمرت استجابات 429. [حدود حساب Google AI Studio](https://aistudio.google.com/rate-limit?timeRange=last-28-days)
+
+### تفعيل Groq الاحتياطي
+
+- أضف `RAJIH_FALLBACK_API_KEY` كمتغير حساس في Vercel للبيئة المطلوبة (Production أو Preview)، ثم أنشئ نشرًا جديدًا. الموديل الافتراضي `llama-3.3-70b-versatile`. اختر موديلًا متاحًا يدعم الأدوات عبر `RAJIH_FALLBACK_MODEL` عند الحاجة. [دعم الأدوات في Groq](https://console.groq.com/docs/tool-use)
+- في البحث العام، يبدأ راجح بـGemini ثم يحوّل إلى Groq عند استمرار 429 أو 503، أو انتهاء المهلة. يقتصر Groq على بحث مكتبة القوانين، ويستقبل سؤال المستخدم وأسئلته السابقة والمقتطفات المطلوبة. سجل التشغيل يضم اسم المزوّد والموديل وزمن كل محاولة وبحث، ورمز HTTP وحالة المهلة وعدد الإحالات.
+
+### تحليل قضية
+
+- افتح **تحليل قضية من نص أو PDF**. الصق الوقائع أو اختر PDF نصيًا حتى 30 صفحة و10 ميغابايت، وراجع النص داخل المحرر ثم أكّد إرساله. إذا كان الملف صورًا، الصق النص المستخرج من الصور. الحد 14 ألف حرف لكل طلب.
+- يبقى ملف PDF داخل المتصفح. يذهب النص الموافق عليه والتوجيه إلى المزوّد الأساسي، ثم تذهب مقتطفات المكتبة اللازمة للتحليل. طلب القضية مستقل عن أسئلة الجلسة، ويستخدم أداة البحث العام في المكتبة دون أدوات بيانات المكتب أو Groq. يتوقف التحليل القانوني عند غياب السند. راجع الوقائع والدفوع المشروطة والتعديلات والسريان قبل الاعتماد.

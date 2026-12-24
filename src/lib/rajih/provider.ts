@@ -1,3 +1,5 @@
+import { setTimeout as wait } from "node:timers/promises";
+
 export type ProviderRole = "system" | "user" | "assistant" | "tool";
 
 export type ProviderToolCall = {
@@ -46,6 +48,7 @@ export type ProviderFailure = {
     | "PROVIDER_RATE_LIMITED"
     | "PROVIDER_BAD_REQUEST"
     | "PROVIDER_UNAVAILABLE"
+    | "PROVIDER_ATTEMPT_TIMEOUT"
     | "PROVIDER_INVALID_RESPONSE";
   httpStatus?: number;
   safeMessage?: string;
@@ -53,27 +56,38 @@ export type ProviderFailure = {
 
 export type ProviderResult = ProviderSuccess | ProviderFailure;
 
-const MAX_PROVIDER_ATTEMPTS = 3;
-const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
+export type ProviderName = "gemini" | "groq" | "custom";
+
+export type StartResearchTiming = (
+  phase: "article_lookup" | "law_search" | "workspace_read" | "provider" | "provider_retry",
+  attempt?: number,
+  provider?: ProviderName,
+  model?: string,
+) => (httpStatus?: number, timedOut?: boolean) => void;
+
+const MAX_PROVIDER_ATTEMPTS = 2;
+const PROVIDER_ATTEMPT_TIMEOUT_MS = 10_000;
+const MAX_RETRY_WAIT_MS = 1_500;
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const RETRYABLE_STATUS_CODES = new Set([500, 502, 503, 504]);
 const GEMINI_MODEL_FAILOVER_CHAIN = [
   "gemini-3.8-flash",
-  "gemini-3.7-flash",
   "gemini-3.6-flash",
 ] as const;
 
-function wait(milliseconds: number) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
+function providerRetryDelay(httpStatus: number, retryAfter: string | null) {
+  const value = retryAfter?.trim();
+  const serverDelay = value && /^\d+$/.test(value)
+    ? Number(value) * 1000
+    : value && /^[a-z]{3}, /i.test(value)
+      ? Date.parse(value) - Date.now()
+      : Number.NaN;
+  const indicated = Number.isFinite(serverDelay) ? Math.max(0, serverDelay) : null;
 
-function retryDelayMilliseconds(attempt: number, retryAfter: string | null) {
-  if (retryAfter) {
-    const seconds = Number(retryAfter);
-    if (Number.isFinite(seconds) && seconds >= 0) {
-      return Math.min(seconds * 1000, 8_000);
-    }
-  }
-
-  return Math.min(750 * 2 ** Math.max(0, attempt - 1), 4_000);
+  if (indicated !== null && indicated > MAX_RETRY_WAIT_MS) return null;
+  if (httpStatus === 429) return indicated;
+  return RETRYABLE_STATUS_CODES.has(httpStatus) ? indicated ?? 750 : null;
 }
 
 function normalizeOpenAIBaseUrl(configuredUrl: string) {
@@ -157,8 +171,10 @@ export function getProviderModelCandidates() {
 
   if (!isGeminiOpenAICompatible) return [primaryModel];
 
+  // Google routes this retired ID to 3.8 Flash, so the two IDs are one candidate.
+  const canonicalModel = primaryModel === "gemini-3.7-flash" ? "gemini-3.8-flash" : primaryModel;
   const primaryIndex = GEMINI_MODEL_FAILOVER_CHAIN.indexOf(
-    primaryModel as (typeof GEMINI_MODEL_FAILOVER_CHAIN)[number],
+    canonicalModel as (typeof GEMINI_MODEL_FAILOVER_CHAIN)[number],
   );
 
   if (primaryIndex < 0) return [primaryModel];
@@ -169,8 +185,24 @@ export function getProviderModelCandidates() {
 export function isProviderFailoverEligible(failure: ProviderFailure) {
   return (
     failure.code === "PROVIDER_UNAVAILABLE" ||
+    failure.code === "PROVIDER_ATTEMPT_TIMEOUT" ||
     failure.code === "PROVIDER_RATE_LIMITED"
   );
+}
+
+function getGroqKey() {
+  const environment = process.env.VERCEL_ENV;
+  return environment === "preview" || environment === "production"
+    ? process.env.RAJIH_FALLBACK_API_KEY?.trim()
+    : undefined;
+}
+
+export function getGroqFallbackModel() {
+  return getGroqKey() ? process.env.RAJIH_FALLBACK_MODEL?.trim() || GROQ_DEFAULT_MODEL : undefined;
+}
+
+export function getPrimaryProvider(): ProviderName {
+  return process.env.RAJIH_AI_BASE_URL?.includes("generativelanguage.googleapis.com") ? "gemini" : "custom";
 }
 
 export function getProviderConfigSummary() {
@@ -183,6 +215,7 @@ export function getProviderConfigSummary() {
     configured: Boolean(baseUrl && primaryModel && apiKeyPresent),
     model: primaryModel || undefined,
     fallbackModels: modelCandidates.slice(1),
+    groqFallbackModel: getGroqFallbackModel(),
     baseUrlKind: baseUrl
       ? baseUrl.includes("generativelanguage.googleapis.com")
         ? "gemini-openai-compatible"
@@ -195,10 +228,14 @@ export async function callRajihProvider(input: {
   messages: ProviderMessage[];
   tools?: ProviderToolDefinition[];
   model?: string;
+  useGroq?: boolean;
+  signal?: AbortSignal;
+  startTiming?: StartResearchTiming;
 }): Promise<ProviderResult> {
-  const configuredUrl = process.env.RAJIH_AI_BASE_URL?.trim();
-  const apiKey = process.env.RAJIH_AI_API_KEY?.trim();
-  const configuredModel = process.env.RAJIH_AI_MODEL?.trim();
+  const provider = input.useGroq ? "groq" : getPrimaryProvider();
+  const configuredUrl = input.useGroq ? GROQ_BASE_URL : process.env.RAJIH_AI_BASE_URL?.trim();
+  const apiKey = input.useGroq ? getGroqKey() : process.env.RAJIH_AI_API_KEY?.trim();
+  const configuredModel = input.useGroq ? getGroqFallbackModel() : process.env.RAJIH_AI_MODEL?.trim();
   const model = input.model?.trim() || configuredModel;
 
   if (!configuredUrl || !apiKey || !model) {
@@ -209,6 +246,12 @@ export async function callRajihProvider(input: {
   const endpoint = `${baseUrl}/chat/completions`;
 
   for (let attempt = 1; attempt <= MAX_PROVIDER_ATTEMPTS; attempt += 1) {
+    input.signal?.throwIfAborted();
+    const timeout = AbortSignal.timeout(PROVIDER_ATTEMPT_TIMEOUT_MS);
+    const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout;
+    const endAttempt = input.startTiming?.("provider", attempt, provider, model);
+    let httpStatus: number | undefined;
+    let retryDelay: number | null;
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -228,7 +271,9 @@ export async function callRajihProvider(input: {
             : {}),
         }),
         cache: "no-store",
+        signal,
       });
+      httpStatus = response.status;
 
       const payload = (await response.json().catch(() => null)) as
         | {
@@ -241,54 +286,58 @@ export async function callRajihProvider(input: {
             }>;
           }
         | null;
+      signal.throwIfAborted();
 
       if (!response.ok) {
-        const safeMessage = readSafeProviderMessage(payload);
-
-        if (RETRYABLE_STATUS_CODES.has(response.status) && attempt < MAX_PROVIDER_ATTEMPTS) {
-          await wait(retryDelayMilliseconds(attempt, response.headers.get("retry-after")));
-          continue;
+        retryDelay = providerRetryDelay(response.status, response.headers.get("retry-after"));
+        if (retryDelay === null || attempt === MAX_PROVIDER_ATTEMPTS) {
+          return mapProviderFailure(model, response.status, readSafeProviderMessage(payload));
+        }
+      } else {
+        const rawMessage = payload?.choices?.[0]?.message;
+        if (!rawMessage) {
+          return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
         }
 
-        return mapProviderFailure(model, response.status, safeMessage);
+        const toolCalls = Array.isArray(rawMessage.tool_calls)
+          ? rawMessage.tool_calls.filter(isToolCall)
+          : undefined;
+
+        const content =
+          typeof rawMessage.content === "string"
+            ? rawMessage.content
+            : rawMessage.content == null
+              ? null
+              : String(rawMessage.content);
+
+        if (!content && !toolCalls?.length) {
+          return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
+        }
+
+        return {
+          status: "ok",
+          model,
+          message: {
+            role: "assistant",
+            content,
+            ...(toolCalls?.length ? { tool_calls: toolCalls } : {}),
+          },
+        };
       }
-
-      const rawMessage = payload?.choices?.[0]?.message;
-      if (!rawMessage) {
-        return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
-      }
-
-      const toolCalls = Array.isArray(rawMessage.tool_calls)
-        ? rawMessage.tool_calls.filter(isToolCall)
-        : undefined;
-
-      const content =
-        typeof rawMessage.content === "string"
-          ? rawMessage.content
-          : rawMessage.content == null
-            ? null
-            : String(rawMessage.content);
-
-      if (!content && !toolCalls?.length) {
-        return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
-      }
-
-      return {
-        status: "ok",
-        model,
-        message: {
-          role: "assistant",
-          content,
-          ...(toolCalls?.length ? { tool_calls: toolCalls } : {}),
-        },
-      };
     } catch {
-      if (attempt < MAX_PROVIDER_ATTEMPTS) {
-        await wait(retryDelayMilliseconds(attempt, null));
-        continue;
-      }
+      input.signal?.throwIfAborted();
+      if (timeout.aborted) return { status: "failed", model, code: "PROVIDER_ATTEMPT_TIMEOUT", httpStatus };
+      if (attempt === MAX_PROVIDER_ATTEMPTS) return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
+      retryDelay = 750;
+    } finally {
+      endAttempt?.(httpStatus, timeout.aborted || input.signal?.reason?.name === "TimeoutError");
+    }
 
-      return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
+    const endRetry = input.startTiming?.("provider_retry", attempt, provider, model);
+    try {
+      await wait(retryDelay, undefined, { signal: input.signal });
+    } finally {
+      endRetry?.();
     }
   }
 
