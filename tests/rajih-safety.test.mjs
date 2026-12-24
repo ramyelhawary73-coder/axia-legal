@@ -70,7 +70,6 @@ test("RAJIH uses stable model failover only for transient provider failures", ()
   assert.match(provider, /isProviderFailoverEligible/);
   assert.match(agent, /runSingleModelAgent/);
   assert.match(agent, /attemptedModels/);
-  assert.match(agent, /for \(const model of modelCandidates\)/);
   assert.match(agent, /isProviderFailoverEligible/);
 });
 

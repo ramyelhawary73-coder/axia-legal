@@ -56,14 +56,20 @@ export type ProviderFailure = {
 
 export type ProviderResult = ProviderSuccess | ProviderFailure;
 
+export type ProviderName = "gemini" | "groq" | "custom";
+
 export type StartResearchTiming = (
   phase: "article_lookup" | "law_search" | "workspace_read" | "provider" | "provider_retry",
   attempt?: number,
-) => (httpStatus?: number) => void;
+  provider?: ProviderName,
+  model?: string,
+) => (httpStatus?: number, timedOut?: boolean) => void;
 
 const MAX_PROVIDER_ATTEMPTS = 2;
 const PROVIDER_ATTEMPT_TIMEOUT_MS = 10_000;
 const MAX_RETRY_WAIT_MS = 1_500;
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
 const RETRYABLE_STATUS_CODES = new Set([500, 502, 503, 504]);
 const GEMINI_MODEL_FAILOVER_CHAIN = [
   "gemini-3.8-flash",
@@ -184,6 +190,18 @@ export function isProviderFailoverEligible(failure: ProviderFailure) {
   );
 }
 
+function getGroqKey() {
+  return process.env.VERCEL_ENV === "preview" ? process.env.RAJIH_FALLBACK_API_KEY?.trim() : undefined;
+}
+
+export function getGroqFallbackModel() {
+  return getGroqKey() ? process.env.RAJIH_FALLBACK_MODEL?.trim() || GROQ_DEFAULT_MODEL : undefined;
+}
+
+export function getPrimaryProvider(): ProviderName {
+  return process.env.RAJIH_AI_BASE_URL?.includes("generativelanguage.googleapis.com") ? "gemini" : "custom";
+}
+
 export function getProviderConfigSummary() {
   const baseUrl = process.env.RAJIH_AI_BASE_URL?.trim();
   const modelCandidates = getProviderModelCandidates();
@@ -194,6 +212,7 @@ export function getProviderConfigSummary() {
     configured: Boolean(baseUrl && primaryModel && apiKeyPresent),
     model: primaryModel || undefined,
     fallbackModels: modelCandidates.slice(1),
+    groqFallbackModel: getGroqFallbackModel(),
     baseUrlKind: baseUrl
       ? baseUrl.includes("generativelanguage.googleapis.com")
         ? "gemini-openai-compatible"
@@ -206,12 +225,14 @@ export async function callRajihProvider(input: {
   messages: ProviderMessage[];
   tools?: ProviderToolDefinition[];
   model?: string;
+  useGroq?: boolean;
   signal?: AbortSignal;
   startTiming?: StartResearchTiming;
 }): Promise<ProviderResult> {
-  const configuredUrl = process.env.RAJIH_AI_BASE_URL?.trim();
-  const apiKey = process.env.RAJIH_AI_API_KEY?.trim();
-  const configuredModel = process.env.RAJIH_AI_MODEL?.trim();
+  const provider = input.useGroq ? "groq" : getPrimaryProvider();
+  const configuredUrl = input.useGroq ? GROQ_BASE_URL : process.env.RAJIH_AI_BASE_URL?.trim();
+  const apiKey = input.useGroq ? getGroqKey() : process.env.RAJIH_AI_API_KEY?.trim();
+  const configuredModel = input.useGroq ? getGroqFallbackModel() : process.env.RAJIH_AI_MODEL?.trim();
   const model = input.model?.trim() || configuredModel;
 
   if (!configuredUrl || !apiKey || !model) {
@@ -225,7 +246,7 @@ export async function callRajihProvider(input: {
     input.signal?.throwIfAborted();
     const timeout = AbortSignal.timeout(PROVIDER_ATTEMPT_TIMEOUT_MS);
     const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout;
-    const endAttempt = input.startTiming?.("provider", attempt);
+    const endAttempt = input.startTiming?.("provider", attempt, provider, model);
     let httpStatus: number | undefined;
     let retryDelay: number | null;
     try {
@@ -306,10 +327,10 @@ export async function callRajihProvider(input: {
       if (attempt === MAX_PROVIDER_ATTEMPTS) return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
       retryDelay = 750;
     } finally {
-      endAttempt?.(httpStatus);
+      endAttempt?.(httpStatus, timeout.aborted || input.signal?.reason?.name === "TimeoutError");
     }
 
-    const endRetry = input.startTiming?.("provider_retry", attempt);
+    const endRetry = input.startTiming?.("provider_retry", attempt, provider, model);
     try {
       await wait(retryDelay, undefined, { signal: input.signal });
     } finally {

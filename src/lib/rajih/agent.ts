@@ -3,11 +3,14 @@ import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
 import { abstain, cairoResearchDate, RAJIH_SYSTEM_POLICY } from "@/lib/rajih/policy";
 import {
   callRajihProvider,
+  getGroqFallbackModel,
+  getPrimaryProvider,
   getProviderConfigSummary,
   getProviderModelCandidates,
   isProviderFailoverEligible,
   type ProviderFailure,
   type ProviderMessage,
+  type ProviderName,
   type StartResearchTiming,
 } from "@/lib/rajih/provider";
 import {
@@ -16,6 +19,8 @@ import {
 } from "@/lib/rajih/tools";
 
 const MAX_AGENT_STEPS = 6;
+const PRIMARY_BUDGET_WITH_GROQ_MS = 18_000;
+const PUBLISHED_LAW_TOOLS = RAJIH_TOOL_DEFINITIONS.filter(({ function: tool }) => tool.name === "search_law");
 
 export type AgentTraceStep = {
   step: number;
@@ -28,6 +33,7 @@ export type RajihAgentSuccess = {
   answer: RajihAnswer;
   trace: AgentTraceStep[];
   model: string;
+  provider: ProviderName | "published-library";
   attemptedModels: string[];
 };
 
@@ -147,12 +153,18 @@ async function runSingleModelAgent(input: {
   organizationId?: string;
   previousQuestions?: string[];
   model: string;
+  useGroq?: boolean;
   researchDate: string;
   signal?: AbortSignal;
   startTiming?: StartResearchTiming;
 }): Promise<SingleModelResult> {
   const messages: ProviderMessage[] = [
-    { role: "system", content: agentSystemPrompt(input.researchDate) },
+    {
+      role: "system",
+      content: agentSystemPrompt(input.researchDate) + (input.useGroq
+        ? "\nThis request is limited to published law. Do not request or infer AXIA workspace records."
+        : ""),
+    },
     ...(input.previousQuestions ?? []).map((content): ProviderMessage => ({ role: "user", content })),
     {
       role: "user",
@@ -160,7 +172,7 @@ async function runSingleModelAgent(input: {
         input.prompt,
         "",
         input.matterId ? `AXIA matter context id: ${input.matterId}` : null,
-        input.organizationId ? `AXIA organization context id: ${input.organizationId}` : null,
+        input.organizationId && !input.useGroq ? `AXIA organization context id: ${input.organizationId}` : null,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -174,8 +186,9 @@ async function runSingleModelAgent(input: {
     input.signal?.throwIfAborted();
     const providerResult = await callRajihProvider({
       messages,
-      tools: RAJIH_TOOL_DEFINITIONS,
+      tools: input.useGroq ? PUBLISHED_LAW_TOOLS : RAJIH_TOOL_DEFINITIONS,
       model: input.model,
+      useGroq: input.useGroq,
       signal: input.signal,
       startTiming: input.startTiming,
     });
@@ -220,7 +233,20 @@ async function runSingleModelAgent(input: {
 
     for (const toolCall of toolCalls) {
       input.signal?.throwIfAborted();
-      const endTool = input.startTiming?.(toolCall.function.name === "search_law" ? "law_search" : "workspace_read");
+      if (input.useGroq && toolCall.function.name !== "search_law") {
+        messages.push({
+          role: "tool",
+          tool_call_id: toolCall.id,
+          content: JSON.stringify({ ok: false, error: "Only published law is available in this request." }),
+        });
+        continue;
+      }
+      const endTool = input.startTiming?.(
+        toolCall.function.name === "search_law" ? "law_search" : "workspace_read",
+        undefined,
+        input.useGroq ? "groq" : getPrimaryProvider(),
+        input.model,
+      );
       let result: Awaited<ReturnType<typeof executeRajihTool>>;
       try {
         result = await executeRajihTool({
@@ -284,6 +310,7 @@ export async function runRajihAgent(input: {
 }): Promise<RajihAgentResult> {
   const researchDate = input.researchDate ?? cairoResearchDate();
   const modelCandidates = getProviderModelCandidates();
+  const groqModel = input.matterId ? undefined : getGroqFallbackModel();
   const attemptedModels: string[] = [];
   const collectedFailureCitations: RajihCitation[] = [];
   let lastFailure: Extract<SingleModelResult, { status: "failed" }> | null = null;
@@ -299,18 +326,32 @@ export async function runRajihAgent(input: {
     };
   }
 
-  for (const model of modelCandidates) {
-    attemptedModels.push(model);
+  const candidates = groqModel
+    ? [{ model: modelCandidates[0], useGroq: false }, { model: groqModel, useGroq: true }]
+    : modelCandidates.map((model) => ({ model, useGroq: false }));
 
-    const attempt = await runSingleModelAgent({
-      ...input,
-      researchDate,
-      model,
-    });
+  for (const { model, useGroq } of candidates) {
+    attemptedModels.push(model);
+    const primaryBudget = groqModel && !useGroq ? AbortSignal.timeout(PRIMARY_BUDGET_WITH_GROQ_MS) : undefined;
+    const signal = primaryBudget && input.signal ? AbortSignal.any([primaryBudget, input.signal]) : primaryBudget ?? input.signal;
+    let attempt: SingleModelResult;
+    try {
+      attempt = await runSingleModelAgent({ ...input, researchDate, model, useGroq, signal });
+    } catch (error) {
+      if (!primaryBudget?.aborted || input.signal?.aborted) throw error;
+      attempt = {
+        status: "failed",
+        code: "PROVIDER_ATTEMPT_TIMEOUT",
+        trace: [],
+        failedModel: model,
+        citations: [],
+      };
+    }
 
     if (attempt.status === "ok") {
       return {
         ...attempt,
+        provider: useGroq ? "groq" : getPrimaryProvider(),
         attemptedModels,
       };
     }

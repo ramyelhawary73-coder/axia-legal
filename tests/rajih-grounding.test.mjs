@@ -37,6 +37,8 @@ async function runAgent(finalText, sources) {
     "@/lib/rajih/policy": loadModule("policy"),
     "@/lib/rajih/provider": {
       getProviderModelCandidates: () => ["fixture"],
+      getGroqFallbackModel: () => undefined,
+      getPrimaryProvider: () => "custom",
       callRajihProvider: async (input) => {
         messages.push(input.messages.map((message) => ({ ...message })));
         const first = messages.length === 1 && sources !== null;
@@ -235,4 +237,102 @@ test("RAJIH keeps one candidate for Gemini 3.8 and its retired 3.7 alias", () =>
     });
     assert.deepEqual(Array.from(getProviderModelCandidates()), ["gemini-3.8-flash", "gemini-3.6-flash"]);
   }
+});
+
+const previewProviders = {
+  VERCEL_ENV: "preview",
+  RAJIH_AI_BASE_URL: "https://generativelanguage.googleapis.com",
+  RAJIH_AI_API_KEY: "gemini-fixture",
+  RAJIH_AI_MODEL: "gemini-3.8-flash",
+  RAJIH_FALLBACK_API_KEY: "groq-fixture",
+};
+
+for (const failure of [429, 503, "timeout"]) {
+  test(`RAJIH switches from Gemini to Groq on ${failure} and finishes a cited Article 1 analysis`, async () => {
+    const prompt = "حلّل تطبيق المادة 1 من قانون الإجراءات الجنائية المصري رقم 174 لسنة 2025 على واقعة افتراضية بتاريخ اليوم: جهة إدارية من غير النيابة العامة قررت مباشرة التحقيق الجنائي ووقف سير الدعوى بقرار إداري، من غير ما تذكر أي نص يديها الاختصاص. اشرح الأصل وحدود ما يمكن الجزم به من المادة 1 وحدها، واذكر رقم المادة ومقتطفها ودليل السريان. استند إلى المصادر المعتمدة فقط.";
+    const article = { ...citation, title: "قانون الإجراءات الجنائية", version: "قانون رقم 174 لسنة 2025", excerpt: "1: تختص النيابة العامة دون غيرها بالتحقيق وتحريك ومباشرة الدعوى الجنائية" };
+    const phases = [];
+    const hosts = [];
+    let groqCalls = 0;
+    let searches = 0;
+    const searchTool = { type: "function", function: { name: "search_law" } };
+    const provider = loadModule("provider", { "node:timers/promises": { setTimeout: async () => {} } }, {
+      AbortSignal: { any: AbortSignal.any, timeout: () => AbortSignal.timeout(25) },
+      process: { env: previewProviders },
+      fetch: async (url, options) => {
+        const origin = new URL(url).origin;
+        hosts.push(origin);
+        const body = JSON.parse(options.body);
+        if (origin === "https://generativelanguage.googleapis.com") {
+          assert.equal(options.headers.Authorization, "Bearer gemini-fixture");
+          if (failure === "timeout") await wait(250, undefined, { signal: options.signal });
+          return Response.json({}, { status: failure });
+        }
+        assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
+        assert.equal(options.headers.Authorization, "Bearer groq-fixture");
+        assert.deepEqual(body.tools, [searchTool]);
+        assert.doesNotMatch(options.body, /fixture-office/);
+        groqCalls++;
+        if (groqCalls === 1) {
+          assert.equal(body.messages.at(-1).content, prompt);
+          return Response.json({ choices: [{ message: { content: null, tool_calls: [
+            { id: "workspace", type: "function", function: { name: "find_matter", arguments: "{}" } },
+            { id: "search", type: "function", function: { name: "search_law", arguments: '{"query":"المادة 1 من قانون رقم 174 لسنة 2025"}' } },
+          ] } }] });
+        }
+        assert.match(body.messages.at(-2).content, /Only published law/);
+        assert.equal(JSON.parse(body.messages.at(-1).content).data.evidence[0].excerpt, article.excerpt);
+        return Response.json({ choices: [{ message: { content: JSON.stringify({ answer: "الأصل اختصاص النيابة العامة [1]." }) } }] });
+      },
+    });
+    const { runRajihAgent } = loadModule("agent", {
+      "@/lib/rajih/policy": loadModule("policy"),
+      "@/lib/rajih/provider": provider,
+      "@/lib/rajih/tools": {
+        RAJIH_TOOL_DEFINITIONS: [searchTool, { type: "function", function: { name: "find_matter" } }],
+        executeRajihTool: async ({ name, rawArguments }) => {
+          searches++;
+          assert.equal(name, "search_law");
+          assert.match(JSON.parse(rawArguments).query, /174/);
+          return { ok: true, tool: name, citations: [article] };
+        },
+      },
+    }, { AbortSignal });
+    const result = await runRajihAgent({
+      supabase: {},
+      organizationId: "fixture-office",
+      prompt,
+      startTiming(phase, attempt, name) {
+        return (httpStatus, timedOut) => phases.push({ phase, attempt, name, httpStatus, timedOut });
+      },
+    });
+    assert.equal(result.provider, "groq");
+    assert.equal(result.answer.status, "answered");
+    assert.equal(result.answer.citations[0].excerpt, article.excerpt);
+    assert.equal(searches, 1);
+    assert.equal(groqCalls, 2);
+    assert.deepEqual(hosts, [
+      ...Array(failure === 503 ? 2 : 1).fill("https://generativelanguage.googleapis.com"),
+      "https://api.groq.com",
+      "https://api.groq.com",
+    ]);
+    assert.equal(phases[0].name, "gemini");
+    assert.equal(phases[0].httpStatus, failure === "timeout" ? undefined : failure);
+    assert.equal(Boolean(phases[0].timedOut), failure === "timeout");
+    assert.deepEqual(phases.slice(-3).map(({ phase, name }) => [phase, name]), [
+      ["provider", "groq"],
+      ["law_search", "groq"],
+      ["provider", "groq"],
+    ]);
+  });
+}
+
+test("RAJIH only enables the Groq key in Preview", async () => {
+  const provider = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
+    process: { env: { ...previewProviders, VERCEL_ENV: "production" } },
+    fetch: async () => assert.fail("must not send the request to Groq"),
+  });
+  assert.equal(provider.getGroqFallbackModel(), undefined);
+  const result = await provider.callRajihProvider({ messages: [], useGroq: true, model: "fixture" });
+  assert.equal(result.code, "PROVIDER_NOT_CONFIGURED");
 });

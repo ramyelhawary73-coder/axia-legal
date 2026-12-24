@@ -87,17 +87,21 @@ export async function POST(request: Request) {
   const timings: {
     phase: Parameters<StartResearchTiming>[0];
     attempt?: number;
+    provider?: Parameters<StartResearchTiming>[2];
+    model?: string;
     start: number;
     completedAt?: number;
     httpStatus?: number;
+    timedOut?: boolean;
   }[] = [];
-  const startTiming: StartResearchTiming | undefined = preview ? (phase, attempt) => {
-    const entry: typeof timings[number] = { phase, attempt, start: performance.now() };
+  const startTiming: StartResearchTiming | undefined = preview ? (phase, attempt, provider, model) => {
+    const entry: typeof timings[number] = { phase, attempt, provider, model, start: performance.now() };
     timings.push(entry);
-    return (httpStatus) => {
+    return (httpStatus, timedOut) => {
       if (entry.completedAt !== undefined) return;
       entry.completedAt = performance.now();
       entry.httpStatus = httpStatus;
+      entry.timedOut = timedOut || undefined;
     };
   } : undefined;
   const deadline = new AbortController();
@@ -126,6 +130,7 @@ export async function POST(request: Request) {
           answer: article,
           trace: [{ step: 1, tool: "search_law", ok: article.status === "answered" }],
           model: "published-library",
+          provider: "published-library",
           attemptedModels: [],
         };
       }
@@ -157,13 +162,19 @@ export async function POST(request: Request) {
       console.info("[RAJIH timing]", JSON.stringify({
         status,
         failureCode: result?.status === "failed" ? result.code : undefined,
+        answerStatus: result?.status === "ok" ? result.answer.status : undefined,
+        provider: result?.status === "ok" ? result.provider : undefined,
+        citationCount: result?.status === "ok" ? result.answer.citations.length : undefined,
         elapsedMs: Math.round(finishedAt - startedAt),
-        phases: timings.slice(0, 60).map(({ phase, attempt, start, completedAt, httpStatus }) => ({
+        phases: timings.slice(0, 60).map(({ phase, attempt, provider, model, start, completedAt, httpStatus, timedOut }) => ({
           phase,
           attempt,
+          provider,
+          model,
           elapsedMs: Math.round((completedAt ?? finishedAt) - start),
           inProgress: completedAt === undefined,
           httpStatus,
+          timedOut,
         })),
       }));
     }
