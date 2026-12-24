@@ -254,8 +254,8 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),1);
     await page.waitForFunction(()=>window.axiaNativeMessages.length>0);
     const messages=await page.evaluate(()=>window.axiaNativeMessages);assert.doesNotMatch(JSON.stringify(messages),/PRIVATE/);
-    await modal.getByRole('button',{name:'إرسال إشعار تجريبي',exact:true}).click();
-    await modal.getByText(/تم طلب عرض الإشعار التجريبي/).waitFor();
+    await modal.getByRole('button',{name:'إيقاف التذكيرات لهذه الجلسة',exact:true}).click();
+    await modal.getByText('تم إيقاف التذكيرات لهذه الجلسة.',{exact:true}).waitFor();
     const bell=page.getByRole('button',{name:'الإشعارات',exact:true});
     assert.match(await bell.getAttribute('title'),/2 غير مقروء/);
     await modal.getByRole('button',{name:'مسح الإشعارات القديمة',exact:true}).click();
