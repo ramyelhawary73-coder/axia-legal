@@ -128,6 +128,7 @@ test('RAJIH checks office entitlement before any provider call',async()=>{
     let providers=0, lookups=0;const api=load('src/app/api/rajih/route.ts',{
       'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
       '@/lib/rajih/agent':{runRajihAgent:async()=>{providers++;throw new Error('unexpected provider');}},
+      '@/lib/rajih/case-review':load('src/lib/rajih/case-review.ts',{}),
       '@/lib/rajih/policy':{cairoResearchDate:()=>{throw new Error('unexpected research date');}},
       '@/lib/rajih/retrieval':{lookupPublishedArticle:async()=>{lookups++;throw new Error('unexpected lookup');}},
       '@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}})},rpc:async()=>entitlement})},
@@ -137,5 +138,13 @@ test('RAJIH checks office entitlement before any provider call',async()=>{
     },{AXIA_CONTROL_CENTER_ENABLED:'1'});
     const r=await api.POST(new Request(origin+'/api/rajih',{method:'POST',body:JSON.stringify({prompt:'synthetic legal question',organizationId:office})}));
     assert.equal(r.status,entitlement.error?503:403);assert.equal(providers,0);assert.equal(lookups,0);assert.doesNotMatch(await r.text(),/private-detail/);
+    for (const [payload, status] of [
+      [{caseText:'واقعة افتراضية'},400],
+      [{caseText:'ن'.repeat(14_001),caseConsent:true},413],
+      [{caseText:'واقعة افتراضية',caseConsent:true},entitlement.error?503:403],
+    ]) {
+      const review=await api.POST(new Request(origin+'/api/rajih',{method:'POST',body:JSON.stringify(payload)}));
+      assert.equal(review.status,status);assert.equal(providers,0);assert.equal(lookups,0);
+    }
   }
 });

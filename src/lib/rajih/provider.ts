@@ -191,7 +191,10 @@ export function isProviderFailoverEligible(failure: ProviderFailure) {
 }
 
 function getGroqKey() {
-  return process.env.VERCEL_ENV === "preview" ? process.env.RAJIH_FALLBACK_API_KEY?.trim() : undefined;
+  const environment = process.env.VERCEL_ENV;
+  return environment === "preview" || environment === "production"
+    ? process.env.RAJIH_FALLBACK_API_KEY?.trim()
+    : undefined;
 }
 
 export function getGroqFallbackModel() {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
+import { CASE_REVIEW_PROMPT, CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
 import { cairoResearchDate } from "@/lib/rajih/policy";
 import type { StartResearchTiming } from "@/lib/rajih/provider";
 import { lookupPublishedArticle } from "@/lib/rajih/retrieval";
@@ -15,6 +16,8 @@ type RajihRequest = {
   organizationId?: string;
   matterId?: string;
   previousQuestions?: string[];
+  caseText?: string;
+  caseConsent?: boolean;
 };
 
 export async function POST(request: Request) {
@@ -25,7 +28,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "تعذر قراءة الطلب." }, { status: 400 });
   }
 
-  const prompt = typeof payload?.prompt === "string" ? payload.prompt.trim() : "";
+  const caseText = typeof payload?.caseText === "string" ? payload.caseText.trim() : "";
+  if (payload?.caseText !== undefined && (!caseText || payload.caseConsent !== true)) {
+    return NextResponse.json({ error: "أدخل نص القضية وأكّد موافقتك على إرسال النص للمراجعة." }, { status: 400 });
+  }
+  if (caseText.length > CASE_TEXT_LIMIT) {
+    return NextResponse.json({ error: "نص القضية أطول من الحد المسموح به." }, { status: 413 });
+  }
+  const prompt = caseText ? CASE_REVIEW_PROMPT : typeof payload?.prompt === "string" ? payload.prompt.trim() : "";
   if (!prompt) {
     return NextResponse.json({ error: "اكتب سؤالك القانوني أولاً." }, { status: 400 });
   }
@@ -34,7 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "السؤال أطول من الحد المسموح به." }, { status: 413 });
   }
 
-  const previousQuestions = payload.previousQuestions ?? [];
+  const previousQuestions = caseText ? [] : payload.previousQuestions ?? [];
   if (
     !Array.isArray(previousQuestions) ||
     previousQuestions.length > 3 ||
@@ -83,7 +93,7 @@ export async function POST(request: Request) {
 
   const researchDate = cairoResearchDate();
   const startedAt = performance.now();
-  const preview = process.env.VERCEL_ENV === "preview";
+  const hosted = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
   const timings: {
     phase: Parameters<StartResearchTiming>[0];
     attempt?: number;
@@ -94,7 +104,7 @@ export async function POST(request: Request) {
     httpStatus?: number;
     timedOut?: boolean;
   }[] = [];
-  const startTiming: StartResearchTiming | undefined = preview ? (phase, attempt, provider, model) => {
+  const startTiming: StartResearchTiming | undefined = hosted ? (phase, attempt, provider, model) => {
     const entry: typeof timings[number] = { phase, attempt, provider, model, start: performance.now() };
     timings.push(entry);
     return (httpStatus, timedOut) => {
@@ -117,7 +127,7 @@ export async function POST(request: Request) {
   let result: RajihAgentResult | null = null;
   try {
     const research = async (): Promise<RajihAgentResult> => {
-      if (!payload.matterId) {
+      if (!payload.matterId && !caseText) {
         const endLookup = startTiming?.("article_lookup");
         let article: Awaited<ReturnType<typeof lookupPublishedArticle>>;
         try {
@@ -138,6 +148,7 @@ export async function POST(request: Request) {
       return runRajihAgent({
         supabase,
         prompt,
+        caseText,
         previousQuestions,
         matterId: payload.matterId,
         organizationId: payload.organizationId,
@@ -156,7 +167,7 @@ export async function POST(request: Request) {
     result = null;
   } finally {
     clearTimeout(timer);
-    if (preview) {
+    if (hosted) {
       const finishedAt = performance.now();
       const status = result?.status ?? (deadline.signal.aborted ? "deadline" : request.signal.aborted ? "cancelled" : "error");
       console.info("[RAJIH timing]", JSON.stringify({

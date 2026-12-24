@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { abstain, cairoResearchDate, type RajihAnswer, type RajihCitation } from "@/lib/rajih/policy";
 
 export type RajihRequest = {
+  skipEmbedding?: boolean;
   prompt?: string;
   organizationId?: string;
   matterId?: string;
@@ -369,7 +370,7 @@ export async function retrieveApprovedSources(
 
   // A fallback across the library can return a different law or article.
   const allowFallback = !explicitLaw && !explicitArticle;
-  if (chunks.length === 0 && allowFallback) {
+  if (chunks.length === 0 && allowFallback && !input.skipEmbedding) {
     const vectorChunks = await retrieveByVector(supabase, input.prompt ?? "");
     if (vectorChunks?.length) {
       chunks = vectorChunks;
@@ -429,16 +430,17 @@ export async function retrieveApprovedSources(
     if (!document) return [];
 
     const source = sourceMap.get(document.source_id);
+    const sourceUrl = document.source_url ?? source?.source_url ?? undefined;
     return [{
       documentId: document.id,
       title: document.title,
       sourceAuthority: source?.authority ?? "مصدر قانوني معتمد",
-      sourceUrl: document.source_url ?? source?.source_url ?? undefined,
+      sourceUrl,
       version: document.version,
       effectiveFrom: document.effective_from ?? undefined,
       effectiveTo: document.effective_to ?? undefined,
       excerpt: `${
-        document.effective_from && document.effective_from > today
+        sourceUrl && document.effective_from && document.effective_from > today
           ? `تنبيه: هذا النص منشور لكنه لا يبدأ السريان قبل ${document.effective_from}. `
           : ""
       }${chunk.article_number ? `${chunk.article_number}: ` : ""}${chunk.content.slice(0, 900)}`,
@@ -514,11 +516,10 @@ export async function lookupPublishedArticle(
   // as recorded rather than inferring an answer from a single excerpt.
   const answer = citations.map((citation) => {
     const effective = citation.effectiveFrom
-      ? citation.effectiveFrom > researchDate
-        ? `يبدأ السريان المسجّل في ${citation.effectiveFrom} بعد تاريخ البحث ${researchDate}.`
-        : `تاريخ بدء السريان المسجّل ${citation.effectiveFrom}، وقد حلّ بحلول تاريخ البحث ${researchDate}.`
+      ? `تاريخ بدء السريان المسجّل ${citation.effectiveFrom}.`
       : "تاريخ بدء السريان غير مسجّل في المكتبة.";
-    return `المادة ${article} من ${citation.title}، ${citation.version} [${citation.reference}].\n${effective}\n\n${citation.excerpt}`;
+    const publicationNote = citation.sourceUrl ? "" : " لا يمكن تأكيد السريان من المكتبة قبل مراجعة الجريدة الرسمية وتعديلاتها.";
+    return `المادة ${article} من ${citation.title}، ${citation.version} [${citation.reference}].\n${effective}${publicationNote}\n\n${citation.excerpt}`;
   }).join("\n\n");
 
   return {

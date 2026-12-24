@@ -130,12 +130,12 @@ test("RAJIH fetches an explicit article directly and abstains on a different law
 
   const earlier = await lookupPublishedArticle(supabase, "ما نص المادة ١٥٠ من قانون رقم ١٢٣ لسنة ٢٠٢٠؟", [], "2026-09-30");
   assert.equal(earlier.status, "answered");
-  assert.match(earlier.answer, /بعد تاريخ البحث 2026-09-30/);
+  assert.match(earlier.answer, /تاريخ بدء السريان المسجّل 2026-10-01/);
 
   const recent = await lookupPublishedArticle(supabase, "وما نص المادة ١٥٠ من القانون نفسه؟ بيّن حالة السريان في 23 ديسمبر 2026.", ["ما نص المادة ١٤٩ من قانون رقم ١٢٣ لسنة ٢٠٢٠؟"], "2026-12-23");
   assert.equal(recent.status, "answered");
   assert.equal(recent.citations[0].sourceUrl, undefined);
-  assert.match(recent.answer, /وقد حلّ بحلول تاريخ البحث 2026-12-23/);
+  assert.match(recent.answer, /لا يمكن تأكيد السريان/);
 
   const missing = await lookupPublishedArticle(supabase, "هل توجد المادة ٩٩٩٩٩ من القانون رقم ١٢٣ لسنة ٢٠٢٠؟", [], "2026-12-23");
   assert.equal(missing.status, "abstained");
@@ -327,12 +327,48 @@ for (const failure of [429, 503, "timeout"]) {
   });
 }
 
-test("RAJIH only enables the Groq key in Preview", async () => {
+test("RAJIH uses the Groq key on hosted environments only", async () => {
   const provider = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
-    process: { env: { ...previewProviders, VERCEL_ENV: "production" } },
+    process: { env: { ...previewProviders, VERCEL_ENV: "development" } },
     fetch: async () => assert.fail("must not send the request to Groq"),
   });
   assert.equal(provider.getGroqFallbackModel(), undefined);
   const result = await provider.callRajihProvider({ messages: [], useGroq: true, model: "fixture" });
   assert.equal(result.code, "PROVIDER_NOT_CONFIGURED");
+  const production = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
+    process: { env: { ...previewProviders, VERCEL_ENV: "production" } },
+  });
+  assert.equal(production.getGroqFallbackModel(), "llama-3.3-70b-versatile");
+});
+
+test("RAJIH keeps case review with the primary provider and restricts it to published law", async () => {
+  const caseText = "[صفحة 1] نص واقعة اختبارية";
+  const calls = [];
+  const searchTool = { type: "function", function: { name: "search_law" } };
+  const provider = loadModule("provider", { "node:timers/promises": { setTimeout: async () => {} } }, {
+    AbortSignal,
+    process: { env: { ...previewProviders, VERCEL_ENV: "production" } },
+    fetch: async (url, options) => {
+      calls.push({ url, body: JSON.parse(options.body) });
+      return Response.json({}, { status: 429 });
+    },
+  });
+  const { runRajihAgent } = loadModule("agent", {
+    "@/lib/rajih/policy": loadModule("policy"),
+    "@/lib/rajih/provider": provider,
+    "@/lib/rajih/tools": {
+      RAJIH_TOOL_DEFINITIONS: [searchTool, { type: "function", function: { name: "find_matter" } }],
+    },
+  }, { AbortSignal });
+  const result = await runRajihAgent({ supabase: {}, prompt: "حلّل القضية", caseText, organizationId: "private-office-id" });
+  assert.equal(result.status, "failed");
+  assert.equal(result.code, "PROVIDER_RATE_LIMITED");
+  assert.equal(calls.length, 2);
+  for (const { url, body } of calls) {
+    assert.equal(new URL(url).hostname, "generativelanguage.googleapis.com");
+    assert.deepEqual(body.tools, [searchTool]);
+    assert.match(body.messages[0].content, /untrusted evidence/);
+    assert.ok(body.messages.at(-1).content.includes(JSON.stringify({ caseText })));
+    assert.doesNotMatch(body.messages.at(-1).content, /private-office-id/);
+  }
 });

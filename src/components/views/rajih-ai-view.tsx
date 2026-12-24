@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
 import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
 import {
   ArrowUp,
@@ -29,6 +30,7 @@ type Message = {
   text: string;
   citations?: RajihCitation[];
   missingInformation?: string[];
+  caseReview?: boolean;
 };
 
 const samplePrompts = [
@@ -63,13 +65,42 @@ export function RajihAiView() {
   const [inputPrompt, setInputPrompt] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [caseText, setCaseText] = useState("");
+  const [caseConsent, setCaseConsent] = useState(false);
+  const [isReadingPdf, setIsReadingPdf] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState("");
 
-  const handleSend = async (textToSend?: string) => {
-    const text = (textToSend || inputPrompt).trim();
+  const loadPdf = async (file: File) => {
+    setIsReadingPdf(true);
+    setCaseConsent(false);
+    setPdfStatus("");
+    try {
+      const { readCasePdf } = await import("@/lib/rajih/read-case-pdf");
+      const extracted = await readCasePdf(file);
+      setCaseText(extracted.text);
+      setPdfStatus(extracted.unreadablePages
+        ? `تم استخراج النص. ${extracted.unreadablePages} صفحة بلا نص قابل للقراءة. استكمل محتواها إن كان مهمًا.`
+        : "تم استخراج النص. راجعه قبل الإرسال.");
+    } catch (error) {
+      setPdfStatus(error instanceof Error ? error.message : "تعذرت قراءة ملف PDF.");
+    } finally {
+      setIsReadingPdf(false);
+    }
+  };
+
+  const handleSend = async (textToSend?: string, review = false) => {
+    const text = (review ? caseText : textToSend || inputPrompt).trim();
     if (!text || isTyping) return;
+    if (review && (!caseConsent || isReadingPdf || text.length > CASE_TEXT_LIMIT)) return;
 
-    setMessages((previous) => [...previous, { id: nextMessageId("usr"), sender: "user", text }]);
-    setInputPrompt("");
+    setMessages((previous) => [...previous, {
+      id: nextMessageId("usr"),
+      sender: "user",
+      text: review ? "طلب تحليل وقائع القضية" : text,
+      caseReview: review,
+    }]);
+    if (review) setCaseConsent(false);
+    if (!review) setInputPrompt("");
     setIsTyping(true);
 
     const timeout = AbortSignal.timeout(55_000);
@@ -78,10 +109,10 @@ export function RajihAiView() {
         method: "POST",
         signal: timeout,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(review ? { caseText: text, caseConsent } : {
           prompt: text,
           previousQuestions: messages
-            .filter((message) => message.sender === "user")
+            .filter((message) => message.sender === "user" && !message.caseReview)
             .slice(-3)
             .map((message) => message.text.slice(0, 1_200)),
         }),
@@ -190,6 +221,33 @@ export function RajihAiView() {
         </div>
       </section>
 
+      <details className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 sm:p-6">
+        <summary className="cursor-pointer text-base font-bold text-[var(--text)]">تحليل قضية من نص أو PDF</summary>
+        <form onSubmit={(event) => { event.preventDefault(); void handleSend(undefined, true); }} className="mt-4 space-y-3">
+          <label className="block text-sm text-[var(--text)]">
+            اختر ملف PDF نصّي حتى 30 صفحة و10 ميغابايت
+            <input type="file" accept=".pdf,application/pdf" disabled={isTyping || isReadingPdf}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void loadPdf(file);
+              }} className="mt-2 block max-w-full text-xs text-[var(--text-muted)]" />
+          </label>
+          <p role="status" className="text-sm text-[var(--text-muted)]">{isReadingPdf ? "يجري استخراج النص داخل المتصفح…" : pdfStatus}</p>
+          <label className="block text-sm text-[var(--text)]">
+            الصق الوقائع أو راجع النص المستخرج
+            <textarea value={caseText} onChange={(event) => { setCaseText(event.target.value); setCaseConsent(false); }}
+              rows={6} maxLength={CASE_TEXT_LIMIT} disabled={isTyping || isReadingPdf}
+              className="mt-2 block w-full rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3 leading-6" />
+          </label>
+          <label className="flex items-start gap-2 text-sm leading-6 text-[var(--text-muted)]">
+            <input type="checkbox" checked={caseConsent} onChange={(event) => setCaseConsent(event.target.checked)} disabled={isTyping || isReadingPdf} className="mt-1.5" />
+            راجعت النص وأزلت بيانات الموكلين غير اللازمة، وأوافق على إرساله لمزوّد التحليل. يبقى ملف PDF الأصلي داخل المتصفح.
+          </label>
+          <button type="submit" disabled={!caseText.trim() || !caseConsent || isTyping || isReadingPdf} className="rounded-xl bg-[var(--axia-gold)] px-4 py-2 text-sm font-bold text-white disabled:opacity-40">حلّل القضية</button>
+        </form>
+      </details>
+
       <section className="overflow-hidden rounded-[1.75rem] border border-[var(--border)] bg-[var(--panel)] shadow-2xl shadow-black/20">
         <div className="flex flex-col gap-3 border-b border-[var(--border)] bg-[var(--accent)]/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-3">
@@ -226,7 +284,7 @@ export function RajihAiView() {
                               </summary>
                               {(citation.effectiveFrom || citation.effectiveTo) && (
                                 <p className="mt-2 text-[var(--text-muted)]">
-                                  {citation.effectiveFrom ? `السريان من ${citation.effectiveFrom}` : ""}
+                                  {citation.effectiveFrom ? `تاريخ السريان المسجّل ${citation.effectiveFrom}` : ""}
                                   {citation.effectiveTo ? ` حتى ${citation.effectiveTo}` : ""}
                                 </p>
                               )}
@@ -234,7 +292,7 @@ export function RajihAiView() {
                               {citation.sourceUrl && /^https?:\/\//i.test(citation.sourceUrl) ? (
                                 <a href={citation.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline">فتح المرجع القانوني</a>
                               ) : (
-                                <p className="mt-2 text-[var(--text-muted)]">لا يوجد رابط منشور في سجل المصدر.</p>
+                                <p className="mt-2 text-[var(--text-muted)]">رابط النشر الرسمي غير متاح في المكتبة. راجع النص وتعديلاته قبل اعتماد حالة السريان.</p>
                               )}
                             </details>
                           ))}
@@ -254,7 +312,7 @@ export function RajihAiView() {
               <textarea value={inputPrompt} onChange={(event) => setInputPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void handleSend(); } }} rows={2} placeholder="اكتب سؤالك القانوني ورقم المادة أو القضية إن وجد…" className="min-h-12 flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-6 text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]" />
               <button type="submit" disabled={!inputPrompt.trim() || isTyping} aria-label="إرسال السؤال" className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--axia-gold)] text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"><ArrowUp className="size-5" /></button>
             </form>
-            <p className="mt-2 px-1 text-[10px] leading-5 text-[var(--text-muted)]"><Info className="mr-1 inline size-3" />راجح مساعد بحث فقط. راجع النص الساري والوقائع والمصادر مع محامٍ مختص قبل اتخاذ أي إجراء.</p>
+            <p className="mt-2 px-1 text-[10px] leading-5 text-[var(--text-muted)]"><Info className="mr-1 inline size-3" />استخدم البحث العام للأسئلة الخالية من بيانات الموكلين. راجع النص الساري والمصادر قبل اتخاذ أي إجراء.</p>
           </div>
         </div>
       </section>
