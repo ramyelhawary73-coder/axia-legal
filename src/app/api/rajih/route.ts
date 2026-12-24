@@ -156,6 +156,7 @@ export async function POST(request: Request) {
       const status = result?.status ?? (deadline.signal.aborted ? "deadline" : request.signal.aborted ? "cancelled" : "error");
       console.info("[RAJIH timing]", JSON.stringify({
         status,
+        failureCode: result?.status === "failed" ? result.code : undefined,
         elapsedMs: Math.round(finishedAt - startedAt),
         phases: timings.slice(0, 60).map(({ phase, attempt, start, completedAt, httpStatus }) => ({
           phase,

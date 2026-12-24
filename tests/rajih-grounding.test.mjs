@@ -148,10 +148,11 @@ test("RAJIH cancels a hanging provider call without starting another attempt", a
   const controller = new AbortController();
   let attempts = 0;
   const { callRajihProvider } = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
+    AbortSignal,
     process: { env: { RAJIH_AI_BASE_URL: "https://provider.example.invalid/v1", RAJIH_AI_API_KEY: "test", RAJIH_AI_MODEL: "fixture" } },
     fetch: async (_url, options) => {
       attempts++;
-      assert.equal(options.signal, controller.signal);
+      assert.notEqual(options.signal, controller.signal);
       return new Promise((_, reject) => {
         options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
       });
@@ -162,4 +163,76 @@ test("RAJIH cancels a hanging provider call without starting another attempt", a
   controller.abort();
   await assert.rejects(request, { name: "AbortError" });
   assert.equal(attempts, 1);
+});
+
+test("RAJIH retries 503 once and 429 only when Retry-After fits the short wait", async () => {
+  for (const { status, retryAfter, expectedAttempts } of [
+    { status: 503, expectedAttempts: 2 },
+    { status: 503, retryAfter: "16", expectedAttempts: 1 },
+    { status: 429, expectedAttempts: 1 },
+    { status: 429, retryAfter: "1", expectedAttempts: 2 },
+    { status: 429, retryAfter: "16", expectedAttempts: 1 },
+  ]) {
+    let calls = 0;
+    let waits = 0;
+    const { callRajihProvider } = loadModule("provider", {
+      "node:timers/promises": { setTimeout: async () => { waits++; } },
+    }, {
+      AbortSignal,
+      process: { env: { RAJIH_AI_BASE_URL: "https://provider.example.invalid/v1", RAJIH_AI_API_KEY: "test", RAJIH_AI_MODEL: "fixture" } },
+      fetch: async () => {
+        calls++;
+        return Response.json({}, { status, headers: retryAfter ? { "Retry-After": retryAfter } : {} });
+      },
+    });
+    const result = await callRajihProvider({ messages: [] });
+    assert.equal(result.httpStatus, status);
+    assert.equal(result.code, status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_UNAVAILABLE");
+    assert.equal(calls, expectedAttempts);
+    assert.equal(waits, expectedAttempts - 1);
+  }
+});
+
+test("RAJIH caps a hanging fetch body and allows model failover", async () => {
+  const attemptTimeout = new AbortController();
+  let calls = 0;
+  let readBody;
+  const bodyStarted = new Promise(resolve => { readBody = resolve; });
+  const { callRajihProvider, isProviderFailoverEligible } = loadModule("provider", {
+    "node:timers/promises": { setTimeout: async () => assert.fail("must not retry this model") },
+  }, {
+    AbortSignal: {
+      any: AbortSignal.any,
+      timeout(ms) {
+        assert.equal(ms, 10_000);
+        return attemptTimeout.signal;
+      },
+    },
+    process: { env: { RAJIH_AI_BASE_URL: "https://provider.example.invalid/v1", RAJIH_AI_API_KEY: "test", RAJIH_AI_MODEL: "fixture" } },
+    fetch: async (_url, { signal }) => {
+      calls++;
+      return { status: 200, json: () => new Promise((_, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        readBody();
+      }) };
+    },
+  });
+
+  const request = callRajihProvider({ messages: [] });
+  await bodyStarted;
+  attemptTimeout.abort();
+  const result = await request;
+  assert.equal(result.code, "PROVIDER_ATTEMPT_TIMEOUT");
+  assert.equal(result.httpStatus, 200);
+  assert.equal(isProviderFailoverEligible(result), true);
+  assert.equal(calls, 1);
+});
+
+test("RAJIH keeps one candidate for Gemini 3.8 and its retired 3.7 alias", () => {
+  for (const model of ["gemini-3.8-flash", "gemini-3.7-flash"]) {
+    const { getProviderModelCandidates } = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
+      process: { env: { RAJIH_AI_BASE_URL: "https://generativelanguage.googleapis.com", RAJIH_AI_MODEL: model } },
+    });
+    assert.deepEqual(Array.from(getProviderModelCandidates()), ["gemini-3.8-flash", "gemini-3.6-flash"]);
+  }
 });

@@ -48,6 +48,7 @@ export type ProviderFailure = {
     | "PROVIDER_RATE_LIMITED"
     | "PROVIDER_BAD_REQUEST"
     | "PROVIDER_UNAVAILABLE"
+    | "PROVIDER_ATTEMPT_TIMEOUT"
     | "PROVIDER_INVALID_RESPONSE";
   httpStatus?: number;
   safeMessage?: string;
@@ -60,23 +61,27 @@ export type StartResearchTiming = (
   attempt?: number,
 ) => (httpStatus?: number) => void;
 
-const MAX_PROVIDER_ATTEMPTS = 3;
-const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
+const MAX_PROVIDER_ATTEMPTS = 2;
+const PROVIDER_ATTEMPT_TIMEOUT_MS = 10_000;
+const MAX_RETRY_WAIT_MS = 1_500;
+const RETRYABLE_STATUS_CODES = new Set([500, 502, 503, 504]);
 const GEMINI_MODEL_FAILOVER_CHAIN = [
   "gemini-3.8-flash",
-  "gemini-3.7-flash",
   "gemini-3.6-flash",
 ] as const;
 
-function retryDelayMilliseconds(attempt: number, retryAfter: string | null) {
-  if (retryAfter) {
-    const seconds = Number(retryAfter);
-    if (Number.isFinite(seconds) && seconds >= 0) {
-      return Math.min(seconds * 1000, 8_000);
-    }
-  }
+function providerRetryDelay(httpStatus: number, retryAfter: string | null) {
+  const value = retryAfter?.trim();
+  const serverDelay = value && /^\d+$/.test(value)
+    ? Number(value) * 1000
+    : value && /^[a-z]{3}, /i.test(value)
+      ? Date.parse(value) - Date.now()
+      : Number.NaN;
+  const indicated = Number.isFinite(serverDelay) ? Math.max(0, serverDelay) : null;
 
-  return Math.min(750 * 2 ** Math.max(0, attempt - 1), 4_000);
+  if (indicated !== null && indicated > MAX_RETRY_WAIT_MS) return null;
+  if (httpStatus === 429) return indicated;
+  return RETRYABLE_STATUS_CODES.has(httpStatus) ? indicated ?? 750 : null;
 }
 
 function normalizeOpenAIBaseUrl(configuredUrl: string) {
@@ -160,8 +165,10 @@ export function getProviderModelCandidates() {
 
   if (!isGeminiOpenAICompatible) return [primaryModel];
 
+  // Google routes this retired ID to 3.8 Flash, so the two IDs are one candidate.
+  const canonicalModel = primaryModel === "gemini-3.7-flash" ? "gemini-3.8-flash" : primaryModel;
   const primaryIndex = GEMINI_MODEL_FAILOVER_CHAIN.indexOf(
-    primaryModel as (typeof GEMINI_MODEL_FAILOVER_CHAIN)[number],
+    canonicalModel as (typeof GEMINI_MODEL_FAILOVER_CHAIN)[number],
   );
 
   if (primaryIndex < 0) return [primaryModel];
@@ -172,6 +179,7 @@ export function getProviderModelCandidates() {
 export function isProviderFailoverEligible(failure: ProviderFailure) {
   return (
     failure.code === "PROVIDER_UNAVAILABLE" ||
+    failure.code === "PROVIDER_ATTEMPT_TIMEOUT" ||
     failure.code === "PROVIDER_RATE_LIMITED"
   );
 }
@@ -215,7 +223,11 @@ export async function callRajihProvider(input: {
 
   for (let attempt = 1; attempt <= MAX_PROVIDER_ATTEMPTS; attempt += 1) {
     input.signal?.throwIfAborted();
+    const timeout = AbortSignal.timeout(PROVIDER_ATTEMPT_TIMEOUT_MS);
+    const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout;
     const endAttempt = input.startTiming?.("provider", attempt);
+    let httpStatus: number | undefined;
+    let retryDelay: number | null;
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -235,8 +247,9 @@ export async function callRajihProvider(input: {
             : {}),
         }),
         cache: "no-store",
-        signal: input.signal,
+        signal,
       });
+      httpStatus = response.status;
 
       const payload = (await response.json().catch(() => null)) as
         | {
@@ -249,67 +262,58 @@ export async function callRajihProvider(input: {
             }>;
           }
         | null;
-      endAttempt?.(response.status);
+      signal.throwIfAborted();
 
       if (!response.ok) {
-        const safeMessage = readSafeProviderMessage(payload);
-
-        if (RETRYABLE_STATUS_CODES.has(response.status) && attempt < MAX_PROVIDER_ATTEMPTS) {
-          const endRetry = input.startTiming?.("provider_retry", attempt);
-          try {
-            await wait(retryDelayMilliseconds(attempt, response.headers.get("retry-after")), undefined, { signal: input.signal });
-          } finally {
-            endRetry?.();
-          }
-          continue;
+        retryDelay = providerRetryDelay(response.status, response.headers.get("retry-after"));
+        if (retryDelay === null || attempt === MAX_PROVIDER_ATTEMPTS) {
+          return mapProviderFailure(model, response.status, readSafeProviderMessage(payload));
+        }
+      } else {
+        const rawMessage = payload?.choices?.[0]?.message;
+        if (!rawMessage) {
+          return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
         }
 
-        return mapProviderFailure(model, response.status, safeMessage);
+        const toolCalls = Array.isArray(rawMessage.tool_calls)
+          ? rawMessage.tool_calls.filter(isToolCall)
+          : undefined;
+
+        const content =
+          typeof rawMessage.content === "string"
+            ? rawMessage.content
+            : rawMessage.content == null
+              ? null
+              : String(rawMessage.content);
+
+        if (!content && !toolCalls?.length) {
+          return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
+        }
+
+        return {
+          status: "ok",
+          model,
+          message: {
+            role: "assistant",
+            content,
+            ...(toolCalls?.length ? { tool_calls: toolCalls } : {}),
+          },
+        };
       }
-
-      const rawMessage = payload?.choices?.[0]?.message;
-      if (!rawMessage) {
-        return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
-      }
-
-      const toolCalls = Array.isArray(rawMessage.tool_calls)
-        ? rawMessage.tool_calls.filter(isToolCall)
-        : undefined;
-
-      const content =
-        typeof rawMessage.content === "string"
-          ? rawMessage.content
-          : rawMessage.content == null
-            ? null
-            : String(rawMessage.content);
-
-      if (!content && !toolCalls?.length) {
-        return { status: "failed", model, code: "PROVIDER_INVALID_RESPONSE" };
-      }
-
-      return {
-        status: "ok",
-        model,
-        message: {
-          role: "assistant",
-          content,
-          ...(toolCalls?.length ? { tool_calls: toolCalls } : {}),
-        },
-      };
     } catch {
-      endAttempt?.();
       input.signal?.throwIfAborted();
-      if (attempt < MAX_PROVIDER_ATTEMPTS) {
-        const endRetry = input.startTiming?.("provider_retry", attempt);
-        try {
-          await wait(retryDelayMilliseconds(attempt, null), undefined, { signal: input.signal });
-        } finally {
-          endRetry?.();
-        }
-        continue;
-      }
+      if (timeout.aborted) return { status: "failed", model, code: "PROVIDER_ATTEMPT_TIMEOUT", httpStatus };
+      if (attempt === MAX_PROVIDER_ATTEMPTS) return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
+      retryDelay = 750;
+    } finally {
+      endAttempt?.(httpStatus);
+    }
 
-      return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
+    const endRetry = input.startTiming?.("provider_retry", attempt);
+    try {
+      await wait(retryDelay, undefined, { signal: input.signal });
+    } finally {
+      endRetry?.();
     }
   }
 
