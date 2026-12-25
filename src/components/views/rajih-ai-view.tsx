@@ -255,6 +255,7 @@ export function RajihAiView() {
         <div className={styles.chat}>
           <header className={styles.chatHeader}>
             <h2>جلسة البحث</h2>
+            {!atEnd && <button type="button" className={styles.latest} onClick={goToLatest}><ArrowDown size={16} aria-hidden="true" /> آخر الرسائل</button>}
             <span><ShieldCheck size={15} aria-hidden="true" /> للمراجعة القانونية</span>
           </header>
 
@@ -329,7 +330,6 @@ export function RajihAiView() {
               })}
               {isTyping && <p className={styles.loading}><Loader2 size={17} className="animate-spin" aria-hidden="true" /> يجري البحث في المصادر…</p>}
             </div>
-            {!atEnd && <button type="button" className={styles.latest} onClick={goToLatest}><ArrowDown size={16} aria-hidden="true" /> آخر الرسائل</button>}
           </div>
 
           <footer className={styles.composer}>

@@ -229,7 +229,7 @@
 }
 .copy { margin-top: 12px; }
 .copy:hover, .latest:hover { color: var(--rajih-gold); border-color: var(--rajih-gold); }
-.latest { position: absolute; z-index: 1; inset-inline-end: 12px; bottom: 7px; box-shadow: var(--shadow-md); }
+.latest { flex: none; min-height: 32px; padding: 3px 7px; margin-inline-start: auto; white-space: nowrap; }
 .loading { display: flex; align-items: center; gap: 7px; color: var(--rajih-gold); font-size: .87rem; }
 
 .composer { padding: 10px clamp(8px, 2vw, 22px) 8px; border-top: 1px solid var(--rajih-line); background: var(--rajih-white); }
@@ -283,7 +283,7 @@
   .brandIcon svg { width: 20px; height: 20px; }
   .identity p { font-size: .68rem; }
   .primary { padding: 0 8px; font-size: .76rem; }
-  .chatHeader { min-height: 40px; }
+  .chatHeader { min-height: 48px; }
   .thread { padding: 8px; scrollbar-gutter: auto; }
   .composer { padding-top: 6px; }
   .composer textarea { padding-block: 3px; }

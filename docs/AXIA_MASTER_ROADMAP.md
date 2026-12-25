@@ -6,10 +6,10 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Last deployment SHA verified in this file:** 2026-12-05 Cairo. Production on `axialegal.app` matched `f27dea0` after PR #64. The domain and launch pages are live. PR #63 shipped document preview, title-preserving download and restricted archive deletion. PR #64 shipped branded in-app confirmation and feedback.
+> **Last deployment SHA verified in this file:** 2026-12-25 Cairo. Vercel Production is READY at `849ce1e883bf0fe4076ddeeea8d9f95692f77e2c` (PR #87). PR #88 is under final UI acceptance on its own branch; not yet merged.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** first-office readiness, RAJIH acceptance and the customer operating guide, on `feat/axia-rajih-client-launch`. See [NEXT ACTION](#23-next-action).
+> **Current package:** RAJIH research workspace final acceptance, PR #88 on `feat/rajih-workspace-ui`. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -89,6 +89,12 @@ Statements under **Current State** should be treated as verified only when a liv
 ---
 
 # 3. Current State
+
+## 2026-12-25 RAJIH research workspace — IN_PROGRESS
+
+- Live GitHub: PR #88, `feat/rajih-workspace-ui`, recovered at `4605397480fcdad305d83efd5b3eff8ff981d940` targeting `main` at `849ce1e883bf0fe4076ddeeea8d9f95692f77e2c`. Vercel Preview `dpl_CQzHJDXncmVUnZmfYX4Soi6QycRb` is READY at that head; Production `dpl_GTBHcyG4tZ9heQFLtTENWe3LGHKW` is READY at #87. No hosted data, SQL, Auth, roles, secrets or provider configuration changes.
+- Codex reported four viewport checks, fixed composer, reading-position preservation, citations, editable templates, keyboard shortcuts, Arabic PDF and copy in light/dark. GitHub CI [51761110078](https://github.com/ramyelhawary73-coder/axia-legal/actions/runs/51761110078) passed Typecheck, Lint, Safety, isolated SQL/security, concurrency and Production build. The UI job failed at `scripts/verify-integration-ui.mjs:392`: the existing daily snapshot notification intercepted a real click on «آخر الرسائل». The latest control is moved to the chat header, away from the bottom overlay. Local production build passed, including TypeScript and all 20 required routes. Resumed the exact failing UI contract on Chromium with synthetic loopback responses: H1 passed at 1440×900 dark, 1024×620 light, 390×844 dark and 320×568 light; the real jump-to-latest click, fixed composer, citations and shortcuts passed at desktop 1440 and mobile 390. Remaining browser checks and matching corrected Preview are release gates.
+- PR #87 public research was verified by Codex on Production (`849ce1e`): synthetic hypothetical question returned Groq citations in 12.9 s, with library search 0.92 s and Groq generation 1.28 s. Article 39 summary omitted conditions; official effective-date/source verification and actual case analysis from text/PDF remain open. The [Official Gazette archive record, issue 39 bis (B), 2026-09-30](https://dspace.id.com.eg/items/097a75c4-11e2-4972-907a-6df5558350b8) identifies amendment Law 160/2026; the full PDF requires access. Independently obtain and verify Article 1 and its reported 2027-10-01 commencement date before any source-data correction or customer-facing legal acceptance. The workspace UI test is not legal-content acceptance.
 
 ## 2026-12-23 first-office readiness and RAJIH review
 
@@ -3448,7 +3454,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> كمّل قبول الخطوة 2 على Preview من الفرع `feat/axia-rajih-client-launch` بعد تفعيل مفتاح Groq للاختبار ودخول حساب المكتب التجريبي. أعد نفس واقعة المادة 1 وافحص توقيت البحث والسند والتحليل والمزوّد الذي رد في سجل التشغيل. طابق تاريخ السريان مع نص التعديل المنشور في الجريدة الرسمية. أعطني أمر الخطوة 3 بعد نجاح التحليل المسند في المهلة والتحقق من السريان.
+> استكمل قبول PR #88 على `feat/rajih-workspace-ui`: اعتمد نتائج الفحوص السابقة الستة، وأعد فحص واجهة راجح الاصطناعي على الكمبيوتر والموبايل بعد تصحيح تداخل تنبيه اللقطة اليومية مع زر آخر الرسائل. بعد النجاح تحقق من Preview المطابق، ثم ادمج وانشر وتحقق من SHA. بعد ذلك اختبر تحليل قضية افتراضية بالنص وبـPDF وتحقق من اكتمال شروط المواد والسريان قبل اعتماد العرض؛ لا تغيّر Supabase أو Auth أو Secrets.
 
 ### نتيجة الخطوة 1 على Preview
 
@@ -3523,7 +3529,7 @@ Before marking a PR ready:
 
 # 24. NEW CHAT HANDOFF
 
-ابدأ من رأس `main` الفعلي ومن فرع اختبار راجح. شغّل Preview مع حساب اختبار ومزوّد صالح، ثم نفّذ خطوة قبول النتائج القانونية قبل عرض راجح على العملاء. استخدم [دليل التشغيل](AXIA_OPERATING_GUIDE_AR.md) وقائمة التسليم في تجربة أول مكتب.
+ابدأ من رأس `main` الفعلي وحالة PR #88 المذكورة في Current State. أتمم فحص الواجهة ثم تحقق من النشر. بعد ذلك نفّذ قبول تحليل قضية افتراضية بالنص وبـPDF قبل عرض راجح على العملاء. استخدم [دليل التشغيل](AXIA_OPERATING_GUIDE_AR.md) وقائمة التسليم في تجربة أول مكتب.
 
 When opening a new ChatGPT conversation for AXIA, use this instruction:
 
