@@ -90,6 +90,13 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — OWNER APPROVED PREVIEW PREPARATION / LEGAL REVIEW PENDING
+
+- Owner approved only the branch Preview Hydrogen trial using the existing key and requesting Gazette issue 39 bis B. Verified live Draft PR #91 at f400b4c, base main 1a737d8. Created a dedicated Vercel branch override `RAJIH_AI_MODEL=gemini-4-hydrogen` targeting Preview and `fix/rajih-case-recovery-01` only (config ID wQfc8YZ3L6rjAyBd). Read-back confirmed 38 prior variable records unchanged, 39 total, shared `gemini-3.8-flash` remains on production/preview/development; existing key records untouched. No billing/Production change or new model calls. Current deployment must be built after override; no analysis requests until source approval.
+- Submitted the approved copy-request form for the archive's exact restricted file (Law 160/2026, Gazette 39 bis B, 2026-09-30) using the owner-provided contact. Site navigated to blank page without a confirmation or reference; treat delivery as UNCONFIRMED; do not repeat blindly. Await owner forwarding an archive confirmation/file; no access to intended mailbox established. No official full Gazette received and no lawyer identified or signed approval yet.
+- New read-only inventory of all 252 affected public-law chunks: 245 contain only E821/E823 (11 already visually scoped, 234 pending visual/legal review); 7 contain other PUA codes needing manual re-transcription: articles 13, 99, 213, 290, 346, 521, 546. All 252 original content MD5 guards, counts and review state in [glyph inventory](RAJIH_174_2025_GLYPH_REVIEW_INVENTORY.csv); projected hashes for two known glyphs are candidate-only; no executable update or data writes. See [review package §8](RAJIH_CASE_ACCEPTANCE_02_REVIEW_AR.md).
+- Decision: Preview configuration prepared; legal gate BLOCKED. Adopt previous tests at f740c46, do not rerun old suites. No merge/deploy to Production. After file and legal signoff show bounded Supabase diff and request explicit approval before any database write; only then run same two synthetic Preview cases. 
+
 ## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — GEMINI READ-ONLY GATE VERIFIED
 
 - Owner identified the correct Google account; signed in with owner-authorized verification. AI Studio API Keys metadata explicitly names **AXIA Legal** under **Default Gemini Project** (`gen-lang-client-0530185864`), separate from AXIA AURA. No key value displayed, copied, or changed; exact Vercel secret value intentionally not inspected. Project shows Free tier and Billing shows **No billing account**.
@@ -3525,7 +3532,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل من أحدث رأس Draft PR #91. اعتمد نتيجة فحص Gemini: مفتاح AXIA Legal ضمن Default Gemini Project، Free tier، لا حساب فوترة، وHydrogen 0/5 RPM و0/250K TPM و0/20 RPD. اطلب موافقة المالك على Override لفرع Preview وحده دون تغيير المفتاح أو الفوترة. أرفق نسخة العدد 39 مكرر (ب) أو أرسل طلب النسخة بعد موافقة المالك المحددة على اسم وبريد الاستلام؛ حدّد المحامي وأرفق اعتماده لسلسلة النصوص والمقترح المحدود للمحارف، واستكمل المقابلة البصرية للباقي 241 مقطعًا. اطلب اعتماد المالك على diff المحدد قبل أي كتابة في Supabase. بعد اكتمال البوابات فقط نفّذ التصحيح المعتمد واختبر نفس النص والـPDF على Preview، وثّق زمن الرد والمزوّد والمصادر والشروط. لا Groq، لا بيانات قضايا حقيقية مع الخطة المجانية، لا دمج أو نشر قبل قبول صحيح.
+> استكمل من أحدث رأس Draft PR #91. اعتمد إعداد Hydrogen المعتمد والمحصور في Preview (لا تغيير مفتاح أو فوترة أو Production)، وتحقق من جاهزية Preview المطابق للفرع بعد الإعداد دون استدعاء نموذج حتى اكتمال الاعتماد. تابع نتيجة طلب نسخة العدد 39 مكرر (ب) الذي أُرسل بالنموذج دون تأكيد ظاهر ولا تكرر الطلب بلا تحقق؛ استلم النسخة أو تأكيد الأرشيف من المالك. اعتمد المحامي المحدد على القانون الساري وسلسلة التعديلات وملف الجرد 252 صفًا، مع مقابلة 234 صفًا ذات الرمزين و7 ذات رموز أخرى وتحقق التخطيط. اعرض diff النهائي وقيم الحماية قبل أي كتابة في Supabase واطلب موافقة المالك. بعد الاعتماد فقط نفّذ التصحيح المعتمد واختبر نفس الحالتين الاصطناعيتين، سجل المزوّد والزمن والمصادر والشروط. لا Groq ولا بيانات قضايا حقيقية مع الخطة المجانية؛ لا دمج أو نشر قبل قبول صحيح.
 
 ### نتيجة الخطوة 1 على Preview
 
