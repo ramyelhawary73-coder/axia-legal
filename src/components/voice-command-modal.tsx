@@ -18,6 +18,7 @@ import {
   ExternalLink
 } from "lucide-react";
 import { NavigationTab, LegalTask } from "@/types/legal";
+import { RAJIH_BRAND_AR } from "@/lib/rajih/brand";
 import { useVoiceCommand } from "@/hooks/use-voice-command";
 
 interface VoiceCommandModalProps {
@@ -76,7 +77,7 @@ export function VoiceCommandModal({
     { label: "انتقل إلى الجلسات والتقويم", desc: "عرض جدول جلسات المحاكم" },
     { label: "مهمة جديدة: إعلان صحيفة الدعوى بقلم محضرين الدقي", desc: "تسجيل مهمة تلقائية بقلم المحضرين" },
     { label: "سجل مهمة: سداد رسوم الاستئناف بخزينة شمال القاهرة عاجل", desc: "تسجيل مهمة سداد رسوم ذات أولوية" },
-    { label: "افتح راجح الذكاء الاصطناعي", desc: "تشغيل مستشار راجح القانوني" },
+    { label: `افتح ${RAJIH_BRAND_AR}`, desc: "فتح مساعد البحث والتحليل القانوني" },
     { label: "شاشة التقارير والإحصائيات", desc: "عرض مؤشرات الأداء والأرشفة" },
   ];
 

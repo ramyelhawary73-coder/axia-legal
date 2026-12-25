@@ -33,6 +33,7 @@ import {
 import { useRouter } from "next/navigation";
 import { NavigationTab, LegalTask, Matter, Client, LegalDocument, Hearing } from "@/types/legal";
 import { logout } from "@/app/login/actions";
+import { RAJIH_BRAND_AR, RAJIH_BRAND_EN } from "@/lib/rajih/brand";
 import { AxiaMark } from "@/components/axia-brand-logo";
 import { loadAdministrationWorkspace, type AdministrationWorkspace } from "@/lib/administration-client";
 import { PlatformAccessLink } from "@/components/platform-access-link";
@@ -95,7 +96,7 @@ const navSections: { title: string; items: OfficeNavItem[] }[] = [
     title: "المعرفة والمساعدة",
     items: [
       { id: "library", labelAr: "المكتبة وأحكام النقض", labelEn: "Precedents & Laws", icon: BookOpen },
-      { id: "rajih", labelAr: "راجح الذكاء الاصطناعي", labelEn: "RAJIH AI Copilot", icon: Sparkles },
+      { id: "rajih", labelAr: RAJIH_BRAND_AR, labelEn: RAJIH_BRAND_EN, icon: Sparkles },
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { NavigationTab, LegalTask } from "@/types/legal";
+import { RAJIH_BRAND_AR } from "@/lib/rajih/brand";
 
 // Extended SpeechRecognition types for browsers (Chrome, Edge, Safari)
 export interface SpeechRecognitionEvent extends Event {
@@ -147,8 +148,8 @@ const NAVIGATION_MAPPINGS: NavMapping[] = [
   },
   {
     tab: "rajih",
-    labelAr: "راجح الذكاء الاصطناعي",
-    keywords: ["راجح", "الذكاء الاصطناعي", "المساعد الذكي", "المستشار راجح", "مساعد ذكي", "rajih", "ai", "copilot"],
+    labelAr: RAJIH_BRAND_AR,
+    keywords: ["راجح", "الذكاء القانوني", "legal intelligence", "الذكاء الاصطناعي", "المساعد الذكي", "المستشار راجح", "مساعد ذكي", "rajih", "ai", "copilot"],
   },
   {
     tab: "team",
