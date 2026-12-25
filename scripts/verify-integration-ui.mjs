@@ -188,7 +188,7 @@ async function nav(page,name) {
   if(mobile) await drawer.waitFor({state:"hidden"});
 }
 async function verifyOfficeNavigation(page,{width,height,theme}) {
-  const labels=["نظرة عامة","القضايا والملفات","الجلسات والتقويم","الموكلين والتوكيلات","قلم المحضرين والمهام","العقود والمستندات","المالية والأتعاب","المكتبة وأحكام النقض","راجح الذكاء الاصطناعي","فريق العمل والمتدربون","التقارير والإحصائيات","إدارة المكتب والترخيص"];
+  const labels=["نظرة عامة","القضايا والملفات","الجلسات والتقويم","الموكلين والتوكيلات","قلم المحضرين والمهام","العقود والمستندات","المالية والأتعاب","المكتبة وأحكام النقض","راجح | الذكاء القانوني","فريق العمل والمتدربون","التقارير والإحصائيات","إدارة المكتب والترخيص"];
   const mobile=width<1024;
   const opener=page.getByRole("button",{name:"فتح قائمة التنقل",exact:true});
   const dialog=page.getByRole("dialog",{name:"أقسام المكتب",exact:true});
@@ -250,7 +250,70 @@ async function verifyOfficeNavigation(page,{width,height,theme}) {
   }
   await fits(page,`sidebar-return-${width}-${theme}`);
 }
+async function verifyRajihBranding() {
+  const brand = "راجح | الذكاء القانوني";
+  const searchTitle = `${brand} (RAJIH | Legal Intelligence)`;
+  for (const {width,height,theme} of [{width:1440,height:900,theme:"dark"},{width:1024,height:620,theme:"light"},{width:390,height:844,theme:"dark"},{width:320,height:568,theme:"light"}]) {
+    console.log(`UI RAJIH branding ${width}x${height} ${theme}`);
+    const {context}=await fixtureContext({width,height},theme);
+    const page=await context.newPage(),errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    try {
+      await page.goto(base+"/login");
+      const feature=page.locator("#capabilities").getByText(brand,{exact:true});
+      await feature.waitFor();
+      assert.match(await page.locator('meta[name="description"]').getAttribute("content"),/RAJIH \| Legal Intelligence/);
+      await feature.click();
+      await page.getByText("راجع الإجابة ومصادرها قبل استخدامها في ملف أو مذكرة.",{exact:true}).waitFor();
+      await fits(page,`rajih-public-brand-${width}-${theme}`);
+      await page.goto(base+"/");
+      await nav(page,brand);
+      const heading=page.getByRole("heading",{name:brand,exact:true});
+      await heading.waitFor();
+      assert.equal(await page.getByRole("main").count(),1);
+      assert.ok(await heading.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"RAJIH title must not clip or overflow");
+      await page.getByRole("button",{name:"تحليل قضية",exact:true}).waitFor();
+      await page.getByRole("textbox",{name:"سؤالك القانوني",exact:true}).waitFor();
+      await fits(page,`rajih-workspace-brand-${width}-${theme}`);
+      await page.screenshot({path:path.join(output,`rajih-brand-${width}-${theme}.png`),fullPage:true});
+      if (width===1440 || width===390) {
+        for (const query of ["راجح الذكاء الاصطناعي", "RAJIH AI CoPilot", brand]) {
+          await nav(page,"نظرة عامة");
+          let input;
+          if (width===390) {
+            await page.getByRole("button",{name:"البحث الشامل في القضايا والموكلين والمستندات (Ctrl+K)",exact:true}).click();
+            input=page.getByRole("dialog",{name:"البحث الشامل",exact:true}).getByRole("textbox");
+          } else input=page.getByPlaceholder("بحث شامل في القضايا، الموكلين، والمستندات...");
+          await input.fill(query);
+          await page.getByText(searchTitle,{exact:true}).click();
+          await heading.waitFor();
+          await fits(page,`rajih-search-brand-${width}-${query}`);
+        }
+      }
+      if (width===390) {
+        for (const command of ["افتح راجح الذكاء الاصطناعي", `افتح ${brand}`]) {
+          await nav(page,"نظرة عامة");
+          await page.getByTitle("إدارة الأوامر الصوتية ودليل الكلمات المفتاحية",{exact:true}).click();
+          const commandInput=page.getByPlaceholder(/أو اكتب الأمر هنا/);
+          await commandInput.fill(command);
+          await page.getByRole("button",{name:"تنفيذ",exact:true}).click();
+          await page.getByRole("button",{name:"الانتقال للشاشة",exact:true}).click();
+          await heading.waitFor();
+          await fits(page,`rajih-voice-brand-${command}`);
+        }
+      }
+      assert.deepEqual(errors,[]);
+    } finally { await context.close(); }
+  }
+}
 try {
+  if (process.env.AXIA_UI_RAJIH_BRANDING_ONLY === "1") {
+    await verifyRajihBranding();
+    await fs.writeFile(path.join(output,"rajih-branding-report.json"),JSON.stringify({mode:"loopback synthetic RAJIH branding/navigation only",checks:records},null,2));
+    console.log(JSON.stringify({checks:records.length,output,records}));
+    await browser.close();
+    process.exit(0);
+  }
   // Real compiled HTTP handlers, no response fixtures: activation is forced off by the runner.
   const disabledRegistration=await fetch(base+"/api/staff-registration",{method:"POST",headers:{Origin:base,"Content-Type":"application/json"},body:JSON.stringify({email:"fixture@example.invalid",password:"Fixture-password-2026",passwordConfirmation:"Fixture-password-2026"})});
   assert.equal(disabledRegistration.status,503,await disabledRegistration.text());
@@ -314,6 +377,7 @@ try {
   }
   await verifyPwa({browser,base,output,records,fits});
   await verifyNativeUi({browser,base,output,records,fits,fixtureContext});
+  await verifyRajihBranding();
   for(const {width,height,theme} of [{width:1440,height:900,theme:"dark"},{width:1024,height:620,theme:"light"},{width:390,height:844,theme:"dark"},{width:320,height:568,theme:"light"}]) {
     console.log(`UI combined office navigation ${width}x${height} ${theme}`);
     const {context}=await fixtureContext({width,height},theme);
@@ -357,8 +421,8 @@ try {
     await nav(page,"إدارة المكتب والترخيص");
     await page.getByText(/تُدار روابط الدعوة من شاشة فريق العمل/).waitFor();
     assert.doesNotMatch(await page.locator("main").innerText(),/Invitation\/Auth Phase/);
-    await nav(page,"راجح الذكاء الاصطناعي");
-    await page.getByRole("heading",{name:"راجح",exact:true}).waitFor();
+    await nav(page,"راجح | الذكاء القانوني");
+    await page.getByRole("heading",{name:"راجح | الذكاء القانوني",exact:true}).waitFor();
     assert.equal(await page.getByRole("main").count(),1,"RAJIH must not nest main landmarks");
     await fits(page,`rajih-workspace-${width}-${theme}`);
     if (width === 390 || width === 1440) {

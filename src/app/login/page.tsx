@@ -9,6 +9,7 @@ import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMo
 import { useTheme } from "next-themes";
 import { login } from "@/app/login/actions";
 import { PwaInstallButton } from "@/components/pwa-install-promotion";
+import { RAJIH_BRAND_AR } from "@/lib/rajih/brand";
 import { EntryIdentity } from "./entry-identity";
 import styles from "./login.module.css";
 
@@ -23,7 +24,7 @@ const features = [
   { Icon: Files, title: "العقود والمستندات", description: "احفظ المستند مع القضية واعرضه أو نزّله من الأرشيف.", steps: ["ارفع المستند واربطه بالقضية، أو افتح مسودة من المحرر.", "اعرض المستند من الأرشيف أو نزّله بالاسم المحفوظ."] },
   { Icon: Wallet, title: "المالية والأتعاب", description: "تابع الأتعاب والدفعات والسجلات المالية للمكتب.", steps: ["افتح المالية وراجع السجلات المسجلة.", "اربط البند بالملف المناسب وتابع الدفعات حسب صلاحيتك."] },
   { Icon: BookOpen, title: "المكتبة وأحكام النقض", description: "ارجع إلى المصادر القانونية المتاحة أثناء تجهيز الملف.", steps: ["ابحث في المصادر المتاحة بعنوان الحكم أو موضوعه.", "افتح المصدر وراجعه قبل الاستشهاد به."] },
-  { Icon: BookOpenCheck, title: "راجح", description: "مساعد للبحث القانوني ومراجعة المصادر ضمن عمل المحامي.", steps: ["افتح راجح واطرح سؤالك القانوني.", "راجع الإجابة ومصادرها قبل استخدامها في ملف أو مذكرة."] },
+  { Icon: BookOpenCheck, title: RAJIH_BRAND_AR, description: "مساعد للبحث القانوني ومراجعة المصادر ضمن عمل المحامي.", steps: ["افتح راجح واطرح سؤالك القانوني.", "راجع الإجابة ومصادرها قبل استخدامها في ملف أو مذكرة."] },
   { Icon: UserRoundCog, title: "فريق العمل والمتدربون", description: "تابع أعضاء المكتب والأدوار المرتبطة بعمل الفريق.", steps: ["افتح صفحة الفريق وراجع الأعضاء والأدوار.", "تابع توزيع العمل من المهام المرتبطة بالقضايا."] },
   { Icon: ChartNoAxesCombined, title: "التقارير والإحصائيات", description: "راجع مؤشرات العمل والتقارير من داخل مساحة المكتب.", steps: ["افتح التقارير واختر العرض المناسب.", "راجع المؤشرات على ضوء السجلات المسجلة داخل المكتب."] },
   { Icon: ShieldCheck, title: "إدارة المكتب", description: "راجع بيانات المكتب والأدوار الممنوحة لأعضائه.", steps: ["افتح إدارة المكتب وراجع بيانات المؤسسة.", "راجع عضويتك والدور الممنوح لحسابك."] },

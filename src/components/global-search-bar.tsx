@@ -20,6 +20,7 @@ import {
   Users
 } from "lucide-react";
 import { Matter, Client, LegalDocument, NavigationTab } from "@/types/legal";
+import { RAJIH_BRAND_AR, RAJIH_BRAND_EN } from "@/lib/rajih/brand";
 
 export type SearchCategoryFilter = "all" | "matters" | "clients" | "documents" | "actions";
 
@@ -47,6 +48,7 @@ interface SearchItem {
   details: string;
   meta: string;
   rawItem: Matter | Client | LegalDocument | Record<string, unknown> | null;
+  searchAliases?: readonly string[];
 }
 
 export function GlobalSearchBar({
@@ -143,7 +145,8 @@ export function GlobalSearchBar({
       {
         id: "action-open-rajih",
         category: "actions",
-        title: "مساعد الذكاء الاصطناعي راجح (RAJIH AI CoPilot)",
+        title: `${RAJIH_BRAND_AR} (${RAJIH_BRAND_EN})`,
+        searchAliases: ["مساعد الذكاء الاصطناعي راجح", "راجح الذكاء الاصطناعي", "RAJIH AI CoPilot"],
         subtitle: "صياغة المذكرات والدفوع القانونية واستخلاص المبادئ القضائية",
         badge: "ذكاء اصطناعي",
         badgeVariant: "gold",
@@ -340,7 +343,7 @@ export function GlobalSearchBar({
         rawMatch = item.subtitle.toLowerCase().includes(trimmed);
       }
 
-      return titleMatch || subMatch || detailsMatch || badgeMatch || metaMatch || rawMatch;
+      return titleMatch || subMatch || detailsMatch || badgeMatch || metaMatch || rawMatch || Boolean(item.searchAliases?.some(alias => alias.toLowerCase().includes(trimmed)));
     });
   }, [allItems, query, categoryFilter]);
 
@@ -362,7 +365,7 @@ export function GlobalSearchBar({
       const detailsMatch = item.details.toLowerCase().includes(trimmed);
       const badgeMatch = item.badge.toLowerCase().includes(trimmed);
       const metaMatch = item.meta.toLowerCase().includes(trimmed);
-      return titleMatch || subMatch || detailsMatch || badgeMatch || metaMatch;
+      return titleMatch || subMatch || detailsMatch || badgeMatch || metaMatch || Boolean(item.searchAliases?.some(alias => alias.toLowerCase().includes(trimmed)));
     });
 
     return {

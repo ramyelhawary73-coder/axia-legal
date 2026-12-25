@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./rajih-ai-view.module.css";
+import { RAJIH_NAME_AR, RAJIH_DESCRIPTOR_AR, RAJIH_BRAND_AR } from "@/lib/rajih/brand";
 import { CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
 import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
 import {
@@ -231,7 +232,7 @@ export function RajihAiView() {
       <header className={styles.header}>
         <span className={styles.brandIcon}><Scale size={24} aria-hidden="true" /></span>
         <div className={styles.identity}>
-          <h1 id="rajih-title">راجح</h1>
+          <h1 id="rajih-title" aria-label={RAJIH_BRAND_AR}>{RAJIH_NAME_AR}<span className={styles.brandDescriptor}>{RAJIH_DESCRIPTOR_AR}</span></h1>
           <p>مساعد البحث والتحليل القانوني</p>
         </div>
         <button type="button" className={styles.primary} onClick={() => caseDialog.current?.showModal()} aria-keyshortcuts="Alt+U">
