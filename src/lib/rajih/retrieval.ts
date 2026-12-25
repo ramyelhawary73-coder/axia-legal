@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { abstain, cairoResearchDate, type RajihAnswer, type RajihCitation } from "@/lib/rajih/policy";
 
 export type RajihRequest = {
+  signal?: AbortSignal;
   skipEmbedding?: boolean;
   prompt?: string;
   organizationId?: string;
@@ -17,6 +18,19 @@ export type RetrievalDiagnosticCode =
   | "SOURCE_QUERY_ERROR";
 
 export type RetrievalStrategy = "metadata" | "vector" | "lexical";
+
+export async function prefetchNamedLaw(
+  supabase: SupabaseClient,
+  prompt: string,
+  researchDate: string,
+  signal: AbortSignal,
+): Promise<RajihCitation[]> {
+  const reference = extractLawReference(prompt);
+  if (!reference.number || !reference.year) return [];
+
+  const result = await retrieveApprovedSources(supabase, { prompt, researchDate, signal, skipEmbedding: true });
+  return result.status === "ok" ? result.citations.slice(0, 4) : [];
+}
 
 export type RetrievalOutcome =
   | {
@@ -87,6 +101,16 @@ const SEARCH_STOP_WORDS = new Set([
   "رقم",
   "لسنة",
   "سنة",
+  "قانون",
+  "القانون",
+  "المصري",
+  "المعلومات",
+  "الناقصة",
+  "ذات",
+  "الصلة",
+  "للتقييم",
+  "واقعة",
+  "افتراضية",
 ]);
 
 function toAsciiDigits(value: string) {
@@ -134,6 +158,7 @@ function extractSearchTerms(prompt: string) {
     .map((term) => term.replace(/[^\p{L}\p{N}-]/gu, "").trim())
     .filter(Boolean)
     .filter((term) => normalizeArabic(term).length >= 3)
+    .filter((term) => /\p{L}/u.test(term))
     .filter((term) => !NORMALIZED_SEARCH_STOP_WORDS.has(normalizeArabic(term)))
     .sort((a, b) => b.length - a.length)
     .slice(0, 10);
@@ -205,6 +230,7 @@ async function retrieveByMetadata(
   supabase: SupabaseClient,
   documents: KnowledgeDocumentRow[],
   prompt: string,
+  signal?: AbortSignal,
 ): Promise<{ chunks: ChunkRow[]; matchedDocuments: KnowledgeDocumentRow[] } | null> {
   const reference = extractLawReference(prompt);
   const scored = documents
@@ -220,12 +246,13 @@ async function retrieveByMetadata(
     .map((item) => item.document);
 
   const article = normalizeArabic(prompt).match(ARTICLE_REFERENCE)?.[1];
+  if (reference.number && reference.year && !article) return { chunks: [], matchedDocuments };
   let query = supabase
     .from("legal_knowledge_chunks")
     .select("id,document_id,chunk_index,content,heading,article_number")
     .in("document_id", matchedDocuments.map((document) => document.id));
   if (article) query = query.eq("article_number", article);
-  const result = await query.order("chunk_index", { ascending: true }).limit(120);
+  const result = await withSignal(query.order("chunk_index", { ascending: true }).limit(120), signal);
 
   if (result.error) throw result.error;
 
@@ -278,17 +305,19 @@ async function retrieveLexically(
   supabase: SupabaseClient,
   documents: KnowledgeDocumentRow[],
   prompt: string,
+  signal?: AbortSignal,
 ) {
   const terms = extractSearchTerms(prompt);
   if (terms.length === 0) return { chunks: [] as ChunkRow[], error: null };
 
   const filter = terms.map((term) => `content.ilike.%${term.replace(/[%,.]/g, " ")}%`).join(",");
-  const result = await supabase
+  const query = supabase
     .from("legal_knowledge_chunks")
     .select("id,document_id,chunk_index,content,heading,article_number")
     .in("document_id", documents.map((document) => document.id))
     .or(filter)
     .limit(40);
+  const result = await withSignal(query, signal);
 
   if (result.error) return { chunks: [] as ChunkRow[], error: result.error };
 
@@ -296,6 +325,10 @@ async function retrieveLexically(
     chunks: selectBestChunks((result.data ?? []) as ChunkRow[], prompt, false),
     error: null,
   };
+}
+
+function withSignal<T extends { abortSignal(signal: AbortSignal): T }>(query: T, signal?: AbortSignal) {
+  return signal ? query.abortSignal(signal) : query;
 }
 
 export async function retrieveApprovedSources(
@@ -315,13 +348,14 @@ export async function retrieveApprovedSources(
   }
 
   const today = input.researchDate ?? cairoResearchDate();
-  const documentResult = await supabase
+  const documentQuery = supabase
     .from("legal_knowledge_documents")
     .select("id,title,version,source_id,source_url,effective_from,effective_to,is_test_only,status")
     .eq("status", "published")
     .eq("is_test_only", false)
     .or(`effective_to.is.null,effective_to.gte.${today}`)
     .limit(100);
+  const documentResult = await withSignal(documentQuery, input.signal);
 
   if (documentResult.error) {
     return {
@@ -349,12 +383,12 @@ export async function retrieveApprovedSources(
   const explicitArticle = ARTICLE_REFERENCE.test(normalizeArabic(input.prompt ?? ""));
 
   try {
-    const metadataResult = await retrieveByMetadata(supabase, documents, input.prompt ?? "");
+    const metadataResult = await retrieveByMetadata(supabase, documents, input.prompt ?? "", input.signal);
     if (metadataResult?.chunks.length) {
       chunks = metadataResult.chunks;
       strategy = "metadata";
     } else if (explicitLaw && !explicitArticle && metadataResult) {
-      const lexical = await retrieveLexically(supabase, metadataResult.matchedDocuments, input.prompt ?? "");
+      const lexical = await retrieveLexically(supabase, metadataResult.matchedDocuments, input.prompt ?? "", input.signal);
       if (lexical.error) throw lexical.error;
       chunks = lexical.chunks;
     }
@@ -379,7 +413,7 @@ export async function retrieveApprovedSources(
   }
 
   if (chunks.length === 0 && allowFallback) {
-    const lexicalResult = await retrieveLexically(supabase, documents, input.prompt ?? "");
+    const lexicalResult = await retrieveLexically(supabase, documents, input.prompt ?? "", input.signal);
     if (lexicalResult.error) {
       return {
         status: "failed",
@@ -405,10 +439,11 @@ export async function retrieveApprovedSources(
   }
 
   const sourceIds = [...new Set(documents.map((document) => document.source_id))];
-  const sourceResult = await supabase
+  const sourceQuery = supabase
     .from("legal_sources")
     .select("id,authority,source_url")
     .in("id", sourceIds);
+  const sourceResult = await withSignal(sourceQuery, input.signal);
 
   if (sourceResult.error) {
     return {

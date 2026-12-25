@@ -59,7 +59,7 @@ export type ProviderResult = ProviderSuccess | ProviderFailure;
 export type ProviderName = "gemini" | "groq" | "custom";
 
 export type StartResearchTiming = (
-  phase: "article_lookup" | "law_search" | "workspace_read" | "provider" | "provider_retry",
+  phase: "article_lookup" | "law_prefetch" | "law_search" | "workspace_read" | "provider" | "provider_retry",
   attempt?: number,
   provider?: ProviderName,
   model?: string,
@@ -69,7 +69,7 @@ const MAX_PROVIDER_ATTEMPTS = 2;
 const PROVIDER_ATTEMPT_TIMEOUT_MS = 10_000;
 const MAX_RETRY_WAIT_MS = 1_500;
 const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 const RETRYABLE_STATUS_CODES = new Set([500, 502, 503, 504]);
 const GEMINI_MODEL_FAILOVER_CHAIN = [
   "gemini-3.8-flash",
@@ -262,6 +262,7 @@ export async function callRajihProvider(input: {
         body: JSON.stringify({
           model,
           temperature: 0,
+          ...(input.useGroq && model === GROQ_DEFAULT_MODEL ? { reasoning_effort: "low" } : {}),
           messages: input.messages,
           ...(input.tools?.length
             ? {
