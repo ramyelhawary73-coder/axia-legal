@@ -9,7 +9,7 @@
 > **Last deployment SHA verified in this file:** 2026-12-25 Cairo. Production `1a737d8aabb264e81ffb8bdaf359536e1463e0cf` (PR #89, branding) is READY at `dpl_6yjrrTDa9mpKKe8Z8XDxSiVhncaX`; public release/login matched. RAJIH LEGAL ACCEPTANCE-01 is blocked by the case provider and the legal corpus, not by the UI release.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** RAJIH CASE RECOVERY-01 (independent branch; acceptance pending), incorporating PR #90 evidence. Legal-source correction remains a separate proposed review. See [NEXT ACTION](#23-next-action).
+> **Current package:** RAJIH CASE RECOVERY-01 (Preview safety verified; full legal acceptance blocked), incorporating PR #90 evidence. Legal-source correction remains a separate proposed review. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -90,13 +90,22 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
-## 2026-12-25 RAJIH CASE RECOVERY-01 — IMPLEMENTATION / ACCEPTANCE PENDING
+## 2026-12-25 RAJIH CASE RECOVERY-01 — PREVIEW SAFETY VERIFIED / LEGAL ACCEPTANCE BLOCKED
 
 - Baseline confirmed live main `1a737d8`; adopted the exact roadmap from documentation-only Draft PR #90 on an independent recovery branch. No historical full-suite rerun.
 - Private case analysis remains restricted to Gemini's HTTPS origin; no Groq or custom provider and no redirect for case text. Bounded independent library prefetch uses only public law number/year and fixed legal search terms, no raw case prose or embeddings. On provider failure or abstention, return a clearly labelled incomplete research result, or explicit insufficient evidence if no excerpts are found; unverified date metadata is not an applicable-law conclusion.
 - Browser-only PDF extraction normalizes Arabic presentation forms and joins physical fragments carefully. Suspicious glyph-level mappings, replacement characters, missing text/page and separated Arabic letters block sending until corrected against the original; server rejects recognizable corrupt text even if consent is posted directly. No external OCR or original PDF transfer.
 - Legal-review proposal: [RAJIH_LEGAL_SOURCE_REVIEW_2026-12-25.md](RAJIH_LEGAL_SOURCE_REVIEW_2026-12-25.md). No SQL writes, Supabase configuration, Secrets, Auth, roles or provider configuration changes. Legal acceptance remains blocked pending verified official source review and actual successful provider analysis.
-- Focused isolated tests passed 8/8 (case-only Gemini, no unsafe fallback, corrupt API text, layout extraction, case-source prefetch, explicit publication/date/source coverage, entitlement). Actual prior one-page synthetic PDF parsed locally: 620 characters after layout/normalization, 14 replacement characters remain in the font mapping; quality gate flagged it before submission. Scoped ESLint and production-mode build (TypeScript, all 20 required routes) passed. Matching Preview still requires the same two case paths. No main merge or production deployment without owner decision.
+- Focused isolated tests passed 8/8 (case-only Gemini, no unsafe fallback, corrupt API text, layout extraction, case-source prefetch, explicit publication/date/source coverage, entitlement). Actual prior one-page synthetic PDF parsed locally: 620 characters after layout/normalization, 14 replacement characters remain in the font mapping; quality gate flagged it before submission. Scoped ESLint and production-mode build (TypeScript, all 20 required routes) passed. Verified matching Vercel Preview `dpl_9wxz3DzgVWFAiXy3M2oNsFB5CWf4` READY at exact implementation `f740c4647e7e4d9747a0f160cea2635db165881a`; authenticated `/axia-release.json` HTTP 200 returned `f740c46`. Draft [PR #91](https://github.com/ramyelhawary73-coder/axia-legal/pull/91), branch `fix/rajih-case-recovery-01`; 0 GitHub Actions runs for that SHA. Main remains `1a737d8`. No main merge or production deployment.
+
+| Same fictional fixture on hosted Preview | Result | Runtime receipt |
+| --- | --- | --- |
+| Pasted Arabic text | Three preliminary excerpts; explicit abstention, no definitive legal conclusion | 2026-12-25 15:04:17 UTC; total **21.103 s**; library prefetch 1.574 s; Gemini 3.8 timeout 10.003 s; 3.6 HTTP 503 (0.342 s), retry 0.751 s, timeout 10.001 s; selected published-library, 3 citations; provider attempt timeout. Browser observed final by ~24.7 s. |
+| Original Arabic PDF | Local PDF extraction showed page label, 629 characters (including page label) and 14 replacement characters. Explicit warning identified page 1; consent and analysis disabled. Corrected editor from exact original fixture, preserving page marker and negations; then consent and send re-enabled. Same preliminary abstention and three excerpts. | 2026-12-25 15:05:20 UTC; total **25.788 s**; library prefetch 1.279 s; Gemini 3.8 HTTP 503 (3.028 s), retry 0.751 s, timeout 10.002 s; 3.6 HTTP 503 (1.249 s), retry 0.750 s, timeout 10.002 s; selected published-library, 3 citations; provider attempt timeout. Browser final observed by ~28.4 s. |
+
+- Only two actual analysis calls; no Groq phases or case data in timing logs; provider never delivered completed legal analysis. Costs and exact quota not verified. Runtime status `ok` represents delivery of a safe abstention, not an answered legal case.
+- Both returned Law 174/2025 Arts. 27 (recording complaints/evidence), 34 (duties in flagrante delicto), 40 (distinct arrest/authorization procedures). Opened each citation: recorded commencement 2026-10-01 and official publication link missing; explicitly warned to verify text/amendments. These are preliminary excerpts from the deferred law; **not** the governing law or full applicable conditions. Arts. 37/39 and current Law 150/1950 and amendment 160/2026 were not retrieved; the legal reasoning/citation coverage gate remains failed. Official Amiri Press index rechecked: amendment changes commencement to 2027-10-01. No legal corpus, Supabase, Secrets or access configuration edits were performed.
+- Decision: safe degradation and corrupt-PDF gate verified on Preview; **NOT READY for legal-content release or commercial acceptance**. Keep PR #91 draft, do not merge/publish. Next: separately approved legal source review and provider availability diagnosis, then the same two cases only. The login session was left open; no logout performed.
 
 ## 2026-12-25 RAJIH LEGAL ACCEPTANCE-01 — BLOCKED
 
@@ -3492,7 +3501,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> ابدأ RAJIH CASE RECOVERY-01 من أحدث `main` عند `1a737d8`. أصلح مسار تحليل القضايا عند فشل Gemini بأقل تعديل آمن، مع إبقاء بيانات القضية خارج Groq وعدم تغيير إعدادات المزوّد دون موافقة. عالج استخراج PDF العربي واكتشاف النص التالف قبل السماح بإرساله، وامنع استخدام قانون مؤجل أو غير موثق كأنه نافذ. جهّز مقترحًا منفصلًا لتصحيح تاريخ سريان 174/2025 وإضافة السند الرسمي لـ160/2026 والقانون الساري 150/1950 مع مراجعة محامٍ، دون تطبيق أي تعديل على قاعدة البيانات أو الأسرار أو الصلاحيات. أعد الاختبارين الافتراضيين فقط بعد الإصلاح، واعرض Preview والنتيجة قبل الدمج والنشر. حدّث ملف الخطة وأعطني أمر الخطوة التالية.
+> استكمل RAJIH CASE ACCEPTANCE-02 داخل Draft PR #91 على فرع `fix/rajih-case-recovery-01`، واعتمد الإصلاح المختبر عند `f740c46` وتوثيق PR #90. شخّص إتاحة وحصة Gemini قراءة فقط، واعرض أي تغيير مطلوب في المزوّد للموافقة قبل تنفيذه. جهّز حزمة تصحيح مصادر 174/2025 و160/2026 و150/1950 وفق وثيقة المراجعة، مع اعتماد المحامي للنصوص الرسمية والسريان والأحكام الانتقالية قبل أي كتابة في Supabase. لا ترسل القضايا إلى Groq ولا تغيّر Secrets أو الصلاحيات. بعد اعتماد الإصلاح ومصادره، اختبر نفس الحالتين دون إعادة الفحوص الناجحة، وقيّم صحة القانون الساري والمادة والشروط وزمن الاستجابة. حدّث الخطة واعرض قرار الجاهزية قبل الدمج والنشر.
 
 ### نتيجة الخطوة 1 على Preview
 
