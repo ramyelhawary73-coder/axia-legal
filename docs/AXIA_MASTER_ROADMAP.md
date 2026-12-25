@@ -90,6 +90,14 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — GEMINI READ-ONLY GATE VERIFIED
+
+- Owner identified the correct Google account; signed in with owner-authorized verification. AI Studio API Keys metadata explicitly names **AXIA Legal** under **Default Gemini Project** (`gen-lang-client-0530185864`), separate from AXIA AURA. No key value displayed, copied, or changed; exact Vercel secret value intentionally not inspected. Project shows Free tier and Billing shows **No billing account**.
+- AI Studio showed a rate-limit-exceeded banner for this project on the 28-day view: Gemini 3.8 Flash peaks 9/5 RPM, 15.82K/250K TPM, 24/20 RPD; Gemini 3.6 Flash 4/5 RPM, 10.93K/250K TPM, 11/20 RPD. On 1-day view, 3.8 peaks 2/5 RPM, 3.24K/250K TPM, 7/20 RPD; 3.6 peaks 2/5 RPM, 3.24K/250K TPM, 6/20 RPD. These are historical peak usage, not remaining capacity or proof each 503 was quota-related.
+- Gemini 4 Hydrogen appears in All models at both 28-day and 1-day views with 0/5 RPM, 0/250K TPM, 0/20 RPD. No actual request sent. Recommend explicit owner approval for only the PR #91 branch's Preview override `RAJIH_AI_MODEL=gemini-4-hydrogen`, using existing key; no billing activation or shared environment update. At most the same two synthetic cases after legal approval; no confidential client data on unpaid tier and no Groq. Do not claim availability from metadata alone. [Rate limit dashboard](https://aistudio.google.com/rate-limit?project=gen-lang-client-0530185864) and [Google's data-use terms](https://aistudio.google.com/docs/terms#data-use-unpaid).
+- PR #91 still Draft at eb31961, base main 1a737d8. Tested implementation remains f740c46. Full Gazette 160/2026 scan and legal reviewer sign-off are still missing; no archive request sent without specific approval. Scope 11 chunks /25 glyph occurrences and pending 241 chunks remain unchanged. No model calls, Supabase writes, settings/Secrets edits or merge.
+- Decision: provider read-only diagnosis complete; Preview model selection and legal-source approval BLOCKED. Preserve existing Production.
+
 ## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — متابعة بوابات الاعتماد مساءً
 
 - Draft PR #91 confirmed at 824b030, base main 1a737d8. No new calls, CI, application code or configuration changes; prior f740c46 tests adopted.
@@ -3517,7 +3525,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل من أحدث رأس Draft PR #91. اعتمد نتائج f740c46 وحزمة المراجعة §6. يحدد المالك حساب Google الصحيح ويسجل الدخول لـAI Studio؛ افحص الحصة والفوترة والخصوصية قراءة فقط ثم اطلب إذن تجربة Hydrogen المقيّدة بـPreview وحده (لا Groq أو تغيير مفتاح/إعداد مشترك/فوترة). أرفق نسخة العدد 39 مكرر (ب) أو احصل على إذن المالك لإرسال طلب النسخة إلى الأرشيف؛ حدّد المحامي وأرفق اعتماده لسلسلة النصوص والمقترح المحدود للمحارف، واستكمل المقابلة البصرية للباقي 241 مقطعًا. اطلب اعتماد المالك على diff المحدد قبل أي كتابة في Supabase. بعد اكتمال البوابات فقط نفّذ التصحيح المعتمد واختبر نفس النص والـPDF على Preview، وثّق زمن الرد والمزوّد والمصادر والشروط، اعرض الجاهزية قبل الدمج والنشر.
+> استكمل من أحدث رأس Draft PR #91. اعتمد نتيجة فحص Gemini: مفتاح AXIA Legal ضمن Default Gemini Project، Free tier، لا حساب فوترة، وHydrogen 0/5 RPM و0/250K TPM و0/20 RPD. اطلب موافقة المالك على Override لفرع Preview وحده دون تغيير المفتاح أو الفوترة. أرفق نسخة العدد 39 مكرر (ب) أو أرسل طلب النسخة بعد موافقة المالك المحددة على اسم وبريد الاستلام؛ حدّد المحامي وأرفق اعتماده لسلسلة النصوص والمقترح المحدود للمحارف، واستكمل المقابلة البصرية للباقي 241 مقطعًا. اطلب اعتماد المالك على diff المحدد قبل أي كتابة في Supabase. بعد اكتمال البوابات فقط نفّذ التصحيح المعتمد واختبر نفس النص والـPDF على Preview، وثّق زمن الرد والمزوّد والمصادر والشروط. لا Groq، لا بيانات قضايا حقيقية مع الخطة المجانية، لا دمج أو نشر قبل قبول صحيح.
 
 ### نتيجة الخطوة 1 على Preview
 
