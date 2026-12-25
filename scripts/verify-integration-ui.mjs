@@ -388,7 +388,12 @@ try {
       assert.equal(await page.locator("main").evaluate(element=>element.scrollTop),0);
       await page.getByRole("button",{name:"افتح الإحالة 1",exact:true}).click();
       await page.getByText("37: نص المادة للاختبار",{exact:true}).waitFor();
-      if (await page.getByRole("button",{name:"آخر الرسائل",exact:true}).isVisible()) await page.getByRole("button",{name:"آخر الرسائل",exact:true}).click();
+      await thread.evaluate(element => { element.scrollTop = 0; });
+      await page.getByRole("button",{name:"آخر الرسائل",exact:true}).click();
+      await page.waitForFunction(() => {
+        const log = document.querySelector('[role="log"][aria-label="رسائل راجح"]');
+        return log && log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+      });
       await page.keyboard.press("Alt+j");
       assert.ok(await editor.evaluate(element=>document.activeElement===element));
       await page.keyboard.press("Alt+u");
