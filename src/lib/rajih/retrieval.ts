@@ -111,6 +111,13 @@ const SEARCH_STOP_WORDS = new Set([
   "للتقييم",
   "واقعة",
   "افتراضية",
+  "الإجراءات",
+  "الجنائية",
+  "النصوص",
+  "حالة",
+  "شخص",
+  "خارج",
+  "وما",
 ]);
 
 function toAsciiDigits(value: string) {
@@ -185,9 +192,7 @@ function scoreDocument(document: KnowledgeDocumentRow, prompt: string, reference
 function scoreChunk(chunk: ChunkRow, prompt: string) {
   const normalizedPrompt = normalizeArabic(prompt);
   const normalizedContent = normalizeArabic(`${chunk.heading ?? ""} ${chunk.article_number ?? ""} ${chunk.content}`);
-  const terms = normalizeArabic(prompt)
-    .split(" ")
-    .filter((term) => term.length >= 3 && !NORMALIZED_SEARCH_STOP_WORDS.has(term));
+  const terms = new Set(extractSearchTerms(prompt).map(normalizeArabic));
 
   let score = 0;
   for (const term of terms) {

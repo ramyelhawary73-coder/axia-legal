@@ -263,6 +263,7 @@ export async function callRajihProvider(input: {
           model,
           temperature: 0,
           ...(input.useGroq && model === GROQ_DEFAULT_MODEL ? { reasoning_effort: "low" } : {}),
+          ...(input.useGroq && !input.tools?.length ? { response_format: { type: "json_object" } } : {}),
           messages: input.messages,
           ...(input.tools?.length
             ? {
