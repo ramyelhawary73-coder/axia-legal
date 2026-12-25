@@ -201,6 +201,15 @@ export function getGroqFallbackModel() {
   return getGroqKey() ? process.env.RAJIH_FALLBACK_MODEL?.trim() || GROQ_DEFAULT_MODEL : undefined;
 }
 
+export function isCaseProviderAllowed() {
+  try {
+    const url = new URL(process.env.RAJIH_AI_BASE_URL?.trim() ?? "");
+    return url.origin === "https://generativelanguage.googleapis.com" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export function getPrimaryProvider(): ProviderName {
   return process.env.RAJIH_AI_BASE_URL?.includes("generativelanguage.googleapis.com") ? "gemini" : "custom";
 }
@@ -229,6 +238,7 @@ export async function callRajihProvider(input: {
   tools?: ProviderToolDefinition[];
   model?: string;
   useGroq?: boolean;
+  privateCase?: boolean;
   signal?: AbortSignal;
   startTiming?: StartResearchTiming;
 }): Promise<ProviderResult> {
@@ -238,7 +248,7 @@ export async function callRajihProvider(input: {
   const configuredModel = input.useGroq ? getGroqFallbackModel() : process.env.RAJIH_AI_MODEL?.trim();
   const model = input.model?.trim() || configuredModel;
 
-  if (!configuredUrl || !apiKey || !model) {
+  if (!configuredUrl || !apiKey || !model || (input.privateCase && (input.useGroq || !isCaseProviderAllowed()))) {
     return { status: "failed", model, code: "PROVIDER_NOT_CONFIGURED" };
   }
 
@@ -273,6 +283,7 @@ export async function callRajihProvider(input: {
             : {}),
         }),
         cache: "no-store",
+        ...(input.privateCase ? { redirect: "error" as const } : {}),
         signal,
       });
       httpStatus = response.status;

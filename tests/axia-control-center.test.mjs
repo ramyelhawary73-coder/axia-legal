@@ -129,6 +129,7 @@ test('RAJIH checks office entitlement before any provider call',async()=>{
       'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
       '@/lib/rajih/agent':{runRajihAgent:async()=>{providers++;throw new Error('unexpected provider');}},
       '@/lib/rajih/case-review':load('src/lib/rajih/case-review.ts',{}),
+      '@/lib/rajih/pdf-text':load('src/lib/rajih/pdf-text.ts',{}),
       '@/lib/rajih/policy':{cairoResearchDate:()=>{throw new Error('unexpected research date');}},
       '@/lib/rajih/retrieval':{lookupPublishedArticle:async()=>{lookups++;throw new Error('unexpected lookup');}},
       '@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}})},rpc:async()=>entitlement})},

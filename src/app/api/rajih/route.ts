@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
+import { caseTextIssue } from "@/lib/rajih/pdf-text";
 import { CASE_REVIEW_PROMPT, CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
 import { abstain, cairoResearchDate, type RajihCitation } from "@/lib/rajih/policy";
 import type { StartResearchTiming } from "@/lib/rajih/provider";
-import { lookupPublishedArticle, prefetchNamedLaw } from "@/lib/rajih/retrieval";
+import { lookupPublishedArticle, prefetchNamedLaw, prefetchCaseLaw } from "@/lib/rajih/retrieval";
 import { createClient } from "@/lib/supabase/server";
 import { resolveWorkspace } from "@/lib/api/workspace";
 import { workspaceErrorResponse } from "@/lib/api/errors";
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
   if (caseText.length > CASE_TEXT_LIMIT) {
     return NextResponse.json({ error: "نص القضية أطول من الحد المسموح به." }, { status: 413 });
   }
+  const issue = caseText && caseTextIssue(caseText);
+  if (issue) return NextResponse.json({ error: issue }, { status: 400 });
   const prompt = caseText ? CASE_REVIEW_PROMPT : typeof payload?.prompt === "string" ? payload.prompt.trim() : "";
   if (!prompt) {
     return NextResponse.json({ error: "اكتب سؤالك القانوني أولاً." }, { status: 400 });
@@ -149,11 +152,14 @@ export async function POST(request: Request) {
       }
       signal.throwIfAborted();
       const prefetch = async () => {
-        if (caseText || payload.matterId) return;
+        if (payload.matterId && !caseText) return;
         const endPrefetch = startTiming?.("law_prefetch");
         const budget = AbortSignal.timeout(PREFETCH_TIMEOUT_MS);
         try {
-          publishedCitations = await prefetchNamedLaw(supabase, prompt, researchDate, AbortSignal.any([signal, budget]));
+          const lookupSignal = AbortSignal.any([signal, budget]);
+          publishedCitations = caseText
+            ? await prefetchCaseLaw(supabase, caseText, researchDate, lookupSignal)
+            : await prefetchNamedLaw(supabase, prompt, researchDate, lookupSignal);
         } catch {
           publishedCitations = [];
         } finally {
@@ -187,7 +193,7 @@ export async function POST(request: Request) {
     result = null;
   } finally {
     clearTimeout(timer);
-    if (publishedCitations.length && !request.signal.aborted &&
+    if ((caseText || publishedCitations.length) && !request.signal.aborted &&
       (!result || result.status === "failed" || result.answer.status === "abstained")) {
       failureBeforeLibrary = result?.status === "failed" ? result.code
         : result?.status === "ok" ? "abstained"
@@ -200,7 +206,15 @@ export async function POST(request: Request) {
         trace: result?.trace ?? [],
         answer: {
           ...abstain([]),
-          answer: "دي مقتطفات مرتبطة بسؤالك من المكتبة. تعذّر إكمال التحليل. راجع النص وتعديلاته قبل تطبيقه على الواقعة.",
+          answer: caseText
+            ? publishedCitations.length
+              ? "تعذّر إكمال تحليل القضية بصورة موثوقة. هذه مقتطفات بحث أولي فقط؛ لم يُتحقق من سريانها أو اكتمال تعديلاتها في تاريخ الواقعة، ولا يجوز تطبيقها على القضية قبل مراجعة محامٍ."
+              : "تعذّر إكمال تحليل القضية ولم تتوفر مقتطفات كافية من المكتبة. لا يمكن الجزم بالقانون الساري أو مشروعية الإجراء. راجع النصوص الرسمية وتعديلاتها مع محامٍ."
+            : "دي مقتطفات مرتبطة بسؤالك من المكتبة. تعذّر إكمال التحليل. راجع النص وتعديلاته قبل تطبيقه على الواقعة.",
+          missingInformation: caseText ? [
+            "النص الرسمي الكامل للقانون الساري وتعديلاته في تاريخ الواقعة.",
+            "الوقائع والمستندات اللازمة لإثبات جميع شروط المواد ذات الصلة.",
+          ] : [],
           citations: publishedCitations.map((citation, index) => ({ ...citation, reference: index + 1 })),
         },
       };

@@ -13,6 +13,7 @@ function loadModule(name, dependencies = {}, globals = {}) {
   const exports = {};
   vm.runInNewContext(outputText, {
     exports,
+    URL,
     process,
     ...globals,
     require: (specifier) => {
@@ -35,6 +36,7 @@ async function runAgent(finalText, sources) {
   const messages = [];
   const { runRajihAgent } = loadModule("agent", {
     "@/lib/rajih/policy": loadModule("policy"),
+    "@/lib/rajih/case-review": loadModule("case-review"),
     "@/lib/rajih/provider": {
       getProviderModelCandidates: () => ["fixture"],
       getGroqFallbackModel: () => undefined,
@@ -88,7 +90,7 @@ test("RAJIH forwards recent questions and returns only the excerpts cited by the
 });
 
 test("RAJIH fetches an explicit article directly and abstains on a different law or absent article", async () => {
-  const { retrieveApprovedSources, lookupPublishedArticle } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy") });
+  const { retrieveApprovedSources, lookupPublishedArticle } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
   const source = { id: "gazette", authority: citation.sourceAuthority, source_url: null };
   const document = { id: "law", title: citation.title, version: "القانون رقم ١٢٣ لسنة ٢٠٢٠", source_id: source.id, effective_from: "2026-10-01" };
   const chunk = { id: "chunk", document_id: "law", chunk_index: 149, content: "نص المادة", article_number: "150" };
@@ -292,6 +294,7 @@ for (const failure of [429, 503, "timeout"]) {
     });
     const { runRajihAgent } = loadModule("agent", {
       "@/lib/rajih/policy": loadModule("policy"),
+    "@/lib/rajih/case-review": loadModule("case-review"),
       "@/lib/rajih/provider": provider,
       "@/lib/rajih/tools": {
         RAJIH_TOOL_DEFINITIONS: [searchTool, { type: "function", function: { name: "find_matter" } }],
@@ -360,6 +363,7 @@ test("RAJIH keeps case review with the primary provider and restricts it to publ
   });
   const { runRajihAgent } = loadModule("agent", {
     "@/lib/rajih/policy": loadModule("policy"),
+    "@/lib/rajih/case-review": loadModule("case-review"),
     "@/lib/rajih/provider": provider,
     "@/lib/rajih/tools": {
       RAJIH_TOOL_DEFINITIONS: [searchTool, { type: "function", function: { name: "find_matter" } }],
@@ -388,10 +392,12 @@ test("RAJIH returns library excerpts without an analysis when providers fail", a
       }),
     },
     "@/lib/rajih/case-review": loadModule("case-review"),
+    "@/lib/rajih/pdf-text": loadModule("pdf-text"),
     "@/lib/rajih/policy": policy,
     "@/lib/rajih/retrieval": {
       lookupPublishedArticle: async () => null,
       prefetchNamedLaw: async (_db, prompt) => prompt.includes("174") ? [citation] : [],
+      prefetchCaseLaw: async (_db, text) => text.includes("174") ? [citation] : [],
     },
     "@/lib/supabase/server": { createClient: async () => ({ auth: { getClaims: async () => ({ data: { claims: { sub: "fixture" } } }) } }) },
     "@/lib/api/workspace": {},
@@ -402,19 +408,20 @@ test("RAJIH returns library excerpts without an analysis when providers fail", a
   for (const [payload, httpStatus, references] of [
     [{ prompt: "القبض خارج حالة التلبس في قانون 174 لسنة 2025" }, 200, [citation.excerpt]],
     [{ prompt: "سؤال عام بلا قانون محدد" }, 502, []],
-    [{ caseText: "واقعة افتراضية في القانون 174 لسنة 2025", caseConsent: true }, 502, []],
+    [{ caseText: "واقعة افتراضية في القانون 174 لسنة 2025", caseConsent: true }, 200, [citation.excerpt]],
+    [{ caseText: "واقعة افتراضية", caseConsent: true }, 200, []],
   ]) {
     const response = await POST(new Request("https://axia.invalid/api/rajih", { method: "POST", body: JSON.stringify(payload) }));
     assert.equal(response.status, httpStatus);
     const answer = await response.json();
     assert.equal(answer.status, "abstained");
     assert.deepEqual(answer.citations.map(({ excerpt }) => excerpt), references);
-    if (references.length) assert.match(answer.answer, /تعذّر إكمال التحليل/);
+    if (references.length) assert.match(answer.answer, /تعذّر إكمال (?:التحليل|تحليل القضية)/);
   }
 });
 
 test("RAJIH ranks arrest and flagrante-delicto terms ahead of generic wording", async () => {
-  const { retrieveApprovedSources } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy") });
+  const { retrieveApprovedSources } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
   const law = { id: "law", title: "قانون الإجراءات الجنائية", version: "القانون رقم 174 لسنة 2025", source_id: "source" };
   const clauses = [
     { article_number: "23", content: "على كل شخص أن يبلغ عن الجرائم الجنائية", heading: "الإجراءات الجنائية" },
@@ -447,4 +454,92 @@ test("RAJIH ranks arrest and flagrante-delicto terms ahead of generic wording", 
   assert.doesNotMatch(searchFilter, /الجنائية/);
   assert.match(result.citations[0].excerpt, /^37:/);
   assert.ok(result.citations.every(({ excerpt }) => !excerpt.startsWith("23:")));
+});
+
+test("case review blocks corrupt Arabic text before authentication or provider", async () => {
+  const { POST } = loadModule("src/app/api/rajih/route.ts", {
+    "next/server": { NextResponse: { json: (body, options) => Response.json(body, options) } },
+    "@/lib/rajih/agent": {}, "@/lib/rajih/case-review": loadModule("case-review"),
+    "@/lib/rajih/pdf-text": loadModule("pdf-text"),
+    "@/lib/rajih/policy": {}, "@/lib/rajih/retrieval": {},
+    "@/lib/supabase/server": { createClient: async () => assert.fail("corrupt case must be rejected") },
+    "@/lib/api/workspace": {}, "@/lib/api/errors": {}, "@/lib/platform-control": {},
+  });
+  for (const caseText of ["نص � تالف", "ن ص م ت ف ر ق", "[صفحة 1] لا يوجد نص قابل للاستخراج في هذه الصفحة."]) {
+    const response = await POST(new Request("https://axia.invalid/api/rajih", {
+      method: "POST", body: JSON.stringify({ caseText, caseConsent: true }),
+    }));
+    assert.equal(response.status, 400);
+  }
+});
+
+test("PDF extraction preserves negation, spaces and page boundaries; flags suspicious glyphs", () => {
+  const { assemblePdfPage, caseTextIssue, normalizeArabicGlyphs } = loadModule("pdf-text");
+  const item = (str, x, width, hasEOL = false, y = 100) => ({ str, width, height: 10, hasEOL, transform: [10, 0, 0, 10, x, y] });
+  assert.equal(normalizeArabicGlyphs("ﻻ يجوز"), "لا يجوز");
+  assert.equal(assemblePdfPage([item("ﻻ", 100, 10), item("يجوز", 60, 30, true), item("القبض", 80, 30)]).text, "لا يجوز\nالقبض");
+  assert.equal(assemblePdfPage([item("ﺍ", 100, 5), item("ﻟ", 95, 5), item("ﻘ", 90, 5), item("ﺒ", 85, 5), item("ﺾ", 80, 5)]).needsReview, true);
+  assert.ok(caseTextIssue("لا � يجوز"));
+  assert.equal(caseTextIssue("لا يجوز القبض دون إذن"), undefined);
+});
+
+test("a non-Gemini primary cannot receive a private case even through direct provider call", async () => {
+  for (const url of ["https://api.groq.com/openai/v1", "https://generativelanguage.googleapis.com.example.com/v1beta/openai"]) {
+    const provider = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
+      process: { env: { ...previewProviders, RAJIH_AI_BASE_URL: url } },
+      fetch: async () => assert.fail("case must not leave Gemini boundary"),
+    });
+    assert.equal(provider.isCaseProviderAllowed(), false);
+    assert.equal((await provider.callRajihProvider({ messages: [], privateCase: true })).code, "PROVIDER_NOT_CONFIGURED");
+  }
+});
+
+test("case fallback queries only named statutes and public terms, not identifying case text", async () => {
+  const { prefetchCaseLaw } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
+  const law = { id: "law", title: "قانون الإجراءات الجنائية", version: "القانون رقم 174 لسنة 2025", source_id: "source", effective_from: "2026-10-01" };
+  const filters = [];
+  const supabase = {
+    from(table) {
+      return {
+        select() { return this; }, eq() { return this; }, in() { return this; },
+        abortSignal() { return this; }, limit() { return this; },
+        or(filter) { filters.push(filter); return this; },
+        then(resolve) {
+          const rows = {
+            legal_knowledge_documents: [law],
+            legal_sources: [{ id: "source", authority: "الجريدة الرسمية" }],
+            legal_knowledge_chunks: [{ document_id: law.id, chunk_index: 1, article_number: "39", content: "القبض في حالة التلبس" }],
+          };
+          return Promise.resolve({ data: rows[table] }).then(resolve);
+        },
+      };
+    },
+  };
+  const result = await prefetchCaseLaw(supabase, "اسم خاص سري، قضية رقم 999 لسنة 2026. القبض والتلبس؛ قانون 150 لسنة 1950 وقانون 174 لسنة 2025 وبالقانون 160 لسنة 2026.", "2026-12-25", new AbortController().signal);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].documentId, law.id);
+  const joined = filters.join(" ");
+  assert.match(joined, /القبض/);
+  assert.doesNotMatch(joined, /999|اسم|خاص|سري/);
+});
+
+test("case answer abstains without linked and dated evidence for every explicitly requested law", async () => {
+  const current = {...citation, sourceUrl:"https://gazette.example/current", effectiveFrom:"1950-01-01", version:"القانون رقم 150 لسنة 1950"};
+  const future = {...citation, sourceUrl:"https://gazette.example/future", effectiveFrom:"2027-10-01", version:"القانون رقم 174 لسنة 2025"};
+  for (const sources of [[{...current, sourceUrl: undefined}], [current], [future], [current, future]]) {
+    const {runRajihAgent}=loadModule("agent",{
+      "@/lib/rajih/policy":loadModule("policy"), "@/lib/rajih/case-review":loadModule("case-review"),
+      "@/lib/rajih/provider":{
+        getProviderModelCandidates:()=>["fixture"], getPrimaryProvider:()=>"gemini", isCaseProviderAllowed:()=>true,
+        callRajihProvider:async({messages})=>({status:"ok",model:"fixture",message:messages.some(m=>m.role==="tool")
+          ? {role:"assistant",content:JSON.stringify({answer:"استنتاج غير معتمد [1]"})}
+          : {role:"assistant",content:null,tool_calls:[{id:"1",function:{name:"search_law",arguments:"{}"}}]}}),
+      },
+      "@/lib/rajih/tools":{RAJIH_TOOL_DEFINITIONS:[],executeRajihTool:async()=>({ok:true,tool:"search_law",citations:sources})},
+    });
+    const result=await runRajihAgent({supabase:{},prompt:"حلل القضية",caseText:"قانون 150 لسنة 1950 وقانون 174 لسنة 2025 والقانون 160 لسنة 2026",researchDate:"2026-12-25"});
+    assert.equal(result.status,"ok");
+    assert.equal(result.answer.status,"abstained");
+    assert.doesNotMatch(result.answer.answer,/استنتاج غير معتمد/);
+  }
 });
