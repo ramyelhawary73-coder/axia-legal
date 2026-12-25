@@ -9,7 +9,7 @@
 > **Last deployment SHA verified in this file:** 2026-12-25 Cairo. Production `1a737d8aabb264e81ffb8bdaf359536e1463e0cf` (PR #89, branding) is READY at `dpl_6yjrrTDa9mpKKe8Z8XDxSiVhncaX`; public release/login matched. RAJIH LEGAL ACCEPTANCE-01 is blocked by the case provider and the legal corpus, not by the UI release.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** RAJIH CASE RECOVERY-01 (Preview safety verified; full legal acceptance blocked), incorporating PR #90 evidence. Legal-source correction remains a separate proposed review. See [NEXT ACTION](#23-next-action).
+> **Current package:** RAJIH CASE ACCEPTANCE-02 (read-only diagnosis and review package; approval pending), incorporating PR #90 evidence. Legal-source correction remains a separate proposed review. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -89,6 +89,14 @@ Statements under **Current State** should be treated as verified only when a liv
 ---
 
 # 3. Current State
+
+## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — REVIEW PACKAGE READY / APPROVAL BLOCKED
+
+- Live GitHub confirmed Draft PR #91 at `4e3ea86` based on main `1a737d8`. Adopted exact prior f740c46 safety tests and two live case receipts; no additional model calls or GitHub Actions.
+- Vercel configuration metadata confirmed Gemini 3.8 Flash and official Google HTTPS OpenAI-compatible base, sensitive key presence only (no values accessed). The previous 503/timeout does not establish quota exhaustion; Google AI Studio Rate Limits redirected to sign-in, no project/tier/RPM/TPM/RPD confirmed. Request correct account identification and read-only dashboard access. Recommend only after approval a branch-scoped Preview model candidate Gemini 4 Hydrogen if available and appropriate; no shared setting or provider key changes. Google terms distinguish unpaid data use from paid services: no genuine confidential/personal case text until project data terms verified.
+- New evidence: official Ministry of Justice PDF Law 174/2025, original 150/1950 Gazette facsimile dated **1951-10-15** (not the archive label 1950), and Law 37/1972 Article 4 substituting Arts. 34/35/40. Published Gazette page images cross-check numbering: future 174 Arts. 37–39 (OCR misread 27–29), 40, and constitutional Art. 54. Law 160/2026 indexed Amiri Press text and Gazette issue establish amendment, while full issue PDF remains gated by request-copy process.
+- Targeted legal-corpus SELECT confirms one 174 row and no matching 150/160; 252/551 existing chunks contain private-use glyphs. Official PDF hash differs from recorded document hash; do not replace original hash or assert whole corpus verified. Projected read-only diff supports proposed 2027-10-01 commencement, source verification and separate amendment record, with no write made.
+- [Arabic reviewer packet, exact sources/hashes, proposed changes and authorization checklist](RAJIH_CASE_ACCEPTANCE_02_REVIEW_AR.md). Human qualified-lawyer approval and owner authorization still pending; no real cases sent, no provider setting, Secrets, Supabase, Auth, data or production changes. Do not re-run the same two tests until both gates are satisfied. No merge or commercial legal-content acceptance.
 
 ## 2026-12-25 RAJIH CASE RECOVERY-01 — PREVIEW SAFETY VERIFIED / LEGAL ACCEPTANCE BLOCKED
 
@@ -3501,7 +3509,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل RAJIH CASE ACCEPTANCE-02 داخل Draft PR #91 على فرع `fix/rajih-case-recovery-01`، واعتمد الإصلاح المختبر عند `f740c46` وتوثيق PR #90. شخّص إتاحة وحصة Gemini قراءة فقط، واعرض أي تغيير مطلوب في المزوّد للموافقة قبل تنفيذه. جهّز حزمة تصحيح مصادر 174/2025 و160/2026 و150/1950 وفق وثيقة المراجعة، مع اعتماد المحامي للنصوص الرسمية والسريان والأحكام الانتقالية قبل أي كتابة في Supabase. لا ترسل القضايا إلى Groq ولا تغيّر Secrets أو الصلاحيات. بعد اعتماد الإصلاح ومصادره، اختبر نفس الحالتين دون إعادة الفحوص الناجحة، وقيّم صحة القانون الساري والمادة والشروط وزمن الاستجابة. حدّث الخطة واعرض قرار الجاهزية قبل الدمج والنشر.
+> استكمل من أحدث رأس Draft PR #91. اعتمد حزمة RAJIH_CASE_ACCEPTANCE_02_REVIEW_AR.md وفحوص f740c46 السابقة. تحقق قراءة فقط من مشروع Gemini والحصة والفوترة وملاءمة الخصوصية على AI Studio بحساب المالك الصحيح. اعرض بديل Preview المقيّد إذا لزم (لا Groq ولا تعديل مفتاح أو إعداد مشترك أو فوترة). احصل على نسخة عدد 39 مكرر (ب) وإقرار المحامي على سلسلة النصوص 150/1950 و37/1972 و160/2026 و174/2025 والأحكام الانتقالية والـ252 مقطعًا ذات المحارف غير القياسية، ثم اطلب موافقة المالك على diff المحدد قبل أي كتابة. بعد الاعتماد فقط نفّذ التصحيح المعتمد واختبر نفس طلب النص والـPDF، وسجّل زمن الاستجابة والمزوّد والاستشهادات والشروط. لا دمج أو نشر قبل قبول صحيح.
 
 ### نتيجة الخطوة 1 على Preview
 
