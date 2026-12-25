@@ -272,18 +272,21 @@ for (const failure of [429, 503, "timeout"]) {
         assert.equal(options.headers.Authorization, "Bearer groq-fixture");
         assert.equal(body.model, "openai/gpt-oss-120b");
         assert.equal(body.reasoning_effort, "low");
-        assert.deepEqual(body.tools, [searchTool]);
         assert.doesNotMatch(options.body, /fixture-office/);
         groqCalls++;
         if (groqCalls === 1) {
+          assert.deepEqual(body.tools, [searchTool]);
           assert.equal(body.messages.at(-1).content, prompt);
           return Response.json({ choices: [{ message: { content: null, tool_calls: [
             { id: "workspace", type: "function", function: { name: "find_matter", arguments: "{}" } },
             { id: "search", type: "function", function: { name: "search_law", arguments: '{"query":"المادة 1 من قانون رقم 174 لسنة 2025"}' } },
           ] } }] });
         }
-        assert.match(body.messages.at(-2).content, /Only published law/);
-        assert.equal(JSON.parse(body.messages.at(-1).content).data.evidence[0].excerpt, article.excerpt);
+        assert.equal(body.tools, undefined);
+        assert.deepEqual(body.response_format, { type: "json_object" });
+        assert.ok(body.messages.every(({ role }) => role !== "tool"));
+        assert.match(body.messages[0].content, /server has searched/);
+        assert.equal(JSON.parse(body.messages.at(-1).content).evidence[0].excerpt, article.excerpt);
         return Response.json({ choices: [{ message: { content: JSON.stringify({ answer: "الأصل اختصاص النيابة العامة [1]." }) } }] });
       },
     });
@@ -408,4 +411,40 @@ test("RAJIH returns library excerpts without an analysis when providers fail", a
     assert.deepEqual(answer.citations.map(({ excerpt }) => excerpt), references);
     if (references.length) assert.match(answer.answer, /تعذّر إكمال التحليل/);
   }
+});
+
+test("RAJIH ranks arrest and flagrante-delicto terms ahead of generic wording", async () => {
+  const { retrieveApprovedSources } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy") });
+  const law = { id: "law", title: "قانون الإجراءات الجنائية", version: "القانون رقم 174 لسنة 2025", source_id: "source" };
+  const clauses = [
+    { article_number: "23", content: "على كل شخص أن يبلغ عن الجرائم الجنائية", heading: "الإجراءات الجنائية" },
+    { article_number: "34", content: "تعتبر الجريمة متلبسا بها حال ارتكابها أو بعد ارتكابها ببرهة يسيرة" },
+    { article_number: "37", content: "فيما عدا حالة التلبس، لا يجوز القبض على أحد إلا بأمر قضائي مسبب" },
+    { article_number: "40", content: "يجوز أن يطلب من النيابة العامة أن تصدر أمرا بالقبض عليه" },
+  ].map((row) => ({ ...row, document_id: law.id, chunk_index: Number(row.article_number) }));
+  let searchFilter;
+  const supabase = {
+    from(table) {
+      const query = {
+        select() { return this; }, eq() { return this; }, limit() { return this; },
+        in() { return this; }, or(filter) { if (table === "legal_knowledge_chunks") searchFilter = filter; return this; },
+        then(resolve) {
+          const rows = { legal_knowledge_documents: [law], legal_knowledge_chunks: clauses, legal_sources: [{ id: "source", authority: "الجريدة الرسمية" }] };
+          return Promise.resolve({ data: rows[table] }).then(resolve);
+        },
+      };
+      return query;
+    },
+  };
+  const result = await retrieveApprovedSources(supabase, {
+    prompt: "في واقعة افتراضية، تم القبض على شخص خارج حالة التلبس. ما النصوص ذات الصلة في قانون الإجراءات الجنائية رقم ١٧٤ لسنة ٢٠٢٥، وما المعلومات الناقصة للتقييم؟",
+    skipEmbedding: true,
+  });
+  assert.equal(result.status, "ok");
+  assert.equal(result.strategy, "lexical");
+  assert.match(searchFilter, /التلبس/);
+  assert.match(searchFilter, /القبض/);
+  assert.doesNotMatch(searchFilter, /الجنائية/);
+  assert.match(result.citations[0].excerpt, /^37:/);
+  assert.ok(result.citations.every(({ excerpt }) => !excerpt.startsWith("23:")));
 });

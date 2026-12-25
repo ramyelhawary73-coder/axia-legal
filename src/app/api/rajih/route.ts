@@ -167,6 +167,7 @@ export async function POST(request: Request) {
           prompt,
           caseText,
           previousQuestions,
+          getPrefetchedCitations: () => publishedCitations,
           matterId: payload.matterId,
           organizationId: payload.organizationId,
           researchDate,
