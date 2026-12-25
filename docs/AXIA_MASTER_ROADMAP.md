@@ -6,7 +6,7 @@
 >
 > **Rule:** every implementation PR must update this file before it is considered complete.
 >
-> **Last deployment SHA verified in this file:** 2026-12-25 Cairo. Vercel Production is READY at `849ce1e883bf0fe4076ddeeea8d9f95692f77e2c` (PR #87). PR #88 is under final UI acceptance on its own branch; not yet merged.
+> **Last deployment SHA verified in this file:** 2026-12-25 Cairo. Vercel Production is READY at `849ce1e883bf0fe4076ddeeea8d9f95692f77e2c` (PR #87). PR #88 has passed code acceptance; the live release state and exact merge SHA are tracked at [PR #88](https://github.com/ramyelhawary73-coder/axia-legal/pull/88) and the Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
 > **Current package:** RAJIH research workspace final acceptance, PR #88 on `feat/rajih-workspace-ui`. See [NEXT ACTION](#23-next-action).
@@ -90,11 +90,11 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
-## 2026-12-25 RAJIH research workspace — IN_PROGRESS
+## 2026-12-25 RAJIH research workspace — READY_FOR_MERGE
 
 - Live GitHub: PR #88, `feat/rajih-workspace-ui`, recovered at `4605397480fcdad305d83efd5b3eff8ff981d940` targeting `main` at `849ce1e883bf0fe4076ddeeea8d9f95692f77e2c`. Vercel Preview `dpl_CQzHJDXncmVUnZmfYX4Soi6QycRb` is READY at that head; Production `dpl_GTBHcyG4tZ9heQFLtTENWe3LGHKW` is READY at #87. No hosted data, SQL, Auth, roles, secrets or provider configuration changes.
-- Codex reported four viewport checks, fixed composer, reading-position preservation, citations, editable templates, keyboard shortcuts, Arabic PDF and copy in light/dark. GitHub CI [51761110078](https://github.com/ramyelhawary73-coder/axia-legal/actions/runs/51761110078) passed Typecheck, Lint, Safety, isolated SQL/security, concurrency and Production build. The UI job failed at `scripts/verify-integration-ui.mjs:392`: the existing daily snapshot notification intercepted a real click on «آخر الرسائل». The latest control is moved to the chat header, away from the bottom overlay. Local production build passed, including TypeScript and all 20 required routes. Resumed the exact failing UI contract on Chromium with synthetic loopback responses: H1 passed at 1440×900 dark, 1024×620 light, 390×844 dark and 320×568 light; the real jump-to-latest click, fixed composer, citations and shortcuts passed at desktop 1440 and mobile 390. Remaining browser checks and matching corrected Preview are release gates.
-- PR #87 public research was verified by Codex on Production (`849ce1e`): synthetic hypothetical question returned Groq citations in 12.9 s, with library search 0.92 s and Groq generation 1.28 s. Article 39 summary omitted conditions; official effective-date/source verification and actual case analysis from text/PDF remain open. The [Official Gazette archive record, issue 39 bis (B), 2026-09-30](https://dspace.id.com.eg/items/097a75c4-11e2-4972-907a-6df5558350b8) identifies amendment Law 160/2026; the full PDF requires access. Independently obtain and verify Article 1 and its reported 2027-10-01 commencement date before any source-data correction or customer-facing legal acceptance. The workspace UI test is not legal-content acceptance.
+- Codex reported four viewport checks, fixed composer, reading-position preservation, citations, editable templates, keyboard shortcuts, Arabic PDF and copy in light/dark. GitHub CI [51761110078](https://github.com/ramyelhawary73-coder/axia-legal/actions/runs/51761110078) passed Typecheck, Lint, Safety, isolated SQL/security, concurrency and Production build. The UI job failed at `scripts/verify-integration-ui.mjs:392`: the existing daily snapshot notification intercepted a real click on «آخر الرسائل». The latest control is moved to the chat header, away from the bottom overlay. Local production build passed, including TypeScript and all 20 required routes. Resumed the exact failing UI contract on Chromium with synthetic loopback responses: H1 passed at 1440×900 dark, 1024×620 light, 390×844 dark and 320×568 light; the real jump-to-latest click, fixed composer, citations and shortcuts passed at desktop 1440 and mobile 390. All remaining browser checks resumed from H1 to the end using the existing compiled suite, returning exit 0 with 197 responsive check records. Earlier CI success was retained; no GitHub Actions run was triggered by the correction. Corrected code `d9d917f12710592ec24ca377672a9c734bbc1ce0` was READY on Preview `dpl_EEhhGSQ21TAecadBzVxANEQbTzp9`, confirmed by HTTP 200 `/axia-release.json` returning `d9d917f`. This final documentation-only update does not alter tested code. After owner-authorized merge, confirm matching Production SHA and release manifest; PR #88 is the live release receipt.
+- PR #87 public research was verified by Codex on Production (`849ce1e`): synthetic hypothetical question returned Groq citations in 12.9 s, with library search 0.92 s and Groq generation 1.28 s. Article 39 summary omitted conditions; official effective-date/source verification and actual case analysis from text/PDF remain open. The [Official Gazette archive record, issue 39 bis (B), 2026-09-30](https://dspace.id.com.eg/items/097a75c4-11e2-4972-907a-6df5558350b8) identifies amendment Law 160/2026; the full PDF requires access. The [Amiri Press indexed text of Law 160/2026](https://www.alamiria.com/Sec/TashTxt?id=Aalg37zxdcU%3D) identifies Article 1 as amending the commencement to 2027-10-01; direct retrieval of the full Gazette PDF was restricted. Verify the exact official edition with the reviewing lawyer and compare the current live RAJIH result read-only before requesting a separately approved source-data correction or customer-facing legal acceptance. The workspace UI test is not legal-content acceptance.
 
 ## 2026-12-23 first-office readiness and RAJIH review
 
@@ -281,6 +281,10 @@ The following bootstrap bullets retain their earlier timestamp. Later at 11:21:5
 ---
 
 # 4. Completed Delivery History
+
+## RAJIH workspace UI — 2026-12-25
+
+PR #88 is the delivery candidate. Local build + 197 resumed synthetic browser records passed; matching corrected-code Preview was READY. Check the merged PR and matching Vercel Production manifest as the definitive release state. No hosted database, provider or access-control changes.
 
 ## Developer control preparation — 2026-10-18, not merged/live
 
@@ -3454,7 +3458,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل قبول PR #88 على `feat/rajih-workspace-ui`: اعتمد نتائج الفحوص السابقة الستة، وأعد فحص واجهة راجح الاصطناعي على الكمبيوتر والموبايل بعد تصحيح تداخل تنبيه اللقطة اليومية مع زر آخر الرسائل. بعد النجاح تحقق من Preview المطابق، ثم ادمج وانشر وتحقق من SHA. بعد ذلك اختبر تحليل قضية افتراضية بالنص وبـPDF وتحقق من اكتمال شروط المواد والسريان قبل اعتماد العرض؛ لا تغيّر Supabase أو Auth أو Secrets.
+> بعد التحقق من دمج ونشر PR #88، ابدأ من أحدث `main` على فرع مستقل. اتفق مع المالك على الاسم الاحترافي لراجح ومواقع عرضه قبل تعديل التسميات المرئية وحدها. ثم اختبر تحليل قضية افتراضية بالنص وبـPDF وتحقق من اكتمال شروط المواد والسريان. راجع القانون 160 لسنة 2026 ومصدره الرسمي، وقارن نتيجة راجح الحالية قراءة فقط، ولا تعتمد العرض للعملاء قبل المراجعة القانونية. لا تغيّر Supabase أو Auth أو Secrets دون موافقة مستقلة، واعتمد الفحوص السابقة مع اختبار التعديلات الجديدة فقط.
 
 ### نتيجة الخطوة 1 على Preview
 
