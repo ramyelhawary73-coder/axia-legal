@@ -583,10 +583,10 @@ export function AppShell({
         </dialog>
 
         {/* Main Content Area - Apple-like canvas */}
-        <main className="axia-canvas flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto relative z-0 scroll-smooth bg-[var(--bg)] custom-scrollbar">
+        <main className={`axia-canvas flex-1 min-h-0 min-w-0 flex flex-col relative z-0 bg-[var(--bg)] ${activeTab === "rajih" ? "overflow-hidden [scrollbar-gutter:auto]" : "overflow-y-auto scroll-smooth custom-scrollbar"}`}>
 
           {/* Breadcrumb Navigation */}
-          {!isFocusMode && (
+          {!isFocusMode && activeTab !== "rajih" && (
             <div className="flex items-center gap-1.5 px-4 pt-4 lg:px-6 text-[11px] font-medium text-[var(--text-muted)] animate-in fade-in duration-300">
               <span
                 className="cursor-pointer hover:text-[var(--text)] transition-colors"
@@ -620,7 +620,7 @@ export function AppShell({
           )}
 
 
-          <div className="w-full px-4 md:px-6 lg:px-8 xl:px-10 py-4 lg:py-6 animate-in fade-in duration-300">
+          {activeTab === "rajih" ? children : <div className="w-full px-4 md:px-6 lg:px-8 xl:px-10 py-4 lg:py-6 animate-in fade-in duration-300">
             <PwaInstallPromotion />
             {/* Urgent Deadline Banner for High-Priority Tasks due within 1 hour */}
             <UrgentDeadlineBanner
@@ -629,7 +629,7 @@ export function AppShell({
               onToggleTaskStatus={onToggleTaskStatus}
             />
             {children}
-          </div>
+          </div>}
         </main>
       </div>
 

@@ -358,8 +358,49 @@ try {
     await page.getByText(/تُدار روابط الدعوة من شاشة فريق العمل/).waitFor();
     assert.doesNotMatch(await page.locator("main").innerText(),/Invitation\/Auth Phase/);
     await nav(page,"راجح الذكاء الاصطناعي");
-    await page.getByRole("heading",{name:"راجح RAJIH",exact:true}).waitFor();
+    await page.getByRole("heading",{name:"راجح",exact:true}).waitFor();
     assert.equal(await page.getByRole("main").count(),1,"RAJIH must not nest main landmarks");
+    await fits(page,`rajih-workspace-${width}-${theme}`);
+    if (width === 390 || width === 1440) {
+      let received;
+      await context.route("**/api/rajih", route => {
+        received = route.request().postDataJSON();
+        const paragraph = "تفاصيل واقعة افتراضية يستلزم تقييمها مراجعة النص والمستندات.";
+        return route.fulfill({ json: {
+          status: "answered",
+          answer: "الخلاصة القانونية: مراجعة المادة 37 [1].\n" + Array(36).fill(paragraph).join("\n"),
+          citations: [{ documentId: "law", title: "قانون الإجراءات الجنائية", sourceAuthority: "الجريدة الرسمية", version: "174 لسنة 2025", reference: 1, excerpt: "37: نص المادة للاختبار" }],
+        } });
+      });
+      if (width === 390) await page.getByRole("button",{name:"الأدوات والاختصارات",exact:true}).click();
+      const editor = page.getByRole("textbox",{name:"سؤالك القانوني",exact:true});
+      await page.getByRole("button",{name:/تحليل واقعة افتراضية/}).click();
+      assert.match(await editor.inputValue(),/خارج حالة التلبس/);
+      assert.equal(received,undefined,"templates must open a draft before sending");
+      const formPosition = (await editor.boundingBox()).y;
+      await editor.press("Enter");
+      await page.getByText("الخلاصة القانونية",{exact:true}).waitFor();
+      assert.match(received.prompt,/خارج حالة التلبس/);
+      const thread = page.getByRole("log",{name:"رسائل راجح",exact:true});
+      await thread.evaluate(element => { element.scrollTop = 0; });
+      await page.getByRole("button",{name:"آخر الرسائل",exact:true}).waitFor();
+      assert.ok(Math.abs((await editor.boundingBox()).y - formPosition) <= 1,"composer remains fixed while scrolling");
+      assert.equal(await page.locator("main").evaluate(element=>element.scrollTop),0);
+      await page.getByRole("button",{name:"افتح الإحالة 1",exact:true}).click();
+      await page.getByText("37: نص المادة للاختبار",{exact:true}).waitFor();
+      await thread.evaluate(element => { element.scrollTop = 0; });
+      await page.getByRole("button",{name:"آخر الرسائل",exact:true}).click();
+      await page.waitForFunction(() => {
+        const log = document.querySelector('[role="log"][aria-label="رسائل راجح"]');
+        return log && log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+      });
+      await page.keyboard.press("Alt+j");
+      assert.ok(await editor.evaluate(element=>document.activeElement===element));
+      await page.keyboard.press("Alt+u");
+      await page.getByRole("dialog",{name:"تحليل قضية من نص أو PDF",exact:true}).waitFor();
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog",{name:"تحليل قضية من نص أو PDF",exact:true}).waitFor({state:"hidden"});
+    }
     assert.deepEqual(errors,[]);
     await context.close();
   }
