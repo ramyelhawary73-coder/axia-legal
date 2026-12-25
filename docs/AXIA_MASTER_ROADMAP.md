@@ -90,6 +90,14 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — متابعة بوابات الاعتماد مساءً
+
+- Draft PR #91 confirmed at 824b030, base main 1a737d8. No new calls, CI, application code or configuration changes; prior f740c46 tests adopted.
+- Google AI Studio current tab still redirects to account sign-in. Quota/tier/billing remain UNVERIFIED. Conditional approval: Preview-only branch-scoped gemini-4-hydrogen, no key rotation, no shared settings, no billing activation, two synthetic calls only after source approval; no Groq.
+- Amendment 160/2026: verified official indexed text and second 39 bis B archive record, both full PDFs restricted to copy request; draft request prepared, not sent. Full scan and named lawyer's sign-off required.
+- Re-downloaded MOJ PDF with matching SHA-256; visually compared printed pages 2, 3, 13, 15–17. Read-only projected glyph correction: 11 specific chunks, 25 occurrences U+E821→U+064F and U+E823→U+064B; source and exact content hashes/candidate mapping documented in [review package §6](RAJIH_CASE_ACCEPTANCE_02_REVIEW_AR.md). Remaining 241 affected chunks, heading/layout verification and amendment-chain review pending. No legal publication or database writes. 
+- Decision BLOCKED, not ready for merge/deploy; only after project access, source scan, legal reviewer and explicit owner approval repeat the two original Preview cases.
+
 ## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — REVIEW PACKAGE READY / APPROVAL BLOCKED
 
 - Live GitHub confirmed Draft PR #91 at `4e3ea86` based on main `1a737d8`. Adopted exact prior f740c46 safety tests and two live case receipts; no additional model calls or GitHub Actions.
@@ -3509,7 +3517,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل من أحدث رأس Draft PR #91. اعتمد حزمة RAJIH_CASE_ACCEPTANCE_02_REVIEW_AR.md وفحوص f740c46 السابقة. تحقق قراءة فقط من مشروع Gemini والحصة والفوترة وملاءمة الخصوصية على AI Studio بحساب المالك الصحيح. اعرض بديل Preview المقيّد إذا لزم (لا Groq ولا تعديل مفتاح أو إعداد مشترك أو فوترة). احصل على نسخة عدد 39 مكرر (ب) وإقرار المحامي على سلسلة النصوص 150/1950 و37/1972 و160/2026 و174/2025 والأحكام الانتقالية والـ252 مقطعًا ذات المحارف غير القياسية، ثم اطلب موافقة المالك على diff المحدد قبل أي كتابة. بعد الاعتماد فقط نفّذ التصحيح المعتمد واختبر نفس طلب النص والـPDF، وسجّل زمن الاستجابة والمزوّد والاستشهادات والشروط. لا دمج أو نشر قبل قبول صحيح.
+> استكمل من أحدث رأس Draft PR #91. اعتمد نتائج f740c46 وحزمة المراجعة §6. يحدد المالك حساب Google الصحيح ويسجل الدخول لـAI Studio؛ افحص الحصة والفوترة والخصوصية قراءة فقط ثم اطلب إذن تجربة Hydrogen المقيّدة بـPreview وحده (لا Groq أو تغيير مفتاح/إعداد مشترك/فوترة). أرفق نسخة العدد 39 مكرر (ب) أو احصل على إذن المالك لإرسال طلب النسخة إلى الأرشيف؛ حدّد المحامي وأرفق اعتماده لسلسلة النصوص والمقترح المحدود للمحارف، واستكمل المقابلة البصرية للباقي 241 مقطعًا. اطلب اعتماد المالك على diff المحدد قبل أي كتابة في Supabase. بعد اكتمال البوابات فقط نفّذ التصحيح المعتمد واختبر نفس النص والـPDF على Preview، وثّق زمن الرد والمزوّد والمصادر والشروط، اعرض الجاهزية قبل الدمج والنشر.
 
 ### نتيجة الخطوة 1 على Preview
 
