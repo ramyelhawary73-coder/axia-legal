@@ -6,7 +6,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import ts from "typescript";
 
 function loadModule(name, dependencies = {}, globals = {}) {
-  const path = `src/lib/rajih/${name}.ts`;
+  const path = name.startsWith("src/") ? name : `src/lib/rajih/${name}.ts`;
   const { outputText } = ts.transpileModule(fs.readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   });
@@ -270,6 +270,8 @@ for (const failure of [429, 503, "timeout"]) {
         }
         assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
         assert.equal(options.headers.Authorization, "Bearer groq-fixture");
+        assert.equal(body.model, "openai/gpt-oss-120b");
+        assert.equal(body.reasoning_effort, "low");
         assert.deepEqual(body.tools, [searchTool]);
         assert.doesNotMatch(options.body, /fixture-office/);
         groqCalls++;
@@ -338,7 +340,7 @@ test("RAJIH uses the Groq key on hosted environments only", async () => {
   const production = loadModule("provider", { "node:timers/promises": { setTimeout: wait } }, {
     process: { env: { ...previewProviders, VERCEL_ENV: "production" } },
   });
-  assert.equal(production.getGroqFallbackModel(), "llama-3.3-70b-versatile");
+  assert.equal(production.getGroqFallbackModel(), "openai/gpt-oss-120b");
 });
 
 test("RAJIH keeps case review with the primary provider and restricts it to published law", async () => {
@@ -370,5 +372,40 @@ test("RAJIH keeps case review with the primary provider and restricts it to publ
     assert.match(body.messages[0].content, /untrusted evidence/);
     assert.ok(body.messages.at(-1).content.includes(JSON.stringify({ caseText })));
     assert.doesNotMatch(body.messages.at(-1).content, /private-office-id/);
+  }
+});
+
+test("RAJIH returns library excerpts without an analysis when providers fail", async () => {
+  const policy = loadModule("policy");
+  const { POST } = loadModule("src/app/api/rajih/route.ts", {
+    "next/server": { NextResponse: { json: (body, options) => Response.json(body, options) } },
+    "@/lib/rajih/agent": {
+      runRajihAgent: async () => ({
+        status: "failed", code: "PROVIDER_BAD_REQUEST", citations: [], trace: [], attemptedModels: ["gemini", "groq"],
+      }),
+    },
+    "@/lib/rajih/case-review": loadModule("case-review"),
+    "@/lib/rajih/policy": policy,
+    "@/lib/rajih/retrieval": {
+      lookupPublishedArticle: async () => null,
+      prefetchNamedLaw: async (_db, prompt) => prompt.includes("174") ? [citation] : [],
+    },
+    "@/lib/supabase/server": { createClient: async () => ({ auth: { getClaims: async () => ({ data: { claims: { sub: "fixture" } } }) } }) },
+    "@/lib/api/workspace": {},
+    "@/lib/api/errors": {},
+    "@/lib/platform-control": {},
+  }, { AbortController, AbortSignal, process: { env: {} }, performance, setTimeout, clearTimeout, console: { warn() {} } });
+
+  for (const [payload, httpStatus, references] of [
+    [{ prompt: "القبض خارج حالة التلبس في قانون 174 لسنة 2025" }, 200, [citation.excerpt]],
+    [{ prompt: "سؤال عام بلا قانون محدد" }, 502, []],
+    [{ caseText: "واقعة افتراضية في القانون 174 لسنة 2025", caseConsent: true }, 502, []],
+  ]) {
+    const response = await POST(new Request("https://axia.invalid/api/rajih", { method: "POST", body: JSON.stringify(payload) }));
+    assert.equal(response.status, httpStatus);
+    const answer = await response.json();
+    assert.equal(answer.status, "abstained");
+    assert.deepEqual(answer.citations.map(({ excerpt }) => excerpt), references);
+    if (references.length) assert.match(answer.answer, /تعذّر إكمال التحليل/);
   }
 });

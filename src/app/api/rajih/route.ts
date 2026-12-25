@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
 import { CASE_REVIEW_PROMPT, CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
-import { cairoResearchDate } from "@/lib/rajih/policy";
+import { abstain, cairoResearchDate, type RajihCitation } from "@/lib/rajih/policy";
 import type { StartResearchTiming } from "@/lib/rajih/provider";
-import { lookupPublishedArticle } from "@/lib/rajih/retrieval";
+import { lookupPublishedArticle, prefetchNamedLaw } from "@/lib/rajih/retrieval";
 import { createClient } from "@/lib/supabase/server";
 import { resolveWorkspace } from "@/lib/api/workspace";
 import { workspaceErrorResponse } from "@/lib/api/errors";
 import { PLATFORM_UUID } from "@/lib/platform-control";
 
 const RESEARCH_TIMEOUT_MS = 45_000;
+const PREFETCH_TIMEOUT_MS = 2_500;
 
 type RajihRequest = {
   prompt?: string;
@@ -125,6 +126,8 @@ export async function POST(request: Request) {
   });
 
   let result: RajihAgentResult | null = null;
+  let publishedCitations: RajihCitation[] = [];
+  let failureBeforeLibrary: string | undefined;
   try {
     const research = async (): Promise<RajihAgentResult> => {
       if (!payload.matterId && !caseText) {
@@ -145,34 +148,69 @@ export async function POST(request: Request) {
         };
       }
       signal.throwIfAborted();
-      return runRajihAgent({
-        supabase,
-        prompt,
-        caseText,
-        previousQuestions,
-        matterId: payload.matterId,
-        organizationId: payload.organizationId,
-        researchDate,
-        signal,
-        startTiming,
-      });
+      const prefetch = async () => {
+        if (caseText || payload.matterId) return;
+        const endPrefetch = startTiming?.("law_prefetch");
+        const budget = AbortSignal.timeout(PREFETCH_TIMEOUT_MS);
+        try {
+          publishedCitations = await prefetchNamedLaw(supabase, prompt, researchDate, AbortSignal.any([signal, budget]));
+        } catch {
+          publishedCitations = [];
+        } finally {
+          endPrefetch?.(undefined, budget.aborted);
+        }
+      };
+      const sources = prefetch();
+      try {
+        return await runRajihAgent({
+          supabase,
+          prompt,
+          caseText,
+          previousQuestions,
+          matterId: payload.matterId,
+          organizationId: payload.organizationId,
+          researchDate,
+          signal,
+          startTiming,
+        });
+      } finally {
+        await sources;
+      }
     };
 
     result = await Promise.race([research(), timeout]);
   } catch {
     if (!signal.aborted) {
       console.warn("[RAJIH research failed]");
-      return NextResponse.json({ error: "تعذر استكمال البحث في راجح. حاول مرة أخرى." }, { status: 503 });
     }
     result = null;
   } finally {
     clearTimeout(timer);
+    if (publishedCitations.length && !request.signal.aborted &&
+      (!result || result.status === "failed" || result.answer.status === "abstained")) {
+      failureBeforeLibrary = result?.status === "failed" ? result.code
+        : result?.status === "ok" ? "abstained"
+        : deadline.signal.aborted ? "deadline" : "error";
+      result = {
+        status: "ok",
+        provider: "published-library",
+        model: "published-library",
+        attemptedModels: result?.attemptedModels ?? [],
+        trace: result?.trace ?? [],
+        answer: {
+          ...abstain([]),
+          answer: "دي مقتطفات مرتبطة بسؤالك من المكتبة. تعذّر إكمال التحليل. راجع النص وتعديلاته قبل تطبيقه على الواقعة.",
+          citations: publishedCitations.map((citation, index) => ({ ...citation, reference: index + 1 })),
+        },
+      };
+    }
     if (hosted) {
       const finishedAt = performance.now();
       const status = result?.status ?? (deadline.signal.aborted ? "deadline" : request.signal.aborted ? "cancelled" : "error");
       console.info("[RAJIH timing]", JSON.stringify({
         status,
         failureCode: result?.status === "failed" ? result.code : undefined,
+        failureBeforeLibrary,
         answerStatus: result?.status === "ok" ? result.answer.status : undefined,
         provider: result?.status === "ok" ? result.provider : undefined,
         citationCount: result?.status === "ok" ? result.answer.citations.length : undefined,
@@ -192,6 +230,9 @@ export async function POST(request: Request) {
   }
 
   if (!result) {
+    if (!signal.aborted) {
+      return NextResponse.json({ error: "تعذر استكمال البحث في راجح. حاول مرة أخرى." }, { status: 503 });
+    }
     return NextResponse.json(
       { error: "استغرق البحث وقتاً أطول من المتوقع. حاول مجدداً بسؤال أقصر أو برقم المادة والقانون." },
       { status: 504 },
