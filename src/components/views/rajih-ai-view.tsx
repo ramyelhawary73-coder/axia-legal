@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./rajih-ai-view.module.css";
 import { RAJIH_NAME_AR, RAJIH_DESCRIPTOR_AR, RAJIH_BRAND_AR } from "@/lib/rajih/brand";
+import { caseTextIssue } from "@/lib/rajih/pdf-text";
 import { CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
 import type { RajihAnswer, RajihCitation } from "@/lib/rajih/policy";
 import {
@@ -67,17 +68,23 @@ export function RajihAiView() {
   const [caseConsent, setCaseConsent] = useState(false);
   const [isReadingPdf, setIsReadingPdf] = useState(false);
   const [pdfStatus, setPdfStatus] = useState("");
+  const [suspectPdfText, setSuspectPdfText] = useState<string | null>(null);
+  const textIssue = caseTextIssue(caseText) ?? (suspectPdfText !== null && caseText.trim() === suspectPdfText.trim()
+    ? "تعذر ضمان ترتيب الحروف في الملف. صحّح النص بمقارنته بالأصل قبل الإرسال." : undefined);
 
   const loadPdf = async (file: File) => {
     setIsReadingPdf(true);
     setCaseConsent(false);
     setPdfStatus("");
+    setSuspectPdfText(null);
+    setCaseText("");
     try {
       const { readCasePdf } = await import("@/lib/rajih/read-case-pdf");
       const extracted = await readCasePdf(file);
       setCaseText(extracted.text);
-      setPdfStatus(extracted.unreadablePages
-        ? `تم استخراج النص. ${extracted.unreadablePages} صفحة بلا نص قابل للقراءة. استكمل محتواها إن كان مهمًا.`
+      setSuspectPdfText(extracted.suspectPages.length ? extracted.text : null);
+      setPdfStatus(extracted.suspectPages.length
+        ? `تحذير: لا يمكن ضمان صحة استخراج الصفحات (${extracted.suspectPages.join("، ")}). قارن النص بالأصل وصحّحه قبل الموافقة.`
         : "تم استخراج النص. راجعه قبل الإرسال.");
     } catch (error) {
       setPdfStatus(error instanceof Error ? error.message : "تعذرت قراءة ملف PDF.");
@@ -89,7 +96,7 @@ export function RajihAiView() {
   const handleSend = async (review = false) => {
     const text = (review ? caseText : inputPrompt).trim();
     if (!text || requestInFlight.current) return;
-    if (review && (!caseConsent || isReadingPdf || text.length > CASE_TEXT_LIMIT)) return;
+    if (review && (!caseConsent || isReadingPdf || textIssue || text.length > CASE_TEXT_LIMIT)) return;
 
     requestInFlight.current = true;
     followLatest.current = true;
@@ -383,11 +390,12 @@ export function RajihAiView() {
             <textarea value={caseText} onChange={(event) => { setCaseText(event.target.value); setCaseConsent(false); }}
               rows={6} maxLength={CASE_TEXT_LIMIT} disabled={isTyping || isReadingPdf} />
           </label>
+          {textIssue && <p role="alert" className={styles.pdfStatus}>{textIssue}</p>}
           <label className={styles.consent}>
-            <input type="checkbox" checked={caseConsent} onChange={(event) => setCaseConsent(event.target.checked)} disabled={isTyping || isReadingPdf} />
+            <input type="checkbox" checked={caseConsent} onChange={(event) => setCaseConsent(event.target.checked)} disabled={isTyping || isReadingPdf || Boolean(textIssue)} />
             راجعت النص وأزلت بيانات الموكلين غير اللازمة، وأوافق على إرساله لمزوّد التحليل. يبقى الـPDF الأصلي داخل المتصفح.
           </label>
-          <button type="submit" className={styles.primary} disabled={!caseText.trim() || !caseConsent || isTyping || isReadingPdf}>حلّل القضية</button>
+          <button type="submit" className={styles.primary} disabled={!caseText.trim() || !caseConsent || isTyping || isReadingPdf || Boolean(textIssue)}>حلّل القضية</button>
         </form>
       </dialog>
     </section>
