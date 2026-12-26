@@ -90,6 +90,13 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-26 AXIA DELIVERY ACCEPTANCE / RAJIH OFFICIAL LAW INTAKE — IN PROGRESS
+
+- Owner requests practical device acceptance and RAJIH legal agent knowledge upkeep. RAJIH already exists; separate technical acceptance from source verification, not a duplicate bot. No legal signature was obtained; do not claim one.
+- Live Production 1a737d8: existing authenticated demo-office session, overview, navigation, RAJIH and text/PDF analysis form verified without sending a case or mutating records. Preview 89c65ad release manifest HTTP 200 matches; authorized Vercel access successful, AXIA app login separately required. Secure login requested; no Hydrogen response yet. Prior 197 + 16 responsive synthetic checks and f740c46 8/8 accepted. Fresh isolated Chromium viewport run blocked by missing browser binary and HTTP 403 installer; not a new pass.
+- Added [official legislation intake register and delivery checklist](RAJIH_OFFICIAL_LAW_INTAKE_AR.md): 160/2026 first, followed by 163/2026 and implementing decree 3903/2026 (both scheduled effective 2027-03-01, independently corroborated by current regulator). Parliament December bills are watchlist only. Full source copies, article-level extraction, current/historic versions and owner approval of exact diff before any database write. No legal data import or provider/Production changes in this stage.
+- Technical deliverability is partially verified; current-law source acceptance and protected Preview actual case tests remain blocked. Proceed in parallel with non-mutating acceptance where possible, then show readiness before merge/publish.
+
 ## 2026-12-26 RAJIH CASE ACCEPTANCE-02 — CURRENT LAW SOURCE CHAIN / LEGAL APPROVAL BLOCKED
 
 - Live GitHub verified Draft PR #91 head 3055c77, main 1a737d8; preserve previously verified Hydrogen Preview and f740c46 tests. No application changes, model requests, database write or provider settings changes.
@@ -3547,7 +3554,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل من أحدث رأس Draft PR #91 بعد إرفاق نسخة العدد 39 مكرر (ب) أو تفويض محدد لفحص رسائل الأرشيف فقط على البريد المخصص، وإقرار محامٍ مختص معلوم الهوية يغطي الـ252 مقطعًا وسلسلة التعديلات في §9–10. راجع التاريخ الدقيق لنفاذ 150/1950 والنصوص حتى يوم الواقعة. اعرض diff النهائي للمصادر والسريان والنصوص وقيم MD5 للمالك قبل أي كتابة. بعد موافقته المستقلة فقط طبّق التصحيح المقيد واختبر نفس الحالتين الاصطناعيتين على Preview Hydrogen، مع اعتماد فحوص f740c46 السابقة وتسجيل المزوّد والزمن والاستشهادات والشروط. لا Groq أو بيانات قضايا حقيقية أو تغيير فوترة/Production أو دمج أو نشر قبل قرار الجاهزية.
+> استكمل أحدث Draft PR #91 بعد دخول حساب المكتب التجريبي على Preview. اعتمد فحوص PR #88/#89 وf740c46 السابقة، واختبر فقط ما تبقى من الواجهة على مقاسات الديسكتوب واللابتوب والتابلت والموبايل، وطلبَي النص وPDF الاصطناعيين باستخدام Hydrogen (لا بيانات حقيقية أو Groq)، وسجّل الزمن والمزود والاستشهادات. افصل قبول التشغيل عن صحة النص القانوني. استكمل مصدر 160/2026 وسلسلة 150/1950 والمقترح الفني للـ252 مقطعًا، وابدأ قائمة استقبال التشريعات الجديدة من المصادر الرسمية في RAJIH_OFFICIAL_LAW_INTAKE_AR.md. اعرض diff النهائي للمصادر والسريان والنصوص قبل أي كتابة في Supabase، وقرار الجاهزية قبل الدمج والنشر. لا تغيير فوترة أو Production أو Secrets.
 
 ### نتيجة الخطوة 1 على Preview
 
