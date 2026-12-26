@@ -28,6 +28,7 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
   const [open,setOpen]=useState(false),[segment,setSegment]=useState<"hearings"|"tasks">("tasks");
   const [permission,setPermission]=useState<NotificationPermissionStatus>("default");
   const [enabledScope,setEnabledScope]=useState<string|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+  const [testMessage,setTestMessage]=useState("");
   const [now,setNow]=useState(()=>Date.now()),dialog=useRef<HTMLDialogElement>(null),notified=useRef(new Set<string>());
   const [leadMinutes,setLeadMinutes]=useState(60);
   const storageKey=scope ? `axia:reminders:${scope}` : null;
@@ -98,6 +99,23 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
     setEnabledScope(result==="granted"?scope:null);
     setMessage(result==="granted"?"تذكيرات هذه الجلسة مفعّلة على جهازك.":result==="denied"?"الإشعارات محظورة لهذا الموقع. يمكن تغييرها من إعدادات المتصفح باختيارك.":"لم تُفعّل الإشعارات. يمكنك استخدام قائمة التذكيرات داخل AXIA.");
   }
+  async function testDeviceNotification() {
+    setBusy(true);
+    setTestMessage("جارٍ اختبار إشعار الهاتف…");
+    try {
+      const result = await requestBrowserNotificationPermission();
+      setPermission(result);
+      if (result !== "granted") {
+        setTestMessage(result === "denied" ? "الإشعارات محظورة. افتح إعدادات التطبيق في هاتفك واسمح بالإشعارات."
+          : result === "unsupported" || result === "restricted" ? "إشعارات النظام غير متاحة هنا. افتح AXIA كتطبيق مثبّت على جهاز يدعم الإشعارات."
+          : "لم يتم منح الإذن. اضغط الاختبار مرة أخرى واختر سماح.");
+        return;
+      }
+      const displayed = await sendPublicWorkspaceNotification({ test: true });
+      setTestMessage(displayed ? "تم تسليم إشعار الاختبار إلى نظام الهاتف. تحقق من لوحة الإشعارات، وإعدادات الصوت وعدم الإزعاج. هذا لا يثبت توصيل الخلفية."
+        : "الإذن مسموح لكن الهاتف لم يقبل عرض الإشعار. حدّث AXIA ثم أعد الاختبار.");
+    } finally { setBusy(false); }
+  }
   function closeNotifications() {
     dialog.current?.close();
     setOpen(false);
@@ -117,6 +135,8 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
           onClick={() => dialog.current?.querySelector("#axia-notification-device-settings")?.scrollIntoView({ block: "start" })}>
           إعدادات إشعارات الجهاز
         </button>
+        <button type="button" className="axia-primary-action mb-3 w-full" disabled={busy} onClick={() => void testDeviceNotification()}>اختبار إشعار الآن</button>
+        {testMessage && <p role="status" className="mb-3 text-sm leading-7">{testMessage}</p>}
         <div role="group" aria-label="نوع التذكيرات" className="axia-segmented-control">
           <button type="button" aria-pressed={segment==="tasks"} onClick={()=>setSegment("tasks")}><CheckSquare size={18} aria-hidden="true"/>المهام ({visibleReminders.filter(r=>r.kind==="tasks").length})</button>
           <button type="button" aria-pressed={segment==="hearings"} onClick={()=>setSegment("hearings")}><Gavel size={18} aria-hidden="true"/>الجلسات ({visibleReminders.filter(r=>r.kind==="hearings").length})</button>
@@ -145,8 +165,8 @@ export function NotificationsPopover({tasks,hearings,onNavigate,onOpenReminder,o
           </div>
           {permission==="unsupported"||permission==="restricted"?<p role="status" className="mt-3 text-sm leading-7">إشعارات النظام غير متاحة في وضع المتصفح الحالي. التذكيرات داخل AXIA تظل متاحة.</p>:null}
           {permission==="denied"?<p role="status" className="mt-3 text-sm leading-7">الإذن محظور لهذا الموقع؛ لن نكرر طلبه تلقائيًا.</p>:null}
-          {scope && <ReminderEnrollment key={scope} scope={scope} />}
-          {message?<p role="status" className="mt-3 text-sm leading-7">{message}</p>:null}
+          {message ? <p role="status" className="mt-3 text-sm leading-7">{message}</p> : null}
+          {scope ? <ReminderEnrollment key={scope} scope={scope} active={open} /> : <p role="status" className="mt-3 text-sm">جارٍ تحميل حساب المكتب قبل تسجيل إشعارات الخلفية.</p>}
         </section>
       </div>
     </dialog>
