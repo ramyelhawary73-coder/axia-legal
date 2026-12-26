@@ -139,7 +139,7 @@ export function ReminderEnrollment({ scope, active }: { scope: string; active: b
         const result = await response.json().catch(() => null);
         const issues: Record<string, string> = {
           DISABLED: "التسجيل غير متاح الآن. اضغط إعادة التحقق.",
-          INVALID_SUBSCRIPTION: "الخادم لم يقبل بيانات الاشتراك من هذا المتصفح.",
+          INVALID_SUBSCRIPTION: "لم يُقبل اشتراك الخلفية. في التجربة الحالية استخدم Chrome على Android؛ إشعارات iPhone في الخلفية لم تُعتمد بعد.",
           ENROLLMENT_DENIED: "تعذّر حفظ الاشتراك لحساب ومكتب الاختبار.",
         };
         if (created) await created.unsubscribe().catch(() => {});
@@ -163,7 +163,7 @@ export function ReminderEnrollment({ scope, active }: { scope: string; active: b
 
   const labels: Record<EnrollmentState, string> = {
     checking: "جارٍ التحقق من إمكانية تسجيل إشعارات الخلفية…",
-    ready: accountEnrolled ? "يوجد جهاز مسجّل لهذا الحساب. يمكنك التحقق من تسجيل هذا الجهاز أيضًا." : "التسجيل متاح لهذا الحساب. فعّل إشعارات الخلفية على جهازك.",
+    ready: accountEnrolled ? "يوجد جهاز مسجّل لهذا الحساب. يمكنك التحقق من تسجيل هذا الجهاز أيضًا." : "التسجيل متاح لهذا الحساب. تجربة الخلفية الحالية على Chrome في Android.",
     closed: "تسجيل إشعارات الخلفية غير مفتوح حاليًا. اختبار الإشعار المحلي متاح أعلاه.",
     unsupported: "هذا المتصفح لا يدعم إشعارات الخلفية. استخدم Chrome على Android أو التطبيق المضاف للشاشة الرئيسية من Safari على iPhone.",
     unavailable: "إشعارات الخلفية غير متاحة لهذه الجلسة. افتح التطبيق من axialegal.app وتأكد من حسابك.",

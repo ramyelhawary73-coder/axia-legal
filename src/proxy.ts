@@ -7,6 +7,9 @@ export async function proxy(request: NextRequest) {
   if ((request.method === "GET" || request.method === "HEAD") && demoPublicGetPaths.has(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
+  if ((request.method === "GET" || request.method === "POST") && request.nextUrl.pathname === "/api/reminders/dispatch") {
+    return NextResponse.next();
+  }
   if (process.env.VERCEL_ENV === "preview" && request.nextUrl.pathname === "/start-preview") {
     return NextResponse.next();
   }

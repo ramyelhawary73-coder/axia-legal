@@ -1,0 +1,2 @@
+export function authenticateDispatch(value: unknown, signature: string | null, key: string | undefined, now?: number): boolean;
+export function dispatchPilot(input: {mode:string; office:string | undefined; user:string | undefined; db:{query(sql:string,args?:unknown[]):Promise<{rows:Record<string,unknown>[]}>}; deliver:(input:{job:Record<string,unknown>;ciphertext:string;currentCiphertext:()=>Promise<string|null>})=>Promise<boolean>}):Promise<string>;
