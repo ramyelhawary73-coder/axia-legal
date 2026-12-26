@@ -90,6 +90,14 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-26 RAJIH CASE ACCEPTANCE-02 — COMPLETE TECHNICAL CANDIDATE DIFF / LEGAL APPROVAL BLOCKED
+
+- Verified Draft PR #91 head 11c30e9, main 1a737d8, Preview dpl_4w4Tp7ynkswh6or1gXs2AC7aP1aM READY at 11c30e9 with existing owner-approved Hydrogen branch configuration. Adopt prior f740c46 tests; no case requests or edits to Vercel/Supabase.
+- Read-only legal-source state unchanged: 174/2025 still published, effective_from 2026-10-01, publication_date 2025-11-12, source URLs null, 551 chunks; no matching 150/1950 or 160/2026 records. Full issue 39 bis B / 160/2026 and actual lawyer sign-off still absent; public official publisher indexed text still supports 2027-10-01, but do not publish/change before source and lawyer approval.
+- Reverified 137-page official MOJ PDF hash and processed all pages with Arabic OCR locally; independently located all 252 affected chunks in 140-page Gazette 174/2025 facsimile hosted by LawHub (not the 160/2026 issue). Normalized five-character text overlap against its own text layer 96.81–100%, 224 exact set cover; this identifies page candidates, not semantic or legal validation. Visually inspected nine pages for seven exceptional articles and six pages for split-line cases, plus prior verified pages. Found 26 rows with whitespace/line layout around glyphs; avoid blind global substitution. Page 139 of full facsimile is printing colophon, separate from Art. 546 at p138. Exact candidate separates raw tail (retain original/version/snapshot, no deletion).
+- Technical proposal for all 252 rows in [row-level diff](RAJIH_174_2025_GLYPH_CANDIDATE_DIFF.jsonl) and [review index](RAJIH_174_2025_GLYPH_REVIEW_INDEX.csv). Replayed exact before MD5 + occurrence counts + candidate MD5 for all 252 in local memory; zero remaining PUA in projected candidate texts. 211 OCR/text-layer located, 18 spacing candidates, 11 prior visual candidates, 11 special visual candidates, 1 structural colophon split. All require lawyer review, including visual match of remaining rows and other layout issues; hashes guard edits but do not certify legal correctness. No DB write or new tests. See review packet §9.
+- Decision BLOCKED: require original Gazette 160/2026, identified attorney review of source chain, articles and exact proposed diff, and independent owner approval before any write. Keep old production unchanged; test only same two synthetic cases afterward.
+
 ## 2026-12-25 RAJIH CASE ACCEPTANCE-02 — OWNER APPROVED PREVIEW PREPARATION / LEGAL REVIEW PENDING
 
 - Owner approved only the branch Preview Hydrogen trial using the existing key and requesting Gazette issue 39 bis B. Verified live Draft PR #91 at f400b4c, base main 1a737d8. Created a dedicated Vercel branch override `RAJIH_AI_MODEL=gemini-4-hydrogen` targeting Preview and `fix/rajih-case-recovery-01` only (config ID wQfc8YZ3L6rjAyBd). Read-back confirmed 38 prior variable records unchanged, 39 total, shared `gemini-3.8-flash` remains on production/preview/development; existing key records untouched. No billing/Production change or new model calls. Current deployment must be built after override; no analysis requests until source approval.
@@ -3532,7 +3540,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل من أحدث رأس Draft PR #91. اعتمد إعداد Hydrogen المعتمد والمحصور في Preview (لا تغيير مفتاح أو فوترة أو Production)، وتحقق من جاهزية Preview المطابق للفرع بعد الإعداد دون استدعاء نموذج حتى اكتمال الاعتماد. تابع نتيجة طلب نسخة العدد 39 مكرر (ب) الذي أُرسل بالنموذج دون تأكيد ظاهر ولا تكرر الطلب بلا تحقق؛ استلم النسخة أو تأكيد الأرشيف من المالك. اعتمد المحامي المحدد على القانون الساري وسلسلة التعديلات وملف الجرد 252 صفًا، مع مقابلة 234 صفًا ذات الرمزين و7 ذات رموز أخرى وتحقق التخطيط. اعرض diff النهائي وقيم الحماية قبل أي كتابة في Supabase واطلب موافقة المالك. بعد الاعتماد فقط نفّذ التصحيح المعتمد واختبر نفس الحالتين الاصطناعيتين، سجل المزوّد والزمن والمصادر والشروط. لا Groq ولا بيانات قضايا حقيقية مع الخطة المجانية؛ لا دمج أو نشر قبل قبول صحيح.
+> استكمل من أحدث رأس Draft PR #91. اعتمد Preview Hydrogen الجاهز ونتائج f740c46 السابقة. أرفق العدد الرسمي 39 مكرر (ب) للقانون 160/2026 وإقرار محامٍ مختص؛ لا تكرر طلب الأرشيف قبل تحقق. اعتمد ملف diff التقني للـ252 مقطعًا وفهرس الصفحات §9، مع تدقيق المحامي للنصوص والمواضع وإعادة فصل بيانات الصفحة 139 مع حفظ الأصل. اعرض diff النهائي للمصادر وتواريخ السريان والنصوص وقيم MD5 قبل أي كتابة، ثم اطلب موافقة المالك. بعد الاعتماد فقط طبّق التصحيح المقيد واختبر نفس الحالتين الاصطناعيتين على Preview، وسجّل زمن الرد والمزوّد والاستشهادات والشروط. لا Groq أو بيانات قضايا حقيقية أو تغيير Production/فوترة أو نشر قبل الجاهزية.
 
 ### نتيجة الخطوة 1 على Preview
 
