@@ -9,7 +9,7 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** DELIVERY-06C timestamp precision recovery of protected dispatcher; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
+> **Current package:** DELIVERY-06D physical push receipt and display diagnostics; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -36,6 +36,13 @@
 - PR #97 merged at `b5616fefe0000b4395747f5f1d683dc83154e337`; Production READY `dpl_HGgzxBAAnqiHSRHUELef77PGDyaQ`, manifest matched, actual signed health HTTP 200 ready.
 - The owner enrolled one synthetic B lawyer device at 00:44 Cairo and requested a locked-phone canary. At 00:47 the signed dispatch returned HTTP 200 suppressed; reservation remained reserved, never finalized. Read-only SQL found exact microsecond gate matched one eligible row; JavaScript millisecond-truncated timestamp matched zero, proving pre-transport suppression. No push receipt or OS proof.
 - Fix: cast both reservation timestamps to text at the SQL boundary (no Date precision loss), retain exact scope/consent checks, require successful reservation finalization before reporting outcomes. Regression test covers sub-millisecond test and scheduled gates and exact argument preservation; no schema/secret/business-data changes. Preserve first reservation audit; retry only after owner confirms readiness and exact corrected Preview/Production verification. Scheduled sending remains paused.
+
+## DELIVERY-06D — physical notification display, 27 December 2026 Cairo
+
+- PR #98 merged main `4fdd69d271ba646a1619636f45cdc3dced73973e`, Production READY `dpl_7sqB7rLy7HupKSXFaDYoqEvAo3L5`, manifest and signed health HTTP 200. Seven focused tests, isolated precision fixture, typecheck and scoped lint passed. First suppressed reservation finalized honestly and original audit preserved.
+- At 01:08 Cairo, the owner locked the enrolled B phone. Actual signed dispatch returned HTTP 200 provider_accepted, and DB confirmed the durable receipt. Test gate closed immediately. Owner reported no visible notification at 01:11 Cairo. Provider acceptance is not physical delivery. Automatic schedule remains paused.
+- Recovery improves time-sensitive Web Push urgency to high and the single test TTL to 300 seconds (scheduled TTL remains 90 seconds). Generic null payload unchanged. The worker records only the latest generic receipt time/status locally in IndexedDB (no user/device/business IDs, notification text or payload; no server telemetry); showNotification failure is no longer silently swallowed. Same-origin message channel exposes diagnostics to the signed-in workspace settings, and an older worker is reported explicitly.
+- Repeat on the updated physical device only after checking the active worker via «فحص وصول إشعارات الخلفية». Verify OS permission and actual display; if no recorded push, investigate FCM/device conditions, not a blind repeated server send. If received but display failed, isolate OS/channel permissions. Do not enable scheduled sending before actual physical acceptance.
 
 ## Production reminder foundation — 6 December 2026
 
@@ -3514,9 +3521,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — DELIVERY-06C**
+**أمر التنفيذ الحالي — DELIVERY-06D**
 
-> اعتمد PR #97 المنشور عند b5616fe وفحص health الفعلي؛ تحقق من إصلاح دقة الطابع الزمني ونجاح تثبيت إيصال الإرسال أولاً. الهاتف التجريبي B مسجل بالفعل؛ لا تكرر التسجيل. انشر مرسل الإشعارات المحمي بعد فحوصه الضرورية وPreview فقط. تحقّق من اتصال المرسل المقيد بفحص health لا يرسل أي إشعار، ومن رفض طلبات عامة، وتسجيل الجدولة كل 15 دقيقة على الخطة المجانية. لا تفتح بوابة التسليم قبل تسجيل هاتف المحامي التجريبي B الفعلي. بعد التسجيل افتح نافذة اختبار 15 دقيقة لجهازه فقط وأرسل إشعارًا عامًا واحدًا وهو مغلق؛ تحقق من قبول المزوّد ووصوله فعليًا. بعد النجاح افتح جدول B وحده حتى انتهاء التجربة، وتحقق من تذكير مهمة/جلسة مستحق دون تعديل مواعيدها. ثم وسّع الاشتراكات الآمنة ومزوّد Apple وأنواع الأحداث وفق مراجعة مستقلة. لا ترسل أي قضية إلى Groq؛ راجع حزمة راجح القانونية في PR #91. حدّث الخطة بعد كل مرحلة.
+> اعتمد PR #98 المنشور عند 4fdd69d وإيصال المزوّد 01:08؛ الهاتف لم يعرض الإشعار بعد. حدّث العامل على الهاتف، افحص وصول الخلفية محليًا، ثم اختبر بإشعار واحد ذي أولوية عالية بعد إغلاق الشاشة. لا تكرر التسجيل. انشر مرسل الإشعارات المحمي بعد فحوصه الضرورية وPreview فقط. تحقّق من اتصال المرسل المقيد بفحص health لا يرسل أي إشعار، ومن رفض طلبات عامة، وتسجيل الجدولة كل 15 دقيقة على الخطة المجانية. لا تفتح بوابة التسليم قبل تسجيل هاتف المحامي التجريبي B الفعلي. بعد التسجيل افتح نافذة اختبار 15 دقيقة لجهازه فقط وأرسل إشعارًا عامًا واحدًا وهو مغلق؛ تحقق من قبول المزوّد ووصوله فعليًا. بعد النجاح افتح جدول B وحده حتى انتهاء التجربة، وتحقق من تذكير مهمة/جلسة مستحق دون تعديل مواعيدها. ثم وسّع الاشتراكات الآمنة ومزوّد Apple وأنواع الأحداث وفق مراجعة مستقلة. لا ترسل أي قضية إلى Groq؛ راجع حزمة راجح القانونية في PR #91. حدّث الخطة بعد كل مرحلة.
 
 ### نتيجة الخطوة 1 على Preview
 

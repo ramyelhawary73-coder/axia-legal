@@ -24,8 +24,14 @@ self.addEventListener("activate", event => {
   })());
 });
 self.addEventListener("message", event => {
-  if (event.data?.type !== "AXIA_ACTIVATE_UPDATE" || !event.source?.url) return;
-  if (new URL(event.source.url).origin === self.location.origin) void self.skipWaiting();
+  if (!event.source?.url || new URL(event.source.url).origin !== self.location.origin) return;
+  if (event.data?.type === "AXIA_ACTIVATE_UPDATE") void self.skipWaiting();
+  if (event.data?.type === "AXIA_PUSH_DIAGNOSTICS_V1" && event.ports?.[0]) {
+    event.waitUntil((async () => {
+      const last = await pushDiagnosticStorage();
+      event.ports[0].postMessage({ version: 1, last });
+    })());
+  }
 });
 self.addEventListener("fetch", event => {
   const request = event.request, url = new URL(request.url);
@@ -42,14 +48,53 @@ self.addEventListener("fetch", event => {
   }
 });
 
-// Persistent system notifications work on supported mobile browsers. Push enrollment/sending is not enabled here.
+// Device-local diagnostic only: one generic receipt, no payload, identity or business data.
+function pushDiagnosticStorage(value) {
+  if (typeof indexedDB === "undefined") return Promise.resolve({ status: "unavailable" });
+  return new Promise(resolve => {
+    let db, done = false;
+    const finish = result => {
+      if (done) return;
+      done = true; clearTimeout(timer); db?.close(); resolve(result);
+    };
+    const timer = setTimeout(() => finish({ status: "unavailable" }), 1500);
+    try {
+      const open = indexedDB.open("axia-push-diagnostic-v1", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("receipt");
+      open.onerror = () => finish({ status: "unavailable" });
+      open.onsuccess = () => {
+        db = open.result;
+        if (done) { db.close(); return; }
+        try {
+          const tx = db.transaction("receipt", value ? "readwrite" : "readonly");
+          const store = tx.objectStore("receipt");
+          const request = value ? store.put(value, "last") : store.get("last");
+          tx.oncomplete = () => {
+            const record = value || request.result;
+            finish(record && ["received", "displayed", "display-failed"].includes(record.status) &&
+              Number.isFinite(record.at) && Date.now() - record.at < 86400000 ? record : { status: "none" });
+          };
+          tx.onerror = tx.onabort = () => finish({ status: "unavailable" });
+        } catch { finish({ status: "unavailable" }); }
+      };
+    } catch { finish({ status: "unavailable" }); }
+  });
+}
+// Ignore every payload. Generic notification always stays separate from private workspace records.
 self.addEventListener("push", event => {
-  // Ignore payload contents: legal records and attacker-supplied destinations never reach the lock screen.
-  event.waitUntil(self.registration.showNotification("AXIA Legal · تحديث من مساحة العمل", {
-    body: "لديك تحديث جديد. افتح مساحة العمل للاطلاع عليه.",
-    icon: "/pwa/icon-192.png", badge: "/pwa/notification-badge-96.png", tag: "axia-workspace-reminder",
-    dir: "rtl", lang: "ar", data: { path: "/?workspace=1" },
-  }).catch(() => {}));
+  event.waitUntil((async () => {
+    const at = Date.now(), initial = pushDiagnosticStorage({ status: "received", at });
+    let status = "displayed";
+    try {
+      await self.registration.showNotification("AXIA Legal · تحديث من مساحة العمل", {
+        body: "لديك تحديث جديد. افتح مساحة العمل للاطلاع عليه.",
+        icon: "/pwa/icon-192.png", badge: "/pwa/notification-badge-96.png", tag: "axia-workspace-reminder",
+        renotify: true, dir: "rtl", lang: "ar", data: { path: "/?workspace=1" },
+      });
+    } catch { status = "display-failed"; }
+    await initial;
+    await pushDiagnosticStorage({ status, at });
+  })());
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
