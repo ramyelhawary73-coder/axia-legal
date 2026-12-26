@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { runRajihAgent, type RajihAgentResult } from "@/lib/rajih/agent";
 import { caseTextIssue } from "@/lib/rajih/pdf-text";
-import { CASE_REVIEW_PROMPT, CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
+import { CASE_REVIEW_PROMPT, CASE_TEXT_LIMIT, explicitCaseEventDate } from "@/lib/rajih/case-review";
 import { abstain, cairoResearchDate, type RajihCitation } from "@/lib/rajih/policy";
 import type { StartResearchTiming } from "@/lib/rajih/provider";
 import { lookupPublishedArticle, prefetchNamedLaw, prefetchCaseLaw } from "@/lib/rajih/retrieval";
@@ -158,7 +158,7 @@ export async function POST(request: Request) {
         try {
           const lookupSignal = AbortSignal.any([signal, budget]);
           publishedCitations = caseText
-            ? await prefetchCaseLaw(supabase, caseText, researchDate, lookupSignal)
+            ? await prefetchCaseLaw(supabase, caseText, explicitCaseEventDate(caseText) ?? researchDate, lookupSignal)
             : await prefetchNamedLaw(supabase, prompt, researchDate, lookupSignal);
         } catch {
           publishedCitations = [];
@@ -167,6 +167,10 @@ export async function POST(request: Request) {
         }
       };
       const sources = prefetch();
+      // A case gets one deterministic, privacy-preserving library retrieval before
+      // synthesis, rather than repeated model-driven searches.
+      if (caseText) await sources;
+      signal.throwIfAborted();
       try {
         return await runRajihAgent({
           supabase,
@@ -211,10 +215,11 @@ export async function POST(request: Request) {
               ? "تعذّر إكمال تحليل القضية بصورة موثوقة. هذه مقتطفات بحث أولي فقط؛ لم يُتحقق من سريانها أو اكتمال تعديلاتها في تاريخ الواقعة، ولا يجوز تطبيقها على القضية قبل مراجعة محامٍ."
               : "تعذّر إكمال تحليل القضية ولم تتوفر مقتطفات كافية من المكتبة. لا يمكن الجزم بالقانون الساري أو مشروعية الإجراء. راجع النصوص الرسمية وتعديلاتها مع محامٍ."
             : "دي مقتطفات مرتبطة بسؤالك من المكتبة. تعذّر إكمال التحليل. راجع النص وتعديلاته قبل تطبيقه على الواقعة.",
-          missingInformation: caseText ? [
+          missingInformation: caseText ? [...new Set([
+            ...(result?.status === "ok" ? result.answer.missingInformation : []),
             "النص الرسمي الكامل للقانون الساري وتعديلاته في تاريخ الواقعة.",
             "الوقائع والمستندات اللازمة لإثبات جميع شروط المواد ذات الصلة.",
-          ] : [],
+          ])] : [],
           citations: publishedCitations.map((citation, index) => ({ ...citation, reference: index + 1 })),
         },
       };

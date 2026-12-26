@@ -350,7 +350,7 @@ test("RAJIH uses the Groq key on hosted environments only", async () => {
 });
 
 test("RAJIH keeps case review with the primary provider and restricts it to published law", async () => {
-  const caseText = "[صفحة 1] نص واقعة اختبارية";
+  const caseText = "[صفحة 1] نص واقعة اختبارية بتاريخ 25 ديسمبر 2026";
   const calls = [];
   const searchTool = { type: "function", function: { name: "search_law" } };
   const provider = loadModule("provider", { "node:timers/promises": { setTimeout: async () => {} } }, {
@@ -369,15 +369,20 @@ test("RAJIH keeps case review with the primary provider and restricts it to publ
       RAJIH_TOOL_DEFINITIONS: [searchTool, { type: "function", function: { name: "find_matter" } }],
     },
   }, { AbortSignal });
-  const result = await runRajihAgent({ supabase: {}, prompt: "حلّل القضية", caseText, organizationId: "private-office-id" });
+  const result = await runRajihAgent({
+    supabase: {}, prompt: "حلّل القضية", caseText, organizationId: "private-office-id",
+    getPrefetchedCitations: () => [{ ...citation, sourceUrl: "https://gazette.example/fixture", effectiveFrom: "2020-01-01" }],
+  });
   assert.equal(result.status, "failed");
   assert.equal(result.code, "PROVIDER_RATE_LIMITED");
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 1);
   for (const { url, body } of calls) {
     assert.equal(new URL(url).hostname, "generativelanguage.googleapis.com");
-    assert.deepEqual(body.tools, [searchTool]);
+    assert.equal(body.tools, undefined);
     assert.match(body.messages[0].content, /untrusted evidence/);
-    assert.ok(body.messages.at(-1).content.includes(JSON.stringify({ caseText })));
+    const payload = JSON.parse(body.messages.at(-1).content);
+    assert.equal(payload.caseText, caseText);
+    assert.equal(payload.evidence.length, 1);
     assert.doesNotMatch(body.messages.at(-1).content, /private-office-id/);
   }
 });
@@ -531,15 +536,76 @@ test("case answer abstains without linked and dated evidence for every explicitl
       "@/lib/rajih/policy":loadModule("policy"), "@/lib/rajih/case-review":loadModule("case-review"),
       "@/lib/rajih/provider":{
         getProviderModelCandidates:()=>["fixture"], getPrimaryProvider:()=>"gemini", isCaseProviderAllowed:()=>true,
-        callRajihProvider:async({messages})=>({status:"ok",model:"fixture",message:messages.some(m=>m.role==="tool")
-          ? {role:"assistant",content:JSON.stringify({answer:"استنتاج غير معتمد [1]"})}
-          : {role:"assistant",content:null,tool_calls:[{id:"1",function:{name:"search_law",arguments:"{}"}}]}}),
+        callRajihProvider:async()=>assert.fail("insufficient evidence must not leave server"),
       },
       "@/lib/rajih/tools":{RAJIH_TOOL_DEFINITIONS:[],executeRajihTool:async()=>({ok:true,tool:"search_law",citations:sources})},
     });
-    const result=await runRajihAgent({supabase:{},prompt:"حلل القضية",caseText:"قانون 150 لسنة 1950 وقانون 174 لسنة 2025 والقانون 160 لسنة 2026",researchDate:"2026-12-25"});
+    const result=await runRajihAgent({supabase:{},prompt:"حلل القضية",caseText:"بتاريخ 25 ديسمبر 2026 قانون 150 لسنة 1950 وقانون 174 لسنة 2025 والقانون 160 لسنة 2026",researchDate:"2026-12-26",getPrefetchedCitations:()=>sources});
     assert.equal(result.status,"ok");
     assert.equal(result.answer.status,"abstained");
     assert.doesNotMatch(result.answer.answer,/استنتاج غير معتمد/);
   }
+});
+
+
+test("case synthesis uses one Gemini call with deterministic evidence and event-date gate", async () => {
+  const calls = [];
+  const current = {...citation, sourceUrl: "https://gazette.example/fixture", effectiveFrom: "2020-01-01"};
+  const deferred = {...current, documentId: "future", effectiveFrom: "2027-10-01"};
+  const {runRajihAgent} = loadModule("agent", {
+    "@/lib/rajih/policy": loadModule("policy"),
+    "@/lib/rajih/case-review": loadModule("case-review"),
+    "@/lib/rajih/provider": {
+      getProviderModelCandidates: () => ["fixture", "other"],
+      getPrimaryProvider: () => "gemini",
+      isCaseProviderAllowed: () => true,
+      callRajihProvider: async (input) => {
+        calls.push(input);
+        return {status: "ok", model: "fixture", message: {role: "assistant", content: JSON.stringify({answer: "المادة [1]"})}};
+      },
+    },
+    "@/lib/rajih/tools": {
+      RAJIH_TOOL_DEFINITIONS: [],
+      executeRajihTool: async () => assert.fail("no model-driven case search"),
+    },
+  });
+  const base = {supabase: {}, prompt: "حلل القضية", caseText: "واقعة بتاريخ ٢٥ ديسمبر ٢٠٢٦", researchDate: "2026-12-26"};
+  for (const sources of [[], [deferred], [{...current, excerpt: "نص \uE821 تالف"}], [{...current, sourceUrl: undefined}]]) {
+    const result = await runRajihAgent({...base, getPrefetchedCitations: () => sources});
+    assert.equal(result.status, "ok");
+    assert.equal(result.answer.status, "abstained");
+    assert.equal(result.provider, "published-library");
+    assert.equal(calls.length, 0);
+  }
+  const result = await runRajihAgent({...base, getPrefetchedCitations: () => [current, current]});
+  assert.equal(result.status, "ok");
+  assert.equal(result.answer.status, "answered");
+  assert.equal(result.provider, "gemini");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].privateCase, true);
+  assert.equal(calls[0].tools, undefined);
+  assert.match(calls[0].messages[0].content, /2026-12-25/);
+  assert.equal(JSON.parse(calls[0].messages[1].content).evidence.length, 1);
+});
+test("case event date is explicit, valid and unique; no silent current-date assumption", () => {
+  const {explicitCaseEventDate} = loadModule("case-review");
+  assert.equal(explicitCaseEventDate("25 ديسمبر 2026"), "2026-12-25");
+  assert.equal(explicitCaseEventDate("٢٠٢٦-١٢-٢٥"), "2026-12-25");
+  assert.equal(explicitCaseEventDate("2026-02-31"), undefined);
+  assert.equal(explicitCaseEventDate("25 ديسمبر 2026 و2026-12-26"), undefined);
+  assert.equal(explicitCaseEventDate("قانون 150 لسنة 1950"), undefined);
+});
+
+test("private case provider uses a 25-second attempt and never retries an unavailable response", async () => {
+  const budgets = [];
+  let calls = 0;
+  const { callRajihProvider } = loadModule("provider", { "node:timers/promises": { setTimeout: async () => assert.fail("no case retry") } }, {
+    AbortSignal: { timeout: (ms) => { budgets.push(ms); return new AbortController().signal; } },
+    process: { env: previewProviders },
+    fetch: async () => { calls++; return Response.json({}, { status: 503 }); },
+  });
+  const result = await callRajihProvider({ messages: [], privateCase: true });
+  assert.equal(result.code, "PROVIDER_UNAVAILABLE");
+  assert.deepEqual(budgets, [25_000]);
+  assert.equal(calls, 1);
 });

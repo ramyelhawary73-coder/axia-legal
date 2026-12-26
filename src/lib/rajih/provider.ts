@@ -67,6 +67,7 @@ export type StartResearchTiming = (
 
 const MAX_PROVIDER_ATTEMPTS = 2;
 const PROVIDER_ATTEMPT_TIMEOUT_MS = 10_000;
+const CASE_PROVIDER_ATTEMPT_TIMEOUT_MS = 25_000;
 const MAX_RETRY_WAIT_MS = 1_500;
 const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
@@ -255,9 +256,12 @@ export async function callRajihProvider(input: {
   const baseUrl = normalizeOpenAIBaseUrl(configuredUrl);
   const endpoint = `${baseUrl}/chat/completions`;
 
-  for (let attempt = 1; attempt <= MAX_PROVIDER_ATTEMPTS; attempt += 1) {
+  // Private case synthesis has a single bounded attempt. Do not resend case prose
+  // automatically after rate limits, network errors or a timeout.
+  const maxAttempts = input.privateCase ? 1 : MAX_PROVIDER_ATTEMPTS;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     input.signal?.throwIfAborted();
-    const timeout = AbortSignal.timeout(PROVIDER_ATTEMPT_TIMEOUT_MS);
+    const timeout = AbortSignal.timeout(input.privateCase ? CASE_PROVIDER_ATTEMPT_TIMEOUT_MS : PROVIDER_ATTEMPT_TIMEOUT_MS);
     const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout;
     const endAttempt = input.startTiming?.("provider", attempt, provider, model);
     let httpStatus: number | undefined;
@@ -303,7 +307,7 @@ export async function callRajihProvider(input: {
 
       if (!response.ok) {
         retryDelay = providerRetryDelay(response.status, response.headers.get("retry-after"));
-        if (retryDelay === null || attempt === MAX_PROVIDER_ATTEMPTS) {
+        if (retryDelay === null || attempt === maxAttempts) {
           return mapProviderFailure(model, response.status, readSafeProviderMessage(payload));
         }
       } else {
@@ -340,7 +344,7 @@ export async function callRajihProvider(input: {
     } catch {
       input.signal?.throwIfAborted();
       if (timeout.aborted) return { status: "failed", model, code: "PROVIDER_ATTEMPT_TIMEOUT", httpStatus };
-      if (attempt === MAX_PROVIDER_ATTEMPTS) return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
+      if (attempt === maxAttempts) return { status: "failed", model, code: "PROVIDER_UNAVAILABLE" };
       retryDelay = 750;
     } finally {
       endAttempt?.(httpStatus, timeout.aborted || input.signal?.reason?.name === "TimeoutError");
