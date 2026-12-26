@@ -1,3 +1,4 @@
+import { explicitCaseLawReferences } from "@/lib/rajih/case-review";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { abstain, cairoResearchDate, type RajihAnswer, type RajihCitation } from "@/lib/rajih/policy";
 
@@ -30,6 +31,41 @@ export async function prefetchNamedLaw(
 
   const result = await retrieveApprovedSources(supabase, { prompt, researchDate, signal, skipEmbedding: true });
   return result.status === "ok" ? result.citations.slice(0, 4) : [];
+}
+
+// Only public statute references and fixed legal terms may leave the case
+// review process for deterministic library retrieval. Never pass case prose,
+// names, identifying numbers, dates of events, or embeddings to this path.
+export async function prefetchCaseLaw(
+  supabase: SupabaseClient,
+  caseText: string,
+  researchDate: string,
+  signal: AbortSignal,
+): Promise<RajihCitation[]> {
+  const normalized = normalizeArabic(caseText);
+  const references = explicitCaseLawReferences(caseText).slice(0, 4).map((reference) => {
+    const [number, year] = reference.split("/");
+    return `القانون رقم ${number} لسنة ${year}`;
+  });
+  const terms = [
+    "القبض", "التلبس", "الحبس", "التفتيش", "النيابة", "السريان",
+    "الاختصاص", "التقادم", "العقد", "الإيجار", "الطلاق", "النفقة",
+    "الميراث", "التعويض", "الإثبات", "الاستئناف", "الطعن", "العمل",
+  ].filter((term) => normalized.includes(normalizeArabic(term)));
+  if (!terms.length && !references.length) return [];
+  const queries = references.length ? references : [""];
+  const results = await Promise.all(queries.map(async (reference) => {
+    try {
+      const result = await retrieveApprovedSources(supabase, {
+        prompt: [reference, ...terms].filter(Boolean).join(" "),
+        researchDate, signal, skipEmbedding: true,
+      });
+      return result.status === "ok" ? result.citations.slice(0, 3) : [];
+    } catch {
+      return [];
+    }
+  }));
+  return results.flat().slice(0, 8);
 }
 
 export type RetrievalOutcome =

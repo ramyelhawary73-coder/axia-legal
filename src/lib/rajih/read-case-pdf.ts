@@ -1,3 +1,4 @@
+import { assemblePdfPage } from "@/lib/rajih/pdf-text";
 import { CASE_TEXT_LIMIT } from "@/lib/rajih/case-review";
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
@@ -33,13 +34,12 @@ export async function readCasePdf(file: File) {
     const pages: string[] = [];
     let length = 0;
     let pagesWithText = 0;
+    const suspectPages: number[] = [];
     for (let number = 1; number <= pdf.numPages; number += 1) {
       const page = await pdf.getPage(number);
       const { items } = await page.getTextContent();
-      const content = items
-        .map((item) => "str" in item ? item.str + (item.hasEOL ? "\n" : " ") : "")
-        .join("")
-        .trim();
+      const { text: content, needsReview } = assemblePdfPage(items.filter((item) => "str" in item));
+      if (needsReview || !content) suspectPages.push(number);
       if (content) pagesWithText += 1;
       const section = `[صفحة ${number}]\n${content || "لا يوجد نص قابل للاستخراج في هذه الصفحة."}`;
       length += section.length + 2;
@@ -52,7 +52,7 @@ export async function readCasePdf(file: File) {
       throw new Error("الملف لا يحتوي على نص قابل للقراءة. الصق النص بعد استخراجه من الصور.");
     }
 
-    return { text: pages.join("\n\n"), unreadablePages: pdf.numPages - pagesWithText };
+    return { text: pages.join("\n\n"), unreadablePages: pdf.numPages - pagesWithText, suspectPages };
   } finally {
     await task.destroy();
   }
