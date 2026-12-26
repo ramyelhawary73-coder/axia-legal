@@ -10,6 +10,7 @@ const required = [
   "/login/page",
   "/demo/page",
   "/api/finance/requests/route",
+  "/api/reminders/dispatch/route",
   "/invitations/accept/page",
   "/auth/confirm/route",
   "/api/staff-registration/route",

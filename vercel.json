@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "schedules": {
+    "axia-reminder-pilot": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Africa/Cairo",
+      "path": "/api/reminders/dispatch",
+      "requestMethod": "GET"
+    }
+  }
 }
