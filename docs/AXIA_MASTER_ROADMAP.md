@@ -90,6 +90,13 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-26 RAJIH CASE ACCEPTANCE-02 — CURRENT LAW SOURCE CHAIN / LEGAL APPROVAL BLOCKED
+
+- Live GitHub verified Draft PR #91 head 3055c77, main 1a737d8; preserve previously verified Hydrogen Preview and f740c46 tests. No application changes, model requests, database write or provider settings changes.
+- New official Parliament report corroborates the Amiri Press indexed 160/2026 postponement to 2027-10-01. Full Gazette issue 39 bis B and signed lawyer approval still unavailable; no repeat archive request, no mailbox read.
+- Retrieved court Information Center consolidated 150/1950 (178 pages, last amendment marked 2024-01-16, third-party hosted) and six additional amendment facsimiles; source URLs, SHA-256, scope and evidence limits in [review packet §10](RAJIH_CASE_ACCEPTANCE_02_REVIEW_AR.md#10-استكمال-سلسلة-النصوص-النافذة--26-ديسمبر-2026-قراءة-ومقارنة-فقط). Checked relevant material on 353/1952, 426/1954, 26/1971 visually; 29/1982 and 174/1998 identified by consolidated footnotes, precise primary-page verification pending; 1/2024 scope reviewed. The transitional provision added by 228/1951 references 15 Nov 1951, so exact original commencement date remains for lawyer review, not an automatic date replacement. Verify amendments after January 2024 and special-law exceptions before publishing.
+- 252-row proposed diff and index unchanged and technically validated; not legally signed off. BLOCKED pending the complete Gazette and identifiable lawyer's signed approval, then owner approval of the exact final diff before DB changes and two synthetic Hydrogen checks. No merge/deploy.
+
 ## 2026-12-26 RAJIH CASE ACCEPTANCE-02 — COMPLETE TECHNICAL CANDIDATE DIFF / LEGAL APPROVAL BLOCKED
 
 - Verified Draft PR #91 head 11c30e9, main 1a737d8, Preview dpl_4w4Tp7ynkswh6or1gXs2AC7aP1aM READY at 11c30e9 with existing owner-approved Hydrogen branch configuration. Adopt prior f740c46 tests; no case requests or edits to Vercel/Supabase.
@@ -3540,7 +3547,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل من أحدث رأس Draft PR #91. اعتمد Preview Hydrogen الجاهز ونتائج f740c46 السابقة. أرفق العدد الرسمي 39 مكرر (ب) للقانون 160/2026 وإقرار محامٍ مختص؛ لا تكرر طلب الأرشيف قبل تحقق. اعتمد ملف diff التقني للـ252 مقطعًا وفهرس الصفحات §9، مع تدقيق المحامي للنصوص والمواضع وإعادة فصل بيانات الصفحة 139 مع حفظ الأصل. اعرض diff النهائي للمصادر وتواريخ السريان والنصوص وقيم MD5 قبل أي كتابة، ثم اطلب موافقة المالك. بعد الاعتماد فقط طبّق التصحيح المقيد واختبر نفس الحالتين الاصطناعيتين على Preview، وسجّل زمن الرد والمزوّد والاستشهادات والشروط. لا Groq أو بيانات قضايا حقيقية أو تغيير Production/فوترة أو نشر قبل الجاهزية.
+> استكمل من أحدث رأس Draft PR #91 بعد إرفاق نسخة العدد 39 مكرر (ب) أو تفويض محدد لفحص رسائل الأرشيف فقط على البريد المخصص، وإقرار محامٍ مختص معلوم الهوية يغطي الـ252 مقطعًا وسلسلة التعديلات في §9–10. راجع التاريخ الدقيق لنفاذ 150/1950 والنصوص حتى يوم الواقعة. اعرض diff النهائي للمصادر والسريان والنصوص وقيم MD5 للمالك قبل أي كتابة. بعد موافقته المستقلة فقط طبّق التصحيح المقيد واختبر نفس الحالتين الاصطناعيتين على Preview Hydrogen، مع اعتماد فحوص f740c46 السابقة وتسجيل المزوّد والزمن والاستشهادات والشروط. لا Groq أو بيانات قضايا حقيقية أو تغيير فوترة/Production أو دمج أو نشر قبل قرار الجاهزية.
 
 ### نتيجة الخطوة 1 على Preview
 
