@@ -27,6 +27,7 @@ try {
     create table private.office_member_access(organization_id uuid,user_id uuid,blocked boolean);
   `);
   await db.exec(await readFile("supabase/review/axia_production_reminders.sql", "utf8"));
+  await db.exec(await readFile("supabase/review/axia_reminder_enrollment_status.sql", "utf8"));
   const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const [office, otherOffice, user, task, hearing] = [1, 2, 3, 4, 5].map(id);
   await db.query("insert into auth.users values ($1,now(),false,null)", [user]);
@@ -41,11 +42,16 @@ try {
   await db.exec("set role authenticated");
   const enroll = () => db.query("select public.axia_enroll_reminder_device($1,$2,$3,$4) as id",
     [office,device,"a".repeat(64),"A".repeat(90)]);
+  const status = (selectedOffice=office) => db.query("select * from public.axia_reminder_enrollment_status($1)",[selectedOffice]);
   await assert.rejects(enroll, /REMINDER_ENROLLMENT_CLOSED/);
+  assert.equal((await status()).rows.length,0);
   await db.exec("reset role");
   await db.query("insert into private.axia_reminder_enrollment_gate(organization_id,recipient_id,expires_at) values ($1,$2,now()+interval '10 minutes')", [office,user]);
   await db.exec("set role authenticated");
+  assert.equal((await status()).rows[0].enrolled,false);
+  assert.equal((await status(otherOffice)).rows.length,0);
   assert.equal((await enroll()).rows[0].id,device);
+  assert.equal((await status()).rows[0].enrolled,true);
   assert.equal((await enroll()).rows[0].id,device);
   await db.exec("reset role");
   const claim = "insert into private.axia_reminder_dispatches(organization_id,recipient_id,record_kind,record_id,event_at,device_id) select organization_id,recipient_id,record_kind,record_id,event_at,device_id from private.axia_reminder_device_candidates where record_kind='task' on conflict do nothing returning record_id";
@@ -57,7 +63,13 @@ try {
   assert.deepEqual(await dates(), [["task","2027-01-06T07:00:00.000Z"]]);
   await db.query("insert into private.office_member_access values ($1,$2,true)", [office,user]);
   assert.deepEqual(await candidates(), []);
+  await db.exec("set role authenticated");
+  assert.equal((await status()).rows.length,0);
+  await db.exec("reset role");
   await db.exec("delete from private.office_member_access");
+  await db.exec("set role anon");
+  await assert.rejects(status(),/permission denied/);
+  await db.exec("reset role");
   await db.query("update public.tasks set organization_id=$1 where id=$2", [otherOffice,task]);
   assert.deepEqual(await candidates(), []);
   const { rows: [privileges] } = await db.query("select has_table_privilege('anon','private.axia_reminder_candidates','select') as can_read, has_table_privilege('authenticated','private.axia_reminder_dispatches','insert') as can_reserve");

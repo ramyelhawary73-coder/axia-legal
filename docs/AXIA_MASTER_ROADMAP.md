@@ -9,9 +9,17 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** DELIVERY-03/05 commercial activation; legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
+> **Current package:** DELIVERY-06 mobile notification enrollment recovery; finance/demo activation is complete. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## DELIVERY-06 — mobile notification recovery, 26 December 2026
+
+- Production finance and demo acceptance from PR #93 is complete: main `5cb43fdb0f9acd5307e62abb5dc099e29f292c35`, READY `dpl_3oigpGubzGMGHkaxMgQwdxa7GfWk`, authenticated readback proved the synthetic 120 EGP expense posted exactly once, 4 ledger entries and 470 EGP expenses; no extra submission. Main redeploy `dpl_GEHDmytxKxw1jsxtxv6p49XowfyG` retained that SHA.
+- The owner reported successful installed-app login but no notification after pressing the control. The 19:39–19:54 Cairo enrollment attempt ended with zero active devices, gate expired, delivery gate closed and enrollment mode restored to disabled. Source inspection found the existing foreground toggle requested permission but did not explicitly show a test notification; background enrollment returned nothing on missing APIs/failure and fetched only on initial office scope, not reopening the sheet.
+- The recovery adds an always-visible explicit local device test, distinct permission/worker failure and OS-accepted status, and explicit background availability/retry feedback when the sheet opens. No case data goes into notification payloads. DB-driven enrollment pilot uses a new read-only RPC restricted to the member's own approved office/user, avoiding redeployment for each short enrollment window; existing write-side enrollment gate and exact environment identity remain authoritative. Intended activation is one synthetic B lawyer only, no general customer enrollment or sending.
+- Required checks: 18 isolated native/API tests passed, existing reminder SQL fixture extended for own-office, anonymous denial and blocked-member status passed; scoped lint, TypeScript and compiled build 22 required routes passed. Focused compiled Chromium fixture (320×568, 390×844, 768×1024) verified explicit local display request, denied-permission feedback, reachable touch action and visible background status, even when reminders data fail; OS is simulated. Applied exact read-only RPC migration `20261226184015_axia_reminder_enrollment_status` (SHA256 c57343de752364c138e67aa725a69a6d097957a5da89772c237e6ede91ea5b88), catalog anon denied, public invoker, authenticated execute and no-actor zero rows; no new security advisor finding.
+- The user must confirm actual Android/iOS OS display and server enrollment. A local notification test is not proof of closed-app background delivery. Existing PR #69 migrated the reminder foundation to Production (see PR #69 merge record), but its restricted runner login expired December 8, and sender gate remains closed. Secure sender renewal and one real generic delivery for the synthetic device remain separate. No billing, customer records, existing secrets, provider changes, or legal corpus writes.
 
 ## Production reminder foundation — 6 December 2026
 
@@ -3490,9 +3498,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — DELIVERY-03/05**
+**أمر التنفيذ الحالي — DELIVERY-06**
 
-> اعتمد تجربة مكتب B المكتملة واختبار طلب المصروف الفعلي: 120 جنيه ترحلت مرة واحدة بعد مراجعة المسؤول، رفض المكتب الآخر والموظف من الاعتماد، واجتياز خمسة مقاسات متصفح. فعّل الإعداد غير السري على Production فقط، ادمج PR #93 وتحقق من الإصدار المنشور وقراءة الحالة المعتمدة دون إنشاء طلب إضافي أو إعادة الاختبارات السابقة. لا تغيّر بيانات المطور أو مفاتيح المزوّد. بعد التحقق، أكمل تثبيت PWA وإشعارات عامة على جهاز فعلي، ثم راجح عبر PR #91 بعد التحقق القانوني للمصادر دون إرسال قضايا إلى Groq. حدّث الخطة بعد كل مرحلة.
+> اعتمد نتيجة PR #93 المنشورة على main عند 5cb43fd، ولا تعد إنشاء طلب المصروف. أصلح اختفاء زر تسجيل إشعارات الخلفية وعدم إرسال اختبار محلي عند الضغط. نفّذ فحص الواجهة على الهاتف والتابلت، وفحوص عقد API وعزل استعلام حالة التسجيل. بعد نجاح الفحوص طبّق RPC القراءة المحدود فقط، ونفّذ Preview ثم انشر الإصلاح على Production. افتح تسجيل جهاز المحامي التجريبي B وحده من خلال بوابة قاعدة البيانات المحدودة، بدون فتح إرسال لجميع العملاء. تحقق من إشعار الاختبار المحلي وتسجيل الجهاز الحقيقي، ثم جدّد مسار المُرسل المقيد واختبر وصول إشعار عام واحد في الخلفية دون تغيير مواعيد القضايا. استكمل راجح في PR #91 بعد مراجعة المصادر القانونية، لا ترسل قضايا إلى Groq، وحدّث الخطة.
 
 ### نتيجة الخطوة 1 على Preview
 
