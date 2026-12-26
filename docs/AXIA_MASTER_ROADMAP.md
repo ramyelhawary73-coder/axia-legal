@@ -9,7 +9,7 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** RAJIH BRANDING-01 on `feat/rajih-branding-01`, then the separate legal-content acceptance. See [NEXT ACTION](#23-next-action).
+> **Current package:** DELIVERY-03/05 commercial activation; legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -89,6 +89,16 @@ Statements under **Current State** should be treated as verified only when a liv
 ---
 
 # 3. Current State
+
+
+## 2026-12-26 DELIVERY-05 — HOSTED FINANCE FOUNDATION APPLIED
+
+- Production `d923dbe14d93d84f1fb0c78618294a74ef11aa12` (PR #92) already publishes the standalone synthetic tour at https://axialegal.app/demo. Production release manifest and live interactive tour verified; no credentials needed. A real office trial remains distinct.
+- Owner explicitly authorized the reviewed exact diff and B office data on 26 Dec. Main Supabase project `qshgczulivsxztgrbqew`: exact SHA-256 `795997805e9652d69df1837d3f8b97a4d376a90c34e207a54d359898e4acb494` applied as migration `20261226151523_axia_finance_entry_requests`. Read-back: RLS enabled, two policies, anon denied SELECT/RPC, authenticated SELECT and column-limited INSERT, no direct UPDATE/DELETE or privileged status INSERT. Existing ledger count before migration 0, new requests count 0. Actual prior 8 API + 8 isolated SQL tests adopted. No changes to existing table definitions, Auth, secrets, legal corpus or provider settings.
+- Draft PR #93 at first activation head `eff766dbdb65628e6cb93022f63db1b85700f490` had matching Vercel Preview READY (`dpl_32VWe7dEd17NyiSHTYWJvdzkQY49`); release manifest 200 eff766d and anonymous finance route redirected to login. Feature flag `AXIA_FINANCE_REQUESTS_ENABLED=1` scoped only to Preview branch `feat/delivery-05-finance-activation`. Production flag remains OFF until this documented release is merged; actual synthetic staff/reviewer acceptance has passed. No new security advisor finding for finance objects.
+- B seed completed after the owner authenticated to the official Supabase Auth dashboard. Two new confirmed synthetic accounts (admin reviewer and lawyer) were created via the official Create User form without sending email; only B membership was added via guarded operator transaction, lawyer assigned write to DEMO-B-001; original owner/developer preserved. Actual Supabase email/password sessions for both proved exactly one B membership and one B case visible. No access or permission expansion to other offices.
+- B client and matter metadata preserved original IDs; reviewer's real authenticated Data API session created 1 POA, 2 hearings, 3 tasks, 3 ledger entries (15,000 agreed/5,000 paid/10,000 due/350 expense). Three reviewed synthetic PDFs uploaded to the B case storage and linked, downloaded under the lawyer session and exact SHA-256 verified. No fake actor, password or token stored in repo. Field-finance acceptance completed on protected Vercel Preview `4f548500f784b1881fb1fefea5d6468fdeb95049` (`dpl_9GXDXHP2DKPLzEJzj9W3S1fVhESw`): two genuine scoped sessions; lawyer sees only assigned B case, own requests, cannot open ledger or review, foreign organization blocked (403). One 120 EGP expense request DEMO-MOBILE-001 submitted (201), pending preserved three prior ledger entries; replay returned prior request (200); authorized admin approval returned 200 and created exactly one linked completed expense, repeated approval 409. Lawyer sees approved; live Supabase confirms 4 B ledger entries, expenses 470 EGP, matching receipt count 1. No other office written. Verified browser responsive UI with real B data on identical app source via local dev (hosted browser transport unavailable, hosted API successful): 390x844 and 320x568 lawyer, 1440x900,1366x768,768x1024 reviewer; no horizontal overflow, role forms correct, no extra submission. Physical installed device and background Push still not verified. Ready for Production flag/merge; verify live release and read-only roles after deployment.
+- Physical PWA notifications remain separate pending actual Android/iOS device verification. Draft #91 legal release remains blocked by source/legal review; no real case sent to Groq.
 
 ## 2026-12-26 COMMERCIAL PREVIEW ACCEPTANCE — DELIVERY-02/03 + 05
 
@@ -3480,9 +3490,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي**
+**أمر التنفيذ الحالي — DELIVERY-03/05**
 
-> بعد نشر RAJIH BRANDING-01 والتحقق من SHA على الموقع الرئيسي، ابدأ RAJIH LEGAL ACCEPTANCE-01 من أحدث `main`. اختبر تحليل قضية افتراضية بالنص وبـPDF، وتحقق من اكتمال شروط المواد والإحالات، وقيّم زمن الرد والمزوّد وفق الحدود الحالية. قارن تاريخ السريان المعروض قراءة فقط مع القانون 160 لسنة 2026 ومصدره الرسمي وتحديد النص الواجب التطبيق بتاريخه. اعرض النتائج على المحامي المراجع قبل اعتمادها للعملاء، ولا تغيّر Supabase أو Auth أو Secrets دون موافقة مستقلة. حدّث الخطة واعرض أمر الخطوة التالية، واعتمد الفحوص السابقة دون تكرارها.
+> اعتمد تجربة مكتب B المكتملة واختبار طلب المصروف الفعلي: 120 جنيه ترحلت مرة واحدة بعد مراجعة المسؤول، رفض المكتب الآخر والموظف من الاعتماد، واجتياز خمسة مقاسات متصفح. فعّل الإعداد غير السري على Production فقط، ادمج PR #93 وتحقق من الإصدار المنشور وقراءة الحالة المعتمدة دون إنشاء طلب إضافي أو إعادة الاختبارات السابقة. لا تغيّر بيانات المطور أو مفاتيح المزوّد. بعد التحقق، أكمل تثبيت PWA وإشعارات عامة على جهاز فعلي، ثم راجح عبر PR #91 بعد التحقق القانوني للمصادر دون إرسال قضايا إلى Groq. حدّث الخطة بعد كل مرحلة.
 
 ### نتيجة الخطوة 1 على Preview
 
