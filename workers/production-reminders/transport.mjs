@@ -14,7 +14,7 @@ export function createCanaryTransport({ key, vapid, sendNotification, agentFacto
         job.device_id, job.record_kind, job.record_id, job.event_at,
       ])).digest("base64url").slice(0, 32);
       const response = await sendNotification(subscription, null, {
-        vapidDetails: vapid, TTL: 90, urgency: "normal", topic, timeout: 10000, agent, contentEncoding: "aes128gcm",
+        vapidDetails: vapid, TTL: job.record_kind === "test" ? 300 : 90, urgency: "high", topic, timeout: 10000, agent, contentEncoding: "aes128gcm",
       });
       if (response.statusCode < 200 || response.statusCode >= 300) throw new Error("provider_rejected");
       return true;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getBackgroundPushDiagnostic } from "@/lib/browser-notifications";
 
 const endpoint = "/api/reminders/device";
 
@@ -15,6 +16,8 @@ export function ReminderEnrollment({ scope, active }: { scope: string; active: b
   const [busy, setBusy] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [code, setCode] = useState("");
+  const [diagnostic, setDiagnostic] = useState("");
+  const [diagnosing, setDiagnosing] = useState(false);
   const office = scope.split(":")[0];
 
   useEffect(() => {
@@ -62,6 +65,13 @@ export function ReminderEnrollment({ scope, active }: { scope: string; active: b
     const timer = window.setTimeout(() => { setKey(""); setState("closed"); }, Math.min(2147483647, Math.max(0, expiresAt - Date.now())));
     return () => window.clearTimeout(timer);
   }, [expiresAt]);
+
+  async function diagnose() {
+    setDiagnosing(true);
+    setDiagnostic("جارٍ فحص استقبال الخلفية على هذا الجهاز…");
+    try { setDiagnostic(await getBackgroundPushDiagnostic()); }
+    finally { setDiagnosing(false); }
+  }
 
   async function verify() {
     setBusy(true);
@@ -187,5 +197,7 @@ export function ReminderEnrollment({ scope, active }: { scope: string; active: b
     </button>)}
     <button type="button" className="axia-text-action mt-3 block" disabled={busy || state === "checking"} onClick={() => setRetry(value => value + 1)}>إعادة التحقق</button>
     {message && <p role="status" className="mt-2 text-sm">{message}</p>}
+    <button type="button" className="axia-text-action mt-3 block" disabled={diagnosing} onClick={() => void diagnose()}>فحص وصول إشعارات الخلفية</button>
+    {diagnostic && <p role="status" className="mt-2 text-sm leading-7">{diagnostic}</p>}
   </div>;
 }
