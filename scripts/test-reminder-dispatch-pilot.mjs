@@ -36,14 +36,14 @@ try {
  await assert.rejects(db.query("select * from private.axia_reminder_devices"),/permission denied/);
  await assert.rejects(db.query("select * from private.axia_reminder_schedule_gate"),/permission denied/);
  await db.exec("reset role");
- await db.query("insert into private.axia_reminder_delivery_gate(organization_id,recipient_id,device_id,expires_at) values($1,$2,$3,now()+interval '10 minutes')",[office,user,device]);
+ await db.query("insert into private.axia_reminder_delivery_gate(organization_id,recipient_id,device_id,expires_at) values($1,$2,$3,date_trunc('milliseconds',now())+interval '10 minutes 922 microseconds')",[office,user,device]);
  await db.exec("set role axia_reminder_canary");
  assert.equal(await run("test",other,otherUser),"empty");
  assert.equal(await run("test"),"provider_accepted");assert.equal(await run("test"),"empty");
  assert.equal(await run("scheduled"),"empty");
  await db.exec("reset role");
  assert.equal((await db.query("select state from private.axia_reminder_test_dispatches")).rows[0].state,"provider_accepted");
- await db.query("insert into private.axia_reminder_schedule_gate(organization_id,recipient_id,device_id,expires_at) values($1,$2,$3,now()+interval '1 day')",[office,user,device]);
+ await db.query("insert into private.axia_reminder_schedule_gate(organization_id,recipient_id,device_id,expires_at) values($1,$2,$3,date_trunc('milliseconds',now())+interval '1 day 456 microseconds')",[office,user,device]);
  await db.exec("set role axia_reminder_canary");
  assert.equal(await run("scheduled",other,otherUser),"empty");
  assert.equal(await run("scheduled"),"provider_accepted");assert.equal(await run("scheduled"),"empty");

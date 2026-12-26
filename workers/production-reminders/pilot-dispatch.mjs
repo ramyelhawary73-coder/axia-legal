@@ -11,8 +11,10 @@ export function authenticateDispatch(value,signature,key,now=Date.now()) {
 }
 export async function dispatchPilot({mode,office,user,db,deliver}) {
  if(!["test","scheduled"].includes(mode)||!uuid.test(office??"")||!uuid.test(user??""))return "disabled";
- const {rows:[job]}=await db.query("select * from private.axia_reserve_pilot_dispatch($1,$2,$3)",[mode,office,user]);
+ const {rows:[job]}=await db.query("select organization_id, recipient_id, device_id, record_kind, record_id, event_at::text as event_at, gate_until::text as gate_until from private.axia_reserve_pilot_dispatch($1,$2,$3)",[mode,office,user]);
  if(!job)return "empty";
+ // PostgreSQL timestamps must remain text: JavaScript Date loses microseconds.
+ if(typeof job.event_at!=="string"||typeof job.gate_until!=="string")throw new Error("reminder_timestamp_precision");
  const args=[mode,office,user,job.device_id,job.record_kind,job.record_id,job.event_at,job.gate_until];
  let outcome="failed_uncertain";
  try {
@@ -20,6 +22,7 @@ export async function dispatchPilot({mode,office,user,db,deliver}) {
    const ciphertext=await currentCiphertext();
    outcome=ciphertext && await deliver({job,ciphertext,currentCiphertext})===true?"provider_accepted":"suppressed";
  } catch { /* A transport error can be ambiguous; do not reserve or retry the same event again. */ }
- await db.query("select private.axia_finish_pilot_dispatch($1,$2,$3,$4,$5,$6,$7,$8,$9)",[...args,outcome]);
+ const {rows:[finished]}=await db.query("select private.axia_finish_pilot_dispatch($1,$2,$3,$4,$5,$6,$7,$8,$9) as finished",[...args,outcome]);
+ if(finished?.finished!==true)throw new Error("reminder_receipt_unconfirmed");
  return outcome;
 }
