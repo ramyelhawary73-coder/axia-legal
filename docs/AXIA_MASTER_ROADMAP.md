@@ -90,6 +90,11 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-26 COMMERCIAL PREVIEW ACCEPTANCE — DELIVERY-02/03 + 05
+
+- Draft PR #92 app head bb3c20d is Vercel READY, release manifest matches and /demo and sample PDF return 200. All 22 required web routes built; combined typecheck and scoped ESLint passed; demo 4, finance 8 API + 8 disposable SQL checks passed; prior tests adopted. Actual bundled Chromium acceptance on the identical source tree over five requested viewports (1440,1366,768,390,320), light/dark, 13 sections, financial simulation/task/reset and all three PDFs, zero overflow/JS errors/API calls. Physical device push and actual staff finance activation remain blocked.
+- [Exact B office seed diff](AXIA_DEMO_OFFICE_B_SEED_DIFF_AR.md) is staged after read-only live schema and count checks, no DB write. [Operating guide](AXIA_OPERATING_GUIDE_AR.md) now covers demo and real mobile workflow. Separate [field-finance review SQL](AXIA_MOBILE_FIELD_FINANCE_01_AR.md) is not applied. Sales-demo release only; legal PR #91 not merged; provider and data untouched.
+
 ## 2026-12-26 DELIVERY-05 — MOBILE FIELD-FINANCE REQUESTS
 
 - Implemented gated assigned-case expense/fee submissions for lawyer/staff and atomic owner/admin review; separate request table and review SQL are staged, not applied. Eight focused API checks and eight isolated SQL checks passed, with scoped type/lint passes; no hosted SQL, Auth or settings changes. See [review file and activation gates](AXIA_MOBILE_FIELD_FINANCE_01_AR.md). Keep actual PWA phone/push acceptance separate.
