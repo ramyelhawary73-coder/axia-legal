@@ -20,6 +20,7 @@ export async function GET(request:Request) {
   const actual=Buffer.from(request.headers.get("authorization")??"");
   const expected=Buffer.from("Bearer "+secret);
   if(!/^[a-f0-9]{64}$/.test(secret)||actual.length!==expected.length||!timingSafeEqual(actual,expected))return reply({code:"DENIED"},403);
+  if(process.env.AXIA_REMINDER_SCHEDULE_ENABLED!=="1")return reply({status:"paused"});
   return run("scheduled");
 }
 export async function POST(request:Request) {
@@ -61,9 +62,20 @@ async function run(action:string) {
       }
       return reply({status:"scheduled",results});
     } finally {await db.end();}
-  } catch {
-    // Never log subscription, database credentials, signing keys or provider response.
-    console.warn("axia_reminder_dispatch_failed");
-    return reply({code:"DISPATCH_UNAVAILABLE"},503);
+  } catch (error) {
+    // Bounded error categories only. Never log connection strings, token or provider response.
+    const raw=error && typeof error==="object" && "code" in error ? String(error.code) : "";
+    const message=error instanceof Error?error.message:"";
+    const category=/^(28P01|28000)$/.test(raw)?"authentication":
+      /^(ENOTFOUND|EAI_AGAIN)$/.test(raw)?"dns":
+      /^(ETIMEDOUT|ECONNREFUSED|ECONNRESET|ENETUNREACH|EHOSTUNREACH|08006)$/.test(raw)?"network":
+      /^(UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT_IN_CHAIN|DEPTH_ZERO_SELF_SIGNED_CERT|CERT_HAS_EXPIRED|ERR_TLS_CERT_ALTNAME_INVALID)$/.test(raw)?"tls":
+      raw==="ERR_INVALID_URL"?"configuration":
+      /timeout|timed out/i.test(message)?"timeout":
+      /password authentication|invalid password/i.test(message)?"authentication":
+      /certificate|tls|ssl/i.test(message)?"tls":
+      /^[0-9A-Z]{5}$/.test(raw)?"database":"unknown";
+    console.warn("axia_reminder_dispatch_failed",category);
+    return reply(action==="health"?{code:"DISPATCH_UNAVAILABLE",category}:{code:"DISPATCH_UNAVAILABLE"},503);
   }
 }
