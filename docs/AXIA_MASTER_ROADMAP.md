@@ -90,6 +90,20 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-26 COMMERCIAL PREVIEW ACCEPTANCE — DELIVERY-02/03 + 05
+
+- Draft PR #92 app head bb3c20d is Vercel READY, release manifest matches and /demo and sample PDF return 200. All 22 required web routes built; combined typecheck and scoped ESLint passed; demo 4, finance 8 API + 8 disposable SQL checks passed; prior tests adopted. Actual bundled Chromium acceptance on the identical source tree over five requested viewports (1440,1366,768,390,320), light/dark, 13 sections, financial simulation/task/reset and all three PDFs, zero overflow/JS errors/API calls. Physical device push and actual staff finance activation remain blocked.
+- [Exact B office seed diff](AXIA_DEMO_OFFICE_B_SEED_DIFF_AR.md) is staged after read-only live schema and count checks, no DB write. [Operating guide](AXIA_OPERATING_GUIDE_AR.md) now covers demo and real mobile workflow. Separate [field-finance review SQL](AXIA_MOBILE_FIELD_FINANCE_01_AR.md) is not applied. Sales-demo release only; legal PR #91 not merged; provider and data untouched.
+
+## 2026-12-26 DELIVERY-05 — MOBILE FIELD-FINANCE REQUESTS
+
+- Implemented gated assigned-case expense/fee submissions for lawyer/staff and atomic owner/admin review; separate request table and review SQL are staged, not applied. Eight focused API checks and eight isolated SQL checks passed, with scoped type/lint passes; no hosted SQL, Auth or settings changes. See [review file and activation gates](AXIA_MOBILE_FIELD_FINANCE_01_AR.md). Keep actual PWA phone/push acceptance separate.
+
+## 2026-12-26 AXIA COMMERCIAL DELIVERY-02/03 — SALES TOUR
+
+- Independent sales-demo branch from production 1a737d8; implemented a synthetic, interactive Arabic tour at /demo with all thirteen sections, linked sample case, task completion, temporary fee/expense entries and three marked PDF downloads. No real account/data/provider writes, no production change, no merge of legal PR #91. See [commercial demo implementation and exact next gates](AXIA_COMMERCIAL_DEMO_01_AR.md).
+- The approved broader plan is in Draft PR #91 at 23ec415. First paying client readiness is separate from the sales tour; employee finance request and PWA real-device acceptance require their own validation.
+
 ## 2026-12-25 RAJIH BRANDING-01 — READY_FOR_MERGE
 
 - PR #88 was merged at `71b46a7b2241c0552fa70ed815c350a29338a124`. Vercel Production `dpl_G9Z9WdbazGniomKYzLGkXQrP2QUC` READY and public release/login HTTP 200; 197 resumed synthetic browser check records, 20 required build routes, zero new Actions runs.

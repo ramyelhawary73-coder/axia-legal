@@ -8,6 +8,7 @@ import {
   readJsonObject,
 } from "@/lib/api/validation";
 import { resolveWorkspace } from "@/lib/api/workspace";
+import { canReviewFinance } from "@/lib/finance-requests-domain";
 
 type FinancialRow = {
   id: string;
@@ -70,6 +71,7 @@ function isIsoDateTime(value: unknown): value is string {
 export async function GET(request: Request) {
   const workspace = await resolveWorkspace(request);
   if (!workspace.ok) return workspaceErrorResponse(workspace.code);
+  if (!canReviewFinance(workspace.role)) return apiError("FORBIDDEN", "السجل المالي خاص بمالك المكتب والإدارة.", 403);
 
   const url = new URL(request.url);
   const matterId = url.searchParams.get("matterId");
@@ -99,6 +101,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const workspace = await resolveWorkspace(request);
   if (!workspace.ok) return workspaceErrorResponse(workspace.code);
+  if (!canReviewFinance(workspace.role)) return apiError("FORBIDDEN", "السجل المالي خاص بمالك المكتب والإدارة.", 403);
 
   const body = await readJsonObject(request);
   if (!body) {
@@ -185,6 +188,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const workspace = await resolveWorkspace(request);
   if (!workspace.ok) return workspaceErrorResponse(workspace.code);
+  if (!canReviewFinance(workspace.role)) return apiError("FORBIDDEN", "السجل المالي خاص بمالك المكتب والإدارة.", 403);
 
   const body = await readJsonObject(request);
   if (!body) {

@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { demoPublicGetPaths } from "@/lib/demo/sample-office";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
+  // Exact synthetic tour routes only. No demo identity authenticates an office.
+  if ((request.method === "GET" || request.method === "HEAD") && demoPublicGetPaths.has(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
   if (process.env.VERCEL_ENV === "preview" && request.nextUrl.pathname === "/start-preview") {
     return NextResponse.next();
   }

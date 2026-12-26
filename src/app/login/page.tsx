@@ -138,6 +138,7 @@ function SignInPanel() {
         <LoginSubmitButton />
       </form>
 
+      <p className={styles.help}><Link href="/demo">جرّب مكتب AXIA التجريبي بدون حساب</Link></p>
       <p className={styles.help}><Link href="/support">تحتاج مساعدة في الدخول؟</Link></p>
     </section>
   );

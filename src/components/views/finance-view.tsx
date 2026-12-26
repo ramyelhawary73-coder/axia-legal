@@ -11,6 +11,9 @@ import {
   ChevronDown,
 } from "lucide-react";
 import type { Client, FinancialRecord, Matter } from "@/types/legal";
+import { loadAdministrationWorkspace } from "@/lib/administration-client";
+import { canRequestFinance, canReviewFinance } from "@/lib/finance-requests-domain";
+import { FinanceRequestsPanel } from "@/components/finance-requests-panel";
 import { loadPersistentClients } from "@/lib/clients-client";
 import { loadMattersWorkspace } from "@/lib/matters-client";
 import {
@@ -19,6 +22,26 @@ import {
 } from "@/lib/finance-client";
 
 export function FinanceView() {
+  const [role,setRole]=useState<string|null>(null);
+  const [roleError,setRoleError]=useState("");
+  const [ledgerRevision,setLedgerRevision]=useState(0);
+  useEffect(()=>{
+    let cancelled=false;
+    void loadAdministrationWorkspace().then(workspace=>{if(!cancelled)setRole(workspace.currentUser.role);})
+      .catch(()=>{if(!cancelled)setRoleError("تعذر التحقق من صلاحيات القسم المالي.");});
+    return ()=>{cancelled=true;};
+  },[]);
+  if(roleError) return <p role="alert">{roleError}</p>;
+  if(role===null) return <p role="status">جارٍ التحقق من صلاحيات القسم المالي…</p>;
+  if(canRequestFinance(role)) return <FinanceRequestsPanel/>;
+  if(!canReviewFinance(role)) return <p role="status">القسم المالي غير متاح لهذا الدور. راجع إدارة المكتب.</p>;
+  return <div className="w-full space-y-4">
+    <FinanceRequestsPanel onApproved={()=>setLedgerRevision(value=>value+1)}/>
+    <FinanceLedger key={ledgerRevision}/>
+  </div>;
+}
+
+function FinanceLedger() {
   const [finances, setFinances] = useState<FinancialRecord[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [matters, setMatters] = useState<Matter[]>([]);
@@ -80,6 +103,7 @@ export function FinanceView() {
   const handleCreateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || amount <= 0 || isSaving) return;
+    if (!navigator.onLine) { setSyncError("الاتصال غير متاح. لم يتم حفظ الحركة. أعد المحاولة بعد الاتصال."); return; }
 
     setIsSaving(true);
     setSyncError(null);
@@ -145,7 +169,7 @@ export function FinanceView() {
 
         <button
           onClick={() => setIsNewEntryOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--text)] px-3 py-1.5 text-xs font-medium text-[var(--bg)] shadow-sm hover:opacity-90"
+          className="inline-flex items-center gap-1.5 min-h-11 rounded-md bg-[var(--text)] px-3 py-1.5 text-sm font-medium text-[var(--bg)] shadow-sm hover:opacity-90"
         >
           <Plus className="size-3.5" />
           <span>سند قبض / قيد حركة</span>
@@ -293,7 +317,7 @@ export function FinanceView() {
 
       {isNewEntryOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="relative h-[94vh] w-full overflow-y-auto rounded-t-[28px] border-t border-[var(--border)] bg-[var(--panel)] p-6 shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl sm:border">
+          <div className="relative h-[94dvh] w-full overflow-y-auto rounded-t-[28px] border-t border-[var(--border)] bg-[var(--panel)] p-6 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-2xl sm:border">
             <button
               onClick={() => setIsNewEntryOpen(false)}
               className="absolute left-4 top-4 grid size-8 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--accent)]"
@@ -319,7 +343,7 @@ export function FinanceView() {
                     setClientId(e.target.value);
                     setMatterId("");
                   }}
-                  className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
+                  className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-base"
                 >
                   <option value="">بدون موكل محدد</option>
                   {clients.map((client) => (
@@ -337,7 +361,7 @@ export function FinanceView() {
                 <select
                   value={matterId}
                   onChange={(e) => setMatterId(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
+                  className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-base"
                 >
                   <option value="">عام بالمكتب / بدون قضية</option>
                   {availableMatters.map((matter) => (
@@ -359,7 +383,7 @@ export function FinanceView() {
                       onChange={(e) =>
                         setType(e.target.value as FinancialRecord["type"])
                       }
-                      className="w-full appearance-none rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
+                      className="min-h-11 w-full appearance-none text-base rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
                     >
                       <option value="دفعة أتعاب">دفعة أتعاب</option>
                       <option value="أتعاب نجاح مؤخرة">أتعاب نجاح مؤخرة</option>
@@ -380,7 +404,7 @@ export function FinanceView() {
                     onChange={(e) =>
                       setStatus(e.target.value as FinancialRecord["status"])
                     }
-                    className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
+                    className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-base"
                   >
                     <option value="محصلة">محصلة</option>
                     <option value="مستحقة">مستحقة</option>
@@ -395,12 +419,13 @@ export function FinanceView() {
                 </label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   required
                   min="0.01"
                   step="0.01"
                   value={amount || ""}
                   onChange={(e) => setAmount(Number(e.target.value))}
-                  className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono"
+                  className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-base font-mono"
                 />
               </div>
 
@@ -413,7 +438,7 @@ export function FinanceView() {
                   value={receiptNumber}
                   onChange={(e) => setReceiptNumber(e.target.value)}
                   placeholder="اختياري — لا يتم إنشاء رقم وهمي"
-                  className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
+                  className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-base"
                 />
               </div>
 
@@ -428,7 +453,7 @@ export function FinanceView() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[var(--text)] px-4 py-2 font-medium text-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-11 rounded-md bg-[var(--text)] px-4 py-2 font-medium text-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSaving ? "جارٍ الحفظ..." : "حفظ السند"}
                 </button>
