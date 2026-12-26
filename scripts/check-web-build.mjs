@@ -8,6 +8,8 @@ const required = [
   "/install/page",
   "/manifest.webmanifest/route",
   "/login/page",
+  "/demo/page",
+  "/api/finance/requests/route",
   "/invitations/accept/page",
   "/auth/confirm/route",
   "/api/staff-registration/route",

@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: "/demo",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/invitations/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
