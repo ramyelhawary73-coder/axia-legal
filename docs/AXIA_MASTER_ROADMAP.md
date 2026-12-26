@@ -9,7 +9,7 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** DELIVERY-06B protected background reminder dispatcher; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
+> **Current package:** DELIVERY-06C timestamp precision recovery of protected dispatcher; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -30,6 +30,12 @@
 - Scoped API/dispatcher tests 5 passed, isolated SQL actual reservation/foreign/revoked/duplicate/receipt assertions and signer fixture passed, lint/typecheck and 23 required web build routes passed (final matching Preview build required). Android Chrome is current background transport only; local display and background Apple provider acceptance must not be conflated.
 - Final PR #95 Preview `2ed0d7b` READY/manifest matched and unsigned receiver denied. Merged to Production `88dc04d`, release matched READY deployment `dpl_UQj1zxhw68BgVTJjAQoi18WaomRs`; signed health returned HTTP 503 before any send and unsigned returned HTTP 403. Recovery adds authenticated-only safe diagnostic categories and scheduler-pause gate until real connection and phone proof. PR #96 merged to `0c3fe10` READY and signed health isolated failure to TLS certificate validation. Fix uses the provider-published Supabase Root 2021 CA (SHA-256 807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa, valid until April 2031); preserves hostname and chain verification, never disables TLS security. Do not enable scheduled dispatch while health is failing.
 - Remaining physical acceptance: owner clicks local test/consents to background registration on installed app; verify actual B device row (no endpoint/ciphertext displayed), open one 15-minute test gate, have owner lock phone, sign one test call, verify provider receipt and actual phone display; only then open B-only scheduled gate with expiry and verify the next due task/hearing. Keep all other customers closed; later implement additional event classes/Apple provider and broader opt-in rollout. Verify schedule registration and actual runs, and disable it if pilot expires before acceptance.
+
+## DELIVERY-06C — first physical device, 27 December 2026 Cairo
+
+- PR #97 merged at `b5616fefe0000b4395747f5f1d683dc83154e337`; Production READY `dpl_HGgzxBAAnqiHSRHUELef77PGDyaQ`, manifest matched, actual signed health HTTP 200 ready.
+- The owner enrolled one synthetic B lawyer device at 00:44 Cairo and requested a locked-phone canary. At 00:47 the signed dispatch returned HTTP 200 suppressed; reservation remained reserved, never finalized. Read-only SQL found exact microsecond gate matched one eligible row; JavaScript millisecond-truncated timestamp matched zero, proving pre-transport suppression. No push receipt or OS proof.
+- Fix: cast both reservation timestamps to text at the SQL boundary (no Date precision loss), retain exact scope/consent checks, require successful reservation finalization before reporting outcomes. Regression test covers sub-millisecond test and scheduled gates and exact argument preservation; no schema/secret/business-data changes. Preserve first reservation audit; retry only after owner confirms readiness and exact corrected Preview/Production verification. Scheduled sending remains paused.
 
 ## Production reminder foundation — 6 December 2026
 
@@ -3508,9 +3514,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — DELIVERY-06B**
+**أمر التنفيذ الحالي — DELIVERY-06C**
 
-> اعتمد PR #94 المنشور عند 2d99020 وفحوصه السابقة. انشر مرسل الإشعارات المحمي بعد فحوصه الضرورية وPreview فقط. تحقّق من اتصال المرسل المقيد بفحص health لا يرسل أي إشعار، ومن رفض طلبات عامة، وتسجيل الجدولة كل 15 دقيقة على الخطة المجانية. لا تفتح بوابة التسليم قبل تسجيل هاتف المحامي التجريبي B الفعلي. بعد التسجيل افتح نافذة اختبار 15 دقيقة لجهازه فقط وأرسل إشعارًا عامًا واحدًا وهو مغلق؛ تحقق من قبول المزوّد ووصوله فعليًا. بعد النجاح افتح جدول B وحده حتى انتهاء التجربة، وتحقق من تذكير مهمة/جلسة مستحق دون تعديل مواعيدها. ثم وسّع الاشتراكات الآمنة ومزوّد Apple وأنواع الأحداث وفق مراجعة مستقلة. لا ترسل أي قضية إلى Groq؛ راجع حزمة راجح القانونية في PR #91. حدّث الخطة بعد كل مرحلة.
+> اعتمد PR #97 المنشور عند b5616fe وفحص health الفعلي؛ تحقق من إصلاح دقة الطابع الزمني ونجاح تثبيت إيصال الإرسال أولاً. الهاتف التجريبي B مسجل بالفعل؛ لا تكرر التسجيل. انشر مرسل الإشعارات المحمي بعد فحوصه الضرورية وPreview فقط. تحقّق من اتصال المرسل المقيد بفحص health لا يرسل أي إشعار، ومن رفض طلبات عامة، وتسجيل الجدولة كل 15 دقيقة على الخطة المجانية. لا تفتح بوابة التسليم قبل تسجيل هاتف المحامي التجريبي B الفعلي. بعد التسجيل افتح نافذة اختبار 15 دقيقة لجهازه فقط وأرسل إشعارًا عامًا واحدًا وهو مغلق؛ تحقق من قبول المزوّد ووصوله فعليًا. بعد النجاح افتح جدول B وحده حتى انتهاء التجربة، وتحقق من تذكير مهمة/جلسة مستحق دون تعديل مواعيدها. ثم وسّع الاشتراكات الآمنة ومزوّد Apple وأنواع الأحداث وفق مراجعة مستقلة. لا ترسل أي قضية إلى Groq؛ راجع حزمة راجح القانونية في PR #91. حدّث الخطة بعد كل مرحلة.
 
 ### نتيجة الخطوة 1 على Preview
 
