@@ -90,6 +90,12 @@ Statements under **Current State** should be treated as verified only when a liv
 
 # 3. Current State
 
+## 2026-12-26 AXIA DELIVERY — SIGNED-IN HYDROGEN TESTS / DEMO AND MOBILE ROADMAP
+
+- Owner completed sign-in on previously verified Preview 89c65ad; two synthetic case paths (same scenario reconstructed from documented fixture, no actual client data). Text 17.451s: Hydrogen first 200/3.302s, four legal searches, second call timeout at 10.002s. PDF 10.007s: initial Hydrogen timeout 10.002s; corrupt Arabic extraction blocked before consent, corrected from same source. Both safe abstention, published-library, 3 references from deferred Law 174/2025 (34/40/45); source 34 showed recorded 2026-10-01, missing link and PUA. No Groq, no Supabase/settings/Production changes. Live viewport 1363×936 with no document overflow. Preserve signed-in tab, no password capture. Technical fallback passes; substantive model/legal acceptance BLOCKED.
+- Owner now requests separate developer control vs shareable demo, fully populated fictional case/office sections, operating guide, mobile workflow + notifications + fees/expenses. [Commercial delivery plan](AXIA_COMMERCIAL_DELIVERY_PLAN_AR.md) defines phased scope and gates based on already implemented R2 (existing office B candidate, preserve A), existing operating guide and PWA/reminder foundation. No duplicate agent/app, no weak shared privileged credentials, no real data, no Auth writes or activation before reviewed scope. Demo Ready and first paying client ready remain distinct.
+- Next DELIVERY-01: diagnose fixed 10s attempt timeout and repeated tool round on 45s route; propose bounded prefetch and generation, isolated focused regression, official corpus diff; must not rerun the failing requests unchanged. DELIVERY-02 scope read-only in parallel, then owner review of exact account/demo changes. Source and owner approval before DB writes, no paid billing, no Groq for cases.
+
 ## 2026-12-26 AXIA DELIVERY ACCEPTANCE / RAJIH OFFICIAL LAW INTAKE — IN PROGRESS
 
 - Owner requests practical device acceptance and RAJIH legal agent knowledge upkeep. RAJIH already exists; separate technical acceptance from source verification, not a duplicate bot. No legal signature was obtained; do not claim one.
@@ -3554,7 +3560,7 @@ Before marking a PR ready:
 
 **أمر التنفيذ الحالي**
 
-> استكمل أحدث Draft PR #91 بعد دخول حساب المكتب التجريبي على Preview. اعتمد فحوص PR #88/#89 وf740c46 السابقة، واختبر فقط ما تبقى من الواجهة على مقاسات الديسكتوب واللابتوب والتابلت والموبايل، وطلبَي النص وPDF الاصطناعيين باستخدام Hydrogen (لا بيانات حقيقية أو Groq)، وسجّل الزمن والمزود والاستشهادات. افصل قبول التشغيل عن صحة النص القانوني. استكمل مصدر 160/2026 وسلسلة 150/1950 والمقترح الفني للـ252 مقطعًا، وابدأ قائمة استقبال التشريعات الجديدة من المصادر الرسمية في RAJIH_OFFICIAL_LAW_INTAKE_AR.md. اعرض diff النهائي للمصادر والسريان والنصوص قبل أي كتابة في Supabase، وقرار الجاهزية قبل الدمج والنشر. لا تغيير فوترة أو Production أو Secrets.
+> استكمل DELIVERY-01 على أحدث رأس Draft PR #91. اعتمد فحص Hydrogen للنص 17.451s وPDF 10.007s، أصلح حدود زمن الاستدعاء وتكرار أدوات البحث بأقل تعديل دون تغيير Production/Secrets أو الفوترة، وحافظ على حماية القضايا والامتناع. استكمل حزمة القانون الساري واعرض diff قبل أي كتابة إلى Supabase؛ بعد الإصلاح والاعتماد اختبر فقط نفس الحالتين. جهّز DELIVERY-02 قراءة فقط: جرد حساب المطور ومكتب العرض B والصلاحيات، واعرض الفصل وبيانات الديمو المقترحة وفق AXIA_COMMERCIAL_DELIVERY_PLAN_AR.md. حدّث الخطة بعد كل مرحلة واعرض قرار الجاهزية قبل الدمج والنشر.
 
 ### نتيجة الخطوة 1 على Preview
 
