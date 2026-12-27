@@ -10,8 +10,25 @@ const client = {id:clientId,name:matter.clientName,type:"individual",nationalIdO
 const hearing = {id:hearingId,matterId,hearingDate:matter.nextHearingDate,hearingTime:"10:30",court:matter.court,circuit:matter.circuit,hall:"اختبار",rollNumber:"1",purpose:"جلسة اختبار التقسيم",lastDecision:null,attendingUserId:null,status:"scheduled",pleadingNotes:null,isArchived:false};
 const document = {id:docId,matterId,title:"مستند اختبار التقسيم",mimeType:"application/pdf",createdAt:"2026-01-01T00:00:00Z",canDelete:false};
 
-export async function verifyRefactorUi({base,output,fixtureContext,nav,fits,records}) {
+export async function verifyRefactorUi({base,output,fixtureContext,nav,records}) {
+  // Dynamic search results can disappear between locator calls. Capture the
+  // document and every currently visible header control in a single DOM turn.
+  const fits = async (page,label) => {
+    const metrics = await page.evaluate(() => ({
+      viewport: innerWidth, document: document.documentElement.scrollWidth,
+      headers: Array.from(document.querySelectorAll("header button")).flatMap(button => {
+        const box=button.getBoundingClientRect();
+        return box.width && box.height && getComputedStyle(button).visibility!=="hidden"
+          ? [{left:box.left,right:box.right}] : [];
+      })
+    }));
+    assert.ok(metrics.document<=metrics.viewport+1,`${label}: horizontal overflow ${JSON.stringify(metrics)}`);
+    assert.ok(metrics.headers.every(box=>box.left>=-1 && box.right<=metrics.viewport+1),`${label}: clipped header control`);
+    records.push({label,viewport:metrics.viewport,document:metrics.document});
+  };
+  const widths = process.env.AXIA_REFACTOR_WIDTHS?.split(",").map(Number);
   for (const [width,height,theme] of [[1440,900,"dark"],[1366,768,"light"],[768,1024,"dark"],[390,844,"light"],[320,568,"dark"]]) {
+    if (widths && !widths.includes(width)) continue;
     const fixture = await fixtureContext({width,height},theme,{draftMode:true,snapshotMode:"fresh"});
     const {context,draftRequests} = fixture;
     const mutations=[];
@@ -26,10 +43,11 @@ export async function verifyRefactorUi({base,output,fixtureContext,nav,fits,reco
     await context.route("**/api/documents",route=>route.fulfill({json:{documents:[document]}}));
     await context.route("**/api/maps/travel-time?*",route=>route.fulfill({json:{duration:"اختبار",distance:"اختبار",source:"fixture"}}));
     const page=await context.newPage(), errors=[];
+    page.setDefaultTimeout(12000);
     page.on("pageerror",error=>errors.push(error.message));
     try {
       console.log(`UI refactor ${width}x${height} ${theme}`);
-      await page.goto(base+"/?workspace=1");
+      await page.goto(base+"/?workspace=1",{waitUntil:"domcontentloaded"});
       await nav(page,"القضايا والملفات");
       await visible(page.getByText(matter.title,{exact:true}));
       await fits(page,`refactor-matters-${width}`);
@@ -87,19 +105,22 @@ export async function verifyRefactorUi({base,output,fixtureContext,nav,fits,reco
       await visible(page.getByText("محفوظ في المكتب — مراجعة 2",{exact:true}));
       assert.equal(draftRequests.length,1);assert.equal(draftRequests[0].draft.title,"حفظ مسودة اختبار التقسيم");
       await fits(page,`refactor-persistent-editor-${width}`);
-      await page.screenshot({path:path.join(output,`refactor-editor-${width}.png`),fullPage:true});
+      console.log(`PASS editor autosave ${width}`);
       await button(page,"القوالب").click();
       await page.getByRole("button",{name:"تعبئة وتوليد الوثيقة"}).first().click();
       await visible(page.getByText("الموكل المعتمد للتعبئة التلقائية:",{exact:true}));
       await fits(page,`refactor-template-${width}`);
       await button(page,"إغلاق").click();
-      await page.goto(base+"/?workspace=1");await nav(page,"نظرة عامة");
+      await nav(page,"نظرة عامة");
       let searchInput;
       if(width<1024){await button(page,"البحث الشامل في القضايا والموكلين والمستندات (Ctrl+K)").click();searchInput=page.getByRole("dialog",{name:"البحث الشامل"}).getByRole("textbox");}
       else searchInput=page.getByPlaceholder("بحث شامل في القضايا، الموكلين، والمستندات...");
       await searchInput.fill("AX-RF-001");
-      await visible(page.getByText(matter.title,{exact:true}).first());
+      const result = width<1024 ? page.getByRole("dialog",{name:"البحث الشامل"}).getByText(matter.title,{exact:false}).first()
+        : page.locator("[data-index]").filter({hasText:matter.title}).first();
+      await visible(result);
       await fits(page,`refactor-search-${width}`);
+      console.log(`PASS search ${width}`);
       await page.keyboard.press("Escape");
       await button(page,"قائمة الحساب والمكتب").click();
       await page.locator("#profile-dropdown-menu").getByRole("button",{name:"اللقطة اليومية المحلية",exact:true}).click();
@@ -112,7 +133,7 @@ export async function verifyRefactorUi({base,output,fixtureContext,nav,fits,reco
       records.push({label:`refactor-no-page-errors-${width}`,passed:true});
       console.log(`PASS refactor ${width}x${height} ${theme}: matter, client, hearing PATCH, tasks, document/editor save, report, template, search`);
     } catch(error) {
-      await page.screenshot({path:path.join(output,`refactor-failure-${width}.png`),fullPage:true}).catch(()=>{});
+      await page.screenshot({path:path.join(output,`refactor-failure-${width}.png`),fullPage:false,timeout:5000}).catch(()=>{});
       throw error;
     } finally { await context.close(); }
   }
