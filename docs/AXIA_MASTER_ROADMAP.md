@@ -13,6 +13,12 @@
 
 ---
 
+## ARCHITECTURE-REFACTOR-01 — خريطة الصيانة وإعادة هيكلة الملفات، 27 ديسمبر 2026
+
+- جرد كامل من main `27416e4`: 404 ملفات متتبعة؛ 21 ملف كود فوق 500 سطر (17 ملف TS/TSX تحت src). تم تقسيم 16 من الملفات الكبيرة حسب الواجهة والحالة والخدمات والبيانات، مع بقاء نقاط الدخول والعقود الحالية. راجع [خريطة المشروع الحالية](AXIA_PROJECT_MAP_AR.md) و[جرد كافة الملفات](AXIA_SOURCE_INVENTORY.csv). أمر إعادة الجرد: `npm run audit:source -- --write`.
+- نطاق المرحلة هو refactoring دون تغيير ما يراه المستخدم أو بياناته أو مصادر راجح أو إعدادات Vercel/Supabase. لم تُمس migrations ولا PR #91. لا يُدَّعى تحسن سرعة التشغيل دون قياس.
+- نجح TypeScript وLint و244/244 اختبارًا محليًا وبناء 23 مسارًا مطلوبًا؛ فحص تطابق JSX المجمّع 15/15. نجحت 65 نتيجة متصفح اصطناعية عبر 5 مقاسات، مع حفظ ملاحظة الجلسة والمسودة مرة واحدة بالضبط؛ سجل الإثبات `docs/AXIA_REFACTOR_UI_EVIDENCE.json`. Preview الأول `a9b2374` READY وmanifest مطابق و/login 200 وdispatch 403. PR #101 يستكمل التحقق من الإصدار النهائي قبل الدمج. متابعة إشعارات تجربة B والمراجعة القانونية والاستضافة التجارية تبقى مستقلة كما هي.
+
 ## DELIVERY-06 — mobile notification recovery, 26 December 2026
 
 - Production finance and demo acceptance from PR #93 is complete: main `5cb43fdb0f9acd5307e62abb5dc099e29f292c35`, READY `dpl_3oigpGubzGMGHkaxMgQwdxa7GfWk`, authenticated readback proved the synthetic 120 EGP expense posted exactly once, 4 ledger entries and 470 EGP expenses; no extra submission. Main redeploy `dpl_GEHDmytxKxw1jsxtxv6p49XowfyG` retained that SHA.

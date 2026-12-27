@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
 const domain = fs.readFileSync("src/lib/matters-domain.ts", "utf8");
 const mattersClient = fs.readFileSync("src/lib/matters-client.ts", "utf8");
-const mattersView = fs.readFileSync("src/components/views/matters-view.tsx", "utf8");
-const clientsView = fs.readFileSync("src/components/views/clients-view.tsx", "utf8");
-const clientDetail = fs.readFileSync("src/components/client-detail-dashboard.tsx", "utf8");
+const mattersView = readFeatureSource("src/components/views/matters-view.tsx", "utf8");
+const clientsView = readFeatureSource("src/components/views/clients-view.tsx", "utf8");
+const clientDetail = readFeatureSource("src/components/client-detail-dashboard.tsx", "utf8");
 
 test("Cleanup Batch 2 introduces one named MatterCreateInput contract", () => {
   assert.match(domain, /export type MatterCreateInput = \{/);

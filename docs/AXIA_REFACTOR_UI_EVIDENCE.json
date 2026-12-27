@@ -1,0 +1,325 @@
+{
+  "mode": "synthetic loopback refactor checks",
+  "checks": [
+    {
+      "label": "refactor-matters-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-insights-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-report-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-client-detail-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-calendar-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-hearing-roll-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-task-layouts-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-archive-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-persistent-editor-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-template-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-search-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-snapshot-1440",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "label": "refactor-no-page-errors-1440",
+      "passed": true
+    },
+    {
+      "label": "refactor-matters-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-insights-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-report-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-client-detail-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-calendar-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-hearing-roll-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-task-layouts-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-archive-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-persistent-editor-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-template-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-search-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-snapshot-1366",
+      "viewport": 1366,
+      "document": 1366
+    },
+    {
+      "label": "refactor-no-page-errors-1366",
+      "passed": true
+    },
+    {
+      "label": "refactor-matters-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-insights-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-report-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-client-detail-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-calendar-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-hearing-roll-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-task-layouts-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-archive-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-persistent-editor-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-template-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-search-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-snapshot-768",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "label": "refactor-no-page-errors-768",
+      "passed": true
+    },
+    {
+      "label": "refactor-matters-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-insights-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-report-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-client-detail-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-calendar-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-hearing-roll-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-task-layouts-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-archive-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-persistent-editor-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-template-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-search-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-snapshot-390",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "label": "refactor-no-page-errors-390",
+      "passed": true
+    },
+    {
+      "label": "refactor-matters-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-insights-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-report-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-client-detail-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-calendar-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-hearing-roll-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-task-layouts-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-archive-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-persistent-editor-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-template-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-search-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-snapshot-320",
+      "viewport": 320,
+      "document": 320
+    },
+    {
+      "label": "refactor-no-page-errors-320",
+      "passed": true
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
 const migration = fs.readFileSync(
   "supabase/migrations/20260920180729_axia_phase3b_document_storage_foundation.sql",
@@ -14,8 +15,7 @@ const downloadApi = fs.readFileSync(
   "src/app/api/documents/[id]/download/route.ts",
   "utf8",
 );
-const documentsView = fs.readFileSync(
-  "src/components/views/documents-view.tsx",
+const documentsView = readFeatureSource("src/components/views/documents-view.tsx",
   "utf8",
 );
 const financeView = fs.readFileSync(
@@ -26,11 +26,10 @@ const overviewView = fs.readFileSync(
   "src/components/views/overview-view.tsx",
   "utf8",
 );
-const globalSearch = fs.readFileSync(
-  "src/components/global-search-bar.tsx",
+const globalSearch = readFeatureSource("src/components/global-search-bar.tsx",
   "utf8",
 );
-const page = fs.readFileSync("src/components/office-workspace.tsx", "utf8");
+const page = readFeatureSource("src/components/office-workspace.tsx", "utf8");
 
 test("Phase 3B storage bucket is private and limited to insert/select policies", () => {
   assert.match(migration, /'legal-documents'/);

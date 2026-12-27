@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { OFFICE_TABLES, decryptOfficeSnapshot } from "../src/lib/office-backup.ts";
 import { verifyNativeUi } from "./verify-native-ui.mjs";
 import { verifyPwa } from "./verify-pwa-ui.mjs";
+import { verifyRefactorUi } from "./verify-refactor-ui.mjs";
 
 // UI contracts use synthetic responses on loopback only. They are not real Auth/SMTP acceptance.
 const modulePath=process.env.AXIA_BROWSER_MODULE;
@@ -307,6 +308,13 @@ async function verifyRajihBranding() {
   }
 }
 try {
+  if (process.env.AXIA_UI_REFACTOR_ONLY === "1") {
+    await verifyRefactorUi({browser,base,output,fixtureContext,nav,fits,records});
+    await fs.writeFile(path.join(output,"refactor-ui-report.json"),JSON.stringify({mode:"synthetic loopback refactor checks",checks:records},null,2));
+    console.log(JSON.stringify({checks:records.length,output}));
+    await browser.close();
+    process.exit(0);
+  }
   if (process.env.AXIA_UI_RAJIH_BRANDING_ONLY === "1") {
     await verifyRajihBranding();
     await fs.writeFile(path.join(output,"rajih-branding-report.json"),JSON.stringify({mode:"loopback synthetic RAJIH branding/navigation only",checks:records},null,2));

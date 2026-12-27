@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
 const migration = fs.readFileSync(
   "supabase/migrations/20260921025345_axia_phase3c_profiles_same_org_read.sql",
@@ -27,11 +28,10 @@ const reportsView = fs.readFileSync(
   "src/components/views/reports-view.tsx",
   "utf8",
 );
-const pdfReport = fs.readFileSync(
-  "src/components/legal-pdf-report-modal.tsx",
+const pdfReport = readFeatureSource("src/components/legal-pdf-report-modal.tsx",
   "utf8",
 );
-const page = fs.readFileSync("src/components/office-workspace.tsx", "utf8");
+const page = readFeatureSource("src/components/office-workspace.tsx", "utf8");
 
 test("Phase 3C profile policy adds same-organization SELECT only", () => {
   assert.match(migration, /profiles_select_same_org/);

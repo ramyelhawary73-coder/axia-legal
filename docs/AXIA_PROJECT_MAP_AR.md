@@ -1,0 +1,149 @@
+# خريطة معمارية وصيانة AXIA Legal
+**ARCHITECTURE-REFACTOR-01 | 27 ديسمبر 2026**
+
+هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
+
+## 1. ماذا تعني إعادة الهيكلة؟
+
+- **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.
+- **Modularization / Separation of Concerns**: فصل عرض الواجهة، حالة الشاشة والتفاعل، خدمات API، منطق المجال والبيانات.
+- **Architecture Map / Technical Documentation**: تحديد نقطة دخول كل ميزة ومكان إصلاحها ومسار بياناتها واختبارها.
+- حد المراجعة 500 سطر فعلي للملف البرمجي (ليس قاعدة مطلقة). لا تُجزَّأ ملفات البيانات والتاريخ والتكوين بشكل آلي لمجرد الحجم. تقسيم الكود ليس إثباتًا لزيادة سرعة المستخدم؛ يجب قياس حجم JavaScript وزمن التحميل منفصلًا قبل الادعاء بأي تحسن.
+
+## 2. مسار النظام
+
+```mermaid
+flowchart TD
+  U["المستخدم: ويب / PWA"] --> PAGE["src/app/page.tsx"]
+  PAGE --> AUTH["Supabase SSR / proxy.ts"]
+  AUTH --> WS["office-workspace.tsx"]
+  WS --> SHELL["app-shell.tsx"]
+  WS --> VIEWS["components/views + feature modules"]
+  VIEWS --> CLIENT["src/lib/*-client.ts"]
+  SHELL --> CLIENT
+  CLIENT --> API["src/app/api/*/route.ts"]
+  API --> GUARD["src/lib/api + supabase SSR + RLS"]
+  GUARD --> DB["Supabase Postgres + private Storage"]
+  API --> RAJIH["src/lib/rajih: policy / agent / retrieval / provider"]
+  RAJIH --> SOURCES["المكتبة القانونية المنشورة المصرح بها"]
+  API --> NOTIFY["workers/production-reminders"]
+  SCHED["Vercel schedules"] --> NOTIFY
+  NOTIFY --> PUSH["Web Push / FCM"]
+  PUSH --> SW["src/pwa/service-worker.js"]
+  SW --> U
+```
+
+الموبايل الحالي هو PWA مثبت من الويب؛ `android/app/` أساس Kotlin/Compose تجريبي منفصل، وليس نسخة Android متصلة ببيانات الإنتاج. لا تنقل مجلده إلى `app/` الجذر لأن ذلك قد يخفي مسارات Next.js.
+
+## 3. دليل المجلدات
+
+| المسار | المسؤولية |
+|---|---|
+| `src/app/` | صفحات Next.js App Router، تسجيل الدخول والدعوات والصفحات العامة، API route handlers |
+| `src/components/` | المكونات المشتركة: إطار المكتب، البحث، المحرر، التقارير، الإشعارات، إدارة المنصة |
+| `src/components/views/` | نقاط الدخول للشاشات التشغيلية؛ المكونات المجزأة تحت مجلد الميزة |
+| `src/hooks/` | hooks المشتركة، ومنها التصدير التلقائي والأوامر الصوتية |
+| `src/lib/` | خدمات الاتصال، قواعد الأعمال، الأدوات، منطق النسخ والاستعادة، القوالب |
+| `src/lib/api/`, `src/lib/supabase/`, `src/proxy.ts` | مصادقة الخادم وحدود الوصول؛ راجع [SECURITY_BOUNDARIES.md](SECURITY_BOUNDARIES.md) قبل تغييرها |
+| `src/lib/rajih/` | سياسة راجح، الوكيل، الاسترجاع، موفر النموذج، الأدوات، العلامة |
+| `src/types/` | عقود بيانات TypeScript؛ لا تضع وظائف الشبكة أو UI هنا |
+| `src/pwa/` + `public/pwa/` | مصدر Service Worker وأصول العلامة العامة، الإنذارات والنمط المثبت |
+| `workers/production-reminders/` | حجز الإرسال، إعادة التحقق من الموافقة، نقل Push، تسجيل النتيجة |
+| `supabase/migrations/` | تاريخ SQL المطبق/المراجع؛ لا تعيد تسمية أو تقسيم migration مطبق، استخدم migration إضافية |
+| `supabase/review/` | SQL مراجعة لا يطبق تلقائيًا؛ بعض الملفات تاريخية |
+| `supabase/functions/_shared/` | التشفير والتحقق من اشتراك Push |
+| `tests/`, `scripts/` | اختبارات محلية، fixtures، فحص البناء، اختبارات واجهة اصطناعية، أدوات الصيانة |
+| `docs/` | الخطة، الأدلة، قرارات المعمارية وسجل الأدلة |
+| `android/`, `gradle/` | الأساس الأصلي التجريبي؛ لا يساوي PWA، يتطلب مسار اختبار منفصل |
+| `public/` | أصول ثابتة عامة؛ لا تخزن ملفات قضايا حقيقية هنا |
+| `.github/workflows/`, `package.json`, `vercel.json`, `next.config.ts` | البناء والنشر والجدولة؛ لا تتغير مفاتيح البيئة مع إعادة الهيكلة |
+
+## 4. خريطة المزايا وأماكن التعديل
+
+| الميزة | واجهة الدخول الثابتة | وحدات الصيانة / الخدمات | API أو طبقة الخادم |
+|---|---|---|---|
+| مساحة المكتب والتوجيه | `components/office-workspace.tsx` | `components/office-workspace/use-model.tsx`: توجيه وحالة بيانات المكتب | خدمات المكتب المرتبطة أدناه |
+| الشريط والتنقل | `components/app-shell.tsx` | `app-shell/workspace-toolbar.tsx`, `workspace-navigation-and-content.tsx`, `shared.tsx`, `use-model.tsx` | `/api/administration`، `/api/tasks` |
+| الموكلون | `views/clients-view.tsx` | `views/clients/clients-table.tsx`, `new-client-dialog.tsx`, `use-model.tsx`; `lib/clients-client.ts` | `/api/clients` |
+| ملف الموكل | `client-detail-dashboard.tsx` | `client-detail/client-summary-card.tsx`, `client-cases-history.tsx`, `client-matter-dossier.tsx`, `client-new-matter-dialog.tsx`, `use-model.tsx` | `/api/clients` و`/api/matters` |
+| القضايا | `views/matters-view.tsx` | `views/matters/matters-table-view.tsx`, `matters-insights-dashboard.tsx`, `matter-dossier-dialog.tsx`, `new-matter-dialog.tsx`, `use-model.tsx`; `lib/matters-domain.ts`, `matters-client.ts` | `/api/matters` |
+| الجلسات والتقويم | `views/hearings-view.tsx` | `views/hearings/use-hearings-state.tsx` تحميل وحالة، `hearing-actions.tsx` حفظ وأوامر، `calendar-interactions.tsx` سحب وإسقاط وICS، `use-calendar-projection.tsx` تصفية وجدول، `calendar-grid.tsx`، `calendar-filters-drawer.tsx`، `hearings-roll-list.tsx`، `new-hearing-dialog.tsx`، `calendar-sync-dialog.tsx`، `printable-hearings-report.tsx` | `/api/hearings` و`/api/tasks` و`/api/matters` |
+| المهام | `views/tasks-view.tsx` | `views/tasks/task-kanban-board.tsx`, `task-list-view.tsx`, `use-model.tsx`; `task-creation-modal.tsx`, `task-assignee-editor.tsx`, `lib/tasks-client.ts` | `/api/tasks` و`/api/tasks/assignment` |
+| الأرشيف | `views/documents-view.tsx` | `views/documents/document-archive.tsx`, `document-upload-dialog.tsx`, `document-details-dialog.tsx`, `use-model.tsx`; `lib/documents-client.ts` | `/api/documents`، `/api/documents/[id]`، `/api/documents/[id]/download` |
+| المسودات | `legal-rich-text-editor.tsx` | `legal-editor/legacy-editor.tsx`, `draft-workspace.tsx`, `legal-editor/workspace/*` (toolbar, metadata, history, versions), `persistent-legal-editor.tsx`, `lib/legal-draft-persistence.ts` | `/api/drafts` |
+| القوالب | `legal-templates-library.tsx`, `legal-template-generator-modal.tsx` | `template-generator/template-autofill.tsx`, `template-document-body.tsx`, `use-model.tsx`; `lib/legal-templates/collection.ts` النصوص و`variables.ts` تعبئة المتغيرات | حفظ المسودة/رفع الأرشيف وفق الصلاحيات القائمة |
+| البحث الشامل | `global-search-bar.tsx` | `global-search/use-model.tsx`, `mobile-search-dialog.tsx`, `desktop-search-palette.tsx`, `search-quick-preview.tsx`, `search-renderers.tsx` | يعتمد على البيانات المصرح بها المحمّلة، لا صلاحية إضافية |
+| المالية والمصروفات | `views/finance-view.tsx`, `finance-requests-panel.tsx` | `lib/finance-client.ts`, `finance-requests-domain.ts` | `/api/finance`, `/api/finance/requests` |
+| التقارير | `views/reports-view.tsx`, `legal-pdf-report-modal.tsx` | `legal-pdf-report/report-configuration.tsx`, `printable-report-preview.tsx`, `use-model.tsx`; `lib/pdf-export-service.ts` | لا يضيف الوصول لبيانات لم يرها المستخدم |
+| اللقطة والنسخ | `daily-snapshot-manager.tsx`, `office-backup-panel.tsx` | `daily-snapshot/snapshot-preview.tsx`, `snapshot-configuration.tsx`, `snapshot-history.tsx`, `use-model.tsx`; `lib/daily-snapshot-service.ts`, `office-backup.ts` | التصدير المحلي جزئي؛ اختبار استرداد المستندات منفصل |
+| راجح والمكتبة | `views/rajih-ai-view.tsx`, `views/library-view.tsx` | `lib/rajih/policy.ts`, `agent.ts`, `retrieval.ts`, `provider.ts`, `tools.ts` | `/api/rajih`، `/api/library`؛ PR #91 منفصل لمراجعة المصادر |
+| الفريق والدعوات | `views/team-view.tsx`, `staff-invitations-panel.tsx` | `lib/team-client.ts`, `staff-invitations.ts`, `staff-registration.ts` | `/api/team`, `/api/staff-invitations[/accept]`, `/api/staff-registration` |
+| الإدارة/لوحة المطوّر | `views/administration-view.tsx`, `platform-console.tsx`, `app/platform/page.tsx` | `lib/platform-control.ts`, `control-center.ts`, `control-presentation.ts` | `/api/platform/{context,offices,audit,control,mfa,password}`؛ صلاحية منفصلة |
+| الإشعارات | `notifications-popover.tsx`, `reminder-enrollment.tsx` | `lib/notification-reminders*.ts`, `browser-notifications.ts`, `src/pwa/service-worker.js`, `workers/production-reminders/*` | `/api/reminders/device` و`/api/reminders/dispatch`؛ تجربة B تعمل تحت بوابة موقوتة |
+| الصوت | `voice-control-trigger.tsx`, `voice-command-modal.tsx` | `hooks/use-voice-command.ts`, `lib/web-speech-service.ts` | لا يفتح صلاحية خاصة، ولا يرسل قضية إلى مزود غير معتمد |
+| تثبيت وتحديث | `app/install/page.tsx`, `pwa-provider.tsx` | `src/pwa/service-worker.js`, `scripts/prepare-pwa-worker.mjs`, `public/pwa/*` | `/axia-release.json` و`/axia-sw.js` مولدان وقت البناء |
+| صفحة الدخول/العروض | `app/login/page.tsx`, `app/demo/page.tsx`, `app/(launch)/*` | `components/demo/*`، هوية الشعار، CSS الخاص بالدخول | الدخول/التأكيد `/auth/confirm`؛ لا تعرض أسرارًا في الديمو |
+
+## 5. حدود الصيانة (Contract)
+
+- تغييرات UI: نقطة الدخول القديمة تبقى كما هي، والوحدة الفرعية مسؤولة عن قسم واضح. حالة الشاشة في model/هوك واحد أو عدة hooks متخصصة. لا تنسخ عمليات الحفظ داخل JSX جديد.
+- لا يوجد استدعاء Supabase مباشر من مكونات المكتب التي تستخدم API. المسارات تتحقق من جلسة المستخدم والعضوية والصلاحيات، وRLS طبقة نهائية. لا تستخدم Service Role لمعالجة الطلبات العادية، ولا تكشف مفاتيح أو مسارات تخزين خاصة.
+- راجح: لا تغير النصوص أو السريان أو المزود أو سياسة عدم إرسال القضايا إلى Groq ضمن إعادة الهيكلة. قبول القانون مستقل عن نجاح البناء.
+- الإشعارات: لا تتجاوز الموافقة أو بوابات التجربة؛ لا تضع بيانات القضية على شاشة القفل؛ لا تغير مواعيد حقيقية لاختبار النظام.
+- الملفات الاصطناعية `lib/mock-data/` و`lib/supabase/mock-db/` ليست مصدرًا لمكتب حقيقي. المدخلات القديمة بقيت لإبقاء توافق وضع الاختبارات السابق.
+- النسخ: نسخة DB لا تشمل Storage objects؛ يلزم حفظ/استرداد كل ملف مع سجل القضية والتحقق من hash في بيئة معزولة قبل بيانات عملاء حقيقية.
+- قبل التطوير: اقرأ `AGENTS.md` ودليل Next المثبّت، وتأكد من آخر main. لا تعدّل تاريخ migrations، استخدم فرعًا وPR. فصل الكود لا يغير schema أو أسرار أو إعدادات الاستضافة.
+
+## 6. آلية الجرد والقياس
+
+```bash
+npm ci
+npm run audit:source
+npm run audit:source -- --write  # تحديث CSV عند تغيير بنية المشروع
+npm run typecheck
+npm run lint
+npm run test:safety
+npm run build
+```
+
+الجرد يستخدم Git للملفات المتتبعة وغير المتجاهلة فقط؛ يستبعد CSV المولد نفسه والملفات المتجاهلة (node_modules, .next, .env المحلي). لا يقرأ قيم أسرار أو محتوى بيانات المكتب. أنواع الملفات ذات العدد >500 مدرجة في ناتج التقرير. لا تتعامل مع `package-lock.json`، ملفات الوثائق الكبيرة أو migrations التاريخية باعتبارها مشكلة أداء بسبب عدد الأسطر.
+ 
+## 7. المرحلة الأولى لإعادة الهيكلة
+
+المرجع قبل التغيير: `27416e4`؛ 404 ملفات متتبعة، 291 ملف كود قابل للقياس، 21 ملف كود فوق 500 سطر، منها 17 ملف TS/TSX تحت src. التقسيم تم حسب الميزة مع الحفاظ على نقاط الدخول.
+
+| الملف قبل | الأسطر | أكبر وحدة بعد التقسيم (تقريبًا، انظر CSV للعدد الدقيق) |
+|---|---:|---|
+| hearings-view | 2609 | وحدات التقويم والإجراءات والحالة < 500 |
+| legal-rich-text-editor | 1353 | محرر قديم + workspace + toolbar/version modules < 500 |
+| matters-view | 1303 | لوحة التحليلات 402 |
+| client-detail-dashboard | 1198 | أقسام الملف والواجهة < 500 |
+| global-search-bar | 1151 | model + أقسام البحث < 500 |
+| tasks-view | 1100 | لوحات المهام والإدارة < 500 |
+| legal-pdf-report-modal | 775 | معاينة + إعدادات < 500 |
+| mock-legal-data | 714 | بيانات تجريبية حسب المجال < 500 |
+| daily-snapshot-manager | 709 | معاينة وإعدادات وسجل < 500 |
+| app-shell | 689 | toolbar وnavigation < 500 |
+| supabase/mock-db | 660 | fixtures 464 + facade |
+| documents-view | 560 | الأرشيف والرفع والتفاصيل < 500 |
+| legal-template-generator-modal | 536 | نموذج التعبئة ومحتوى القالب < 500 |
+| clients-view | 522 | الجدول ونموذج الإضافة < 500 |
+| office-workspace | 515 | model والواجهة < 500 |
+| legal-templates-data | 507 | المجموعة 454 + تعبئة المتغيرات |
+
+الاستثناءات المتبقية (لا تُخفى): `src/lib/rajih/retrieval.ts` (573؛ انتظار PR #91 القانوني لتجنب تعارض الإصلاحات)، `src/app/login/login.module.css` (537 أسطر تنسيق متماسكة؛ لا تقسيم عشوائي دون قياس أثر CSS)، `android/.../MockLegalDataSource.kt` (531 بيانات mock في الأساس الأصلي، يتطلب اختبار Android مستقل)، `scripts/verify-integration-ui.mjs` (891 سيناريوهات قبول مترابطة)، `tests/sql/control-center-fixture.sql` (531 fixture SQL معزول). ليست هذه الملفات مشكلة أداء مثبتة. تُراجع حسب المسؤولية في مرحلة تالية؛ تستمر اختبارات القبول كاملة دون حذف أو إضعاف.
+
+### إثبات فني ونتيجة القبول
+- TypeScript وLint و244/244 اختبارًا محليًا نجحت؛ بناء الإنتاج يحتوي على 23 مسارًا مطلوبًا. فحص شجرة JSX المعاد تجميعها من الوحدات مقابل main الأصلي أكد تطابق 15/15 شجرة عرض بعد تجاهل مسافات التنسيق والتعليقات. لا يتضمن هذا الفحص تشغيل مزود AI أو تغيير بيانات/صلاحيات.
+- اختبار المتصفح الموجّه عبر `AXIA_UI_REFACTOR_ONLY=1` يستخدم loopback وبيانات اصطناعية فقط: desktop/laptop/tablet/mobile، التنقل والجلسات والمهام والحفظ والتقارير والمستندات والقوالب والبحث. نجح في 5 مقاسات (1440×900 داكن، 1366×768 فاتح، 768×1024 داكن، 390×844 فاتح، 320×568 داكن): 65 نتيجة قياس وعدم أخطاء JavaScript، مع تحقق من حفظ ملاحظة الجلسة والمسودة مرة واحدة بالضبط في كل مقاس. سجل الإثبات: `docs/AXIA_REFACTOR_UI_EVIDENCE.json`. لا يعادل اختبار هاتف فعلي أو مكتب عميل.
+
+- Preview الأول للفرع `a9b2374`: Vercel READY؛ manifest مطابق، /login 200، ومسار إرسال التذكيرات 403 (مغلق على Preview). لا تغيير في بيانات أو إعدادات Production.
+
+## 8. نظام العمل القادم
+
+1. افحص حجم الملف وسبب التغيير؛ سجل مسار العطل في الخريطة بدل فتح كل الملفات.
+2. أصلح داخل وحدة المسؤولية فقط؛ إذا زاد الملف عن 500 سطر راجع إمكانية الفصل قبل بناء المزيد. تجنب رفع كود تجريبي إلى Production.
+3. افحص TypeScript وLint والاختبارات الضرورية، ثم بناء وPreview مطابق SHA؛ اختبر رحلة الشاشة المتأثرة عبر المتصفح.
+4. حدّث `docs/AXIA_MASTER_ROADMAP.md` وCSV، واحفظ رقم PR والإصدار والنتيجة قبل الدمج والنشر. لا تزعم أن تقليل الأسطر يزيد سرعة التشغيل دون قياس.
+5. أي وصول حقيقي لمكتب محاماة يتطلب اعتماد الحقوق، حماية البيانات، استرداد المستندات، وأهلية الاستضافة التجارية؛ استمرار اختبار الديمو لا يعني اكتمال التسليم التجاري.
+

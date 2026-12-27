@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
 const migration = fs.readFileSync(
   "supabase/migrations/20260921072601_axia_phase4a_core_update_grants.sql",
@@ -10,16 +11,13 @@ const actionMenu = fs.readFileSync(
   "src/components/action-context-menu.tsx",
   "utf8",
 );
-const hearingsView = fs.readFileSync(
-  "src/components/views/hearings-view.tsx",
+const hearingsView = readFeatureSource("src/components/views/hearings-view.tsx",
   "utf8",
 );
-const mattersView = fs.readFileSync(
-  "src/components/views/matters-view.tsx",
+const mattersView = readFeatureSource("src/components/views/matters-view.tsx",
   "utf8",
 );
-const tasksView = fs.readFileSync(
-  "src/components/views/tasks-view.tsx",
+const tasksView = readFeatureSource("src/components/views/tasks-view.tsx",
   "utf8",
 );
 const tasksClient = fs.readFileSync(
@@ -30,12 +28,10 @@ const tasksApi = fs.readFileSync(
   "src/app/api/tasks/route.ts",
   "utf8",
 );
-const appShell = fs.readFileSync(
-  "src/components/app-shell.tsx",
+const appShell = readFeatureSource("src/components/app-shell.tsx",
   "utf8",
 );
-const clientsView = fs.readFileSync(
-  "src/components/views/clients-view.tsx",
+const clientsView = readFeatureSource("src/components/views/clients-view.tsx",
   "utf8",
 );
 
