@@ -1,25 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
-const clientsView = fs.readFileSync(
-  "src/components/views/clients-view.tsx",
+const clientsView = readFeatureSource("src/components/views/clients-view.tsx",
   "utf8",
 );
-const mattersView = fs.readFileSync(
-  "src/components/views/matters-view.tsx",
+const mattersView = readFeatureSource("src/components/views/matters-view.tsx",
   "utf8",
 );
-const hearingsView = fs.readFileSync(
-  "src/components/views/hearings-view.tsx",
+const hearingsView = readFeatureSource("src/components/views/hearings-view.tsx",
   "utf8",
 );
-const tasksView = fs.readFileSync(
-  "src/components/views/tasks-view.tsx",
+const tasksView = readFeatureSource("src/components/views/tasks-view.tsx",
   "utf8",
 );
-const clientDashboard = fs.readFileSync(
-  "src/components/client-detail-dashboard.tsx",
+const clientDashboard = readFeatureSource("src/components/client-detail-dashboard.tsx",
   "utf8",
 );
 const clientsClient = fs.readFileSync("src/lib/clients-client.ts", "utf8");

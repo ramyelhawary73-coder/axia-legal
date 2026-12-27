@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
 const route = fs.readFileSync("src/app/api/rajih/route.ts", "utf8");
 const agent = fs.readFileSync("src/lib/rajih/agent.ts", "utf8");
@@ -20,18 +21,18 @@ const actionLayerIndexesMigration = fs.readFileSync(
 const authProxy = fs.readFileSync("src/lib/supabase/proxy.ts", "utf8");
 const serverClient = fs.readFileSync("src/lib/supabase/server.ts", "utf8");
 const apiWorkspace = fs.readFileSync("src/lib/api/workspace.ts", "utf8");
-const homePage = fs.readFileSync("src/components/office-workspace.tsx", "utf8");
+const homePage = readFeatureSource("src/components/office-workspace.tsx", "utf8");
 const tasksClient = fs.readFileSync("src/lib/tasks-client.ts", "utf8");
 const tasksRoute = fs.readFileSync("src/app/api/tasks/route.ts", "utf8");
 const mattersRoute = fs.readFileSync("src/app/api/matters/route.ts", "utf8");
 const mattersClient = fs.readFileSync("src/lib/matters-client.ts", "utf8");
-const mattersView = fs.readFileSync("src/components/views/matters-view.tsx", "utf8");
+const mattersView = readFeatureSource("src/components/views/matters-view.tsx", "utf8");
 const matterInsertMigration = fs.readFileSync(
   "supabase/migrations/20260920153903_matters_insert_policy_phase2a21.sql",
   "utf8",
 );
 const taskModal = fs.readFileSync("src/components/task-creation-modal.tsx", "utf8");
-const tasksView = fs.readFileSync("src/components/views/tasks-view.tsx", "utf8");
+const tasksView = readFeatureSource("src/components/views/tasks-view.tsx", "utf8");
 
 test("RAJIH route delegates to the bounded agent core", () => {
   assert.match(route, /runRajihAgent/);

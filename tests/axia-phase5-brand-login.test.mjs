@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { readFeatureSource } from "./helpers/feature-source.mjs";
 
 const loginPage = fs.readFileSync("src/app/login/page.tsx", "utf8");
 const loginActions = fs.readFileSync("src/app/login/actions.ts", "utf8");
 const brandLogo = fs.readFileSync("src/components/axia-brand-logo.tsx", "utf8");
 const appIcon = fs.readFileSync("src/app/icon.svg", "utf8");
-const appShell = fs.readFileSync("src/components/app-shell.tsx", "utf8");
+const appShell = readFeatureSource("src/components/app-shell.tsx", "utf8");
 
 test("Phase 5 creates reusable AXIA brand logo component and vector app icon", () => {
   assert.match(brandLogo, /export function AxiaBrandLogo/);

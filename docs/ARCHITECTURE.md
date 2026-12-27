@@ -1,5 +1,7 @@
 # AXIA Legal — Foundation Architecture
 
+> Historical foundation design. For the current deployed web architecture and feature-by-feature maintenance paths, see [AXIA_PROJECT_MAP_AR.md](AXIA_PROJECT_MAP_AR.md) and [AXIA_SOURCE_INVENTORY.csv](AXIA_SOURCE_INVENTORY.csv).
+
 ## Product boundary
 
 AXIA Legal is an independent legal-practice product. It must not share database state, migrations, tenant data, or production runtime with the separate general AXIA ERP system.

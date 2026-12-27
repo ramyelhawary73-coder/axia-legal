@@ -2,6 +2,12 @@
 
 This repository contains the Next.js web application in `src/` and a native Android foundation in `android/app/`. The web application is the current first-client delivery target. The canonical project state and next action are maintained in [`docs/AXIA_MASTER_ROADMAP.md`](docs/AXIA_MASTER_ROADMAP.md); integration verification and its limits are recorded in the [staff activation report](docs/AXIA_STAFF_ACTIVATION_ACCEPTANCE_2026-10-15.md).
 
+## Project maintenance map
+
+- [خريطة معمارية وصيانة AXIA Legal](docs/AXIA_PROJECT_MAP_AR.md)
+- [جرد المسارات وحجم الملفات](docs/AXIA_SOURCE_INVENTORY.csv)
+- Run `npm run audit:source` to inspect code file size; regenerate with `npm run audit:source -- --write`.
+
 ## Native Android foundation
 
 The Android screens below currently use `MockLegalDataSource` and in-memory ViewModel state. They do not establish live Supabase integration, persistent Android data or a verified Android release. The native module remains `:app`, mapped by `settings.gradle.kts` to `android/app/`; its source and assets are preserved. Keeping it outside root `app/` prevents Next.js from ignoring the web routes in `src/app/`.
