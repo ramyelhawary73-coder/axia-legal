@@ -9,7 +9,7 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** DELIVERY-06D physical push receipt and display diagnostics; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
+> **Current package:** DELIVERY-06E scheduled reminders pilot following physical push acceptance; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
 
 ---
 
@@ -43,6 +43,13 @@
 - At 01:08 Cairo, the owner locked the enrolled B phone. Actual signed dispatch returned HTTP 200 provider_accepted, and DB confirmed the durable receipt. Test gate closed immediately. Owner reported no visible notification at 01:11 Cairo. Provider acceptance is not physical delivery. Automatic schedule remains paused.
 - Recovery improves time-sensitive Web Push urgency to high and the single test TTL to 300 seconds (scheduled TTL remains 90 seconds). Generic null payload unchanged. The worker records only the latest generic receipt time/status locally in IndexedDB (no user/device/business IDs, notification text or payload; no server telemetry); showNotification failure is no longer silently swallowed. Same-origin message channel exposes diagnostics to the signed-in workspace settings, and an older worker is reported explicitly.
 - Repeat on the updated physical device only after checking the active worker via «فحص وصول إشعارات الخلفية». Verify OS permission and actual display; if no recorded push, investigate FCM/device conditions, not a blind repeated server send. If received but display failed, isolate OS/channel permissions. Do not enable scheduled sending before actual physical acceptance.
+
+## DELIVERY-06E — physical acceptance and scheduled pilot, 27 December 2026 Cairo
+
+- PR #99 merged at `724037cbc5cc953f196a753b1e451527b987efc8`, Production READY `dpl_4Hxp8ZAcQ2TaVQWuZAwPppTA1hNj`, matching manifest and signed health HTTP 200. 28 targeted tests, typecheck and scoped lint passed.
+- Owner confirmed the updated phone diagnostic reported registered, permission granted, no background receipt in the preceding 24h at 06:43. Owner locked the screen at 06:44. High-priority test at 06:45:32 Cairo returned HTTP 200 provider_accepted, durably confirmed in the private receipt; test gate closed. At 06:46 the owner confirmed actual notification text «لديك تحديث جديد. افتح مساحة العمل للاطلاع عليه» on the phone but reported it was silent. **Physical Android push display VERIFIED**; audible notification remains dependent on Android notification channel, volume and DND settings (browser cannot force sound).
+- Owner authorizes scheduled reminders. Exact synthetic B member/device schedule gate opened with existing absolute pilot expiry 2027-01-02 20:42 Cairo. Added Production-only non-secret `AXIA_REMINDER_SCHEDULE_ENABLED=1`; no existing parameters/secrets changed. Deployment with new env required; 15-minute interval/jitter as before. No new business records, date changes, or customer sending. First due existing synthetic task 27 Dec 09:00 Cairo; next task 28 Dec 09:00 and hearing 30 Dec 08:30. Check provider receipt after first due window, ask owner to confirm scheduled notification. No schedule success claim before evidence.
+- Follow-up: verify scheduled dispatch, sound/notification-channel behavior, then replace expiring exact-device pilot with explicit per-member opt-in, revoke/logout handling and independently test additional Android/iOS providers and event classes before real office rollout. Leave legal-review PR #91 separate.
 
 ## Production reminder foundation — 6 December 2026
 
@@ -3521,9 +3528,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — DELIVERY-06D**
+**أمر التنفيذ الحالي — DELIVERY-06E**
 
-> اعتمد PR #98 المنشور عند 4fdd69d وإيصال المزوّد 01:08؛ الهاتف لم يعرض الإشعار بعد. حدّث العامل على الهاتف، افحص وصول الخلفية محليًا، ثم اختبر بإشعار واحد ذي أولوية عالية بعد إغلاق الشاشة. لا تكرر التسجيل. انشر مرسل الإشعارات المحمي بعد فحوصه الضرورية وPreview فقط. تحقّق من اتصال المرسل المقيد بفحص health لا يرسل أي إشعار، ومن رفض طلبات عامة، وتسجيل الجدولة كل 15 دقيقة على الخطة المجانية. لا تفتح بوابة التسليم قبل تسجيل هاتف المحامي التجريبي B الفعلي. بعد التسجيل افتح نافذة اختبار 15 دقيقة لجهازه فقط وأرسل إشعارًا عامًا واحدًا وهو مغلق؛ تحقق من قبول المزوّد ووصوله فعليًا. بعد النجاح افتح جدول B وحده حتى انتهاء التجربة، وتحقق من تذكير مهمة/جلسة مستحق دون تعديل مواعيدها. ثم وسّع الاشتراكات الآمنة ومزوّد Apple وأنواع الأحداث وفق مراجعة مستقلة. لا ترسل أي قضية إلى Groq؛ راجع حزمة راجح القانونية في PR #91. حدّث الخطة بعد كل مرحلة.
+> اعتمد وصول إشعار الخلفية فعليًا على هاتف المحامي التجريبي بعد PR #99 عند 724037c؛ فعّل الجدولة للجهاز نفسه فقط حتى انتهاء التجربة. تحقق من نشر الإعداد، وتذكير المهمة المستحقة اليوم الساعة 09:00 القاهرة دون تغيير البيانات، ثم استقبال الجلسة والمهام، واضبط صوت الهاتف من إعدادات الإشعارات. راجع العزل والاشتراكات الدائمة واختبار iPhone وأنواع الأحداث قبل توسيع النطاق. لا ترسل القضايا إلى Groq ولا تغيّر مصادر القانون قبل مراجعتها. حدّث الخطة بعد كل مرحلة.
 
 ### نتيجة الخطوة 1 على Preview
 
