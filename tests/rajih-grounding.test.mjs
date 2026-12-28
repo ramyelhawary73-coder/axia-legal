@@ -90,7 +90,7 @@ test("RAJIH forwards recent questions and returns only the excerpts cited by the
 });
 
 test("RAJIH fetches an explicit article directly and abstains on a different law or absent article", async () => {
-  const { retrieveApprovedSources, lookupPublishedArticle } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
+  const { retrieveApprovedSources, lookupPublishedArticle } = loadModule("retrieval", { "@/lib/rajih/retrieval-ranking": loadModule("retrieval-ranking"), "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
   const source = { id: "gazette", authority: citation.sourceAuthority, source_url: null };
   const document = { id: "law", title: citation.title, version: "القانون رقم ١٢٣ لسنة ٢٠٢٠", source_id: source.id, effective_from: "2026-10-01" };
   const chunk = { id: "chunk", document_id: "law", chunk_index: 149, content: "نص المادة", article_number: "150" };
@@ -426,7 +426,7 @@ test("RAJIH returns library excerpts without an analysis when providers fail", a
 });
 
 test("RAJIH ranks arrest and flagrante-delicto terms ahead of generic wording", async () => {
-  const { retrieveApprovedSources } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
+  const { retrieveApprovedSources } = loadModule("retrieval", { "@/lib/rajih/retrieval-ranking": loadModule("retrieval-ranking"), "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
   const law = { id: "law", title: "قانون الإجراءات الجنائية", version: "القانون رقم 174 لسنة 2025", source_id: "source" };
   const clauses = [
     { article_number: "23", content: "على كل شخص أن يبلغ عن الجرائم الجنائية", heading: "الإجراءات الجنائية" },
@@ -500,7 +500,7 @@ test("a non-Gemini primary cannot receive a private case even through direct pro
 });
 
 test("case fallback queries only named statutes and public terms, not identifying case text", async () => {
-  const { prefetchCaseLaw } = loadModule("retrieval", { "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
+  const { prefetchCaseLaw } = loadModule("retrieval", { "@/lib/rajih/retrieval-ranking": loadModule("retrieval-ranking"), "@/lib/rajih/policy": loadModule("policy"), "@/lib/rajih/case-review": loadModule("case-review") });
   const law = { id: "law", title: "قانون الإجراءات الجنائية", version: "القانون رقم 174 لسنة 2025", source_id: "source", effective_from: "2026-10-01" };
   const filters = [];
   const supabase = {
