@@ -9,11 +9,19 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** DELIVERY-06E scheduled reminders pilot following physical push acceptance; finance/demo and enrollment UI recovery are released. Legal-content acceptance remains separate in Draft PR #91. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-READINESS — v3 released, hosted synthetic B acceptance pending protected Preview control-center gate. Production `f2234d8`; independent reminders and Rajih Draft #91. See [NEXT ACTION](#23-next-action).
 
 ---
 
-## FIRST-OFFICE-READINESS — 28 ديسمبر 2026
+## FIRST-OFFICE-READINESS — إيصال نشر v3 (28 ديسمبر 2026)
+
+- موافقة المالك على PR #103 عند `ac71a97` وSQL الدقيق. تطابقت بصمة SHA256 `1da7b3b851f058422781ffe41b944519794694243e3fd4500ee1186642478086` وMD5 للوظائف الأربع والسياسة قبل التطبيق. تم الدمج والنشر عند `f2234d84018eec5f13d1a94ae4fb42ba1f0695f3` على Vercel READY (`dpl_6s18mCQ2GidTZvCAzoReDGxzpzfX`)، manifest مطابق و/login و/demo HTTP 200.
+- بعد وصول العميل المتوافق إلى Production، طُبق SQL المطابق مرة واحدة على Supabase الرئيسي، سجل migration `20261228093817 axia_office_backup_v3`. فحص النص الحي يثبت الإصدار 3 وقائمة 19 مجموعة؛ مالك postgres وACL وSECURITY DEFINER وsearch_path للوظيفة الأصلية بدون تغيير؛ مساعد الأرشيف في private فقط، لا EXECUTE لـanon، والسياسة لا تزال RESTRICTIVE SELECT. لا أخطاء أو findings حرجة جديدة في مستشار الأمان. لا تغيير لبيانات المكاتب أو Auth أو مفاتيح أو راجح أو الفوترة.
+- مكتب B الاصطناعي فقط: فحص قراءة مجمّع 43 سجلًا عبر المجموعات الـ19 (بعضها فارغ)، 3 ملفات Storage غير مؤرشفة، طلب مالي واحد و4 قيود. لا تنزيل أو استرداد فعلي لهذا المكتب بعد. الاختبار المعزول السابق (26 سجلًا، ملفان PDF مطابقان) مُعتمد ولا يُخلط مع اختبار المكتب المستضاف.
+- عائق قبول B: Production /platform يعرض «إدارة المنصة غير مفعلة»، والـfeature flags مخصصة لفروع Preview سابقة؛ جلسة المتصفح الحالية مالك مكتب A لا مطوّر. لم نفعّل لوحة عامة أو ننتحل جلسة أو نمس مكتب A/الحقيقي. المطلوب بوابة اختبار Preview محمية ومقيدة بالمطوّر الموثق AAL2 وبـB وحده، للتصدير/الملف/إنهاء الإذن فقط، ثم تنزيل المشفر والتحقق والاسترداد إلى هدف معزول؛ إغلاق البوابة بعدها. لا استعادة إلى الإنتاج. راجع [دليل الجاهزية](AXIA_FIRST_OFFICE_READINESS_AR.md).
+- قرار التسليم: إصلاح الكود والمخطط منشور؛ قبول الاسترداد المستضاف غير مكتمل. تظل أهلية الاستضافة التجارية، الإشعارات، وراجح مسارات مستقلة. لا ترقية مدفوعة ولا تعديل مكتبة راجح قبل موافقة المالك.
+
+## FIRST-OFFICE-READINESS — 28 ديسمبر 2026 (قبل الاعتماد؛ سجل تاريخي)
 
 - Production `a86f329` (PR #102) مطابق وREADY؛ [تقرير الجاهزية العربية](AXIA_FIRST_OFFICE_READINESS_AR.md) و[الإثبات](AXIA_FIRST_OFFICE_EVIDENCE.json). لا تسليم لعميل حقيقي حتى إغلاق البوابات.
 - اكتشفنا أن export v1 يستبعد client_requests وfinance_entry_requests، وسياسة أرشيف Storage تمنع تنزيل المؤرشف حتى بإذن التصدير. مقترح v3 بملف SQL للمراجعة فقط `supabase/review/axia_office_backup_v3.sql` SHA256 `1da7b3b851f058422781ffe41b944519794694243e3fd4500ee1186642478086`. نجح 7 فحوص استرداد PGlite معزولة (26 سجلًا، 19 جدولًا غير فارغ، 2 PDF ببصمات مطابقة)، 29 فحصًا قديمًا، 17 فحصًا موجهًا، TypeScript/Lint/build و2 مقاس متصفح. لا DB أو Production تغيير؛ لم يُثبت استرداد Storage المستضاف أو Auth فعلي. بعد الاعتماد الدقيق: تطبيق SQL مرة واحدة ونشر العميل المتوافق والتحقق من مكتب B فقط.
@@ -3549,7 +3557,11 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — DELIVERY-06E**
+**أمر التنفيذ الحالي — FIRST-OFFICE-READINESS V3-B ACCEPTANCE**
+
+> بعد موافقة المالك، جهّز Preview محميًا على `f2234d8` أو الأحدث، مقيدًا بمطوّر موثق AAL2 ومكتب B فقط، مع السماح بعمليات export/file/end_support فقط. اختبر تنزيل النسخة المشفرة والتحقق من كل سجل وملف واستردادها في قاعدة فارغة معزولة، ثم أغلق البوابة. لا تفعّل إدارة Production أو تغيّر البيانات القانونية أو الفوترة. حدّث الخطة والخريطة.
+
+**أمر DELIVERY-06E السابق (مسار مستقل)**
 
 > اعتمد وصول إشعار الخلفية فعليًا على هاتف المحامي التجريبي بعد PR #99 عند 724037c؛ فعّل الجدولة للجهاز نفسه فقط حتى انتهاء التجربة. تحقق من نشر الإعداد، وتذكير المهمة المستحقة اليوم الساعة 09:00 القاهرة دون تغيير البيانات، ثم استقبال الجلسة والمهام، واضبط صوت الهاتف من إعدادات الإشعارات. راجع العزل والاشتراكات الدائمة واختبار iPhone وأنواع الأحداث قبل توسيع النطاق. لا ترسل القضايا إلى Groq ولا تغيّر مصادر القانون قبل مراجعتها. حدّث الخطة بعد كل مرحلة.
 
