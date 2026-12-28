@@ -41,7 +41,7 @@ test('SQL conflicts and missing migrations are sanitized and never reported as s
   for(const [error,status]of [[{code:'40001',message:'secret-private-catalog'},409],[{code:'PGRST202',message:'secret-private-catalog'},503],[{code:'42501',message:'secret-private-catalog'},403]]){const h=harness({error});const r=await h.api.POST(request({action:'overview',officeId:office}));assert.equal(r.status,status);assert.doesNotMatch(await r.text(),/secret-private-catalog/);}
 });
 test('file links require exact leased path and use a 30-second expiry on the configured Storage origin',async()=>{
-  const path=office+'/general/synthetic.pdf';const h=harness({data:{path}});const r=await h.api.POST(request({action:'file',officeId:office,input:{path}}));assert.equal(r.status,200);assert.deepEqual(h.calls[2],{path,ttl:30});
+  const path=office+'/general/synthetic.pdf';const h=harness({data:{path}});const r=await h.api.POST(request({action:'file',officeId:office,input:{path}}));assert.equal(r.status,200);assert.deepEqual(await r.json(),{data:{url:"https://db.example/storage/v1/object/sign/legal-documents/x?token=synthetic"}});assert.deepEqual(h.calls[2],{path,ttl:30});
   const bad=harness({data:{path},signedUrl:'https://attacker.example/object'});assert.equal((await bad.api.POST(request({action:'file',officeId:office,input:{path}}))).status,403);
 });
 function fixture() {

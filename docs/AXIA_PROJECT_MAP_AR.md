@@ -172,3 +172,5 @@ npm run build
 
 - PR #103، main `f2234d8`، migration `20261228093817`. `src/components/office-backup-panel.tsx` و`src/lib/office-backup.ts` عميل تنزيل وتحقق مشفر v3؛ `scripts/lib/restore-office-snapshot.mjs` استرداد إلى قاعدة معزولة؛ `supabase/review/axia_office_backup_v3.sql` هو النص المطبق المطابق للبصمة. لا تغيير للكود في هذا الإيصال.
 - بوابة `/platform` في Production لا تزال مغلقة. فحص مكتب B قراءة فقط: 43 سجلًا ضمن 19 مجموعة، 3 ملفات موجودة، لا إثبات تنزيل/إعادة رفع حية. [التقرير](AXIA_FIRST_OFFICE_READINESS_AR.md) و[الإثبات](AXIA_FIRST_OFFICE_EVIDENCE.json). قبول Preview مقيد بـB وبمطوّر AAL2 مطلوب قبل الاستقبال الفعلي.
+
+- تصحيح عقد `src/app/api/platform/control/route.ts`، تذكرة الملف `data.url` متوافقة مع `controlRequest` دون تغيير الصلاحيات أو TTL 30s. اختبار العقد ضمن `tests/axia-control-center.test.mjs`. مسار قبول B المؤقت موثّق في [Draft #105](https://github.com/ramyelhawary73-coder/axia-legal/pull/105) فقط؛ لا يدخل main.
