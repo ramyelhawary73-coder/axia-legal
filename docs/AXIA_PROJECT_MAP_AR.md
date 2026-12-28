@@ -174,3 +174,9 @@ npm run build
 - بوابة `/platform` في Production لا تزال مغلقة. فحص مكتب B قراءة فقط: 43 سجلًا ضمن 19 مجموعة، 3 ملفات موجودة، لا إثبات تنزيل/إعادة رفع حية. [التقرير](AXIA_FIRST_OFFICE_READINESS_AR.md) و[الإثبات](AXIA_FIRST_OFFICE_EVIDENCE.json). قبول Preview مقيد بـB وبمطوّر AAL2 مطلوب قبل الاستقبال الفعلي.
 
 - تصحيح عقد `src/app/api/platform/control/route.ts`، تذكرة الملف `data.url` متوافقة مع `controlRequest` دون تغيير الصلاحيات أو TTL 30s. اختبار العقد ضمن `tests/axia-control-center.test.mjs`. مسار قبول B المؤقت موثّق في [Draft #105](https://github.com/ramyelhawary73-coder/axia-legal/pull/105) فقط؛ لا يدخل main.
+
+
+### إغلاق بوابة V3-B
+- #105 مقفول دون دمج؛ اختبار التصدير المشفر الحقيقي 43 سجلًا و3 PDF والاسترداد المعزول نجح. صفر إذن تصدير نشط، نشران مؤقتان محذوفان، لا مسار QA على main.
+- `scripts/restore-synthetic-b-acceptance.mjs` أداة تمرين B محلية فقط؛ لا URL أو بيانات اعتماد استضافة أو إعادة رفع حية. مدخلها ملف مشفر وعبارة تمرين عبر stdin، مخرجاتها أعداد وبصمات فقط.
+- `src/app/api/platform/mfa/route.ts`: تحديد issuer باسم AXIA Legal عند إنشاء عامل جديد مستقبلًا فقط. لا إعادة تسجيل العامل الحالي. راجع Auth Site URL على لوحة Supabase قبل استقبال حسابات مكتب حقيقي.
