@@ -9,7 +9,7 @@ import { once } from "node:events";
 
 const origin = "https://axia-email-fixture.invalid";
 const email = "employee@example.invalid";
-const user = { id:"00000000-0000-4000-8000-000000000001",aud:"authenticated",role:"authenticated",email,email_confirmed_at:"2030-01-01T00:00:00Z",app_metadata:{},user_metadata:{},created_at:"2030-01-01T00:00:00Z",is_anonymous:false };
+const user = { id:"00000000-0000-4000-8000-000000000001",aud:"authenticated",role:"authenticated",email,email_confirmed_at:"2030-01-01T00:00:00Z",app_metadata:{},user_metadata:{},factors:[],created_at:"2030-01-01T00:00:00Z",is_anonymous:false };
 const jwt = ["header","payload"].map((part)=>Buffer.from(JSON.stringify(part==="header"?{alg:"HS256",typ:"JWT"}:{sub:user.id,exp:Math.floor(Date.now()/1000)+3600,email,aud:"authenticated",role:"authenticated"})).toString("base64url")).join(".")+".fixture";
 const session = { access_token:jwt,refresh_token:"isolated-fixture",token_type:"bearer",expires_in:3600,user };
 const calls = [];let recoveryAvailable=false, signupAvailable=true;
@@ -38,7 +38,7 @@ const provider = http.createServer(async(req,res)=>{
 provider.listen(0,"127.0.0.1");await once(provider,"listening");
 const probe=http.createServer();probe.listen(0,"127.0.0.1");await once(probe,"listening");const appPort=probe.address().port;await new Promise(resolve=>probe.close(resolve));
 const base="http://127.0.0.1:"+appPort;
-const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:"http://127.0.0.1:"+provider.address().port,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"synthetic-local-only",AXIA_STAFF_REGISTRATION_ENABLED:"1",AXIA_STAFF_REGISTRATION_ORIGIN:origin,AXIA_AUTH_RECOVERY_ENABLED:"1",AXIA_AUTH_RECOVERY_ORIGIN:origin,AXIA_PLATFORM_CONTROL_ENABLED:"0",VERCEL_ENV:"preview",NEXT_TELEMETRY_DISABLED:"1"};
+const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:"http://127.0.0.1:"+provider.address().port,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"synthetic-local-only",AXIA_STAFF_REGISTRATION_ENABLED:"1",AXIA_STAFF_INVITE_HOOK_READY:"1",AXIA_STAFF_REGISTRATION_ORIGIN:origin,AXIA_AUTH_RECOVERY_ENABLED:"1",AXIA_AUTH_RECOVERY_ORIGIN:origin,AXIA_PLATFORM_CONTROL_ENABLED:"0",VERCEL_ENV:"preview",NEXT_TELEMETRY_DISABLED:"1"};
 const app=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-p",String(appPort),"-H","127.0.0.1"],{env,stdio:"ignore"});
 const headers={Host:new URL(origin).host,Origin:origin,"Content-Type":"application/x-www-form-urlencoded"};
 const request=(path,method="GET",fields,extra={})=>new Promise((resolve,reject)=>{
@@ -73,7 +73,7 @@ try {
   assert.equal(recovered.status,200);
   assert.match(await recovered.text(),/اكتمل تغيير كلمة المرور/);
   assert.equal(recovered.headers.get("set-cookie"),null);
-  assert.deepEqual(calls,["recover","verify:recovery","user","update","logout:global"]);
+  assert.deepEqual(calls,["recover","verify:recovery","user","user","update","logout:global"]);
   assert.equal((await request("/auth/recovery","POST",{action:"complete",email,token:"012345",password:"new-fixture-password",passwordConfirmation:"new-fixture-password"})).status,400);
   const count=calls.length;
   assert.equal((await request("/auth/recovery","POST",{action:"request",email},{Origin:"https://wrong.example.invalid"})).status,403);

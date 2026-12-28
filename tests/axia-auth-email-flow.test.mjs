@@ -23,6 +23,7 @@ function load(path, modules = {}, env = {}) {
   return exports;
 }
 const domain = load("src/lib/staff-invitations.ts");
+const recoveryAssurance = load("src/lib/supabase/email-auth.ts", {"@supabase/supabase-js":{createClient(){throw Error("Unexpected real client");}}}).verifyRecoveryAssurance;
 function harness(options = {}) {
   const calls = [];
   const mode = options.mode ?? "recovery";
@@ -41,10 +42,15 @@ function harness(options = {}) {
     getUser: async () => { calls.push("verified-user");return {data:{user:options.lookupUser??user},error:options.lookupError}; },
     updateUser: async (args) => { calls.push(["update",args]);return {data:{user:options.updatedUser??user},error:options.updateError}; },
     signOut: async args => { calls.push(["signOut",args]); return {error:options.signOutError}; },
+    mfa:{
+      listFactors: async()=>{calls.push("list-factors");return {data:{all:options.factors??[]},error:options.factorError};},
+      challengeAndVerify:async args=>{calls.push(["mfa",args]);return {data:options.mfaError?null:{},error:options.mfaError};},
+      getAuthenticatorAssuranceLevel:async()=>{calls.push("aal");return {data:{currentLevel:options.aal??"aal2"},error:null};},
+    },
   };
   const route=load(`src/app/auth/${mode}/route.ts`,{
     "@/lib/supabase/server":{createClient:async()=>({auth:{getUser:async()=>{calls.push("current-user");return {data:{user:options.currentUser??null},error:options.currentError};}}})},
-    "@/lib/supabase/email-auth":{createEmailAuthClient:()=>{calls.push("ephemeral-client");return {auth};}},
+    "@/lib/supabase/email-auth":{createEmailAuthClient:()=>{calls.push("ephemeral-client");return {auth};},verifyRecoveryAssurance:recoveryAssurance},
     "@/lib/supabase/config":{getSupabasePublicConfig:()=>options.configured===false?null:{}},
     "@/lib/staff-registration":{getStaffRegistrationConfig:()=>options.enabled===false?null:{origin}},
     "@/lib/staff-invitations":domain,
@@ -136,13 +142,13 @@ test("password reset uses recovery-only OTP and authenticated identity, then rev
   const r=await h.post({...credentials,type:"signup",targetUser:"admin"});
   assert.equal(r.status,200);assert.match(await r.text(),/اكتمل تغيير كلمة المرور/);
   assert.equal(r.headers.get("Set-Cookie"),null);
-  assert.deepEqual(JSON.parse(JSON.stringify(h.calls)),["current-user","ephemeral-client",["verify",{email,token:"012345",type:"recovery"}],"verified-user",["update",{password:credentials.password}],["signOut",{scope:"global"}]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.calls)),["current-user","ephemeral-client",["verify",{email,token:"012345",type:"recovery"}],"verified-user","list-factors",["update",{password:credentials.password}],["signOut",{scope:"global"}]]);
   assert.equal((await h.post()).status,400);
   assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==="update").length,1);
 });
 test("password mismatch, too short, duplicated action, bad OTP cannot send mail or touch Auth",async()=>{
   for(const body of [
-    {...credentials,passwordConfirmation:"wrong"}, {...credentials,password:"short",passwordConfirmation:"short"}, {...credentials,token:"abc"}, {...credentials,email:"wrong"}, {...credentials,action:"unexpected"},
+    {...credentials,passwordConfirmation:"wrong"}, {...credentials,password:"short",passwordConfirmation:"short"}, {...credentials,token:"abc"}, {...credentials,mfaCode:"abc"}, {...credentials,email:"wrong"}, {...credentials,action:"unexpected"},
   ]) { const h=harness();assert.equal((await h.post(body)).status,400);assert.deepEqual(h.calls,[]); }
 });
 test("wrong-purpose, expired or replay token, missing or mismatched identity cannot change password",async()=>{
@@ -167,4 +173,22 @@ test("preview email templates use code-only content and canonical links, no cred
     assert.match(html,/https:\/\/axialegal\.app\/auth\/(?:confirm|recovery)/);
     assert.match(html,/lang="en"/);
   }
+});
+
+test("recovery requires verified MFA and explicit AAL2 before a password update",async()=>{
+  const factor={id:"fixture-factor",factor_type:"totp",status:"verified"};
+  for(const [options,fields] of [[{factors:[factor]},credentials],[{factors:[factor],mfaError:{message:"invalid"}},{...credentials,mfaCode:"123456"}],[{factors:[factor],aal:"aal1"},{...credentials,mfaCode:"123456"}],[{factors:[factor,{...factor,id:"second"}]},{...credentials,mfaCode:"123456"}],[{factorError:{message:"unavailable"}},credentials]]) {
+    const h=harness(options);const r=await h.post(fields);
+    assert.equal(r.status,400);assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==="update").length,0);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.calls.at(-1))),["signOut",{scope:"local"}]);
+  }
+  const h=harness({factors:[factor]});const r=await h.post({...credentials,mfaCode:"123456",factorId:"other-factor"});
+  assert.equal(r.status,200);assert.equal(r.headers.get("Set-Cookie"),null);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.calls.find(x=>Array.isArray(x)&&x[0]==="mfa"))),["mfa",{factorId:"fixture-factor",code:"123456"}]);
+  assert.ok(h.calls.indexOf("aal")<h.calls.findIndex(x=>Array.isArray(x)&&x[0]==="update"));
+});
+test("disabled magic-link template contains no OTP or credential URL",()=>{
+  const html=fs.readFileSync("docs/auth-email-templates/magic-link-disabled.html","utf8");
+  assert.doesNotMatch(html, /{{|confirmation_url|token_hash|<script|<img/i);
+  assert.match(html,/https:\/\/axialegal\.app\/login/);
 });

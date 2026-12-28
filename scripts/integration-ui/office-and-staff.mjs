@@ -182,7 +182,9 @@ export async function verifyOfficeAndStaff({base,output,owner,employee,fixtureCo
     await page.getByRole("button",{name:"إنشاء الحساب ومتابعة التأكيد",exact:true}).click();
     await page.getByRole("status").filter({hasText:"إذا كان التسجيل متاحًا"}).waitFor();
     assert.equal(registrationRequests.length,1);
-    assert.deepEqual(Object.keys(registrationRequests[0]).sort(),["email","password","passwordConfirmation"]);
+    assert.deepEqual(Object.keys(registrationRequests[0]).sort(),["email","inviteProof","password","passwordConfirmation"]);
+    assert.match(registrationRequests[0].inviteProof,/^[0-9a-f]{64}$/);
+    assert.notEqual(registrationRequests[0].inviteProof,"a".repeat(64));
     assert.equal(events.accepted,0);
     assert.equal(new URL(page.url()).hash,"");
     const stored=await page.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));

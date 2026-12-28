@@ -9,7 +9,7 @@ function load(path, modules = {}, env = {}) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText, {
-    exports, URL, Response, TextDecoder, process: { env },
+    exports, URL, Response, TextDecoder, TextEncoder, Uint8Array, crypto: globalThis.crypto, process: { env },
     require(name) {
       if (name === "next/server") return { NextResponse: { redirect: (url, init) => new Response(null, { ...init, headers: { ...init.headers, Location: String(url) } }) } };
       if (!(name in modules)) throw new Error(`Unexpected module: ${name}`);
@@ -21,7 +21,7 @@ function load(path, modules = {}, env = {}) {
 const domain = load("src/lib/staff-invitations.ts");
 const helpers = (env = {}) => load("src/lib/staff-registration.ts", { "@/lib/staff-invitations": domain }, env);
 const origin = "https://axia.example";
-const credentials = { email: " Employee@Example.com ", password: "private-test-password", passwordConfirmation: "private-test-password" };
+const credentials = { email: " Employee@Example.com ", password: "private-test-password", passwordConfirmation: "private-test-password", inviteProof: "b".repeat(64) };
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 const request = (body = credentials, options = {}) => new Request(`${origin}/api/staff-registration`, {
   method: "POST", headers: { "Content-Type": "application/json", Origin: options.origin ?? origin, ...options.headers },
@@ -43,11 +43,12 @@ function signupHarness(options = {}) {
   return { api, calls };
 }
 
-test("staff registration defaults off and accepts only an explicitly configured HTTPS origin", () => {
+test("staff registration defaults off and accepts only an explicitly configured HTTPS origin and verified provider hook", () => {
   assert.equal(helpers().getStaffRegistrationConfig(), null);
+  assert.equal(helpers({ AXIA_STAFF_REGISTRATION_ENABLED: "1", AXIA_STAFF_REGISTRATION_ORIGIN: origin }).getStaffRegistrationConfig(), null);
   for (const value of ["http://axia.example", "https://axia.example/path", "https://user:pass@axia.example", "https://axia.example?next=x", "https://axia.example#x", "bad-url"])
-    assert.equal(helpers({ AXIA_STAFF_REGISTRATION_ENABLED: "1", AXIA_STAFF_REGISTRATION_ORIGIN: value }).getStaffRegistrationConfig(), null);
-  assert.equal(helpers({ AXIA_STAFF_REGISTRATION_ENABLED: "1", AXIA_STAFF_REGISTRATION_ORIGIN: origin }).getStaffRegistrationConfig().origin, origin);
+    assert.equal(helpers({ AXIA_STAFF_REGISTRATION_ENABLED: "1", AXIA_STAFF_INVITE_HOOK_READY: "1", AXIA_STAFF_REGISTRATION_ORIGIN: value }).getStaffRegistrationConfig(), null);
+  assert.equal(helpers({ AXIA_STAFF_REGISTRATION_ENABLED: "1", AXIA_STAFF_INVITE_HOOK_READY: "1", AXIA_STAFF_REGISTRATION_ORIGIN: origin }).getStaffRegistrationConfig().origin, origin);
 });
 test("disabled and missing-config signup fail before touching Auth", async () => {
   for (const options of [{ enabled: false }, { configured: false }]) {
@@ -84,9 +85,9 @@ test("signup rejects oversized declared and streamed bodies, malformed JSON and 
     assert.equal(h.calls.length, 0);
   }
 });
-test("email, password bounds and confirmation are checked before signup", async () => {
+test("email, password bounds, confirmation and invitation-proof format are checked before signup", async () => {
   for (const body of [
-    { ...credentials, email: "not-an-email" }, { ...credentials, password: "short", passwordConfirmation: "short" },
+    { ...credentials, email: "not-an-email" }, { ...credentials, inviteProof: undefined }, { ...credentials, inviteProof: "not-proof" }, { ...credentials, password: "short", passwordConfirmation: "short" },
     { ...credentials, passwordConfirmation: "different" }, { ...credentials, password: " ".repeat(14), passwordConfirmation: " ".repeat(14) },
     { ...credentials, password: "a".repeat(129), passwordConfirmation: "a".repeat(129) },
   ]) {
@@ -102,13 +103,13 @@ test("signup never replaces a signed-in owner and fails closed on identity looku
     assert.equal(h.calls.filter(c => Array.isArray(c)).length, 0);
   }
 });
-test("signup sends only normalized credentials and a fixed callback; no role, office or invitation token", async () => {
+test("signup sends normalized credentials, scoped invitation proof and fixed callback; no role, office or raw invitation bearer", async () => {
   const h = signupHarness({ currentError: { name: "AuthSessionMissingError" } });
   const response = await h.api.POST(request({ ...credentials, role: "owner", organizationId: "other-office", token: "a".repeat(64), redirectTo: "https://attacker.example" }));
   assert.equal(response.status, 202);
   assert.equal(response.headers.get("Cache-Control"), "private, no-store");
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls.find(c => Array.isArray(c) && c[0] === "signUp")[1])), {
-    email: "employee@example.com", password: credentials.password, options: { emailRedirectTo: `${origin}/auth/confirm` },
+    email: "employee@example.com", password: credentials.password, options: { emailRedirectTo: `${origin}/auth/confirm`, data: { axia_staff_signup_proof: credentials.inviteProof } },
   });
   assert.deepEqual(await response.json(), { status: "check_email" });
 });
@@ -175,4 +176,17 @@ test("invitation session metadata advertises registration availability without g
     assert.deepEqual(await r.json(),{authenticated:false,registrationEnabled:enabled});
     assert.equal(r.headers.get("Cache-Control"),"private, no-store");
   }
+});
+
+
+test("signup proof is email-bound and different from the raw invitation bearer and its stored hash", async () => {
+  const { buildStaffSignupProof } = load("src/lib/staff-signup-proof.ts", { "@/lib/staff-invitations": domain });
+  const raw = "a".repeat(64);
+  const a = await buildStaffSignupProof(" Employee@Example.com ", raw);
+  assert.match(a, /^[0-9a-f]{64}$/);
+  assert.equal(a, await buildStaffSignupProof("employee@example.com", raw));
+  assert.notEqual(a, raw);
+  assert.notEqual(a, await buildStaffSignupProof("other@example.com", raw));
+  assert.notEqual(a, await buildStaffSignupProof("employee@example.com", "b".repeat(64)));
+  assert.equal(await buildStaffSignupProof("employee@example.com", "bad"), null);
 });

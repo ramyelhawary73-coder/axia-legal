@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AxiaBrandLogo } from "@/components/axia-brand-logo";
 import { invitationLogin, invitationLogout } from "./actions";
 import { isInvitationToken } from "@/lib/staff-invitations";
+import { buildStaffSignupProof } from "@/lib/staff-signup-proof";
 import { readJsonResponse } from "@/lib/api/client-response";
 
 type Session = { authenticated: boolean; email?: string; confirmed?: boolean; registrationEnabled?: boolean };
@@ -81,9 +82,12 @@ export default function AcceptStaffInvitation() {
         if (result.error) setError(result.error);
         else await loadSession();
       } else {
+        const invitation = token.current;
+        const inviteProof = await buildStaffSignupProof(formData.get("email"), invitation);
+        if (!inviteProof || invitation !== token.current) throw new Error("افتح رابط الدعوة الأصلي وأدخل البريد المدعو.");
         const response = await fetch("/api/staff-registration", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: formData.get("email"), password: formData.get("password"), passwordConfirmation: formData.get("passwordConfirmation") }),
+          body: JSON.stringify({ email: formData.get("email"), password: formData.get("password"), passwordConfirmation: formData.get("passwordConfirmation"), inviteProof }),
         });
         await readJsonResponse(response, "تعذر بدء التسجيل. حاول لاحقًا.");
         setCheckEmail(true);

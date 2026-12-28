@@ -1,5 +1,5 @@
 # FIRST-OFFICE-AUTH-READINESS — مراجعة إعدادات الحساب والبريد
-**28 ديسمبر 2026 | مراجعة قراءة فقط؛ لا تطبيق للإعدادات التالية قبل الموافقة.**
+**سجل المراجعة الأولية قبل الاعتماد. في 28 ديسمبر 16:01 UTC صُحح Site URL إلى https://axialegal.app وقائمة Redirect URLs لرابط التأكيد المحدد فقط، بعد موافقة المالك وإعادة القراءة. [التقرير الأحدث](AXIA_FIRST_OFFICE_AUTH_ACCEPTANCE_AR.md).**
 
 ## الدليل الحي
 - Supabase الرئيسي لمشروع AXIA Legal: `Site URL = http://localhost:3000`؛ قائمة Redirect URLs فارغة. مصدر التحقق: [URL Configuration](https://supabase.com/dashboard/project/qshgczulivsxztgrbqew/auth/url-configuration).

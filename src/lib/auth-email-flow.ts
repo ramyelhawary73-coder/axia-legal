@@ -72,3 +72,12 @@ export function emailFlowPassword(fields: URLSearchParams) {
 export function sameConfirmedIdentity(user: { id?: string; email?: string; email_confirmed_at?: string; is_anonymous?: boolean } | null | undefined, email: string, id: string | undefined) {
   return Boolean(id && user?.id === id && normalizeStaffEmail(user.email) === email && user.email_confirmed_at && !user.is_anonymous);
 }
+
+// Empty means the user has no MFA code to submit; malformed or duplicate input
+// is rejected before consuming the email OTP.
+export function emailFlowMfaCode(fields: URLSearchParams) {
+  if (!fields.has("mfaCode")) return { code: null };
+  const code = emailFlowField(fields, "mfaCode");
+  if (code === "") return { code: null };
+  return code && /^[0-9]{6}$/.test(code) ? { code } : null;
+}

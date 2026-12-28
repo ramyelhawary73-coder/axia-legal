@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       body = parsed as Record<string, unknown>;
   } catch { /* Validation below gives one safe response. */ }
   const credentials = registrationCredentials(body);
-  if (!credentials) return staffJson({ error: "أدخل بريدًا صحيحًا وكلمة مرور من ١٢ إلى ١٢٨ حرفًا، وأعد كتابتها بنفس القيمة." }, 400);
+  if (!credentials) return staffJson({ error: "افتح الدعوة الأصلية وأدخل بريدًا صحيحًا وكلمة مرور من ١٢ إلى ١٢٨ حرفًا متطابقة." }, 400);
 
   try {
     const supabase = await createClient();
@@ -51,8 +51,11 @@ export async function POST(request: Request) {
     if (current.data.user) return staffJson({ error: "استخدم حسابك الحالي أو سجّل الخروج قبل إنشاء حساب آخر." }, 409);
     if (current.error && current.error.name !== "AuthSessionMissingError") return unavailable();
     const { data, error } = await supabase.auth.signUp({
-      ...credentials,
-      options: { emailRedirectTo: `${config.origin}/auth/confirm` },
+      email: credentials.email, password: credentials.password,
+      options: {
+        emailRedirectTo: `${config.origin}/auth/confirm`,
+        data: { axia_staff_signup_proof: credentials.inviteProof },
+      },
     });
     // Auto-confirm must never silently replace the required confirmed-email flow.
     if (data.session) {

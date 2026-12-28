@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-AUTH-READINESS — Preview candidate only; v3 B accepted, account/email delivery still gated. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-AUTH-ACCEPTANCE — actual isolated GoTrue/PostgreSQL/Mailpit accepted; Site URL corrected; hosted invite hook, SMTP/DNS and actual delivery gated. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-AUTH-ACCEPTANCE — قبول محلي حقيقي (28 ديسمبر 2026)
+
+- Draft #108 من `cf4d4f5`: 31/31 فحوص موجهة للملفات المتغيرة + 49 سابقة معتمدة، TypeScript/Lint/build (24 مسارًا)، و9/9 مجموعات قبول فعلية في GoTrue v2.200.0 وPostgreSQL 17.12 وMailpit v1.35.1 على loopback فقط. OTP بريد حقيقي، scanner سلبي، عميلان HTTP مستقلان، رفض رمز خاطئ/منتهي/متكرر/نوع خاطئ؛ تحديث كلمة السر ورفض refresh القديم، TOTP فعلي AAL2 مع بقاء العامل نفسه.
+- منع إنشاء هوية غير مدعوة محليًا عبر hook خاص وقيد proof مختلف الغرض مربوط بالبريد الحالي؛ 9 حالات رفض 403 مباشرة. SQL مراجعة `supabase/review/axia_staff_invite_signup_hook.review.sql` SHA256 `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed`، URI `pg-functions://postgres/private/axia_before_user_created`؛ لا SQL/Hook مستضاف من الفرع. لا عضوية من إثبات signup؛ دالة قبول الدعوة القائمة منحت مكتبًا ودورًا واحدًا. لا RLS تغيير.
+- إعداد الروابط المعتمد منفصلًا نُفذ في Supabase الرئيسي 16:01 UTC: Site URL `https://axialegal.app` وRedirect URLs عدد 1 فقط `https://axialegal.app/auth/confirm` مثبتان بعد reload. قراءة 16:03: signup المباشر ON وAuth Hooks فارغة رغم إغلاق بوابات التطبيق؛ يلزم إغلاق provider signup مؤقتًا بعد موافقة المالك ثم اعتماد hook وSMTP والقوالب ضمن انتقال مضبوط. لا تسجيل عام ولا تفعيل أو شراء أو تغيير راجح. [تقرير القبول الحقيقي وDNS/SMTP والبصمات](AXIA_FIRST_OFFICE_AUTH_ACCEPTANCE_AR.md).
 
 ## FIRST-OFFICE-AUTH-READINESS — Preview فقط (28 ديسمبر 2026)
 
@@ -3576,9 +3582,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-ACCEPTANCE**
+**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-HOSTED-GATE (بانتظار الاعتماد)**
 
-> اعتمد حزمة Preview فقط بعد التحقق من SHA والفحوص الموجهة. استكمل اختبار Auth/Mailpit الحقيقي المعزول (OTP من جهاز إلى آخر، انتهاء وإعادة الرمز والعزل وMFA وإلغاء الجلسات)، وراجع آلية إنشاء حساب المدعو ومنع signUp المباشر. افحص إعداد Site URL المحدد منفصلًا. اعرض مزود SMTP ونطاق notify.axialegal.app وسجلات DNS الدقيقة واعتمد العنوان الاصطناعي أولًا. لا تفتح التسجيل أو الاسترداد أو إدارة Production أو تعدل راجح أو تدفع رسومًا قبل الاعتماد؛ حدّث الخطة والخريطة وأعد قرار الجاهزية.
+> اعتمد الاختبار المحلي الحقيقي وDraft PR #108. أوافق على إيقاف Allow new users to sign up مؤقتًا في Supabase الرئيسي فقط، والتحقق من بقاء الدخول للحسابات القائمة؛ ثم اعرض اعتماد SQL hook المحدد ببصمة `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed` وURI الخاص، ومزود Resend Free ونطاق notify.axialegal.app والقيم الفعلية DNS قبل أي كتابة. لا تفعّل hook/SMTP أو ترسل بريدًا أو تُدمج قبل الاعتمادات والقبول المضبوط بمكتب B الاصطناعي. لا شراء أو تغيير راجح؛ حدّث الخطة والخريطة.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
