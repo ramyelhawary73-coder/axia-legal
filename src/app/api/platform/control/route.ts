@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       const { data: signed, error: signError } = await context.supabase.storage.from("legal-documents").createSignedUrl(data.path, 30);
       const publicConfig = getSupabasePublicConfig();
       if (signError || !signed?.signedUrl || !publicConfig || new URL(signed.signedUrl).origin !== new URL(publicConfig.url).origin) return platformError("PLATFORM_UNAVAILABLE");
-      return platformJson({ url: signed.signedUrl });
+      return platformJson({ data: { url: signed.signedUrl } });
     }
     return platformJson({ data });
   } catch { return platformError("PLATFORM_UNAVAILABLE"); }

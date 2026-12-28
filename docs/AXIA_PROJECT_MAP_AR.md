@@ -172,3 +172,7 @@ npm run build
 
 - PR #103، main `f2234d8`، migration `20261228093817`. `src/components/office-backup-panel.tsx` و`src/lib/office-backup.ts` عميل تنزيل وتحقق مشفر v3؛ `scripts/lib/restore-office-snapshot.mjs` استرداد إلى قاعدة معزولة؛ `supabase/review/axia_office_backup_v3.sql` هو النص المطبق المطابق للبصمة. لا تغيير للكود في هذا الإيصال.
 - بوابة `/platform` في Production لا تزال مغلقة. فحص مكتب B قراءة فقط: 43 سجلًا ضمن 19 مجموعة، 3 ملفات موجودة، لا إثبات تنزيل/إعادة رفع حية. [التقرير](AXIA_FIRST_OFFICE_READINESS_AR.md) و[الإثبات](AXIA_FIRST_OFFICE_EVIDENCE.json). قبول Preview مقيد بـB وبمطوّر AAL2 مطلوب قبل الاستقبال الفعلي.
+
+### مسار قبول الاسترداد B المؤقت (فرع QA فقط وليس main)
+- بوابة خادم مستقلة `src/lib/recovery-acceptance.ts` تحد البيئة والفرع والمدة وهوية المطور وB. `src/app/platform/recovery-acceptance/page.tsx` و`src/components/recovery-acceptance-entry.tsx` تعيدان استخدام لوحة النسخ والمصادقة الحالية.
+- واجهتا API `/api/platform/recovery-acceptance` و`/api/platform/recovery-acceptance/mfa`: قبول التصدير/مسار الملف/إنهاء المنحة فقط والتحقق من عامل موجود؛ لا إدارة عامة. `scripts/restore-synthetic-b-acceptance.mjs` يستخدم PGlite فارغًا فقط. لا دمج لهذا الفرع.

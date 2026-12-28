@@ -3670,3 +3670,11 @@ Not allowed:
 - dependency changes.
 
 This branch is documentation-only. Cleanup Batch 2 is closed and Cleanup Batch 3 has **not** started.
+
+## FIRST-OFFICE-READINESS V3-B — Preview acceptance (28 December 2026)
+- Owner asked to continue first-office security and acceptance. Baseline main/Production 0717551; prior v3 migration remains unchanged.
+- **QA branch only** `qa/first-office-v3-b-acceptance`: isolated `/platform/recovery-acceptance` and two dedicated API routes require Vercel Preview, exact branch, canonical deployment host, expiry 29 Dec 14:30 Cairo, and the single existing confirmed platform owner + verified TOTP AAL2. No general platform flag, no auth enrollment/reset or password update, no list/audit/member/configure/records/support operations. Only exact B office export with fixed audited reason, exact-path file ticket and end_support. The live DB enforces its existing authorization, and server validates returned v3 snapshot before delivery. Preview-only branch must not merge.
+- Catalog read-only confirms B: 43 rows across 19 datasets, 3 PDFs already hashed, none archived; local disposable fixture has all 221 hosted columns with matching type identifiers across the 19 datasets. The earlier archived-PDF isolated proof remains accepted.
+- Existing normal control endpoint incorrectly returned `{url}` but UI expected `{data:{url}}`; corrected in QA and added assertion (permanent fix to be isolated in its own PR; no QA gate on main).
+- Tests: 50 scoped platform/control/preview tests, plus 23 final gate/control rerun after server snapshot validation and response-envelope correction. TypeScript, scoped lint, production build 23 required paths + 3 acceptance paths. Prepared `scripts/restore-synthetic-b-acceptance.mjs` to decrypt only B, stage to empty PGlite, verify each PDF byte/hash and absence of platform authority/session; not a hosted restore.
+- Actual acceptance pending real platform owner login and TOTP. No AAL2 session existed at read-only check; do not fabricate a session or use real office data. Close the QA deployment after acceptance/expiry; maintain Production gate disabled. No payment, provider, legal library, secret, DB or Auth settings change.

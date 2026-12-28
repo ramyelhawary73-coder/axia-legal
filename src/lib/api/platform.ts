@@ -28,13 +28,20 @@ export function platformError(code: PlatformError) {
 type PlatformContext = { ok: true; userId: string; state: PlatformState; supabase: Awaited<ReturnType<typeof createClient>> } | { ok: false; code: PlatformError };
 
 export async function resolvePlatformContext(allowMfa = false): Promise<PlatformContext> {
-  if (!getPlatformControlConfig() || !getSupabasePublicConfig()) return { ok: false, code: "PLATFORM_DISABLED" };
+  if (!getPlatformControlConfig()) return { ok: false, code: "PLATFORM_DISABLED" };
+  return resolvePlatformIdentity(allowMfa);
+}
+
+// Separate identity validation used by the tightly scoped Preview acceptance route.
+// Callers must enforce an independent environment and action gate before entering.
+export async function resolvePlatformIdentity(allowMfa = false, requiredUserId?: string): Promise<PlatformContext> {
+  if (!getSupabasePublicConfig()) return { ok: false, code: "PLATFORM_DISABLED" };
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.getUser();
     const user = data?.user;
     if (error || !user) return { ok: false, code: error && error.name !== "AuthSessionMissingError" ? "PLATFORM_UNAVAILABLE" : "SESSION_EXPIRED" };
-    if (!user.email_confirmed_at || user.is_anonymous) return { ok: false, code: "PLATFORM_FORBIDDEN" };
+    if (!user.email_confirmed_at || user.is_anonymous || (requiredUserId !== undefined && user.id !== requiredUserId)) return { ok: false, code: "PLATFORM_FORBIDDEN" };
     const result = await supabase.rpc("axia_platform_context");
     if (result.error || result.data?.version !== 1) return { ok: false, code: "PLATFORM_UNAVAILABLE" };
     const state = result.data.state;
