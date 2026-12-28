@@ -22,6 +22,7 @@ export function OfficeBackupPanel({ officeId, reason, request }: { officeId: str
     try {
       const snapshot = await request<OfficeSnapshot>("export", { reason });
       signal.throwIfAborted();
+      if (snapshot.version !== 3) throw new Error("إصدار التصدير القديم لا يتضمن جميع طلبات المكتب. لم يتم إنشاء نسخة ناقصة؛ يلزم تحديث الخادم.");
       if (snapshot.organizationId !== officeId) throw new Error("المكتب اتغير. لم يتم إنشاء نسخة.");
       const completed = await completeOfficeSnapshot(snapshot, async path => {
         const ticket = await request<{ url: string }>("file", { path });
@@ -52,7 +53,7 @@ export function OfficeBackupPanel({ officeId, reason, request }: { officeId: str
       if (file.size > 125 * 1024 * 1024) throw new Error("الملف أكبر من الحد المدعوم.");
       const snapshot = await decryptOfficeSnapshot(await file.text(), password);
       const report = await verifyOfficeSnapshot(snapshot);
-      setMessage(`تم التحقق من سلامة ${report.rows} سجل و${report.files} ملف للمكتب ${report.officeId}. لم يتم تعديل أي مكتب. اختبار الاسترجاع إلى قاعدة معزولة إجراء منفصل.`);
+      setMessage(`تم التحقق من سلامة ${report.rows} سجل و${report.files} ملف للمكتب ${report.officeId}. لم يتم تعديل أي مكتب. اختبار الاسترجاع إلى قاعدة معزولة إجراء منفصل.${snapshot.version < 3 ? " هذه صيغة قديمة لا تشمل جميع طلبات المكتب." : ""}`);
       setPassword(""); setConfirmation("");
     } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر التحقق من النسخة."); }
     finally { setBusy(false); }

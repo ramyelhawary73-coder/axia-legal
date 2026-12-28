@@ -1,9 +1,10 @@
 // Browser + isolated Node verifier. No credentials, network, environment or persistent storage.
 export const OFFICE_TABLES = ["organizations", "organization_members", "profiles", "clients", "matters", "matter_members", "tasks", "hearings", "financial_records", "documents", "matter_parties", "client_powers_of_attorney", "audit_logs", "staff_invitations", "rajih_action_requests", "legal_drafts", "legal_draft_versions"] as const;
 export const OFFICE_TABLES_V2 = [...OFFICE_TABLES, "client_requests"] as const;
-export type OfficeTable = typeof OFFICE_TABLES_V2[number];
+export const OFFICE_TABLES_V3 = [...OFFICE_TABLES_V2, "finance_entry_requests"] as const;
+export type OfficeTable = typeof OFFICE_TABLES_V3[number];
 export type BackupRow = Record<string, unknown>;
-export type OfficeSnapshot = { format: "axia-office-snapshot"; version: 1 | 2; organizationId: string; capturedAt: string; tables: Record<typeof OFFICE_TABLES[number], BackupRow[]> & { client_requests?: BackupRow[] }; storage: { path: string; size: string; expectedHash: string | null }[]; files?: { path: string; size: number; sha256: string; base64: string }[] };
+export type OfficeSnapshot = { format: "axia-office-snapshot"; version: 1 | 2 | 3; organizationId: string; capturedAt: string; tables: Record<typeof OFFICE_TABLES[number], BackupRow[]> & { client_requests?: BackupRow[]; finance_entry_requests?: BackupRow[] }; storage: { path: string; size: string; expectedHash: string | null }[]; files?: { path: string; size: number; sha256: string; base64: string }[] };
 export const MAX_BACKUP_BYTES = 64 * 1024 * 1024;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const roles = new Set(["owner", "admin", "lawyer", "staff", "trainee", "viewer"]);
@@ -12,8 +13,8 @@ const idSet = (rows: BackupRow[], key = "id") => new Set(rows.map(row => String(
 export function validateOfficeSnapshot(value: unknown): asserts value is OfficeSnapshot {
   if (!value || typeof value !== "object" || Array.isArray(value)) invalid();
   const s = value as OfficeSnapshot;
-  const tables: readonly OfficeTable[] = s.version === 2 ? OFFICE_TABLES_V2 : OFFICE_TABLES;
-  if (s.format !== "axia-office-snapshot" || ![1, 2].includes(s.version) || !uuid.test(s.organizationId) || !Number.isFinite(Date.parse(s.capturedAt)) || !s.tables || !Array.isArray(s.storage) || s.storage.length > 200 || Object.keys(s.tables).length !== tables.length || Object.keys(s.tables).some(t => !tables.includes(t as OfficeTable))) invalid();
+  const tables: readonly OfficeTable[] = s.version === 3 ? OFFICE_TABLES_V3 : s.version === 2 ? OFFICE_TABLES_V2 : OFFICE_TABLES;
+  if (s.format !== "axia-office-snapshot" || ![1, 2, 3].includes(s.version) || !uuid.test(s.organizationId) || !Number.isFinite(Date.parse(s.capturedAt)) || !s.tables || !Array.isArray(s.storage) || s.storage.length > 200 || Object.keys(s.tables).length !== tables.length || Object.keys(s.tables).some(t => !tables.includes(t as OfficeTable))) invalid();
   let rows = 0;
   for (const table of tables) {
     const items = s.tables[table];
@@ -53,6 +54,23 @@ export function validateOfficeSnapshot(value: unknown): asserts value is OfficeS
       || typeof row.summary !== "string" || [...row.summary].length > 600
       || !["new", "in_progress", "waiting", "closed"].includes(String(row.status))
       || typeof row.archived !== "boolean" || !Number.isInteger(row.revision) || Number(row.revision) < 1) invalid();
+  }
+  const ledger = new Map(s.tables.financial_records.map(row => [row.id, row]));
+  const linked = new Set<unknown>();
+  for (const row of s.tables.finance_entry_requests ?? []) {
+    const validActor = (value: unknown) => typeof value === "string" && uuid.test(value);
+    const status = row.status;
+    const money = Number(row.amount);
+    const entry = ledger.get(row.finance_record_id);
+    if (!validActor(row.id) || !matters.has(String(row.matter_id)) || !validActor(row.submitted_by)
+      || !["fee_payment", "court_fee", "expert_deposit", "administrative_expense"].includes(String(row.record_type))
+      || !Number.isFinite(money) || money <= 0 || money > 9999999999.99 || Math.abs(Math.round(money * 100) - money * 100) > 0.001
+      || !["pending", "approved", "rejected"].includes(String(status))
+      || (status === "pending" && (row.reviewed_by != null || row.reviewed_at != null || row.review_note != null || row.finance_record_id != null))
+      || (status !== "pending" && (!validActor(row.reviewed_by) || !Number.isFinite(Date.parse(String(row.reviewed_at)))))
+      || (status === "rejected" && (row.finance_record_id != null || typeof row.review_note !== "string" || !row.review_note.trim()))
+      || (status === "approved" && (!entry || linked.has(row.finance_record_id)))) invalid();
+    if (status === "approved") linked.add(row.finance_record_id);
   }
   let size = 0; const paths = new Set<string>();
   for (const file of s.storage) {

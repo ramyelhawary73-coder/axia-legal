@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { OFFICE_TABLES } from "../../src/lib/office-backup.ts";
+import { OFFICE_TABLES_V3 } from "../../src/lib/office-backup.ts";
 
 export function createIntegrationContext({browser,base,output}) {
 const owner="00000000-0000-4000-8000-000000000001";
@@ -98,7 +98,7 @@ async function fixtureContext(viewport,theme,{autoExport=false,snapshotMode="leg
         if(body.action==="records"){assert.equal(lease,officeId);result={items:[{id:taskId,name:body.input.dataset==="tasks"?"مهمة حالية":officeId===officeA?"عميل المكتب الأول":"عميل المكتب الثاني"}],nextCursor:null};}
         if(body.action==="audit")result={items:[{id:inviteId,action:"control.configure",reason:"سبب اختبار معزول",created_at:"2026-10-19T12:00:00Z",detail:{}}],nextCursor:readControls.paginated&&!body.input.after?employee:null};
         if(body.action==="audit"&&readControls.paginated&&body.input.after)result={items:[{id:employee,action:"control.records",reason:"صفحة سجل ثانية",created_at:"2026-10-20T12:00:00Z",detail:{}}],nextCursor:null};
-        if(body.action==="export")result={format:"axia-office-snapshot",version:1,organizationId:officeId,capturedAt:new Date().toISOString(),tables:{...Object.fromEntries(OFFICE_TABLES.map(t=>[t,[]])),organizations:[{id:officeId,name:"مكتب النسخة التجريبي"}],organization_members:[{organization_id:officeId,user_id:owner,role:"owner"}],profiles:[{id:owner,full_name:"مستخدم تجريبي"}]},storage:[]};
+        if(body.action==="export")result={format:"axia-office-snapshot",version:3,organizationId:officeId,capturedAt:new Date().toISOString(),tables:{...Object.fromEntries(OFFICE_TABLES_V3.map(t=>[t,[]])),organizations:[{id:officeId,name:"مكتب النسخة التجريبي"}],organization_members:[{organization_id:officeId,user_id:owner,role:"owner"}],profiles:[{id:owner,full_name:"مستخدم تجريبي"}]},storage:[]};
         data={data:result};
       }
     }

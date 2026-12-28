@@ -1,0 +1,91 @@
+{
+  "baseline": "a86f329e382b2935fad0e31397e20ea3c2366dc8",
+  "sqlReviewSha256": "1da7b3b851f058422781ffe41b944519794694243e3fd4500ee1186642478086",
+  "recovery": {
+    "counts": {
+      "organizations": 1,
+      "organization_members": 2,
+      "profiles": 2,
+      "clients": 1,
+      "matters": 1,
+      "matter_members": 1,
+      "tasks": 1,
+      "hearings": 1,
+      "financial_records": 1,
+      "documents": 2,
+      "matter_parties": 1,
+      "client_powers_of_attorney": 1,
+      "audit_logs": 2,
+      "staff_invitations": 1,
+      "rajih_action_requests": 1,
+      "legal_drafts": 1,
+      "legal_draft_versions": 2,
+      "client_requests": 1,
+      "finance_entry_requests": 3
+    },
+    "files": 2,
+    "rows": 26,
+    "pdfHashes": [
+      {
+        "size": 3178,
+        "sha256": "8cb735409802dc853662a935a14b3b25f57b6160f3cc65a67be68f3beeb1d7a0"
+      },
+      {
+        "size": 3178,
+        "sha256": "c7c00933b7495238206ab80a21c5435f166165e31b02f8987fb3990551bb501e"
+      }
+    ]
+  },
+  "proof": {
+    "checks": 7,
+    "mode": "isolated PGlite; no hosted restore, signed URLs or real Auth",
+    "labels": [
+      "baseline reproduces incomplete export and archived storage denial",
+      "existing control RPC changes only two export strings; ACL/owner/security invariant and helper anon denied",
+      "v3 contains all 19 office datasets, actual linked finance statuses, two PDF manifests, no foreign data",
+      "archived PDF allowed only to exact expiring export grant, not ordinary users, wrong session, foreign path or support grant",
+      "actual generated PDF bytes, size/hash verification and encryption; tampering/wrong password rejected",
+      "independent empty database restores all rows, statuses, archive metadata and exact PDF hashes; no platform authority or replay",
+      "expiration removes archived file access; rejection for non-platform export"
+    ]
+  },
+  "legacyControlChecks": 29,
+  "targetedNodeTests": 17,
+  "requiredBuildRoutes": 23,
+  "ui": {
+    "mode": "synthetic loopback UI",
+    "results": [
+      {
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "legacyExportBlocked": true,
+        "verifiedPdf": true,
+        "legacyWarning": true,
+        "grantEnded": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "legacyExportBlocked": true,
+        "verifiedPdf": true,
+        "legacyWarning": true,
+        "grantEnded": true
+      }
+    ]
+  },
+  "hostedWrites": false,
+  "hostedStorageRestoreVerified": false,
+  "legalDraft": "93f48fc",
+  "automaticReminderReceipts": [
+    {
+      "date": "2026-12-27",
+      "count": 1
+    },
+    {
+      "date": "2026-12-28",
+      "count": 1
+    }
+  ]
+}
