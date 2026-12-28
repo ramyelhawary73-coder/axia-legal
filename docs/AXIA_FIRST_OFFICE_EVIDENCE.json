@@ -75,7 +75,7 @@
       }
     ]
   },
-  "hostedWrites": false,
+  "hostedWrites": true,
   "hostedStorageRestoreVerified": false,
   "legalDraft": "93f48fc",
   "automaticReminderReceipts": [
@@ -87,5 +87,53 @@
       "date": "2026-12-28",
       "count": 1
     }
-  ]
+  ],
+  "releaseReceipt": {
+    "ownerApproved": true,
+    "implementationHead": "ac71a9793ba3a8cced48607160c4abfe22422466",
+    "productionCommit": "f2234d84018eec5f13d1a94ae4fb42ba1f0695f3",
+    "deployment": "dpl_6s18mCQ2GidTZvCAzoReDGxzpzfX",
+    "productionManifest": "f2234d8",
+    "productionStatus": "READY",
+    "loginStatus": 200,
+    "demoStatus": 200,
+    "migration": "20261228093817 axia_office_backup_v3",
+    "approvedSqlSha256": "1da7b3b851f058422781ffe41b944519794694243e3fd4500ee1186642478086",
+    "preflightMatched": true,
+    "liveExportShapeVersion": 3,
+    "originalControlOwner": "postgres",
+    "originalControlAclUnchanged": true,
+    "archiveHelperPrivate": true,
+    "archiveHelperAnonExecute": false,
+    "storagePolicyRestrictiveSelect": true,
+    "syntheticBReadOnlyCounts": {
+      "organizations": 1,
+      "organization_members": 3,
+      "profiles": 3,
+      "clients": 1,
+      "matters": 1,
+      "matter_members": 2,
+      "tasks": 3,
+      "hearings": 2,
+      "financial_records": 4,
+      "documents": 3,
+      "matter_parties": 0,
+      "client_powers_of_attorney": 1,
+      "audit_logs": 18,
+      "staff_invitations": 0,
+      "rajih_action_requests": 0,
+      "legal_drafts": 0,
+      "legal_draft_versions": 0,
+      "client_requests": 0,
+      "finance_entry_requests": 1
+    },
+    "syntheticBRowCount": 43,
+    "syntheticBStorageObjectCount": 3,
+    "syntheticBArchivedObjectCount": 0,
+    "liveExportVerified": false,
+    "liveRecoveryVerified": false,
+    "blocker": "Production platform gate remains disabled; current browser is office A owner, not platform developer; scoped AAL2 B-only protected Preview acceptance required",
+    "nonScopeChanges": false
+  },
+  "hostedWritesScope": "approved exact schema migration only; preapproval isolated evidence above had no hosted writes"
 }
