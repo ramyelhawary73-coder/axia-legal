@@ -1,7 +1,7 @@
 # خريطة معمارية وصيانة AXIA Legal
 **ARCHITECTURE-REFACTOR-02 | 28 ديسمبر 2026**
 
-> بوابة التسليم التجاري: [FIRST-OFFICE-READINESS](AXIA_FIRST_OFFICE_READINESS_AR.md). مقترح النسخ v3 منفصل عن الإصدار المنشور a86f329، ولا يُطبق قبل اعتماد SQL.
+> بوابة التسليم التجاري: [FIRST-OFFICE-READINESS](AXIA_FIRST_OFFICE_READINESS_AR.md)؛ قبول B v3 أثبت الاسترجاع المعزول. [تطبيق SQL وHook مع Signup OFF](AXIA_FIRST_OFFICE_AUTH_HOOK_APPLIED_AR.md) مع [قبول Auth محلي فعلي](AXIA_FIRST_OFFICE_AUTH_ACCEPTANCE_AR.md) لا تُفعّل التسجيل أو الاسترداد.
 
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
@@ -47,6 +47,12 @@ flowchart TD
 | `src/hooks/` | hooks المشتركة، ومنها التصدير التلقائي والأوامر الصوتية |
 | `src/lib/` | خدمات الاتصال، قواعد الأعمال، الأدوات، منطق النسخ والاستعادة، القوالب |
 | `src/lib/api/`, `src/lib/supabase/`, `src/proxy.ts` | مصادقة الخادم وحدود الوصول؛ راجع [SECURITY_BOUNDARIES.md](SECURITY_BOUNDARIES.md) قبل تغييرها |
+| `src/app/auth/{confirm,recovery}/route.ts` | واجهتا OTP بلا أسرار URL؛ GET/HEAD سلبيان وPOST مقيد بالأصل؛ بوابتان مستقلتان مغلقتان افتراضيًا |
+| `src/lib/auth-email-flow.ts`, `auth-email-flow-view.ts`, `src/lib/supabase/email-auth.ts` | تحقق حقول/أصل/هوية وAuth مؤقت بلا cookies؛ AAL2 عند MFA مؤكد، لا grants أو حذف عامل |
+| `src/lib/staff-signup-proof.ts`, `src/lib/staff-registration.ts`, `src/app/api/staff-registration/route.ts` | إثبات signup مختلف الغرض مربوط بالبريد، لا raw invite bearer؛ بوابة hook readiness مستقلة |
+| `supabase/review/axia_staff_invite_signup_hook.review.sql` | Hook إنشاء هوية المدعو فقط، مراجعة واختبار محلي ثم تطبيق مصرح في الرئيسي 20261228163921؛ Signup OFF |
+| `scripts/verify-auth-provider-local.mjs` | اختبار حقيقي محلي GoTrue/Postgres/Mailpit، ملفات مؤقتة اصطناعية فقط تُحذف بعد التشغيل |
+| `docs/auth-email-templates/` | مسودات قوالب OTP عربية/إنجليزية وقالب Magic Link معطل، غير مطبقة في Supabase |
 | `src/lib/rajih/` | سياسة راجح، الوكيل، الاسترجاع، موفر النموذج، الأدوات، العلامة |
 | `src/types/` | عقود بيانات TypeScript؛ لا تضع وظائف الشبكة أو UI هنا |
 | `src/pwa/` + `public/pwa/` | مصدر Service Worker وأصول العلامة العامة، الإنذارات والنمط المثبت |

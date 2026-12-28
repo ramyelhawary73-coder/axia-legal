@@ -31,10 +31,15 @@ async function fixtureContext(viewport,theme,{autoExport=false,snapshotMode="leg
   let config=null,lease=null;
   const savedDrafts=[{id:storedDraftId,payload:structuredClone(syntheticDraft),revision:1,archived:false,created_at:syntheticDraft.createdAt,updated_at:syntheticDraft.updatedAt}];
   let staffConfirmed=!registrationFlow;
+  let staffSignedIn=!registrationFlow;
+  // This fixture models a successful subsequent login; the actual Auth boundary is in verify-auth-email-flow.mjs.
+  events.simulateStaffLogin=()=>{assert.ok(staffConfirmed,"mail must be confirmed before login");staffSignedIn=true;};
   await context.route("**/*",async route=>{
     const request=route.request(),url=new URL(request.url());
     if(!["127.0.0.1","localhost"].includes(url.hostname)) return route.abort();
     if(registrationFlow && url.pathname==="/auth/confirm") {
+      if(request.method()==="GET") return route.fulfill({status:200,contentType:"text/html",body:'<html lang="ar"><body><form method="post" action="/auth/confirm"><label>البريد الإلكتروني<input name="email" type="email"></label><label>رمز التأكيد<input name="token"></label><button>تأكيد البريد</button></form></body></html>'});
+      if(request.method()!=="POST") return route.fulfill({status:405});
       staffConfirmed=true;
       return route.fulfill({status:303,headers:{location:"/invitations/accept?confirmation=success"},body:""});
     }
@@ -133,10 +138,10 @@ async function fixtureContext(viewport,theme,{autoExport=false,snapshotMode="leg
     }
     if(url.pathname==="/api/staff-invitations/accept") {
       if(request.method()==="GET") {
-        status=staffConfirmed?200:401;
-        data={authenticated:staffConfirmed,email:"employee@example.invalid",confirmed:staffConfirmed,registrationEnabled};
+        status=staffSignedIn?200:401;
+        data={authenticated:staffSignedIn,email:"employee@example.invalid",confirmed:staffConfirmed,registrationEnabled};
       } else {
-        assert.ok(staffConfirmed,"acceptance requires confirmed identity");
+        assert.ok(staffConfirmed&&staffSignedIn,"acceptance requires confirmed, signed-in identity");
         events.accepted++;
         data={accepted:true,organizationId:"office-test"};
       }

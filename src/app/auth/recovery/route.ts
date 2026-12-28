@@ -1,0 +1,78 @@
+import { createClient } from "@/lib/supabase/server";
+import { createEmailAuthClient, verifyRecoveryAssurance } from "@/lib/supabase/email-auth";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
+import { normalizeStaffEmail } from "@/lib/staff-invitations";
+import { emailFlowHeaders, emailFlowHost, emailFlowPostOrigin, readEmailFlowForm, emailFlowIdentity, emailFlowPassword, emailFlowMfaCode, emailFlowField, getPasswordRecoveryConfig, sameConfirmedIdentity } from "@/lib/auth-email-flow";
+import { emailFlowPage } from "@/lib/auth-email-flow-view";
+
+const checkMail = "إذا كان الاسترداد متاحًا لهذا البريد، ستصلك رسالة بالرمز. راجع بريدك أو الدعم الفني.";
+const failed = "تعذر التحقق من الرمز أو تغيير كلمة المرور. اطلب رمزًا جديدًا أو تواصل مع الدعم الفني.";
+
+export function GET(request: Request) {
+  const config = getPasswordRecoveryConfig();
+  if (!config || !getSupabasePublicConfig()) return emailFlowPage("unavailable", 503);
+  if (!emailFlowHost(request, config.origin)) return emailFlowPage("unavailable", 403);
+  return emailFlowPage("recover");
+}
+export function HEAD() {
+  return new Response(null, { status: 405, headers: { ...emailFlowHeaders, Allow: "GET, POST" } });
+}
+
+export async function POST(request: Request) {
+  const config = getPasswordRecoveryConfig();
+  const publicConfig = getSupabasePublicConfig();
+  if (!config || !publicConfig) return emailFlowPage("unavailable", 503);
+  if (!emailFlowPostOrigin(request, config.origin)) return emailFlowPage("unavailable", 403);
+  const parsed = await readEmailFlowForm(request);
+  if ("status" in parsed) return emailFlowPage("recover", parsed.status, "صيغة الطلب غير صالحة.");
+  const action = emailFlowField(parsed.fields, "action");
+  const email = normalizeStaffEmail(emailFlowField(parsed.fields, "email"));
+  if (!email || (action !== "request" && action !== "complete")) return emailFlowPage("recover", 400, "أدخل البيانات الصحيحة.");
+  const credentials = action === "complete" ? emailFlowIdentity(parsed.fields) : null;
+  const password = action === "complete" ? emailFlowPassword(parsed.fields) : null;
+  const mfa = action === "complete" ? emailFlowMfaCode(parsed.fields) : null;
+  if (action === "complete" && (!credentials || !password || !mfa)) return emailFlowPage("recover", 400, "أدخل رمز البريد وكلمة مرور من ١٢ إلى ١٢٨ حرفًا متطابقة.");
+  try {
+    const current = await (await createClient()).auth.getUser();
+    if (current.data.user) return emailFlowPage("recover", 409, "سجّل الخروج أو افتح نافذة خاصة لاسترداد الحساب.");
+    if (current.error && current.error.name !== "AuthSessionMissingError") return emailFlowPage("unavailable", 503);
+    const client = createEmailAuthClient(publicConfig);
+    if (action === "request") {
+      try {
+        // Never accept a caller-provided URL. Mail uses an OTP-only template;
+        // this exact redirect is already the approved narrow Auth allowlist.
+        await client.auth.resetPasswordForEmail(email, { redirectTo: `${config.origin}/auth/confirm` });
+      } catch { /* Do not reveal existence, provider failure or recipient status. */ }
+      return emailFlowPage("recover", 202, checkMail);
+    }
+    if (!credentials || !password || !mfa) return emailFlowPage("recover", 400, failed);
+    const verified = await client.auth.verifyOtp({ ...credentials, type: "recovery" });
+    if (verified.error || !verified.data.session) return emailFlowPage("recover", 400, failed);
+    let updated = false;
+    try {
+      const identity = await client.auth.getUser();
+      if (identity.error || !sameConfirmedIdentity(identity.data.user, email, verified.data.user?.id)) return emailFlowPage("recover", 400, failed);
+      if (!await verifyRecoveryAssurance(client, mfa.code))
+        return emailFlowPage("recover", 400, "تعذر إكمال التحقق بخطوتين. اطلب رمز بريد جديدًا وأدخل رمز تطبيق المصادقة الحالي، أو تواصل مع الدعم.");
+      // Ensure the upgraded session still belongs to the recovery identity.
+      if (mfa.code) {
+        const assured = await client.auth.getUser();
+        if (assured.error || !sameConfirmedIdentity(assured.data.user, email, verified.data.user?.id)) return emailFlowPage("recover", 400, failed);
+      }
+
+      // This ephemeral client gets its only session from the recovery OTP above.
+      // We never accept a password-change request based on a normal login.
+      const result = await client.auth.updateUser({ password });
+      if (result.error || !sameConfirmedIdentity(result.data.user, email, verified.data.user?.id)) return emailFlowPage("recover", 400, failed);
+      updated = true;
+    } finally {
+      const signedOut = await client.auth.signOut({ scope: updated ? "global" : "local" }).catch(() => ({ error: true }));
+      if (updated && signedOut.error) {
+        // Password was changed; do not falsely claim refresh-session revocation.
+        updated = false;
+      }
+    }
+    if (!updated) return emailFlowPage("recover", 503, "تم طلب تغيير كلمة المرور، لكن تعذر تأكيد إنهاء الجلسات الأخرى. تواصل مع الدعم الفني قبل المتابعة.");
+    return emailFlowPage("done");
+  } catch { return emailFlowPage("recover", 400, failed); }
+}

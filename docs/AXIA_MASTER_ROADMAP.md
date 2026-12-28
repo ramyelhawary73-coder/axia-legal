@@ -9,9 +9,36 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-READINESS — v3 hosted B acceptance passed and QA gate closed; commercial hosting, account/email readiness, physical notifications, and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — exact invite-only SQL applied and Hook bound; signup OFF; Resend sender approved and scoped form staged, SMTP/templates not active. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — حماية مستضافة مغلقة (28 ديسمبر 2026)
+
+- بعد الموافقة على SQL من `277137b` وبصمة `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed`، طبق مرة واحدة في Supabase الرئيسي: migration `20261228163921 axia_staff_invite_signup_hook`. جسم الوظيفة حرفيًا مطابق؛ owner postgres SECURITY DEFINER / search_path فارغ / ACL postgres+supabase_auth_admin؛ 4 RLS+FORCE ثابتة، zero other private EXECUTE/CRUD، index صالح، 4 identities و4 profiles و4 memberships و0 invitations unchanged. Security advisor لا finding خاص بالـhook.
+- 16:41 UTC: ربط Before User Created رسميًا Postgres/private/axia_before_user_created ENABLED ثابت بعد reload؛ فحص SQL بعد الربط أثبت كل الـACL/الحماية والعدادات نفسها. إعادة قراءة Signup OFF وConfirm email ON وEmail ENABLED وanonymous/manual OFF. لا تسجيل أو رسالة أو تغيير حساب، لا فتح App gates.
+- اعتمد المالك Resend Free verified apex `no-reply@axialegal.app`. نموذج مفتاح `AXIA Legal Supabase Auth SMTP` / Sending access / axialegal.app محدد فقط دون Submit؛ لا secret صادر أو محفوظ. Free 2/3000،0/100،pay-as-you-go OFF. Supabase Custom SMTP OFF والحقول مخفية، القوالب locked حتى SMTP/خيار مدعوم؛ ملفات OTP/magic-link-disabled الثلاثة وبصماتها وعناوينها جاهزة فقط في المستودع. لا DNS write، لا شراء، لا رسالة خارجية.
+- Production القديم `fb40fa7` لا يتضمن recovery الجديد؛ الخطوة المقبلة اعتماد نشر الكود المتوافق مع البوابات مغلقة ثم إعداد SMTP والقوالب عبر انتقال آمن رسميًا بعد ضمان عدم خروج default links، واستكمال اختبار مستلم اصطناعي معتمد ومكتب B. لا فتح Signup أو الدمج في هذه المرحلة. [التقرير الدقيق والبصمات](AXIA_FIRST_OFFICE_AUTH_HOOK_APPLIED_AR.md).
+
+## FIRST-OFFICE-AUTH-HOSTED-GATE — إغلاق التسجيل وفحص التجهيز (28 ديسمبر 2026)
+
+- 16:23 UTC / 18:23 القاهرة: Allow new users to sign up = OFF حفظًا وإعادة قراءة على Supabase الرئيسي؛ Confirm email ON وEmail provider Enabled وanonymous/manual linking OFF كما كانت، Site URL/redirect المحددان محفوظان. لا hook/SQL/SMTP/Secrets/حساب جديد. `main`/Production `fb40fa7` ثابتان. صفحة الدخول Production فتحت؛ fresh login بحساب B لم يُجر لعدم توفر جلسة/اعتماد آمن في المتصفح، بلا reset. قراءة Auth بعد التغيير: 4/4 هويات مؤكدة، المطور 1 factor + 1 AAL2 session، ومحامي B مؤكد.
+- اعتماد القبول السابق 9 مجموعات و31+49 فحصًا. 4/4 مجموعات إضافية حقيقية GoTrue/PostgreSQL محلية فقط: دخول موجود قبل الإغلاق، بعد OFF دخول جديد وrefresh نجحا وsignup/OTP الجديد رُفضا؛ إنشاء إداري يدوي قائم متوافق بعد OFF وبعد hook المحلي الدقيق، والـnative admin invite غير المدعو 403 قبل SMTP؛ لا عضوية تلقائية.
+- preflight SQL مستضاف قراءة فقط: PG17.12، الأعمدة المطلوبة 17 متطابقة، أربع جداول RLS FORCE، المالك postgres BYPASSRLS، الدالة والفهرس المستهدفان غائبان، الدعوات صفر، 49 دالة private لا EXECUTE لـsupabase_auth_admin عليها وصفر private CRUD. hook SQL SHA256 `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed` جاهز لاعتماد التطبيق/URI فقط؛ لم نكتب.
+- Resend Free فعلي 2/3000 شهريًا، 0/100 يوميًا، 3/3 Domains وpay-as-you-go OFF. notify نطاق رابع يحتاج دفعًا؛ `axialegal.app` قائم VERIFIED sending ON، DNS الحالي مطابق. البديل `no-reply@axialegal.app` بمفتاح إرسال جديد domain-scoped وSMTP STARTTLS 587 بعد اعتماد المالك؛ لا تغيير مفتاح آخر أو سجل DNS. DMARC مفقود ومقترح منفصل بلا تطبيق. [تقرير الإغلاق وSQL/ACL وResend الفعلي](AXIA_FIRST_OFFICE_AUTH_HOSTED_PREFLIGHT_AR.md).
+- تفعيل SMTP يؤثر native Auth recovery/magiclink للحسابات القائمة حتى لو app gate مغلق؛ القوالب/الحد/المستلم الاصطناعي ونافذة الاختبار تحتاج اعتمادًا قبل التفعيل/الإرسال. لا دمج أو نشر أو شراء أو تغيير راجح.
+
+## FIRST-OFFICE-AUTH-ACCEPTANCE — قبول محلي حقيقي (28 ديسمبر 2026)
+
+- Draft #108 من `cf4d4f5`: 31/31 فحوص موجهة للملفات المتغيرة + 49 سابقة معتمدة، TypeScript/Lint/build (24 مسارًا)، و9/9 مجموعات قبول فعلية في GoTrue v2.200.0 وPostgreSQL 17.12 وMailpit v1.35.1 على loopback فقط. OTP بريد حقيقي، scanner سلبي، عميلان HTTP مستقلان، رفض رمز خاطئ/منتهي/متكرر/نوع خاطئ؛ تحديث كلمة السر ورفض refresh القديم، TOTP فعلي AAL2 مع بقاء العامل نفسه.
+- منع إنشاء هوية غير مدعوة محليًا عبر hook خاص وقيد proof مختلف الغرض مربوط بالبريد الحالي؛ 9 حالات رفض 403 مباشرة. SQL مراجعة `supabase/review/axia_staff_invite_signup_hook.review.sql` SHA256 `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed`، URI `pg-functions://postgres/private/axia_before_user_created`؛ لا SQL/Hook مستضاف من الفرع. لا عضوية من إثبات signup؛ دالة قبول الدعوة القائمة منحت مكتبًا ودورًا واحدًا. لا RLS تغيير.
+- إعداد الروابط المعتمد منفصلًا نُفذ في Supabase الرئيسي 16:01 UTC: Site URL `https://axialegal.app` وRedirect URLs عدد 1 فقط `https://axialegal.app/auth/confirm` مثبتان بعد reload. قراءة 16:03: signup المباشر ON وAuth Hooks فارغة رغم إغلاق بوابات التطبيق؛ يلزم إغلاق provider signup مؤقتًا بعد موافقة المالك ثم اعتماد hook وSMTP والقوالب ضمن انتقال مضبوط. لا تسجيل عام ولا تفعيل أو شراء أو تغيير راجح. [تقرير القبول الحقيقي وDNS/SMTP والبصمات](AXIA_FIRST_OFFICE_AUTH_ACCEPTANCE_AR.md).
+
+## FIRST-OFFICE-AUTH-READINESS — Preview فقط (28 ديسمبر 2026)
+
+- حزمة مستقلة من `fb40fa7`: تأكيد البريد بالـOTP فقط بعد POST مقصود لا GET/HEAD؛ طلب/استرداد كلمة السر مستقل بجلسة Auth مؤقتة في الخادم دون cookies، تحقق من البريد المطابق وإنهاء refresh sessions بعد التغيير، وعدم منح عضوية أو تجاوز MFA. بوابتا التسجيل والاسترداد مغلقتان. قوالب بريد عربية/إنجليزية مسودة فقط.
+- نجحت 28/28 فحوص auth و21/21 فحوص staff/PWA، TypeScript/Lint/build (24 مسارًا) وHTTP الحقيقي للتطبيق المبني مع SDK ومزوّد loopback اصطناعي. لا إثبات Auth/Mailpit حقيقي أو إرسال خارجي؛ لا تغييرات Supabase/Secrets/Production/Rajih في هذا الفرع. [تقرير الجاهزية والمخاطر الدقيقة](AXIA_FIRST_OFFICE_AUTH_PREVIEW_AR.md).
+- قبل أي تفعيل/دمج: إثبات Site URL/redirect المحددين بعد اعتماد منفصل؛ آلية إنشاء هوية المدعو التي ترفض التسجيل المباشر غير المدعو؛ اختبار GoTrue/Mailpit الفعلي وMFA/revocation؛ اعتماد Sender/DNS ومزود SMTP والرسالة الاصطناعية، ثم قبول Preview. لا ادعاء باكتمال التسليم التجاري.
 
 ## FIRST-OFFICE-READINESS V3-B — قبول حقيقي لمكتب B وإغلاق الاختبار (28 ديسمبر 2026)
 
@@ -3570,9 +3597,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-READINESS**
+**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-GATED-RELEASE (بانتظار الاعتماد)**
 
-> اعتمد نجاح V3-B وإغلاق Preview. راجع إعداد Site URL وقائمة إعادة التوجيه والقوالب ومسار الدعوات والاسترداد. اعرض التغيير الدقيق قبل تطبيق إعداد Auth؛ اختبر رحلة مستخدم B اصطناعي فقط دون استخدام بيانات حقيقية. لا تفتح الإدارة العامة أو التسجيل العام أو تعدل راجح أو تدفع رسومًا. حدّث الخطة والخريطة.
+> اعتمد تطبيق SQL والـHook المثبتين مع استمرار Signup OFF. أوافق على نشر الكود المتوافق من Draft PR #108 بعد فحص SHA والاختبارات السابقة فقط، مع إبقاء AXIA_STAFF_REGISTRATION_ENABLED وAXIA_STAFF_INVITE_HOOK_READY وAXIA_AUTH_RECOVERY_ENABLED وبوابة الإدارة العامة مغلقة. جهز الانتقال المدعوم لتكوين Resend Free على no-reply@axialegal.app ومفتاح Sending access المقيد بالنطاق والقوالب المحضرة بالبصمات، واعرض طريقة الحفظ قبل تفعيل SMTP أو أي رسالة. لا DNS أو شراء أو تغيير راجح. بعد اعتماد عنوان اصطناعي بعينه ومكتب B، اختبر قبول البريد والاسترداد وفحص الولوج دون كشف كلمة مرور؛ لا فتح Signup قبل قبول مستقل.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
