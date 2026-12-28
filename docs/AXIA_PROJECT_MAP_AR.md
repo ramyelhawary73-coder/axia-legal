@@ -1,6 +1,8 @@
 # خريطة معمارية وصيانة AXIA Legal
 **ARCHITECTURE-REFACTOR-02 | 28 ديسمبر 2026**
 
+> بوابة التسليم التجاري: [FIRST-OFFICE-READINESS](AXIA_FIRST_OFFICE_READINESS_AR.md). مقترح النسخ v3 منفصل عن الإصدار المنشور a86f329، ولا يُطبق قبل اعتماد SQL.
+
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
 ## 1. ماذا تعني إعادة الهيكلة؟
@@ -75,7 +77,7 @@ flowchart TD
 | البحث الشامل | `global-search-bar.tsx` | `global-search/use-model.tsx`, `mobile-search-dialog.tsx`, `desktop-search-palette.tsx`, `search-quick-preview.tsx`, `search-renderers.tsx` | يعتمد على البيانات المصرح بها المحمّلة، لا صلاحية إضافية |
 | المالية والمصروفات | `views/finance-view.tsx`, `finance-requests-panel.tsx` | `lib/finance-client.ts`, `finance-requests-domain.ts` | `/api/finance`, `/api/finance/requests` |
 | التقارير | `views/reports-view.tsx`, `legal-pdf-report-modal.tsx` | `legal-pdf-report/report-configuration.tsx`, `printable-report-preview.tsx`, `use-model.tsx`; `lib/pdf-export-service.ts` | لا يضيف الوصول لبيانات لم يرها المستخدم |
-| اللقطة والنسخ | `daily-snapshot-manager.tsx`, `office-backup-panel.tsx` | `daily-snapshot/snapshot-preview.tsx`, `snapshot-configuration.tsx`, `snapshot-history.tsx`, `use-model.tsx`; `lib/daily-snapshot-service.ts`, `office-backup.ts` | التصدير المحلي جزئي؛ اختبار استرداد المستندات منفصل |
+| اللقطة والنسخ | `daily-snapshot-manager.tsx`, `office-backup-panel.tsx` | `daily-snapshot/snapshot-preview.tsx`, `snapshot-configuration.tsx`, `snapshot-history.tsx`, `use-model.tsx`; `lib/daily-snapshot-service.ts`, `office-backup.ts` | التصدير المحلي جزئي؛ مسار v3 المقترح يضم طلبات العملاء والمالية، استرداد Storage المستضاف منفصل |
 | راجح والمكتبة | `views/rajih-ai-view.tsx`, `views/library-view.tsx` | `lib/rajih/policy.ts`, `agent.ts`, `retrieval.ts`, `retrieval-ranking.ts`, `provider.ts`, `tools.ts` | `/api/rajih`، `/api/library`؛ PR #91 منفصل لمراجعة المصادر |
 | الفريق والدعوات | `views/team-view.tsx`, `staff-invitations-panel.tsx` | `lib/team-client.ts`, `staff-invitations.ts`, `staff-registration.ts` | `/api/team`, `/api/staff-invitations[/accept]`, `/api/staff-registration` |
 | الإدارة/لوحة المطوّر | `views/administration-view.tsx`, `platform-console.tsx`, `app/platform/page.tsx` | `lib/platform-control.ts`, `control-center.ts`, `control-presentation.ts` | `/api/platform/{context,offices,audit,control,mfa,password}`؛ صلاحية منفصلة |
