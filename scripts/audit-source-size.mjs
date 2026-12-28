@@ -13,9 +13,10 @@ const list = execFileSync("git", ["-C", root, "ls-files", "--cached", "--others"
 const textType = /\.(?:tsx?|mts|mjs|jsx?|css|sql|kt|kts|json|ya?ml|md|xml|toml|properties|py|sh|html|txt|svg|csv)$/i;
 const sourceType = /\.(?:tsx?|mts|mjs|jsx?|css|sql|kt|kts|py|sh)$/i;
 function kind(file) {
-  if (file === "package-lock.json" || file.endsWith(".lock")) return "generated-lock";
+  if (file.endsWith("package-lock.json") || file.endsWith(".lock")) return "generated-lock";
   if (file.startsWith("supabase/migrations/")) return "migration-history";
   if (file.startsWith("supabase/review/")) return "sql-review";
+  if (file.startsWith("supabase/functions/axia-auth-mail-pilot/")) return "auth-mail-pilot";
   if (file.startsWith("supabase/functions/")) return "push-shared";
   if (file.startsWith("workers/")) return "notification-worker";
   if (file.startsWith("src/app/api/")) return "web-api";

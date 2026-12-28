@@ -60,6 +60,9 @@ flowchart TD
 | `supabase/migrations/` | تاريخ SQL المطبق/المراجع؛ لا تعيد تسمية أو تقسيم migration مطبق، استخدم migration إضافية |
 | `supabase/review/` | SQL مراجعة لا يطبق تلقائيًا؛ بعض الملفات تاريخية |
 | `supabase/functions/_shared/` | التشفير والتحقق من اشتراك Push |
+| `supabase/functions/axia-auth-mail-pilot/` | **Draft فقط**: Send Email Hook موقّع، مستلم واحد، OTP signup/recovery، لا نشر |
+| `supabase/review/axia_auth_mail_pilot.review.sql` | مقترح نافذة مقفلة وslot ذري لكل غرض، دور NOLOGIN، لا تطبيق |
+| `tests/auth-mail-pilot.deno.mjs` / `tests/auth-mail-pilot-sql.sh` | اختبارات توقيع وسياسة الإرسال وحجز متزامن على PostgreSQL محلي فقط |
 | `tests/`, `scripts/` | اختبارات محلية، fixtures، فحص البناء، اختبارات واجهة اصطناعية، أدوات الصيانة |
 | `docs/` | الخطة، الأدلة، قرارات المعمارية وسجل الأدلة |
 | `android/`, `gradle/` | الأساس الأصلي التجريبي؛ لا يساوي PWA، يتطلب مسار اختبار منفصل |

@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — exact invite-only SQL applied and Hook bound; signup OFF; Resend sender approved and scoped form staged, SMTP/templates not active. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PILOT-PREP — code-only Draft; main/Production #108 at 99fcc23, signup/recovery/platform/SMTP OFF. Signed bounded mail hook and SQL review only; no activation. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PILOT-PREP — مراجعة فقط (28 ديسمبر 2026)
+
+- #108 مدمج وProduction `99fcc23` READY وmanifest مطابق؛ البوابات مغلقة. اختبار Resend واحد harmless Delivered (18:56 القاهرة)، دون OTP مستضاف؛ قبول native magiclink issuance OFF محليًا 5/5 مع تحذير shared verify semantics. لا تغيير إعداد الإنتاج في هذه الحزمة.
+- Send Email Hook موقّع ومحدود بمستلم اصطناعي واحد وsignup/recovery، 8 أرقام وقوالب #108 نفسها. DB مقفل بتوقيت أقصى 30 دقيقة، reservation ذري immutable واحد لكل غرض (حتى الفشل)، دور محدود NOLOGIN وRLS FORCE. SQL للمراجعة فقط. لا نشر Edge أو secret أو SQL أو إرسال حقيقي.
+- تقرير [التجهيز وخطوات الاعتماد](AXIA_AUTH_MAIL_PILOT_PREP_AR.md). بعد القبول المحلي، اعتمد البصمة وراجع صلاحيات الدور كاملة قبل أي SQL/Edge/Hook activation، ولا تفتح التسجيل أو SMTP أو تصلح راجح ضمن هذه الخطوة.
 
 ## FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — حماية مستضافة مغلقة (28 ديسمبر 2026)
 
@@ -3597,9 +3603,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-GATED-RELEASE (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PILOT-PREFLIGHT (بانتظار اعتماد الحزمة الدقيقة)**
 
-> اعتمد تطبيق SQL والـHook المثبتين مع استمرار Signup OFF. أوافق على نشر الكود المتوافق من Draft PR #108 بعد فحص SHA والاختبارات السابقة فقط، مع إبقاء AXIA_STAFF_REGISTRATION_ENABLED وAXIA_STAFF_INVITE_HOOK_READY وAXIA_AUTH_RECOVERY_ENABLED وبوابة الإدارة العامة مغلقة. جهز الانتقال المدعوم لتكوين Resend Free على no-reply@axialegal.app ومفتاح Sending access المقيد بالنطاق والقوالب المحضرة بالبصمات، واعرض طريقة الحفظ قبل تفعيل SMTP أو أي رسالة. لا DNS أو شراء أو تغيير راجح. بعد اعتماد عنوان اصطناعي بعينه ومكتب B، اختبر قبول البريد والاسترداد وفحص الولوج دون كشف كلمة مرور؛ لا فتح Signup قبل قبول مستقل.
+> اعتمد مراجعة الفرع والبصمة، مع إبقاء Production `99fcc23` وSignup/Recovery/SMTP/Platform OFF. راجع SQL والدور NOLOGIN وACL الموروثة، وجهّز نشر Edge معطّلاً فقط بعد موافقة محددة، ثم اقرأ الإعدادات قبل الربط أو فتح نافذة اختبار اصطناعي واحدة. لا رسالة أو تفعيل أو Secret أو DNS أو شراء أو تغيير راجح دون اعتماد نطاقها.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
