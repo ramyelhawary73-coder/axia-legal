@@ -9,9 +9,17 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-AUTH-ACCEPTANCE — actual isolated GoTrue/PostgreSQL/Mailpit accepted; Site URL corrected; hosted invite hook, SMTP/DNS and actual delivery gated. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-AUTH-HOSTED-GATE — provider signup OFF, real isolated continuity accepted, exact hook preflight ready, existing verified Resend sender pending approval; no hosted hook/SMTP activation. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-AUTH-HOSTED-GATE — إغلاق التسجيل وفحص التجهيز (28 ديسمبر 2026)
+
+- 16:23 UTC / 18:23 القاهرة: Allow new users to sign up = OFF حفظًا وإعادة قراءة على Supabase الرئيسي؛ Confirm email ON وEmail provider Enabled وanonymous/manual linking OFF كما كانت، Site URL/redirect المحددان محفوظان. لا hook/SQL/SMTP/Secrets/حساب جديد. `main`/Production `fb40fa7` ثابتان. صفحة الدخول Production فتحت؛ fresh login بحساب B لم يُجر لعدم توفر جلسة/اعتماد آمن في المتصفح، بلا reset. قراءة Auth بعد التغيير: 4/4 هويات مؤكدة، المطور 1 factor + 1 AAL2 session، ومحامي B مؤكد.
+- اعتماد القبول السابق 9 مجموعات و31+49 فحصًا. 4/4 مجموعات إضافية حقيقية GoTrue/PostgreSQL محلية فقط: دخول موجود قبل الإغلاق، بعد OFF دخول جديد وrefresh نجحا وsignup/OTP الجديد رُفضا؛ إنشاء إداري يدوي قائم متوافق بعد OFF وبعد hook المحلي الدقيق، والـnative admin invite غير المدعو 403 قبل SMTP؛ لا عضوية تلقائية.
+- preflight SQL مستضاف قراءة فقط: PG17.12، الأعمدة المطلوبة 17 متطابقة، أربع جداول RLS FORCE، المالك postgres BYPASSRLS، الدالة والفهرس المستهدفان غائبان، الدعوات صفر، 49 دالة private لا EXECUTE لـsupabase_auth_admin عليها وصفر private CRUD. hook SQL SHA256 `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed` جاهز لاعتماد التطبيق/URI فقط؛ لم نكتب.
+- Resend Free فعلي 2/3000 شهريًا، 0/100 يوميًا، 3/3 Domains وpay-as-you-go OFF. notify نطاق رابع يحتاج دفعًا؛ `axialegal.app` قائم VERIFIED sending ON، DNS الحالي مطابق. البديل `no-reply@axialegal.app` بمفتاح إرسال جديد domain-scoped وSMTP STARTTLS 587 بعد اعتماد المالك؛ لا تغيير مفتاح آخر أو سجل DNS. DMARC مفقود ومقترح منفصل بلا تطبيق. [تقرير الإغلاق وSQL/ACL وResend الفعلي](AXIA_FIRST_OFFICE_AUTH_HOSTED_PREFLIGHT_AR.md).
+- تفعيل SMTP يؤثر native Auth recovery/magiclink للحسابات القائمة حتى لو app gate مغلق؛ القوالب/الحد/المستلم الاصطناعي ونافذة الاختبار تحتاج اعتمادًا قبل التفعيل/الإرسال. لا دمج أو نشر أو شراء أو تغيير راجح.
 
 ## FIRST-OFFICE-AUTH-ACCEPTANCE — قبول محلي حقيقي (28 ديسمبر 2026)
 
@@ -3582,9 +3590,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-HOSTED-GATE (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP (بانتظار الاعتماد)**
 
-> اعتمد الاختبار المحلي الحقيقي وDraft PR #108. أوافق على إيقاف Allow new users to sign up مؤقتًا في Supabase الرئيسي فقط، والتحقق من بقاء الدخول للحسابات القائمة؛ ثم اعرض اعتماد SQL hook المحدد ببصمة `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed` وURI الخاص، ومزود Resend Free ونطاق notify.axialegal.app والقيم الفعلية DNS قبل أي كتابة. لا تفعّل hook/SMTP أو ترسل بريدًا أو تُدمج قبل الاعتمادات والقبول المضبوط بمكتب B الاصطناعي. لا شراء أو تغيير راجح؛ حدّث الخطة والخريطة.
+> اعتمد إغلاق Signup المثبت وفحوص القراءة و4/4 المحلية. أوافق منفصلًا على تطبيق SQL المحدد في Draft PR #108 ببصمة `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed` وربط Before User Created بـ `pg-functions://postgres/private/axia_before_user_created` مع استمرار Signup OFF وبوابات التطبيق OFF؛ تحقق من owner/ACL/RLS والفهرس وعدم صلاحيات إضافية. اعتمد بديل Resend Free القائم `no-reply@axialegal.app` ومفتاح إرسال منفصل مقيد بالنطاق وإعدادات SMTP والقوالب قبل أي تفعيل أو رسالة، ولا DNS edits إلا اعتماد منفصل لـDMARC. حدد مستلمًا اصطناعيًا مصرحًا به ومكتب B واختبر Fresh login؛ لا إرسال خارجي أو فتح signup أو دمج أو شراء أو تغيير راجح قبل قبول واعتماد النطاق. حدّث الخطة والخريطة.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

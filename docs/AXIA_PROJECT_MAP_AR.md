@@ -1,7 +1,7 @@
 # خريطة معمارية وصيانة AXIA Legal
 **ARCHITECTURE-REFACTOR-02 | 28 ديسمبر 2026**
 
-> بوابة التسليم التجاري: [FIRST-OFFICE-READINESS](AXIA_FIRST_OFFICE_READINESS_AR.md)؛ قبول B v3 أثبت الاسترجاع المعزول. [قبول Auth محلي فعلي وحزمة SMTP](AXIA_FIRST_OFFICE_AUTH_ACCEPTANCE_AR.md) لا تُفعّل التسجيل أو الاسترداد.
+> بوابة التسليم التجاري: [FIRST-OFFICE-READINESS](AXIA_FIRST_OFFICE_READINESS_AR.md)؛ قبول B v3 أثبت الاسترجاع المعزول. [إغلاق signup وفحص SQL/SMTP الأحدث](AXIA_FIRST_OFFICE_AUTH_HOSTED_PREFLIGHT_AR.md) مع [قبول Auth محلي فعلي](AXIA_FIRST_OFFICE_AUTH_ACCEPTANCE_AR.md) لا تُفعّل التسجيل أو الاسترداد.
 
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
