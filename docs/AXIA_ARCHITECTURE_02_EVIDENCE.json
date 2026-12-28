@@ -1,0 +1,455 @@
+{
+  "baseline": "8c3d4d0b2a01d8cef03e6eef44f7b674891c3bbd",
+  "localTestCount": 247,
+  "requiredRoutes": 23,
+  "isolatedSQL": {
+    "controlCenter": 29,
+    "finance": 8,
+    "engine": "PGlite 0.3.14",
+    "sourceBytesEquivalent": true
+  },
+  "kotlin": {
+    "version": "2.1.0",
+    "jvm": 21,
+    "lists": 8,
+    "baselineAndCandidateSha256": "091e71f8ba659159c8c512cbe0d0849ef916b08cc183b45317f3cc0a50da6c84",
+    "fullAndroidAppNotBuilt": true
+  },
+  "rajih": {
+    "mainTargeted": 38,
+    "draftPR91Targeted": 46,
+    "draftPR91Head": "93f48fc6770b2a6f6e3b75bd7750fb7d0f6c94cd",
+    "pureRankingBodyExact": true
+  },
+  "browser": {
+    "mode": "synthetic loopback refactor checks",
+    "checks": [
+      {
+        "label": "refactor-matters-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-insights-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-report-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-client-detail-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-calendar-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-hearing-roll-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-task-layouts-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-archive-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-persistent-editor-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-template-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-search-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-snapshot-1440",
+        "viewport": 1440,
+        "document": 1440
+      },
+      {
+        "label": "refactor-no-page-errors-1440",
+        "passed": true
+      },
+      {
+        "label": "refactor-matters-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-insights-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-report-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-client-detail-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-calendar-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-hearing-roll-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-task-layouts-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-archive-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-persistent-editor-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-template-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-search-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-snapshot-390",
+        "viewport": 390,
+        "document": 390
+      },
+      {
+        "label": "refactor-no-page-errors-390",
+        "passed": true
+      }
+    ]
+  },
+  "loginStyles": {
+    "mode": "loopback local built apps; observational timing, no speed claim",
+    "results": [
+      {
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "motion": "no-preference",
+        "styleElements": 13,
+        "baseline": {
+          "ttfb": 12,
+          "domContentLoaded": 92,
+          "ready": 369
+        },
+        "candidate": {
+          "ttfb": 15,
+          "domContentLoaded": 56,
+          "ready": 283
+        }
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "theme": "light",
+        "motion": "reduce",
+        "styleElements": 13,
+        "baseline": {
+          "ttfb": 9,
+          "domContentLoaded": 103,
+          "ready": 317
+        },
+        "candidate": {
+          "ttfb": 8,
+          "domContentLoaded": 44,
+          "ready": 271
+        }
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "theme": "dark",
+        "motion": "reduce",
+        "styleElements": 13,
+        "baseline": {
+          "ttfb": 10,
+          "domContentLoaded": 42,
+          "ready": 227
+        },
+        "candidate": {
+          "ttfb": 26,
+          "domContentLoaded": 116,
+          "ready": 311
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "motion": "no-preference",
+        "styleElements": 13,
+        "baseline": {
+          "ttfb": 6,
+          "domContentLoaded": 44,
+          "ready": 248
+        },
+        "candidate": {
+          "ttfb": 8,
+          "domContentLoaded": 78,
+          "ready": 229
+        }
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "theme": "dark",
+        "motion": "reduce",
+        "styleElements": 13,
+        "baseline": {
+          "ttfb": 6,
+          "domContentLoaded": 83,
+          "ready": 234
+        },
+        "candidate": {
+          "ttfb": 6,
+          "domContentLoaded": 71,
+          "ready": 211
+        }
+      }
+    ]
+  },
+  "benchmark": {
+    "mode": "compiled local Chromium, synthetic API; samples include navigation actions and responsive drawer overhead",
+    "samples": [
+      {
+        "version": "baseline",
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "round": 1,
+        "ms": {
+          "home": 628,
+          "matters": 372,
+          "hearings": 169,
+          "tasks": 120,
+          "documents": 2428
+        }
+      },
+      {
+        "version": "candidate",
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "round": 1,
+        "ms": {
+          "home": 424,
+          "matters": 323,
+          "hearings": 118,
+          "tasks": 92,
+          "documents": 66
+        }
+      },
+      {
+        "version": "candidate",
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "round": 2,
+        "ms": {
+          "home": 181,
+          "matters": 280,
+          "hearings": 91,
+          "tasks": 66,
+          "documents": 57
+        }
+      },
+      {
+        "version": "baseline",
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "round": 2,
+        "ms": {
+          "home": 164,
+          "matters": 251,
+          "hearings": 111,
+          "tasks": 81,
+          "documents": 70
+        }
+      },
+      {
+        "version": "baseline",
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "round": 3,
+        "ms": {
+          "home": 172,
+          "matters": 234,
+          "hearings": 105,
+          "tasks": 79,
+          "documents": 64
+        }
+      },
+      {
+        "version": "candidate",
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "round": 3,
+        "ms": {
+          "home": 159,
+          "matters": 243,
+          "hearings": 147,
+          "tasks": 84,
+          "documents": 66
+        }
+      },
+      {
+        "version": "baseline",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "round": 1,
+        "ms": {
+          "home": 175,
+          "matters": 845,
+          "hearings": 1190,
+          "tasks": 679,
+          "documents": 667
+        }
+      },
+      {
+        "version": "candidate",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "round": 1,
+        "ms": {
+          "home": 165,
+          "matters": 815,
+          "hearings": 750,
+          "tasks": 683,
+          "documents": 685
+        }
+      },
+      {
+        "version": "candidate",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "round": 2,
+        "ms": {
+          "home": 184,
+          "matters": 1142,
+          "hearings": 838,
+          "tasks": 674,
+          "documents": 625
+        }
+      },
+      {
+        "version": "baseline",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "round": 2,
+        "ms": {
+          "home": 248,
+          "matters": 1119,
+          "hearings": 747,
+          "tasks": 662,
+          "documents": 669
+        }
+      },
+      {
+        "version": "baseline",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "round": 3,
+        "ms": {
+          "home": 249,
+          "matters": 1288,
+          "hearings": 731,
+          "tasks": 697,
+          "documents": 679
+        }
+      },
+      {
+        "version": "candidate",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "round": 3,
+        "ms": {
+          "home": 368,
+          "matters": 1056,
+          "hearings": 629,
+          "tasks": 704,
+          "documents": 687
+        }
+      }
+    ]
+  },
+  "benchmarkMedianMs": {
+    "1440": {
+      "baseline": {
+        "home": 172,
+        "matters": 251,
+        "hearings": 111,
+        "tasks": 81,
+        "documents": 70
+      },
+      "candidate": {
+        "home": 181,
+        "matters": 280,
+        "hearings": 118,
+        "tasks": 84,
+        "documents": 66
+      }
+    },
+    "390": {
+      "baseline": {
+        "home": 248,
+        "matters": 1119,
+        "hearings": 747,
+        "tasks": 679,
+        "documents": 669
+      },
+      "candidate": {
+        "home": 184,
+        "matters": 1056,
+        "hearings": 750,
+        "tasks": 683,
+        "documents": 685
+      }
+    }
+  },
+  "limitations": "Loopback compiled synthetic fixtures only; three alternating observations per version/width; observational, no general performance or real-office claim; no real provider or hosted DB writes."
+}

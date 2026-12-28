@@ -1,5 +1,5 @@
 # خريطة معمارية وصيانة AXIA Legal
-**ARCHITECTURE-REFACTOR-01 | 27 ديسمبر 2026**
+**ARCHITECTURE-REFACTOR-02 | 28 ديسمبر 2026**
 
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
@@ -76,7 +76,7 @@ flowchart TD
 | المالية والمصروفات | `views/finance-view.tsx`, `finance-requests-panel.tsx` | `lib/finance-client.ts`, `finance-requests-domain.ts` | `/api/finance`, `/api/finance/requests` |
 | التقارير | `views/reports-view.tsx`, `legal-pdf-report-modal.tsx` | `legal-pdf-report/report-configuration.tsx`, `printable-report-preview.tsx`, `use-model.tsx`; `lib/pdf-export-service.ts` | لا يضيف الوصول لبيانات لم يرها المستخدم |
 | اللقطة والنسخ | `daily-snapshot-manager.tsx`, `office-backup-panel.tsx` | `daily-snapshot/snapshot-preview.tsx`, `snapshot-configuration.tsx`, `snapshot-history.tsx`, `use-model.tsx`; `lib/daily-snapshot-service.ts`, `office-backup.ts` | التصدير المحلي جزئي؛ اختبار استرداد المستندات منفصل |
-| راجح والمكتبة | `views/rajih-ai-view.tsx`, `views/library-view.tsx` | `lib/rajih/policy.ts`, `agent.ts`, `retrieval.ts`, `provider.ts`, `tools.ts` | `/api/rajih`، `/api/library`؛ PR #91 منفصل لمراجعة المصادر |
+| راجح والمكتبة | `views/rajih-ai-view.tsx`, `views/library-view.tsx` | `lib/rajih/policy.ts`, `agent.ts`, `retrieval.ts`, `retrieval-ranking.ts`, `provider.ts`, `tools.ts` | `/api/rajih`، `/api/library`؛ PR #91 منفصل لمراجعة المصادر |
 | الفريق والدعوات | `views/team-view.tsx`, `staff-invitations-panel.tsx` | `lib/team-client.ts`, `staff-invitations.ts`, `staff-registration.ts` | `/api/team`, `/api/staff-invitations[/accept]`, `/api/staff-registration` |
 | الإدارة/لوحة المطوّر | `views/administration-view.tsx`, `platform-console.tsx`, `app/platform/page.tsx` | `lib/platform-control.ts`, `control-center.ts`, `control-presentation.ts` | `/api/platform/{context,offices,audit,control,mfa,password}`؛ صلاحية منفصلة |
 | الإشعارات | `notifications-popover.tsx`, `reminder-enrollment.tsx` | `lib/notification-reminders*.ts`, `browser-notifications.ts`, `src/pwa/service-worker.js`, `workers/production-reminders/*` | `/api/reminders/device` و`/api/reminders/dispatch`؛ تجربة B تعمل تحت بوابة موقوتة |
@@ -131,7 +131,7 @@ npm run build
 | office-workspace | 515 | model والواجهة < 500 |
 | legal-templates-data | 507 | المجموعة 454 + تعبئة المتغيرات |
 
-الاستثناءات المتبقية (لا تُخفى): `src/lib/rajih/retrieval.ts` (573؛ انتظار PR #91 القانوني لتجنب تعارض الإصلاحات)، `src/app/login/login.module.css` (537 أسطر تنسيق متماسكة؛ لا تقسيم عشوائي دون قياس أثر CSS)، `android/.../MockLegalDataSource.kt` (531 بيانات mock في الأساس الأصلي، يتطلب اختبار Android مستقل)، `scripts/verify-integration-ui.mjs` (891 سيناريوهات قبول مترابطة)، `tests/sql/control-center-fixture.sql` (531 fixture SQL معزول). ليست هذه الملفات مشكلة أداء مثبتة. تُراجع حسب المسؤولية في مرحلة تالية؛ تستمر اختبارات القبول كاملة دون حذف أو إضعاف.
+الاستثناءات التاريخية في المرحلة الأولى (حُلّت في المرحلة الثانية أدناه): `src/lib/rajih/retrieval.ts` (573؛ انتظار PR #91 القانوني لتجنب تعارض الإصلاحات)، `src/app/login/login.module.css` (537 أسطر تنسيق متماسكة؛ لا تقسيم عشوائي دون قياس أثر CSS)، `android/.../MockLegalDataSource.kt` (531 بيانات mock في الأساس الأصلي، يتطلب اختبار Android مستقل)، `scripts/verify-integration-ui.mjs` (891 سيناريوهات قبول مترابطة)، `tests/sql/control-center-fixture.sql` (531 fixture SQL معزول). ليست هذه الملفات مشكلة أداء مثبتة. تُراجع حسب المسؤولية في مرحلة تالية؛ تستمر اختبارات القبول كاملة دون حذف أو إضعاف.
 
 ### إثبات فني ونتيجة القبول
 - TypeScript وLint و244/244 اختبارًا محليًا نجحت؛ بناء الإنتاج يحتوي على 23 مسارًا مطلوبًا. فحص شجرة JSX المعاد تجميعها من الوحدات مقابل main الأصلي أكد تطابق 15/15 شجرة عرض بعد تجاهل مسافات التنسيق والتعليقات. لا يتضمن هذا الفحص تشغيل مزود AI أو تغيير بيانات/صلاحيات.
@@ -139,7 +139,25 @@ npm run build
 
 - Preview الأول للفرع `a9b2374`: Vercel READY؛ manifest مطابق، /login 200، ومسار إرسال التذكيرات 403 (مغلق على Preview). لا تغيير في بيانات أو إعدادات Production.
 
-## 8. نظام العمل القادم
+## 8. المرحلة الثانية — استكمال الملفات الخمسة (28 ديسمبر 2026)
+
+المرجع: main `8c3d4d0`. جميع ملفات الكود التي يقيسها `npm run audit:source` صارت عند حد 500 سطر أو دونه؛ لا يشمل القاعدة ملفات JSON/CSV والوثائق والأصول أو lockfiles. الحفاظ على السلوك أولوية، وليس عدد الأسطر هدفًا منفصلًا.
+
+| المسؤولية | قبل | بعد |
+|---|---:|---|
+| تسجيل الدخول والمشهد المتحرك | 537 | `login.module.css` 228 + `archive-scene.module.css` 307؛ أسماء CSS مستقلة ومراجع المشهد محدثة |
+| Android بيانات mock | 531 | `MockLegalDataSource.kt` 12، `MockCaseFixtures.kt` 333، `MockOfficeFixtures.kt` 201 |
+| مشغّل الاختبارات | 899 | `verify-integration-ui.mjs` 106، `integration-ui/fixture-context.mjs` 299، `office-and-staff.mjs` 213، `platform-and-drafts.mjs` 307 |
+| SQL fixture المعزول | 531 | `tests/sql/control-center-fixture/{schema,authorization-functions,policies}.sql` 308/135/88؛ `scripts/lib/control-center-fixture.mjs` يجمعها بالترتيب الأصلي |
+| راجح: ترتيب النصوص | 573 | `retrieval.ts` 398، `retrieval-ranking.ts` 177؛ نفس العمليات الحسابية وواجهة التصدير الأصلية |
+
+- راجح: تطابق جسم وحدات الترتيب؛ تحديث Draft PR #91 إلى `93f48fc` بنفس الوحدة دون تغيير معالجة القضية أو المحتوى أو صلاحياته. اختبارات 38/38 على الفرع الأساسي و46/46 على الفرع القانوني، جميع استدعاءات AI في الاختبار اصطناعية. لا دمج لـ#91 ولا اعتماد قانوني.
+- التحقق: 247/247 اختبارًا، TypeScript وLint وبناء 23 مسارًا؛ 29+8 فحوص PGlite 0.3.14 المعزولة، تطابق SQL حرفيًا؛ Kotlin 2.1/JVM 21 بناء النسختين وتطابق القوائم الثمانية. لا ادعاء بناء APK أو اختبار هاتف أصلي.
+- المتصفح: 26 فحصًا موجّهًا عبر desktop/mobile؛ 5 مقاسات لفحص قيم CSS المحسوبة قبل وبعد وتبديل الحركة. أجسام سيناريوهات الاختبار المنقولة مطابقة حرفيًا.
+- قياس الأداء: 3 عينات متبادلة لكل نسخة ومقاس عبر Chromium محلي مع API اصطناعية. الوسيط (ms): desktop الصفحة الرئيسية 172→181؛ القضايا 251→280؛ الجلسات 111→118؛ المهام 81→84؛ المستندات 70→66. mobile الرئيسية 248→184؛ القضايا 1119→1056؛ الجلسات 747→750؛ المهام 679→683؛ المستندات 669→685. قياس صفحة الدخول مستقل عبر 5 مقاسات (قِيَم ملحوظة لا تدّعي تحسنًا عامًا). زمن التنقل يشمل تفاعل درج الموبايل والانتظار؛ لا يكفي لإثبات اختناق جديد أو لتحسين سلوك غير مطلوب. اختبار الشبكة الفعلية وبيانات مكتب مصرح بها يبقى جزءًا من التسليم التجاري.
+- إثبات كامل: [AXIA_ARCHITECTURE_02_EVIDENCE.json](AXIA_ARCHITECTURE_02_EVIDENCE.json). scripts/verify-architecture-login.mjs وscripts/benchmark-workspace.mjs يقبلان عناوين loopback فقط؛ لا يعيدان الاختبارات السابقة المدفوعة أو يرسلان طلبات AI حقيقية.
+
+## 9. نظام العمل القادم
 
 1. افحص حجم الملف وسبب التغيير؛ سجل مسار العطل في الخريطة بدل فتح كل الملفات.
 2. أصلح داخل وحدة المسؤولية فقط؛ إذا زاد الملف عن 500 سطر راجع إمكانية الفصل قبل بناء المزيد. تجنب رفع كود تجريبي إلى Production.

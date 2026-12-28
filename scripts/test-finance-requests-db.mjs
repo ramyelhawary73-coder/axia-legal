@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { readControlCenterFixture } from "./lib/control-center-fixture.mjs";
 import {pathToFileURL} from "node:url";
 
 // Disposable PGlite only; no cloud database connector, URL, credentials or native server.
@@ -25,7 +26,7 @@ const count=async()=>Number((await db.query("select count(*) n from public.finan
 let tests=0;
 const check=async(name,run)=>{await run();tests++;console.log("PASS "+name);};
 try {
-  await db.exec(await fs.readFile("tests/sql/control-center-fixture.sql","utf8"));
+  await db.exec(await readControlCenterFixture());
   for(let n=1;n<=8;n++) {
     await db.query("insert into auth.users values($1,$2,'2026-01-01',false,null)",[uuid(n),`fixture${n}@example.invalid`]);
     await db.query("insert into auth.mfa_factors values($1,$2,'totp','verified')",[uuid(200+n),uuid(n)]);

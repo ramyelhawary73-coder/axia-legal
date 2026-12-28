@@ -8,7 +8,7 @@ const agent = fs.readFileSync("src/lib/rajih/agent.ts", "utf8");
 const provider = fs.readFileSync("src/lib/rajih/provider.ts", "utf8");
 const tools = fs.readFileSync("src/lib/rajih/tools.ts", "utf8");
 const policy = fs.readFileSync("src/lib/rajih/policy.ts", "utf8");
-const retrieval = fs.readFileSync("src/lib/rajih/retrieval.ts", "utf8");
+const retrieval = fs.readFileSync("src/lib/rajih/retrieval.ts", "utf8") + "\n" + fs.readFileSync("src/lib/rajih/retrieval-ranking.ts", "utf8");
 const migration = fs.readFileSync("supabase/migrations/20260919091000_rajih_foundation.sql", "utf8");
 const actionLayerMigration = fs.readFileSync(
   "supabase/migrations/20260920114631_rajih_action_layer_phase2a_foundation.sql",

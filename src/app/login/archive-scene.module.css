@@ -1,0 +1,307 @@
+.archiveScene {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1160px;
+  height: clamp(278px, 43vw, 465px);
+  margin-inline: auto;
+  overflow: hidden;
+}
+.sceneCamera {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+.bookcase {
+  position: absolute;
+  inset: 9% auto auto 50%;
+  translate: -50% 0;
+  width: min(82%, 674px);
+  height: 59%;
+  padding: clamp(5px, 1cqi, 11px);
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+  gap: clamp(4px, .8cqi, 9px);
+  background: linear-gradient(100deg, #634936, #825e42 46%, #584032);
+  border: 1px solid #846449;
+  border-radius: 4px;
+  box-shadow: 0 5px 10px #3e291e42;
+}
+.bookshelf {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 2.5%;
+  padding-inline: 10%;
+  background: linear-gradient(#3c3028, #5a4638);
+  border-bottom: clamp(3px, .6cqi, 7px) solid #9b7958;
+  box-shadow: inset 0 4px 10px #21181170;
+}
+.bookshelf i {
+  width: 13%;
+  height: 69%;
+  border: 1px solid #faf2d325;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(to bottom, transparent 21%, #ead0a482 21% 24%, transparent 24% 77%, #ead0a482 77% 80%, transparent 80%), linear-gradient(90deg, #1116, transparent 28%, #1113), var(--book, #666c53);
+}
+.bookshelf i:nth-child(2) { --book: #977448; height: 80%; }
+.bookshelf i:nth-child(3) { --book: #79504a; height: 62%; }
+.bookshelf i:nth-child(4) { --book: #455e58; height: 74%; }
+.bookshelf i:nth-child(5) { --book: #806754; height: 61%; rotate: 8deg; transform-origin: bottom left; }
+.bookshelf:nth-child(even) i:first-child { height: 54%; --book: #79504a; }
+.deskModel {
+  --leg-height: clamp(24px, 7cqi, 74px);
+  --edge-height: clamp(5px, 1.5cqi, 15px);
+  position: relative;
+  width: min(76%, 580px);
+  aspect-ratio: 2.02;
+  transform: translateY(clamp(46px, 8cqi, 86px)) rotateX(55deg);
+  transform-style: preserve-3d;
+}
+.deskModel :is(.deskSurface, .deskLeg, .caseFolder, .scaleBase, .scaleUpright, .scaleBeam, .folderStack) {
+  transform-style: preserve-3d;
+}
+.deskShadow {
+  position: absolute;
+  inset: -4% -7% -9%;
+  border-radius: 42%;
+  background: #241b174d;
+  filter: blur(clamp(11px, 2.7cqi, 24px));
+  transform: translate(-3%, 11%);
+}
+.deskLeg {
+  position: absolute;
+  bottom: 1%;
+  left: 10%;
+  width: 16%;
+  height: var(--leg-height);
+  transform-origin: bottom left;
+  transform: rotateX(-90deg);
+  background: linear-gradient(95deg, #583720, #9a6942 11%, #6e462d 80%);
+}
+.deskLeg:nth-of-type(3) { left: 74%; }
+.deskLeg i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: #4e3225;
+  transform: rotateY(90deg);
+  transform-origin: left;
+}
+.deskSurface {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px 6px 4px 4px;
+  background: linear-gradient(140deg, #a97b51, #855632 52%, #764a2c);
+  box-shadow: inset 0 0 0 1px #dcb389;
+  transform: translateZ(var(--leg-height));
+}
+.deskSurface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #754b32;
+  transform: translateZ(-.5px);
+}
+.deskEdge, .deskSide {
+  position: absolute;
+  background: linear-gradient(#895a3b, #593a28);
+}
+.deskEdge {
+  inset: 100% 0 auto;
+  height: var(--edge-height);
+  transform: rotateX(-90deg);
+  transform-origin: top;
+}
+.deskSide {
+  inset: 0 100% 0 auto;
+  width: var(--edge-height);
+  transform: rotateY(-90deg);
+  transform-origin: right;
+  background: #63402b;
+}
+.deskPad {
+  position: absolute;
+  inset: 13% 29% 13% 8%;
+  border-radius: 6px;
+  background: linear-gradient(125deg, #36433d, #222f2b);
+  border: 1px solid #d1c0a16e;
+  box-shadow: 2px 3px 6px #35221680, inset 0 0 0 2px #1119;
+  transform: translateZ(1px);
+}
+.caseFolder {
+  position: absolute;
+  left: 25%;
+  top: 30%;
+  width: 32%;
+  height: 43%;
+  border-radius: 2px 5px 5px 2px;
+  background: #c38850;
+  box-shadow: 3px 3px 6px #25121270;
+  transform: translateZ(4px);
+}
+.folderCover, .folderSheet {
+  position: absolute;
+  transform-origin: left center;
+  animation-play-state: paused;
+}
+.folderCover {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(130deg, #e2b377, #bd8150);
+  box-shadow: inset 0 0 0 1px #eed099, 1px 2px 3px #31241550;
+  transform: translateZ(6px) rotateY(-42deg);
+}
+.folderCover::after {
+  content: "";
+  position: absolute;
+  inset: 18% 12% auto auto;
+  width: 29%;
+  height: 13%;
+  border-radius: 2px;
+  background: #f9e4bd;
+}
+.folderSheet {
+  inset: 9% 7%;
+  background: repeating-linear-gradient(0deg,#d3c9b4 0 1px, #f6efdf 1px 6px);
+  border: clamp(2px, .65cqi, 7px) solid #fcf2db;
+  transform: translateZ(3px);
+}
+.folderStack {
+  position: absolute;
+  right: 10%;
+  bottom: 12%;
+  width: 21%;
+  height: 24%;
+  transform: rotateZ(9deg);
+}
+.folderStack i {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 5px 5px 3px;
+  background: #5b342c;
+  border-bottom: 2px solid #321d19;
+  box-shadow: 2px 2px 3px #27150f60;
+}
+.folderStack i:nth-child(2) { background: #966048; transform: translate3d(-3%, -4%, 5px); }
+.folderStack i:nth-child(3) { background: #d0a575; transform: translate3d(4%, -6%, 10px); }
+
+.scaleBase {
+  position: absolute;
+  right: 15%;
+  top: 26%;
+  width: 13%;
+  height: 19%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 38% 24%, #f0d48e, #b17b31 71%, #6c451b 74%);
+  box-shadow: 2px 4px 6px #30241285;
+  transform: translateZ(3px);
+}
+.scaleUpright {
+  position: absolute;
+  bottom: 50%;
+  left: -57%;
+  width: 214%;
+  height: clamp(41px, 11cqi, 124px);
+  transform-origin: center bottom;
+  transform: rotateX(-90deg);
+}
+.scaleColumn, .scaleBeam, .scaleHanger { position: absolute; }
+.scaleColumn {
+  inset: 7% 47% 0;
+  border-radius: 50% 50% 3px 3px;
+  background: linear-gradient(90deg,#855521,#ffe9a6,#a87236);
+}
+.scaleBeam {
+  inset: 21% 3% auto;
+  height: 5%;
+  border-radius: 40% 40% 2px 2px;
+  background: linear-gradient(#ffdfa0,#a76d2b);
+}
+.scaleBeam::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #b17d36 72%);
+}
+.scaleHanger {
+  top: 50%;
+  left: 16%;
+  width: 31%;
+  height: clamp(17px, 4cqi, 44px);
+  translate: -50% 0;
+  transform-origin: top center;
+}
+.scaleHanger:nth-child(2) { left: 84%; }
+.scaleHanger::before, .scaleHanger::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 13%;
+  left: 50%;
+  width: 1px;
+  background: #d1a250;
+  transform-origin: top;
+  rotate: 20deg;
+}
+.scaleHanger::after { rotate: -20deg; }
+.scaleHanger i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  border-top: 1px solid #ffe5a6;
+  border-radius: 12% 12% 50% 50% / 22% 22% 85% 85%;
+  background: linear-gradient(#dfb664,#986122);
+}
+.sceneToggle {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-end: 12px;
+  min-height: 44px;
+  padding-inline: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folderCover { animation: open-case 10s ease-in-out infinite; }
+  .folderSheet { animation: turn-sheet 10s ease-in-out infinite; }
+  .scaleBeam { animation: balance-beam 10s ease-in-out infinite; }
+  .scaleHanger { animation: balance-hanger 10s ease-in-out infinite; }
+  .archiveScene [data-moving-part] { animation-play-state: paused; }
+  .archiveScene[data-playing="true"] [data-moving-part] { animation-play-state: running; }
+}
+@media (prefers-reduced-motion: reduce) { .sceneToggle { display: none; } }
+
+@keyframes open-case {
+  0%, 12%, 93%, 100% { transform: translateZ(6px) rotateY(-15deg); }
+  28%, 76% { transform: translateZ(6px) rotateY(-158deg); }
+}
+@keyframes turn-sheet {
+  0%, 31%, 83%, 100% { transform: translateZ(3px) rotateY(0deg); }
+  56%, 69% { transform: translateZ(3px) rotateY(-140deg); }
+}
+@keyframes balance-beam {
+  0%, 14%, 83%, 100% { transform: rotateZ(0); }
+  31%, 61% { transform: rotateZ(-6deg); }
+  45%, 73% { transform: rotateZ(5deg); }
+}
+
+@keyframes balance-hanger {
+  0%, 14%, 83%, 100% { transform: rotateZ(0); }
+  31%, 61% { transform: rotateZ(6deg); }
+  45%, 73% { transform: rotateZ(-5deg); }
+}

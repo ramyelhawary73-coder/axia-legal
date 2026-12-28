@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { readControlCenterFixture } from "./lib/control-center-fixture.mjs";
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import { completeOfficeSnapshot, encryptOfficeSnapshot, decryptOfficeSnapshot, sha256 } from "../src/lib/office-backup.ts";
@@ -45,7 +46,7 @@ const configure=(id=office,changes={})=>call(1,'configure',id,{revision:0,status
 const draftPayload={title:'Synthetic persisted draft',docType:'مذكرة دفاع',contentHtml:'<p>synthetic text</p>',versions:[],clientId:client,matterId:matter};
 const save=(n,id,revision,payload=draftPayload,archived=false,legacy=null)=>user(n,async tx=>(await tx.query('select public.axia_draft_save($1,$2,$3,$4,$5,$6) data',[office,id,revision,JSON.stringify(payload),archived,legacy])).rows[0].data);
 try {
-  await db.exec(await fs.readFile('tests/sql/control-center-fixture.sql','utf8'));
+  await db.exec(await readControlCenterFixture());
   for(let n=1;n<=10;n++){
     await db.query('insert into auth.users values($1,$2,$3,false,null)',[uuid(n),`fixture${n}@example.invalid`,n===8?null:'2026-01-01']);
     await db.query("insert into auth.mfa_factors values($1,$2,'totp','verified')",[uuid(200+n),uuid(n)]);
@@ -253,7 +254,8 @@ try {
       }};
     }else target=new db.constructor();
     try{
-      for(const file of ['tests/sql/control-center-fixture.sql','supabase/migrations/20261015081218_axia_staff_email_invitations.sql','supabase/migrations/20261018173401_axia_platform_owner_foundation.sql','supabase/migrations/20261019142538_axia_control_center_office_operations.sql'])await target.exec(await fs.readFile(file,'utf8'));
+      await target.exec(await readControlCenterFixture());
+      for(const file of ['supabase/migrations/20261015081218_axia_staff_email_invitations.sql','supabase/migrations/20261018173401_axia_platform_owner_foundation.sql','supabase/migrations/20261019142538_axia_control_center_office_operations.sql'])await target.exec(await fs.readFile(file,'utf8'));
       const nonce=randomUUID();await target.exec('create table private.axia_restore_disposable(nonce uuid not null)');await target.query('insert into private.axia_restore_disposable values($1)',[nonce]);
       const report=await restoreOfficeSnapshot(target,decoded,nonce);
       assert.equal(report.counts.clients,1);assert.equal(report.counts.matters,1);assert.equal(report.counts.tasks,1);assert.equal(report.counts.hearings,1);assert.equal(report.counts.financial_records,1);assert.equal(report.counts.client_powers_of_attorney,1);assert.equal(report.counts.legal_draft_versions,4);
