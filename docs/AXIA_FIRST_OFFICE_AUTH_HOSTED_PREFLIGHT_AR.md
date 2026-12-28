@@ -1,5 +1,5 @@
 # FIRST-OFFICE-AUTH-HOSTED-GATE — إغلاق التسجيل المباشر وفحص التجهيز
-**28 ديسمبر 2026 | أساس Draft PR #108 عند 85df57f | توثيق فقط؛ لا دمج أو نشر Production**
+**سجل الفحص السابق قبل التطبيق. [تطبيق SQL والـHook المعتمد وإعداد البريد](AXIA_FIRST_OFFICE_AUTH_HOOK_APPLIED_AR.md) هو التقرير الأحدث؛ Signup OFF ولا دمج أو إرسال.**
 
 ## 1. إجراء معتمد تم بالفعل
 - Supabase الرئيسي `qshgczulivsxztgrbqew`، لوحة Sign In / Providers الرسمية الساعة **16:23 UTC / 18:23 القاهرة**: تم حفظ **Allow new users to sign up = OFF** بعد أن كان ON، وأعيد تحميل الصفحة وثبت الإعداد. Confirm email = ON، Email provider = ENABLED، anonymous = OFF وmanual linking = OFF كما كانت؛ لم نغير بقية الإعدادات.

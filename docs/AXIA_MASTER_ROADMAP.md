@@ -9,9 +9,16 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-AUTH-HOSTED-GATE — provider signup OFF, real isolated continuity accepted, exact hook preflight ready, existing verified Resend sender pending approval; no hosted hook/SMTP activation. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — exact invite-only SQL applied and Hook bound; signup OFF; Resend sender approved and scoped form staged, SMTP/templates not active. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — حماية مستضافة مغلقة (28 ديسمبر 2026)
+
+- بعد الموافقة على SQL من `277137b` وبصمة `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed`، طبق مرة واحدة في Supabase الرئيسي: migration `20261228163921 axia_staff_invite_signup_hook`. جسم الوظيفة حرفيًا مطابق؛ owner postgres SECURITY DEFINER / search_path فارغ / ACL postgres+supabase_auth_admin؛ 4 RLS+FORCE ثابتة، zero other private EXECUTE/CRUD، index صالح، 4 identities و4 profiles و4 memberships و0 invitations unchanged. Security advisor لا finding خاص بالـhook.
+- 16:41 UTC: ربط Before User Created رسميًا Postgres/private/axia_before_user_created ENABLED ثابت بعد reload؛ فحص SQL بعد الربط أثبت كل الـACL/الحماية والعدادات نفسها. إعادة قراءة Signup OFF وConfirm email ON وEmail ENABLED وanonymous/manual OFF. لا تسجيل أو رسالة أو تغيير حساب، لا فتح App gates.
+- اعتمد المالك Resend Free verified apex `no-reply@axialegal.app`. نموذج مفتاح `AXIA Legal Supabase Auth SMTP` / Sending access / axialegal.app محدد فقط دون Submit؛ لا secret صادر أو محفوظ. Free 2/3000،0/100،pay-as-you-go OFF. Supabase Custom SMTP OFF والحقول مخفية، القوالب locked حتى SMTP/خيار مدعوم؛ ملفات OTP/magic-link-disabled الثلاثة وبصماتها وعناوينها جاهزة فقط في المستودع. لا DNS write، لا شراء، لا رسالة خارجية.
+- Production القديم `fb40fa7` لا يتضمن recovery الجديد؛ الخطوة المقبلة اعتماد نشر الكود المتوافق مع البوابات مغلقة ثم إعداد SMTP والقوالب عبر انتقال آمن رسميًا بعد ضمان عدم خروج default links، واستكمال اختبار مستلم اصطناعي معتمد ومكتب B. لا فتح Signup أو الدمج في هذه المرحلة. [التقرير الدقيق والبصمات](AXIA_FIRST_OFFICE_AUTH_HOOK_APPLIED_AR.md).
 
 ## FIRST-OFFICE-AUTH-HOSTED-GATE — إغلاق التسجيل وفحص التجهيز (28 ديسمبر 2026)
 
@@ -3590,9 +3597,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-GATED-RELEASE (بانتظار الاعتماد)**
 
-> اعتمد إغلاق Signup المثبت وفحوص القراءة و4/4 المحلية. أوافق منفصلًا على تطبيق SQL المحدد في Draft PR #108 ببصمة `c96710af65aacf326f6e45c4c82e2f9227a2ef6863a3e3a7451c06e58e2760ed` وربط Before User Created بـ `pg-functions://postgres/private/axia_before_user_created` مع استمرار Signup OFF وبوابات التطبيق OFF؛ تحقق من owner/ACL/RLS والفهرس وعدم صلاحيات إضافية. اعتمد بديل Resend Free القائم `no-reply@axialegal.app` ومفتاح إرسال منفصل مقيد بالنطاق وإعدادات SMTP والقوالب قبل أي تفعيل أو رسالة، ولا DNS edits إلا اعتماد منفصل لـDMARC. حدد مستلمًا اصطناعيًا مصرحًا به ومكتب B واختبر Fresh login؛ لا إرسال خارجي أو فتح signup أو دمج أو شراء أو تغيير راجح قبل قبول واعتماد النطاق. حدّث الخطة والخريطة.
+> اعتمد تطبيق SQL والـHook المثبتين مع استمرار Signup OFF. أوافق على نشر الكود المتوافق من Draft PR #108 بعد فحص SHA والاختبارات السابقة فقط، مع إبقاء AXIA_STAFF_REGISTRATION_ENABLED وAXIA_STAFF_INVITE_HOOK_READY وAXIA_AUTH_RECOVERY_ENABLED وبوابة الإدارة العامة مغلقة. جهز الانتقال المدعوم لتكوين Resend Free على no-reply@axialegal.app ومفتاح Sending access المقيد بالنطاق والقوالب المحضرة بالبصمات، واعرض طريقة الحفظ قبل تفعيل SMTP أو أي رسالة. لا DNS أو شراء أو تغيير راجح. بعد اعتماد عنوان اصطناعي بعينه ومكتب B، اختبر قبول البريد والاسترداد وفحص الولوج دون كشف كلمة مرور؛ لا فتح Signup قبل قبول مستقل.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
