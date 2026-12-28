@@ -9,9 +9,16 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PILOT-DISABLED — exact reviewed SQL and Edge transport deployed closed; main/Production #108 at 99fcc23, signup/recovery/platform/SMTP OFF; role NOLOGIN, zero slots, no secrets, no Send Email Hook binding or sends. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PILOT-TRANSPORT — hosted TLS/isolation verified; 429 prevented actual send, stopped without retry. DB gate closed and temporary role/Resend key/six secrets/hook/synthetic identity cleaned, no slots or emails; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PILOT-TRANSPORT — عزل ناجح، Auth rate-limit منع الإرسال (28 ديسمبر 2026)
+
+- قبول GoTrue المحلي الجديد 5/5: Signup OFF + Admin هوية اصطناعية غير مؤكدة وzero mail/membership، Send Email Hook الفعلي يرفض عند الإغلاق بلا SMTP fallback، signup/recovery OTP8 والتحقق/تغيير كلمة السر ناجحان محليًا، 2 signed local payloads، صفر خارجي.
+- Hosted pilot scoped: key Resend domain-only، DB role credential مؤقت limit1/expiry18:35/strict CA TLS، Before User Created unchanged. exact unconfirmed synthetic alias no membership/session. native closed probe HTTP500 وreserve_calls0؛ بعد enabled=1/DB dates NULL وLOGIN، closed native probe HTTP500 مع reserve_calls 0→1 تحت role وslots0/Resend key no activity، أثبت الاتصال ورفض DB gate.
+- 18:19:25Z نافذة DB فتح <16min، actual confirmation طلب واحد HTTP429 `over_email_send_rate_limit` قبل Hook؛ لم يذهب إلى Resend، slots0، لا recovery ولا retry. 18:19:43Z إغلاق DB فوری، NOLOGIN PASSWORD NULL expiry1970 limit0، reset timeout، backend terminated1 وrole sessions0، لا global rate/DNS/SMTP/Signup/Rajih change. cleanup تم: Scoped key revoked (unused)، 6 secrets removed، Send Email Hook removed only، synthetic ID حذف بعد 43 FK count-only؛ 4/4/4/0 baseline، role/session/slots صفر. [إثبات المرحلة وحدودها](AXIA_AUTH_MAIL_PILOT_PREP_AR.md).
+- قرار: عزل وTLS مقبولان، البريد الحقيقي غير مقبول بعد؛ استكمال بعد تجدد حصة Auth (≥19:20 UTC محافظًا، قراءة الحصة وقتها)، لا رفع limit العام؛ cleanup مكتمل. لا تكرر native closed probes، وإذا لزم اختبار اتصال جديد أجرِ signed dummy مباشرًا على Edge والـDB OFF دون Auth quota. لا دمج.
 
 ## AUTH-MAIL-PILOT-DISABLED — تطبيق البنية المغلقة (28 ديسمبر 2026)
 
@@ -3609,9 +3616,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PILOT-CREDENTIAL-REVIEW (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PILOT-RATE-LIMIT-RECOVERY (بانتظار اعتماد الاستئناف)**
 
-> اعتمد نتائج البنية المغلقة #109؛ لا تعد تطبيق SQL ولا تنشر Edge مجددًا. راجع صلاحيات PUBLIC المتبقية وحدود دور NOLOGIN، ثم اعرض طريقة credential محدود قصير العمر وTLS/secret store الرسمية وإلغائهما، وطريقة ربط Hook مع بوابات إرسال مغلقة وفشل بلا fallback. لا LOGIN أو secrets أو binding أو إرسال أو فتح التسجيل/الاسترداد/SMTP إلا بعد اعتماد منفصل دقيق. لا شراء أو DNS أو تغيير راجح.
+> اعتمد عزل وTLS ورفض الإرسال السابق، ولا تعد SQL أو Edge deployment أو الاختبارات السابقة. تحقّق من تجدد حصة Auth قبل اعتماد تجربة mail ثانية محدودة؛ جهّز credential قصير العمر ومفتاح scoped جديدين، واختبر الاتصال مع DB OFF دون استهلاك Auth quota إن أمكن. بعد الاعتماد اختبر confirmation/recovery فقط للـalias نفسه ضمن ≤30 دقيقة، ثم أغلق وألغِ الصلاحيات. لا رفع rate limit العام أو تفعيل signup/recovery/SMTP أو DNS أو شراء أو راجح أو دمج قبل القبول.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
