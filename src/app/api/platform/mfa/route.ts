@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     if (body.action === "enroll") {
       if (Object.keys(body).length !== 1) return platformError("VALIDATION_ERROR");
       if (factors.all.some((f: MfaFactor) => f.factor_type === "totp")) return platformError("MFA_PENDING");
-      const { data, error } = await context.supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "AXIA Platform" });
+      const { data, error } = await context.supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "AXIA Platform", issuer: "AXIA Legal" });
       if (error || !data || data.type !== "totp") return platformError("MFA_UNAVAILABLE");
       // The QR necessarily contains the enrollment secret: never log/cache/persist it.
       return platformJson({ factorId: data.id, qrCode: data.totp.qr_code });

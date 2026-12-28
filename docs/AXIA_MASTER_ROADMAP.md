@@ -9,11 +9,19 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-READINESS — v3 released, hosted synthetic B acceptance pending protected Preview control-center gate. Production `f2234d8`; independent reminders and Rajih Draft #91. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-READINESS — v3 hosted B acceptance passed and QA gate closed; commercial hosting, account/email readiness, physical notifications, and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
 
-## FIRST-OFFICE-READINESS V3-B — 28 ديسمبر 2026
+## FIRST-OFFICE-READINESS V3-B — قبول حقيقي لمكتب B وإغلاق الاختبار (28 ديسمبر 2026)
+
+- **PASSED (synthetic B only)**: Draft #105 عند `b8c5da0` محمي، دخول المطور AAL2 مثبت؛ أُنهيت جلسات الحساب الأخرى وأُزيل عامل TOTP القديم وحده بموافقة المالك عبر لوحة Supabase الرسمية، وتم ربط عامل جديد من هاتف المالك والتحقق من عامل واحد و AAL2 واحد. لا تغيير لكلمة السر أو دور حساب المطور.
+- التصدير الفعلي عبر المتصفح من مشروع Supabase الرئيسي: v3، 43 سجلًا عبر 19 مجموعة، 3 PDFs، تشفير وتنزيل وإعادة فتح الملف للتحقق؛ استرداد نفس الملف إلى PGlite فارغ نجح مع مطابقة جميع أعداد الجداول التسعة عشر وبصمات وbytes المستندات الثلاثة، وإثبات صفر جلسات وصول وصلاحيات مطور في الهدف. [إثبات التنفيذ](AXIA_FIRST_OFFICE_EVIDENCE.json). هذا **ليس** إعادة رفع Storage مستضاف ولا استرداد مكتب حقيقي.
+- تم إنهاء إذن التصدير المؤقت (0 grants نشطة بعد الاختبار). أغلقت PR #105 دون دمج، وحُذف النشران المؤقتان المحددان من Vercel و404 للرابطين؛ لا بوابة QA على Production. Production `7f2c32a` من #106 ظل مطابقًا.
+- تصحيح اسم مُصدر TOTP لعمليات الربط المستقبلية عبر الوسيط `issuer: "AXIA Legal"` فقط؛ العامل الحالي لا يتغير ولا يعاد ربطه. فحص Supabase Auth URL من اللوحة كشف `Site URL = http://localhost:3000` ولا توجد Redirect URLs. لا تغيير لهذه الإعدادات في هذه المرحلة؛ اقترح `https://axialegal.app` وallowlist دقيقة `https://axialegal.app/auth/confirm` بعد موافقة المالك، مع مراجعة قوالب الرسائل ومسار استرداد كلمة المرور واختبار مستخدم اصطناعي فقط. لا wildcard. Custom SMTP وتنبيهات أمان البريد مقفولة كذلك؛ [حزمة مراجعة البريد والحساب](AXIA_FIRST_OFFICE_AUTH_REVIEW_AR.md).
+- البوابات المتبقية قبل تسليم مكتب فعلي: استضافة تجارية وفوترة معتمدة، أمان الإعدادات ومراجعة دعوات/استرداد كلمة المرور وعزل أدوار المكتب، قبول الهاتف والصوت وأنواع التنبيهات، راجح والمصدر القانوني المعتمد. اعتمد الاختبارات السابقة ولا تعِدها.
+
+## FIRST-OFFICE-READINESS V3-B — 28 ديسمبر 2026 (التحضير التاريخي)
 
 - [Draft QA PR #105](https://github.com/ramyelhawary73-coder/axia-legal/pull/105) عند `4a15286`، فرع Preview مؤقت فقط، مقيد بمكتب B والمطور الموثق AAL2 والعمليات الثلاث (export/file/end_support) حتى 29 ديسمبر 14:30 القاهرة؛ لا يُدمج. نجحت 50 فحصًا موجهًا وفحوص التحديث النهائية 23، TypeScript/Lint/build، وقالب PGlite المحلي يطابق أعمدة المخطط الحي الـ221 للمجموعات الـ19. B: 43 سجلًا و3 ملفات PDF لها بصمات. لا يزال التصدير والاسترداد الحقيقي يتطلب جلسة المطور وTOTP؛ لا تفعيل Production أو ترقية أو تعديل راجح.
 - تصحيح عقد استجابة تذكرة الملف في PR مستقل: واجهة العميل الحالية تنتظر `{data:{url}}` بينما API أعادت `{url}`. نفّذ الرد الصحيح دون تغيير مسار الملف أو الصلاحيات أو مدة 30 ثانية؛ اختبار صريح للعقد. لا تعديل DB أو إعداد مضيف أو Auth.
@@ -3562,7 +3570,11 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-READINESS V3-B ACCEPTANCE**
+**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-READINESS**
+
+> اعتمد نجاح V3-B وإغلاق Preview. راجع إعداد Site URL وقائمة إعادة التوجيه والقوالب ومسار الدعوات والاسترداد. اعرض التغيير الدقيق قبل تطبيق إعداد Auth؛ اختبر رحلة مستخدم B اصطناعي فقط دون استخدام بيانات حقيقية. لا تفتح الإدارة العامة أو التسجيل العام أو تعدل راجح أو تدفع رسومًا. حدّث الخطة والخريطة.
+
+**أمر V3-B السابق (تم قبوله وإغلاقه)**
 
 > بعد موافقة المالك، جهّز Preview محميًا على `f2234d8` أو الأحدث، مقيدًا بمطوّر موثق AAL2 ومكتب B فقط، مع السماح بعمليات export/file/end_support فقط. اختبر تنزيل النسخة المشفرة والتحقق من كل سجل وملف واستردادها في قاعدة فارغة معزولة، ثم أغلق البوابة. لا تفعّل إدارة Production أو تغيّر البيانات القانونية أو الفوترة. حدّث الخطة والخريطة.
 

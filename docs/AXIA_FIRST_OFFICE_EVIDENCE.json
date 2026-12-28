@@ -133,7 +133,83 @@
     "liveExportVerified": false,
     "liveRecoveryVerified": false,
     "blocker": "Production platform gate remains disabled; current browser is office A owner, not platform developer; scoped AAL2 B-only protected Preview acceptance required",
-    "nonScopeChanges": false
+    "nonScopeChanges": false,
+    "statusAtReleaseOnly": true,
+    "supersededBy": "hostedSyntheticBAcceptance"
   },
-  "hostedWritesScope": "approved exact schema migration only; preapproval isolated evidence above had no hosted writes"
+  "hostedWritesScope": "Approved exact v3 schema migration; user-authorized developer MFA recovery and test audit/export grants released. No hosted business data changed.",
+  "hostedSyntheticBAcceptance": {
+    "verified": true,
+    "rows": 43,
+    "counts": {
+      "organizations": 1,
+      "organization_members": 3,
+      "profiles": 3,
+      "clients": 1,
+      "matters": 1,
+      "matter_members": 2,
+      "tasks": 3,
+      "hearings": 2,
+      "financial_records": 4,
+      "documents": 3,
+      "matter_parties": 0,
+      "client_powers_of_attorney": 1,
+      "audit_logs": 18,
+      "staff_invitations": 0,
+      "rajih_action_requests": 0,
+      "legal_drafts": 0,
+      "legal_draft_versions": 0,
+      "client_requests": 0,
+      "finance_entry_requests": 1
+    },
+    "files": [
+      {
+        "bytes": 139153,
+        "sha256": "ca9fcd53812fe9d3acc41756cefcb75ac8dc7de990f8b422cf47c7350e65ab32"
+      },
+      {
+        "bytes": 138534,
+        "sha256": "8c8999b2d20bca154681aecfcf02f8af2007f1817fcc2a7dee8c9c69f004ebe8"
+      },
+      {
+        "bytes": 93151,
+        "sha256": "e251bff43b43db86516f020741b3bbb33bc49d9fe63ac163dd078d1704da6cad"
+      }
+    ],
+    "noAuthSessions": true,
+    "noPlatformAuthority": true,
+    "mode": "isolated PGlite bytes staging; no hosted Storage writes",
+    "qaPr": 105,
+    "previewCommit": "b8c5da0fb60b41651921d1cbfd6e45eef910bd55",
+    "acceptedAtCairo": "2026-12-28 14:45",
+    "browserExportVerified": true,
+    "browserEncryptedDownloadVerified": true,
+    "encryptedFileBytes": 686756,
+    "encryptedFileSha256": "f27facf3f952ed636308ef0c357b766e123a0b62eea47752362056fa35f90b27",
+    "activeExportGrantsAfter": 0,
+    "developerMfaVerified": true,
+    "developerAal2Sessions": 1,
+    "soleOldFactorRemoved": true,
+    "otherSessionsRevokedBeforeReset": true,
+    "previewDeploymentsDeleted": [
+      "dpl_5Haiv6oEPYkBsjKPgQmyDMogveqr",
+      "dpl_LTzdCpDA9Qp4tF9YAKV1PZqYRsfG"
+    ],
+    "bothPreviewUrlsHttpStatus": 404,
+    "previewDeploymentsRemaining": 0,
+    "productionRelease": "7f2c32a",
+    "productionPlatformGateDisabled": true,
+    "hostedStorageRestoreVerified": false,
+    "realOfficeDataAccessed": false,
+    "authUrlReadOnly": {
+      "siteUrl": "http://localhost:3000",
+      "redirectUrlCount": 0,
+      "proposedSiteUrl": "https://axialegal.app",
+      "proposedRedirectUrl": "https://axialegal.app/auth/confirm",
+      "applied": false,
+      "customSmtpEnabled": false,
+      "authSecurityEmailNotificationsEnabled": false
+    },
+    "liveDocumentHashMatches": 3
+  }
 }

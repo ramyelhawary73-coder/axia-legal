@@ -98,7 +98,7 @@ test("MFA factor list returns only own TOTP ID/status and never secrets or phone
 test("MFA enrollment is explicit and uses the ordinary same-session SSR client only",async()=>{
   const h=harness({state:"mfa_required"});const r=await h.mfa.POST(req({action:"enroll"}));assert.equal(r.status,200);
   const body=await r.json();assert.deepEqual(Object.keys(body).sort(),["factorId","qrCode"]);assert.equal(body.factorId,fid);assert.equal(JSON.stringify(h.warnings).includes("synthetic-private-seed"),false);
-  assert.deepEqual(JSON.parse(JSON.stringify(h.calls.find(c=>Array.isArray(c)&&c[0]==="enroll")[1])),{factorType:"totp",friendlyName:"AXIA Platform"});
+  assert.deepEqual(JSON.parse(JSON.stringify(h.calls.find(c=>Array.isArray(c)&&c[0]==="enroll")[1])),{factorType:"totp",friendlyName:"AXIA Platform",issuer:"AXIA Legal"});
 });
 test("existing verified or pending factors are not silently replaced or deleted",async()=>{
   for(const status of ["verified","unverified"]){const h=harness({factors:[{...factors[0],status}]});assert.equal((await h.mfa.POST(req({action:"enroll"}))).status,409);assert.equal(h.calls.some(c=>Array.isArray(c)&&c[0]==="enroll"),false);}
