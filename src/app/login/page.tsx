@@ -12,6 +12,7 @@ import { PwaInstallButton } from "@/components/pwa-install-promotion";
 import { RAJIH_BRAND_AR } from "@/lib/rajih/brand";
 import { EntryIdentity } from "./entry-identity";
 import styles from "./login.module.css";
+import sceneStyles from "./archive-scene.module.css";
 
 const headingFont = localFont({ src: "./fonts/NotoKufiArabic-Bold.ttf", variable: "--axia-heading", display: "swap" });
 
@@ -46,39 +47,39 @@ function ArchiveScene() {
   }, []);
 
   return (
-    <div ref={scene} className={styles.archiveScene} data-revealed={visible} data-playing={visible && !paused}>
-      <div className={styles.sceneCamera} aria-hidden="true">
-        <div className={styles.bookcase}>
+    <div ref={scene} className={sceneStyles.archiveScene} data-revealed={visible} data-playing={visible && !paused}>
+      <div className={sceneStyles.sceneCamera} aria-hidden="true">
+        <div className={sceneStyles.bookcase}>
           {[0, 1, 2, 3].map((shelf) => (
-            <div key={shelf} className={styles.bookshelf}><i /><i /><i /><i /><i /></div>
+            <div key={shelf} className={sceneStyles.bookshelf}><i /><i /><i /><i /><i /></div>
           ))}
         </div>
-        <div className={styles.deskModel}>
-          <div className={styles.deskShadow} />
-          <div className={styles.deskLeg}><i /></div>
-          <div className={styles.deskLeg}><i /></div>
-          <div className={styles.deskSurface}>
-            <i className={styles.deskEdge} />
-            <i className={styles.deskSide} />
-            <div className={styles.deskPad} />
-            <div className={styles.caseFolder}>
-              <i className={styles.folderCover} data-moving-part="cover" />
-              <i className={styles.folderSheet} data-moving-part="sheet" />
+        <div className={sceneStyles.deskModel}>
+          <div className={sceneStyles.deskShadow} />
+          <div className={sceneStyles.deskLeg}><i /></div>
+          <div className={sceneStyles.deskLeg}><i /></div>
+          <div className={sceneStyles.deskSurface}>
+            <i className={sceneStyles.deskEdge} />
+            <i className={sceneStyles.deskSide} />
+            <div className={sceneStyles.deskPad} />
+            <div className={sceneStyles.caseFolder}>
+              <i className={sceneStyles.folderCover} data-moving-part="cover" />
+              <i className={sceneStyles.folderSheet} data-moving-part="sheet" />
             </div>
-            <div className={styles.folderStack}><i /><i /><i /></div>
-            <div className={styles.scaleBase}>
-              <div className={styles.scaleUpright}>
-                <i className={styles.scaleColumn} />
-                <div className={styles.scaleBeam} data-moving-part="beam">
-                  <div className={styles.scaleHanger} data-moving-part="pan"><i /></div>
-                  <div className={styles.scaleHanger} data-moving-part="pan"><i /></div>
+            <div className={sceneStyles.folderStack}><i /><i /><i /></div>
+            <div className={sceneStyles.scaleBase}>
+              <div className={sceneStyles.scaleUpright}>
+                <i className={sceneStyles.scaleColumn} />
+                <div className={sceneStyles.scaleBeam} data-moving-part="beam">
+                  <div className={sceneStyles.scaleHanger} data-moving-part="pan"><i /></div>
+                  <div className={sceneStyles.scaleHanger} data-moving-part="pan"><i /></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <button className={styles.sceneToggle} type="button" onClick={() => setPaused(!paused)}>
+      <button className={sceneStyles.sceneToggle} type="button" onClick={() => setPaused(!paused)}>
         {paused ? "تشغيل الحركة" : "إيقاف الحركة"}
       </button>
     </div>
