@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PILOT-PREP — code-only Draft; main/Production #108 at 99fcc23, signup/recovery/platform/SMTP OFF. Signed bounded mail hook and SQL review only; no activation. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PILOT-DISABLED — exact reviewed SQL and Edge transport deployed closed; main/Production #108 at 99fcc23, signup/recovery/platform/SMTP OFF; role NOLOGIN, zero slots, no secrets, no Send Email Hook binding or sends. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PILOT-DISABLED — تطبيق البنية المغلقة (28 ديسمبر 2026)
+
+- بعد اعتماد #109 عند `991e78f` وSHA256 SQL `19542962c2e652dffa244fa885d658e980e08a08d53b8aa15e66154f914aba23`، migration `20261228172631 axia_auth_mail_pilot_disabled` مرة واحدة على Supabase الرئيسي. NOLOGIN/NOINHERIT بلا عضويات، dates NULL والslots صفر، جدولان RLS FORCE، ACL/body مطابقان، 4/4/4/0 identities/profiles/memberships/invitations ثابتة. Security WARN بلا زيادة، INFO +2 deny-all مقصود.
+- Edge v1 `12009958-88e0-41ce-82f2-9175c68b4b6e` deployed disabled، 4/4 runtime blobs مطابقة، GET 405/unsigned POST 403/forged POST 403؛ بعد ذلك slot zero/window OFF. لا secrets، لا Send Email Hook binding، SMTP OFF وsignup OFF. Native Magic Link/OTP issuance OFF مع Email/confirm ON، OTP8/3600 unchanged، Before User Created قائم. Push/Rajih/DNS unchanged.
+- ACL PUBLIC المتبقية: 118 pgvector routines non-definer، RPC legal match invoker (no table/column SELECT على الجدولين)، TEMP/CONNECT/USAGE public، zero application relation/sequence access أو إضافي SECURITY DEFINER. لا LOGIN حتى اعتماد النطاق وإعادة فحصه. [تفاصيل التطبيق والبصمات والانتقال](AXIA_AUTH_MAIL_PILOT_PREP_AR.md#auth-mail-pilot-disabled--إثبات-التطبيق-المستضاف-28-ديسمبر-2026-17261731-utc). Main/Production `99fcc23` لا دمج.
 
 ## AUTH-MAIL-PILOT-PREP — مراجعة فقط (28 ديسمبر 2026)
 
@@ -3603,9 +3609,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PILOT-PREFLIGHT (بانتظار اعتماد الحزمة الدقيقة)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PILOT-CREDENTIAL-REVIEW (بانتظار الاعتماد)**
 
-> اعتمد مراجعة الفرع والبصمة، مع إبقاء Production `99fcc23` وSignup/Recovery/SMTP/Platform OFF. راجع SQL والدور NOLOGIN وACL الموروثة، وجهّز نشر Edge معطّلاً فقط بعد موافقة محددة، ثم اقرأ الإعدادات قبل الربط أو فتح نافذة اختبار اصطناعي واحدة. لا رسالة أو تفعيل أو Secret أو DNS أو شراء أو تغيير راجح دون اعتماد نطاقها.
+> اعتمد نتائج البنية المغلقة #109؛ لا تعد تطبيق SQL ولا تنشر Edge مجددًا. راجع صلاحيات PUBLIC المتبقية وحدود دور NOLOGIN، ثم اعرض طريقة credential محدود قصير العمر وTLS/secret store الرسمية وإلغائهما، وطريقة ربط Hook مع بوابات إرسال مغلقة وفشل بلا fallback. لا LOGIN أو secrets أو binding أو إرسال أو فتح التسجيل/الاسترداد/SMTP إلا بعد اعتماد منفصل دقيق. لا شراء أو DNS أو تغيير راجح.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
