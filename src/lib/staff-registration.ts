@@ -26,21 +26,3 @@ export function registrationCredentials(body: Record<string, unknown> | null) {
   ) return null;
   return { email, password };
 }
-
-// Never accept recovery/invite actions or an arbitrary `next` redirect here.
-export function confirmationCredential(url: URL) {
-  const code = url.searchParams.get("code");
-  const hash = url.searchParams.get("token_hash");
-  const type = url.searchParams.get("type");
-  const valid = (value: string | null): value is string =>
-    value !== null && /^[A-Za-z0-9._~-]{1,2048}$/.test(value);
-  if (valid(code) && !url.searchParams.has("token_hash") &&
-      !url.searchParams.has("type") && url.searchParams.getAll("code").length === 1)
-    return { code };
-  if (valid(hash) && !url.searchParams.has("code") &&
-      (type === "email" || type === "signup") &&
-      url.searchParams.getAll("token_hash").length === 1 &&
-      url.searchParams.getAll("type").length === 1)
-    return { token_hash: hash, type };
-  return null;
-}

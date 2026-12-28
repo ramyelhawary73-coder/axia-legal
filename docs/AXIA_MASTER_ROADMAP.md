@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-READINESS — v3 hosted B acceptance passed and QA gate closed; commercial hosting, account/email readiness, physical notifications, and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-AUTH-READINESS — Preview candidate only; v3 B accepted, account/email delivery still gated. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-AUTH-READINESS — Preview فقط (28 ديسمبر 2026)
+
+- حزمة مستقلة من `fb40fa7`: تأكيد البريد بالـOTP فقط بعد POST مقصود لا GET/HEAD؛ طلب/استرداد كلمة السر مستقل بجلسة Auth مؤقتة في الخادم دون cookies، تحقق من البريد المطابق وإنهاء refresh sessions بعد التغيير، وعدم منح عضوية أو تجاوز MFA. بوابتا التسجيل والاسترداد مغلقتان. قوالب بريد عربية/إنجليزية مسودة فقط.
+- نجحت 28/28 فحوص auth و21/21 فحوص staff/PWA، TypeScript/Lint/build (24 مسارًا) وHTTP الحقيقي للتطبيق المبني مع SDK ومزوّد loopback اصطناعي. لا إثبات Auth/Mailpit حقيقي أو إرسال خارجي؛ لا تغييرات Supabase/Secrets/Production/Rajih في هذا الفرع. [تقرير الجاهزية والمخاطر الدقيقة](AXIA_FIRST_OFFICE_AUTH_PREVIEW_AR.md).
+- قبل أي تفعيل/دمج: إثبات Site URL/redirect المحددين بعد اعتماد منفصل؛ آلية إنشاء هوية المدعو التي ترفض التسجيل المباشر غير المدعو؛ اختبار GoTrue/Mailpit الفعلي وMFA/revocation؛ اعتماد Sender/DNS ومزود SMTP والرسالة الاصطناعية، ثم قبول Preview. لا ادعاء باكتمال التسليم التجاري.
 
 ## FIRST-OFFICE-READINESS V3-B — قبول حقيقي لمكتب B وإغلاق الاختبار (28 ديسمبر 2026)
 
@@ -3570,9 +3576,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-READINESS**
+**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-ACCEPTANCE**
 
-> اعتمد نجاح V3-B وإغلاق Preview. راجع إعداد Site URL وقائمة إعادة التوجيه والقوالب ومسار الدعوات والاسترداد. اعرض التغيير الدقيق قبل تطبيق إعداد Auth؛ اختبر رحلة مستخدم B اصطناعي فقط دون استخدام بيانات حقيقية. لا تفتح الإدارة العامة أو التسجيل العام أو تعدل راجح أو تدفع رسومًا. حدّث الخطة والخريطة.
+> اعتمد حزمة Preview فقط بعد التحقق من SHA والفحوص الموجهة. استكمل اختبار Auth/Mailpit الحقيقي المعزول (OTP من جهاز إلى آخر، انتهاء وإعادة الرمز والعزل وMFA وإلغاء الجلسات)، وراجع آلية إنشاء حساب المدعو ومنع signUp المباشر. افحص إعداد Site URL المحدد منفصلًا. اعرض مزود SMTP ونطاق notify.axialegal.app وسجلات DNS الدقيقة واعتمد العنوان الاصطناعي أولًا. لا تفتح التسجيل أو الاسترداد أو إدارة Production أو تعدل راجح أو تدفع رسومًا قبل الاعتماد؛ حدّث الخطة والخريطة وأعد قرار الجاهزية.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

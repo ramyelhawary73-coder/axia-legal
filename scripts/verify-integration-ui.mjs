@@ -39,8 +39,10 @@ try {
   const disabledRegistration=await fetch(base+"/api/staff-registration",{method:"POST",headers:{Origin:base,"Content-Type":"application/json"},body:JSON.stringify({email:"fixture@example.invalid",password:"Fixture-password-2026",passwordConfirmation:"Fixture-password-2026"})});
   assert.equal(disabledRegistration.status,503,await disabledRegistration.text());
   const disabledConfirmation=await fetch(base+"/auth/confirm?code=fixture-only",{redirect:"manual"});
-  assert.equal(disabledConfirmation.status,303);
-  assert.match(disabledConfirmation.headers.get("location"),/\/invitations\/accept\?confirmation=unavailable$/);
+  assert.equal(disabledConfirmation.status,503);
+  assert.match(disabledConfirmation.headers.get("cache-control"),/no-store/);
+  const disabledRecovery=await fetch(base+"/auth/recovery",{redirect:"manual"});
+  assert.equal(disabledRecovery.status,503);
   for(const endpoint of ["context","offices","audit","mfa"]) {
     const response=await fetch(base+"/api/platform/"+endpoint);
     assert.equal(response.status,503);assert.equal((await response.json()).code,"PLATFORM_DISABLED");

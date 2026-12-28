@@ -134,8 +134,9 @@ export default function AcceptStaffInvitation() {
           </div>
         ) : checkEmail ? (
           <div className="space-y-4">
-            <p role="status" className="text-sm leading-7">إذا كان التسجيل متاحًا لهذا البريد، راجع رسالة التأكيد. إن لم تصلك، تواصل مع إدارة المكتب. بعد التأكيد افتح رابط الدعوة الأصلي، وسجّل الدخول بنفس البريد ثم اقبل الدعوة.</p>
+            <p role="status" className="text-sm leading-7">إذا كان التسجيل متاحًا لهذا البريد، راجع رسالة التأكيد. إن لم تصلك، تواصل مع إدارة المكتب. أدخل رمز البريد في صفحة التأكيد، ثم افتح رابط الدعوة الأصلي وسجّل الدخول بنفس البريد واقبل الدعوة.</p>
             <p className="text-sm leading-7 text-[var(--text-muted)]">إنشاء الحساب لا يمنحك عضوية المكتب أو أي دور تلقائيًا.</p>
+            <Link href="/auth/confirm" prefetch={false} className="block underline underline-offset-4">إدخال رمز تأكيد البريد</Link>
             <button type="button" onClick={() => { setCheckEmail(false); setMode("login"); setError(null); }} className={primaryClass}>العودة لتسجيل الدخول</button>
           </div>
         ) : session ? (
