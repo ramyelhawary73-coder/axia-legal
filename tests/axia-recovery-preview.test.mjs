@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
-import { recoveryConfig, recoveryAllowed, recoverySameOrigin, RECOVERY_BRANCH, RECOVERY_DEVELOPER, RECOVERY_OFFICE, RECOVERY_REASON, RECOVERY_DEADLINE } from "../src/lib/recovery-acceptance.ts";
+import { recoveryConfig, recoveryAllowed, recoverySameOrigin, RECOVERY_BRANCH, RECOVERY_DEVELOPER, RECOVERY_OFFICE, RECOVERY_REASON, RECOVERY_DEADLINE, RECOVERY_OLD_FACTOR, RECOVERY_NEW_FACTOR_NAME } from "../src/lib/recovery-acceptance.ts";
 
 const url = "https://axia-legal-example-ramyelhawary73-coders-projects.vercel.app";
 const env = { VERCEL_ENV:"preview", VERCEL_GIT_COMMIT_REF:RECOVERY_BRANCH, VERCEL_URL:new URL(url).hostname };
@@ -24,8 +24,8 @@ const request=(body,origin=url,host=url)=>new Request(host+"/api/platform/recove
 const base={action:"export",officeId:RECOVERY_OFFICE,input:{reason:RECOVERY_REASON}};
 function harness(opts={}) {
   const calls=[];
-  const client={rpc:async(name,args)=>{calls.push({name,args});return {data:opts.rpcData??snapshot}},storage:{from:bucket=>({createSignedUrl:async(p,ttl)=>{calls.push({bucket,p,ttl});return {data:{signedUrl:opts.signedUrl??"https://db.example/storage/v1/object/sign/legal-documents/file?token=synthetic"}}}})},auth:{mfa:{listFactors:async()=>{calls.push("factors");return {data:{all:[{id:other,status:"verified",factor_type:"totp"}]}}},challengeAndVerify:async()=>{calls.push("verify");return {error:null}}}}};
-  const helper={recoveryConfig:()=>opts.disabled?null:{origin:url},recoveryAllowed,recoverySameOrigin,RECOVERY_DEVELOPER,RECOVERY_OFFICE};
+  const client={rpc:async(name,args)=>{calls.push({name,args});return {data:opts.rpcData??snapshot}},storage:{from:bucket=>({createSignedUrl:async(p,ttl)=>{calls.push({bucket,p,ttl});return {data:{signedUrl:opts.signedUrl??"https://db.example/storage/v1/object/sign/legal-documents/file?token=synthetic"}}}})},auth:{signOut:async(args)=>{calls.push({signOut:args});return {error:null}},mfa:{listFactors:async()=>{calls.push("factors");return {data:{all:opts.factors??[{id:RECOVERY_OLD_FACTOR,status:"verified",factor_type:"totp"}]}}},enroll:async(args)=>{calls.push({enroll:args});return {data:{id:other,type:"totp",totp:{qr_code:"data:image/svg+xml;synthetic"}}}},challengeAndVerify:async()=>{calls.push("verify");return {error:null}}}}};
+  const helper={recoveryConfig:()=>opts.disabled?null:{origin:url},recoveryAllowed,recoverySameOrigin,RECOVERY_DEVELOPER,RECOVERY_OFFICE,RECOVERY_OLD_FACTOR,RECOVERY_NEW_FACTOR_NAME,recoveryEnrollmentOpen:()=>!opts.enrollClosed};
   const api={platformJson:json,platformError:code=>json({code},code==="PLATFORM_DISABLED"?503:403),resolvePlatformIdentity:async(mfa,uid)=>{calls.push({mfa,uid});return opts.denied?{ok:false,code:"PLATFORM_FORBIDDEN"}:{ok:true,userId:opts.userId??RECOVERY_DEVELOPER,state:opts.state??"ready",supabase:client}}};
   const imports={"@/lib/office-backup":backups,"@/lib/recovery-acceptance":helper,"@/lib/platform-control":platformControl,"@/lib/control-center":parser,"@/lib/api/platform":api,"@/lib/supabase/config":{getSupabasePublicConfig:()=>({url:"https://db.example"})}};
   return {calls,control:load("src/app/api/platform/recovery-acceptance/route.ts",imports),mfa:load("src/app/api/platform/recovery-acceptance/mfa/route.ts",imports)};
@@ -54,8 +54,13 @@ test("file ticket requires the exact returned path, Storage origin and correct c
   for(const opts of [{rpcData:{path:other+"/general/x"}},{rpcData:{path},signedUrl:"https://wrong.example/file"}])assert.equal((await harness(opts).control.POST(request(body))).status,403);
   const done=harness();assert.equal((await done.control.POST(request({action:"end_support",officeId:RECOVERY_OFFICE,input:{}}))).status,200);assert.equal(done.calls[1].args.p_action,"end_support");
 });
-test("MFA only verifies an existing verified factor; rejects enrollment, wrong identity and wrong origin",async()=>{
-  for(const body of [{action:"enroll"},{action:"verify",factorId:other,code:"123"},{action:"verify",factorId:other,code:"123456",newFactor:true}]){const h=harness();assert.equal((await h.mfa.POST(request(body))).status,403);assert.equal(h.calls.length,0);}
-  const h=harness();const body={action:"verify",factorId:other,code:"123456"};assert.equal((await h.mfa.POST(request(body))).status,200);assert.equal(h.calls.filter(c=>c==="verify").length,1);assert.equal(h.calls.at(-1).mfa,false);
+test("MFA recovery rejects enrollment before old-factor removal; exact identity and existing/new factors only",async()=>{
+  for(const body of [{action:"verify",factorId:other,code:"123"},{action:"verify",factorId:other,code:"123456",newFactor:true}]){const h=harness();assert.equal((await h.mfa.POST(request(body))).status,403);assert.equal(h.calls.length,0);}
+  const old=harness({state:"mfa_required"});assert.equal((await old.mfa.POST(request({action:"enroll"}))).status,403);assert.equal(old.calls.some(c=>c?.enroll),false);
+  const revoked=harness({state:"mfa_required"});assert.equal((await revoked.mfa.POST(request({action:"revoke_other_sessions"}))).status,200);assert.equal(revoked.calls.find(c=>c?.signOut).signOut.scope,"others");
+  const closed=harness({state:"mfa_required",factors:[],enrollClosed:true});assert.equal((await closed.mfa.POST(request({action:"enroll"}))).status,503);assert.equal(closed.calls.length,0);
+  const newFactor=harness({state:"mfa_required",factors:[]});const enroll=await newFactor.mfa.POST(request({action:"enroll"}));assert.equal(enroll.status,200);assert.equal(newFactor.calls.find(c=>c?.enroll).enroll.friendlyName,RECOVERY_NEW_FACTOR_NAME);assert.match(enroll.headers.get("cache-control"),/no-store/);
+  const h=harness();const body={action:"verify",factorId:RECOVERY_OLD_FACTOR,code:"123456"};assert.equal((await h.mfa.POST(request(body))).status,200);assert.equal(h.calls.filter(c=>c==="verify").length,1);assert.equal(h.calls.at(-1).mfa,false);
+  const pending=harness({factors:[{id:other,status:"unverified",factor_type:"totp",friendly_name:RECOVERY_NEW_FACTOR_NAME}]});assert.equal((await pending.mfa.POST(request({...body,factorId:other}))).status,200);
   const wrong=harness({userId:other});assert.equal((await wrong.mfa.POST(request(body))).status,403);assert.equal(wrong.calls.length,1);
 });

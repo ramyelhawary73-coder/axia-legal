@@ -3,6 +3,10 @@ export const RECOVERY_BRANCH = "qa/first-office-v3-b-acceptance";
 export const RECOVERY_OFFICE = "b2222222-2222-4222-8222-222222222222";
 export const RECOVERY_DEVELOPER = "1f820337-03b3-4cb3-bea4-e8d5c356d738";
 export const RECOVERY_REASON = "FIRST-OFFICE-READINESS V3 synthetic B acceptance";
+export const RECOVERY_OLD_FACTOR = "38ebb24f-4338-4d07-b208-7412e0290c59";
+export const RECOVERY_NEW_FACTOR_NAME = "AXIA Platform Recovery";
+export const RECOVERY_ENROLL_DEADLINE = Date.parse("2026-12-28T16:00:00Z");
+export function recoveryEnrollmentOpen(now = Date.now()) { return Number.isFinite(now) && now < RECOVERY_ENROLL_DEADLINE; }
 export const RECOVERY_DEADLINE = Date.parse("2026-12-29T12:30:00Z");
 export function recoveryConfig(env = process.env, now = Date.now()) {
   if (env.VERCEL_ENV !== "preview" || env.VERCEL_GIT_COMMIT_REF !== RECOVERY_BRANCH

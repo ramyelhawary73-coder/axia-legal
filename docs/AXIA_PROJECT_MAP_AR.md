@@ -176,3 +176,4 @@ npm run build
 ### مسار قبول الاسترداد B المؤقت (فرع QA فقط وليس main)
 - بوابة خادم مستقلة `src/lib/recovery-acceptance.ts` تحد البيئة والفرع والمدة وهوية المطور وB. `src/app/platform/recovery-acceptance/page.tsx` و`src/components/recovery-acceptance-entry.tsx` تعيدان استخدام لوحة النسخ والمصادقة الحالية.
 - واجهتا API `/api/platform/recovery-acceptance` و`/api/platform/recovery-acceptance/mfa`: قبول التصدير/مسار الملف/إنهاء المنحة فقط والتحقق من عامل موجود؛ لا إدارة عامة. `scripts/restore-synthetic-b-acceptance.mjs` يستخدم PGlite فارغًا فقط. لا دمج لهذا الفرع.
+- تحديث استعادة مالك المنصة المؤقت: `/api/platform/recovery-acceptance/mfa` يسمح بإنهاء الجلسات الأخرى لنفس المطوّر، وإعادة الربط بعد إزالة العامل القديم عبر أداة Supabase الرسمية فقط. نافذة الربط حتى 28 ديسمبر 18:00 القاهرة. يبقى التصدير محظورًا دون AAL2؛ لا دمج إلى main.
