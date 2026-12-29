@@ -9,6 +9,8 @@
 
 > **AUTH-MAIL-TURNSTILE-PREPARATION:** widget واحد `AXIA Legal Auth` Free Managed، hostname axialegal.app، pre-clearance OFF؛ لا مفاتيح في التطبيق أو Supabase ولا تفعيل. تحقق Production cd463bf وCAPTCHA required:false وrecovery 503. مسار القبول المحدود فقط بعد الموافقة.
 
+> **AUTH-CAPTCHA-HOSTED-ACCEPTANCE partial:** public sitekey Production-only staged، no enable/redeploy؛ CAPTCHA required:false. Baseline owner sign-in لا يعد قبولًا اصطناعيًا؛ اختبار B على Preview invalid_credentials؛ التفعيل متوقف حتى بيانات صحيحة، لا reset أو global logout أو تغيير بيانات.
+
 ## 1. ماذا تعني إعادة الهيكلة؟
 
 - **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.

@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-TURNSTILE-PREPARATION — one Free Managed widget created, not activated; app/SQL/Edge disabled, Production cd463bf, all service gates OFF. Scoped approval pending; confidential-office MFA/RLS, hosting, notifications and Rajih remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE — partial: Production public sitekey staged only; widget/native enforcement OFF, cd463bf unchanged. Correct synthetic B credential required before activation; first-office gates remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-CAPTCHA-HOSTED-ACCEPTANCE — partial, activation blocked (29 ديسمبر 2026)
+
+- Owner-approved public Turnstile sitekey staged Vercel Production only; no enable flag, no redeploy, no private key stored. Production remains cd463bf, /api/auth-captcha 200 {required:false}, native CAPTCHA and SMTP/signup/recovery/email sending unchanged, no DNS or paid service.
+- Secure owner-selected login reached Office A owner (not the approved synthetic identity), one membership with verified MFA; this was a baseline sign-in only, not synthetic acceptance. No global logout or credential/account change. Separate protected Preview exact tree cfb3ad2 attempted the existing Office B synthetic lawyer password login once via secure input: invalid_credentials. No password recorded, no reset, no additional attempts, no real-office data altered.
+- Activation blocked until the correct existing B synthetic credential can be securely provided. Verify baseline password login on protected fixture before enabling the app widget or redeploying Production. Then real widget/UI acceptance while native CAPTCHA OFF; native activation only in coordinated bounded authorized synthetic acceptance; rollback native CAPTCHA OFF before app disable/removal, preserve owner sessions. Do not create/reset an account, open registrations/recovery/SMTP/sending or enable a general service as workaround.
 
 ## AUTH-MAIL-TURNSTILE-PREPARATION — widget created, not activated (29 ديسمبر 2026)
 
@@ -3655,9 +3661,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-TURNSTILE-SCOPED-ACCEPTANCE (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 (بانتظار حساب الاختبار الصحيح)**
 
-> اعتمد GATED-RELEASE عند cd463bf وFree Managed widget AXIA Legal Auth المجهز بلا تفعيل. بعد اعتماد النطاق، جهّز المفتاح العام فقط في runtime app واختبر توافق واجهة الدخول الفعلية مع إبقاء Native CAPTCHA OFF. المفتاح الخاص إلى Supabase فقط وقت اعتماد التفعيل والاختبار المحدود، مع خطة rollback: إيقاف Native أولًا ثم widget التطبيق. لا تسجيل عام أو استرداد عام أو SMTP أو إرسال غير معتمد أو شراء أو DNS أو راجح. استكمل MFA/RLS والخصوصية والاستضافة قبل أول مكتب فعلي.
+> اعتمد GATED-RELEASE عند cd463bf وwidget/sitekey المجهزين دون تفعيل. أدخل بيانات حساب محامي B الاصطناعي الفعلي بطريقة آمنة، ثم تحقق من baseline login على Preview المحمي قبل أي نشر أو تفعيل. لا تعيد محاولة فاشلة أو تغيّر كلمة السر. بعد نجاحه فقط، اختبر الواجهة الفعلية مع Native CAPTCHA OFF ثم اختبار enforcement محدود ومقبول؛ rollback Native OFF أولًا ثم widget. لا تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
