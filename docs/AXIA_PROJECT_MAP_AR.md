@@ -11,6 +11,8 @@
 
 > **AUTH-CAPTCHA-HOSTED-ACCEPTANCE partial:** public sitekey Production-only staged، no enable/redeploy؛ CAPTCHA required:false. Baseline owner sign-in لا يعد قبولًا اصطناعيًا؛ اختبار B على Preview invalid_credentials؛ التفعيل متوقف حتى بيانات صحيحة، لا reset أو global logout أو تغيير بيانات.
 
+> **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
+
 ## 1. ماذا تعني إعادة الهيكلة؟
 
 - **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.

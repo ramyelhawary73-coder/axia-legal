@@ -9,9 +9,16 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE — partial: Production public sitekey staged only; widget/native enforcement OFF, cd463bf unchanged. Correct synthetic B credential required before activation; first-office gates remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 — original synthetic B credential verified; passive widget trial inconclusive, immediately rolled back; app/native CAPTCHA OFF, cd463bf. Real browser diagnostic/acceptance and first-office gates remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 — frontend trial rolled back (29 ديسمبر 2026)
+
+- Original owner-delivered synthetic Office B lawyer credential recovered securely from existing demo file, not reset or printed. Native HTTPS baseline signInWithPassword HTTP200 exact B synthetic identity; scoped local sign-out HTTP204, no global logout or change to old B sessions/push. Prior credential failure resolved; the baseline is not browser CAPTCHA acceptance.
+- Owner-approved Production-only public sitekey and temporary enabled flag deployed on same source cd463bf; Vercel `dpl_J8k2wC5f5PFacuLUTDiF8FWCeeSn` READY. Native CAPTCHA remained OFF. Official pinned Chromium141 isolated QA fresh context prepared, no owner-session access, no challenge interaction or CAPTCHA token extraction. Passive hosted harness stopped before widget evidence (runner/browser/navigation error, no retry); no credential use or form submission. Exact cause unavailable due safe generic catch; offline same browser/context/selector/submit-state PASS, does not establish a local-only cause or rule out provider/network refusal. No claim real widget pass.
+- Immediate rollback: Production env AXIA_AUTH_CAPTCHA_ENABLED=0, domain restored to previous READY `dpl_B4P1fH4rURuXLUDMCTuNcooLtT9P` same cd463bf. Readback /api/auth-captcha 200 {required:false}, /login 200, /auth/recovery 503 private no-store, /axia-release.json 200 cd463bf. App/native CAPTCHA OFF, registration/recovery/SMTP/send hooks and scoped mail gates closed; no new secret, email, DNS or data/reset/paid changes.
+- Stop further browser attempts until failure cause is established via permitted diagnostics and owner approves bounded real-browser acceptance. No provider or challenge bypass. Rollback native OFF before disabling app widget in any future trial. Preserve prior 2/2 mail delivery and all isolated tests; do not repeat successful baseline. First-office MFA/RLS, confidentiality, commercial hosting and independent notification/legal readiness still required.
 
 ## AUTH-CAPTCHA-HOSTED-ACCEPTANCE — partial, activation blocked (29 ديسمبر 2026)
 
@@ -3661,9 +3668,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 (بانتظار حساب الاختبار الصحيح)**
+**أمر التنفيذ الحالي — AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R2 (بانتظار تشخيص الواجهة واعتماد الاختبار)**
 
-> اعتمد GATED-RELEASE عند cd463bf وwidget/sitekey المجهزين دون تفعيل. أدخل بيانات حساب محامي B الاصطناعي الفعلي بطريقة آمنة، ثم تحقق من baseline login على Preview المحمي قبل أي نشر أو تفعيل. لا تعيد محاولة فاشلة أو تغيّر كلمة السر. بعد نجاحه فقط، اختبر الواجهة الفعلية مع Native CAPTCHA OFF ثم اختبار enforcement محدود ومقبول؛ rollback Native OFF أولًا ثم widget. لا تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء.
+> اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
