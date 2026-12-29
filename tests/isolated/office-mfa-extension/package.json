@@ -1,0 +1,15 @@
+{
+  "name": "axia-office-mfa-extension-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node r2-acceptance.mjs && node workspace-contract.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14"
+  }
+}

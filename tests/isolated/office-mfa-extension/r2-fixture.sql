@@ -1,0 +1,12 @@
+alter table auth.users add column email text;
+alter table auth.sessions add column created_at timestamptz default now(), add column refreshed_at timestamptz default now();
+alter table public.organization_members add column created_at timestamptz default now(), add primary key(organization_id,user_id);
+create table public.staff_invitations(id uuid primary key,organization_id uuid,token_hash text unique,email_normalized text,created_by uuid,role public.app_role,status text,expires_at timestamptz,accepted_by uuid,accepted_at timestamptz,updated_at timestamptz);
+create table public.profiles(id uuid primary key);
+create table public.audit_logs(organization_id uuid,user_id uuid,action text,resource_type text,resource_id uuid,metadata jsonb);
+create table public.tasks(organization_id uuid,assigned_to uuid,id uuid,deadline date,status text);
+create table public.hearings(organization_id uuid,attending_user_id uuid,id uuid,hearing_date date,hearing_time time,status text,is_archived boolean);
+create table private.axia_reminder_enrollment_gate(organization_id uuid,recipient_id uuid,expires_at timestamptz);
+create table private.axia_reminder_devices(id uuid primary key,organization_id uuid,recipient_id uuid,endpoint_hash text,ciphertext text,revoked_at timestamptz);
+create table private.push_configuration(scope text,enabled boolean,origin text,auth_policy_verified_at timestamptz,timebox_seconds int,inactivity_seconds int,single_session boolean);
+create table private.push_edge_control(scope text,enabled boolean,window_started_at timestamptz,approved_until timestamptz,test_user_id uuid,test_organization_id uuid);

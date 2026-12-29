@@ -9,9 +9,18 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-MFA-RLS-GUARD-PREP foundation local 30/30, review only. Real browser/physical acceptance and remaining scoped MFA/RLS implementation remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2A local 26/26 + adopted foundation 30/30, review only. RAJIH access gate review, TOTP UI and actual local service acceptance remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2A — access contract & push isolation (29 ديسمبر 2026)
+
+- جرد فعلي قراءة فقط على main `cd463bf` وPR #112 `ca2e1b3`: 72 دالة مستهدفة (54 private/18 public، 41 EXECUTE للمستخدم authenticated)، 76 سياسة (66 public/5 Storage/5 private)، 63 relation، 3 views، ومراجعة 25 تعريفًا و28 API route، 17 تستدعي resolveWorkspace (راجح يستدعيه **شرطيًا**). هذا ليس إثباتًا كاملاً لكل RPC أو كل الصلاحيات الموروثة؛ no business data read.
+- SQL extension **review only** `supabase/review/axia_office_mfa_extension.review.sql` SHA256 `e9836c86995930f70a55ba0c5af6b937511267cf9d23159a6c0de06498d224d5`؛ rollback `2be327bddc3bbe4dc36de981afac583758dbd8b6c47024b79feaa70dcf1320d9`. يعتمد على foundation السابق. يُرجع MFA_REQUIRED لعضوية المكتب المشمول قبل RLS وللدعوة الصحيحة المقيدة بالهوية؛ يعزل إشعارات pilot/legacy من المكتب المشمول حتى قبول مسار AAL2 الخاص بها، حتى مع AAL2، دون تغيير B غير المشمول. 5 دوال أصلية + 2 views ممتدة، helper خاص owner-only، gate remains empty/OFF. لا تنفيذ في Supabase.
+- على مستوى API: قراءة access RPC لكل اتصال hosted قبل membership حتى مع إغلاق لوحة المشغل، إرجاع 403 MFA_REQUIRED private/no-store، منع اختيار مكتب B ضمنيًا عند حجب A بموجب RLS، الحفاظ على mock المحلي؛ API قبول الدعوة يصف MFA_REQUIRED. لا واجهة TOTP بعد، ولا تغيير راجح. 
+- **26/26 جديدة نجحت محليًا** (16 SQL PGlite مع تعريفات الدوال/الـviews الأصلية واختبار دعوة فعلية داخل fixture وغياب عضوية عند AAL1، 10 عقد API بموك Node 24 مع مصادر TypeScript الفعلية). اعتمد 30/30 السابق؛ لا إعادة اختبارات قديمة. لا full build، GoTrue/PostgREST/Storage حقيقي أو mobile/desktop UI؛ لا CI أو Preview مثبت لهذا التغيير.
+- **عائق تسليم مهم:** `src/app/api/rajih/route.ts` يسمح بمسار طلب المزوّد حين `AXIA_CONTROL_CENTER_ENABLED` OFF دون حارس resolveWorkspace؛ لا تعديل لهذا المسار المحجوز، لا مكتبة أو مزوّد راجح. يلزم اعتماد حارس صلاحية وصول فقط قبل تفعيل MFA لأي مكتب فعلي، مع الإبقاء على الطلبات السابقة ومزودها. مسار maps/travel-time لا يقرأ tenant DB لكنه يرسل اسم المحكمة المدخل إلى Google Maps عند توافر المفتاح، ويحتاج مراجعة تقليل البيانات والحدود مستقلة. Storage signed URL القديم ودعم المطور AAL2 ومسح بيانات الواجهة المفتوحة مسبقًا ما زالت مخاطر تحتاج قبولًا.
+- القرار: R2A **محلي ناجح ومقيد للمراجعة**؛ لا دمج أو نشر أو تطبيق أو فتح مكتب. R2B: واجهة TOTP للمحامي (own-user/context verified, لا عامل للمطور، لا token/QR persist)، دعوة مع بقاء الرمز في memory، اختبار GoTrue/PostgREST/Storage الحقيقي محليًا وموبايل/disk، وضمان عدم وصول راجح قبل طلب المزوّد بعد اعتماد حارس الوصول فقط. ثم تحقق بصمات/صلاحيات/خطة rollback وأي تطبيق مغلق بموافقة منفصلة. انتظار اختبار الهاتف Turnstile مستقل.
 
 ## FIRST-OFFICE-MFA-RLS-GUARD-PREP — foundation review (29 ديسمبر 2026)
 
@@ -3688,11 +3697,11 @@ Before marking a PR ready:
 
 > اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
-**مسار مستقل — FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2 (استكمال مراجعة المسارات والواجهة)**
+**مسار مستقل — FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2B (واجهة المصادقة والقبول المعزول)**
 
 > اعتمد مراجعة catalog فقط عند cd463bf. جهّز SQL وrollback قابل للمراجعة (office gate OFF/empty) وواجهة MFA منفصلة للمحامي، مع اختبارات محلية AAL1/AAL2 والـRLS والتخزين وقبول الدعوة وعزل المكاتب. اعرض البصمات والفروق والاختبارات قبل أي hosted SQL أو تفعيل لمكتب اصطناعي محدد. لا تعديل للمطور أو بيانات المكتب أو راجح أو Push أو CAPTCHA/SMTP، ولا تسليم حقيقة قبل القبول.
 
-> اعتمد فحوص الأساس 30/30، راجع تغطية الدوال/RPC والسياسات المتبقية وأكمل واجهة MFA_REQUIRED وتدفق TOTP وقبول الدعوة دون تفعيل. اختبر GoTrue/PostgREST/Storage فعليًا في بيئة محلية معزولة بمكتبين؛ الحماية الجديدة تظل OFF/empty. راجع التوافق وخطة الرجوع قبل أي كتابة مستضافة. لا تكرر الاختبارات السابقة ولا تغيّر حسابات أو بيانات أو إعدادات الإنتاج.
+> اعتمد الأساس 30/30 وR2A 26/26، أكمل واجهة MFA_REQUIRED وتدفق TOTP وقبول الدعوة دون تفعيل. اختبر GoTrue/PostgREST/Storage فعليًا في بيئة محلية معزولة بمكتبين وديسكتوب/موبايل؛ الحماية OFF/empty. اطلب اعتماد حارس الوصول فقط لراجح قبل أي تغيير في route (لا مكتبة أو موديل أو مزوّد). راجع التوافق والأداء وخطة الرجوع قبل أي كتابة مستضافة. لا تكرر السابق ولا تغيّر حسابات أو بيانات أو إعدادات الإنتاج.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

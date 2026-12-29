@@ -13,6 +13,8 @@
 
 > **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
 
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2A:** `supabase/review/axia_office_mfa_extension.review.sql` + rollback، `tests/isolated/office-mfa-extension/`، `src/lib/api/workspace.ts`، `errors.ts`، `staff-foundation.ts`؛ 26/26 جديدة محليًا. Route/API audit في [تقرير R2A](AXIA_FIRST_OFFICE_MFA_EXTENSION_AR.md). Push للمكتب المشمول مغلق، B غير مشمول. راجح access guard conditional عائق؛ لا تعديل له. TOTP UI/GoTrue/PostgREST/Storage acceptance لا تزال مطلوبة. لا تطبيق.
+
 > **FIRST-OFFICE-MFA-RLS-GUARD-PREP (foundation review):** `supabase/review/axia_office_mfa_foundation.review.sql` + rollback، `tests/isolated/office-mfa-foundation/` قبول محلي 30/30، gate empty/OFF. دوال خاصة تتحقق من الجلسة والعامل الحي؛ توسيع مدروس للأربع دوال المركزية. لا تطبيق، لا واجهة بعد؛ التغطية والاختبار المستضاف غير مكتملان.
 
 > **FIRST-OFFICE-MFA-RLS-DESIGN (مراجعة فقط):** central office gate + actual AAL2 session/TOTP؛ 66 public +5 Storage +5 private policies no direct AAL. مقترح office_mfa_requirements private RLS+FORCE default-OFF، explicit direct RLS/Storage+invite guards، /auth/mfa مستقل للمحامي، Push protected office OFF. لا تغيير مستضاف. [التصميم والمخاطر والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#first-office-mfa-rls-design--independent-read-only-checkpoint-29-ديسمبر-2026).

@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | "WORKSPACE_SUSPENDED"
   | "WORKSPACE_EXPIRED"
   | "MEMBER_SUSPENDED"
+  | "MFA_REQUIRED"
   | "VALIDATION_ERROR"
   | "NOT_FOUND"
   | "FORBIDDEN"
@@ -59,6 +60,8 @@ export function workspaceErrorResponse(code: WorkspaceErrorCode) {
       return apiError(code, "انتهت مدة اشتراك المكتب. تواصل مع إدارة المنصة للتجديد.", 403);
     case "MEMBER_SUSPENDED":
       return apiError(code, "وصول حسابك لهذا المكتب معلّق. راجع إدارة المكتب أو المنصة.", 403);
+    case "MFA_REQUIRED":
+      return NextResponse.json({ error: "يلزم إكمال المصادقة الثنائية للوصول إلى المكتب.", code }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
     case "WORKSPACE_FORBIDDEN":
       return apiError(code, "مساحة العمل المطلوبة غير متاحة لهذا الحساب.", 403);
     default:
