@@ -1,0 +1,33 @@
+{
+  "name": "axia-office-mfa-ui-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test:sql": "node sql-context.mjs",
+    "test:api": "node api-contract.mjs",
+    "test:ui": "node ui-browser.mjs",
+    "test": "npm run typecheck && npm run test:sql && npm run test:api && npm run test:cache && npm run test:ui",
+    "typecheck": "node typecheck.mjs",
+    "test:cache": "node cache-contract.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@supabase/ssr": "0.7.0",
+    "@supabase/supabase-js": "2.118.0",
+    "@tailwindcss/cli": "4.3.0",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.25.12",
+    "next": "16.3.3",
+    "playwright": "1.56.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tailwindcss": "4.3.0",
+    "typescript": "5.9.3"
+  }
+}

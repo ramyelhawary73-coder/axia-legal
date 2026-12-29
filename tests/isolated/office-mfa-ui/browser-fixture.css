@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@source "../../../src/components/office-mfa-panel.tsx";
+@source "../../../src/components/office-mfa-workspace-boundary.tsx";
+@source "../../../src/app/invitations/accept/page.tsx";
+@source "./browser-entry.tsx";
+:root { --bg:#f8f7f4; --panel:#fff; --border:#d5d5d5; --text:#202020; --text-muted:#555; --axia-gold:#c3a05e; }
+body { margin:0; font-family:Arial,sans-serif; }

@@ -13,6 +13,8 @@
 
 > **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
 
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2B:** `src/components/office-mfa-panel.tsx` و`office-mfa-workspace-boundary.tsx` و`src/app/api/office-mfa/route.ts` و`src/lib/api/office-mfa.ts`؛ دمج شاشة الدعوة والصفحة الرئيسية، SQL context/rollback للمراجعة فقط. `tests/isolated/office-mfa-ui/` 46/46 جديدة + strict typecheck موجه؛ gate off، راجع [تقرير R2B](AXIA_FIRST_OFFICE_MFA_UI_AR.md). لا نشر؛ GoTrue/PostgREST/Storage الفعلي مطلوب وحارس راجح ينتظر الاعتماد.
+
 > **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2A:** `supabase/review/axia_office_mfa_extension.review.sql` + rollback، `tests/isolated/office-mfa-extension/`، `src/lib/api/workspace.ts`، `errors.ts`، `staff-foundation.ts`؛ 26/26 جديدة محليًا. Route/API audit في [تقرير R2A](AXIA_FIRST_OFFICE_MFA_EXTENSION_AR.md). Push للمكتب المشمول مغلق، B غير مشمول. راجح access guard conditional عائق؛ لا تعديل له. TOTP UI/GoTrue/PostgREST/Storage acceptance لا تزال مطلوبة. لا تطبيق.
 
 > **FIRST-OFFICE-MFA-RLS-GUARD-PREP (foundation review):** `supabase/review/axia_office_mfa_foundation.review.sql` + rollback، `tests/isolated/office-mfa-foundation/` قبول محلي 30/30، gate empty/OFF. دوال خاصة تتحقق من الجلسة والعامل الحي؛ توسيع مدروس للأربع دوال المركزية. لا تطبيق، لا واجهة بعد؛ التغطية والاختبار المستضاف غير مكتملان.

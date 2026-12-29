@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AxiaBrandLogo } from "@/components/axia-brand-logo";
+import { OfficeMfaPanel } from "@/components/office-mfa-panel";
 import { useAuthCaptcha } from "@/components/auth-captcha-field";
 import { invitationLogin, invitationLogout } from "./actions";
 import { isInvitationToken } from "@/lib/staff-invitations";
@@ -21,6 +22,7 @@ export default function AcceptStaffInvitation() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [needsMfa, setNeedsMfa] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [checkEmail, setCheckEmail] = useState(false);
   const captcha=useAuthCaptcha(mode==="signup"?"staff-signup":"staff-login",Boolean(session&&!session.authenticated&&!checkEmail&&hasInvitation));
@@ -46,6 +48,7 @@ export default function AcceptStaffInvitation() {
       setNotice(null);
       setError(null);
       setAccepted(false);
+      setNeedsMfa(false);
       setCheckEmail(false);
       setMode("login");
       if (!token.current) {
@@ -105,6 +108,13 @@ export default function AcceptStaffInvitation() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: acceptingToken }),
       });
+      if (response.status === 403) {
+        const result = await response.clone().json().catch(() => null);
+        if (result?.code === "MFA_REQUIRED" && token.current === acceptingToken) {
+          setNeedsMfa(true);
+          return;
+        }
+      }
       await readJsonResponse(response, "تعذر قبول الدعوة.");
       if (token.current !== acceptingToken) return;
       token.current = null;
@@ -112,7 +122,7 @@ export default function AcceptStaffInvitation() {
     });
   }
   async function switchAccount() {
-    await run(async () => { await invitationLogout(); await loadSession(); });
+    await run(async () => { setNeedsMfa(false); await invitationLogout(); await loadSession(); });
   }
   return (
     <main className="grid min-h-dvh place-items-center bg-[var(--bg)] p-4 text-[var(--text)]" dir="rtl">
@@ -128,6 +138,11 @@ export default function AcceptStaffInvitation() {
           </div>
         ) : hasInvitation === null ? <p role="status">جارٍ التحقق من الدعوة...</p> : !hasInvitation ? (
           <p className="text-sm leading-7 text-[var(--text-muted)]">تأكيد البريد لا يمنح عضوية المكتب تلقائيًا. تحتاج رابط الدعوة الأصلي وقبولها بالحساب المدعو.</p>
+        ) : needsMfa && token.current && session?.authenticated ? (
+          <OfficeMfaPanel inviteToken={token.current} onCancel={() => setNeedsMfa(false)} onVerified={() => {
+            setNeedsMfa(false);
+            setNotice("تم التحقق بخطوتين. اضغط قبول الدعوة لإكمال الانضمام.");
+          }} />
         ) : session?.authenticated ? (
           <div className="space-y-4">
             <p className="break-all text-sm">الحساب الحالي: <bdi>{session.email}</bdi></p>
