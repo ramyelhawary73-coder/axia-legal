@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PILOT-TRANSPORT-RETRY — scoped transport PASS 2/2 Delivered, complete teardown, immutable two slots; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF, production activation separately gated. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW — scoped transport PASS 2/2, production design proposal only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW — مقترح فقط (29 ديسمبر 2026)
+
+- اعتمد 2/2 Delivered و5/5 native local؛ لا إعادة اختبار. read-only baseline 4/4/4/0 وpilot role NOLOGIN/slots2/window OFF؛ hook exact ACL ثابت.
+- [حزمة مراجعة الإنتاج](AXIA_AUTH_MAIL_PRODUCTION_ACTIVATION_REVIEW_AR.md): اختيار Send Email Hook مستقل وSMTP OFF، قيد Before User Created نفسه قبل فتح signup، committed invitation proof لا قراءة identity غير committed في pooler، recovery confirmed scoped member فقط بدون developer/demo، سقوف ذرية 2/hr/10/day/100/month/2 recipient-day، monitor + rollback. CAPTCHA/DoS residual وretention/Free capacity موثقة. لا SQL أو secrets أو إرسال أو تفعيل.
+- المرحلة القادمة تنفيذ منفصل Preview/isolated exact reviewed SQL/code، قبول فقط الفحوص الجديدة قبل اعتماد تطبيق أو فتح قيد limited office. لا merge/publish/شراء أو DNS/راجح.
 
 ## AUTH-MAIL-PILOT-TRANSPORT-RETRY — قبول 2/2 Delivered (29 ديسمبر 2026)
 
@@ -3623,9 +3629,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-IMPLEMENTATION (بانتظار الاعتماد)**
 
-> اعتمد 2/2 Delivered وعزل TLS وتنظيف pilot؛ لا تعِد الاختبارات أو SQL أو Edge deployment. جهّز تصميم انتقال إنتاجي آمن منفصل لرسائل staff invite-only وpassword recovery، قوالب 8-digit OTP والحدود والمراقبة وrollback، واعرض طريقة credential/مزود مستدامة والتفعيل المحدود والقبول النهائي قبل أي تغيير. لا توسيع pilot الثنائي أو فتح التسجيل العام أو SMTP أو شراء أو DNS أو راجح أو دمج دون موافقة.
+> اعتمد حزمة المراجعة، ونفّذ Hook إنتاجي مستقل مقفل مع scoped Before User Created وrecovery eligibility، الحجز الذري والحدود والمراقبة وrollback على فرع مستقل واختبارات محلية جديدة فقط. اعرض SHA SQL/code والـPreview للمراجعة قبل أي تطبيق مستضاف أو تفعيل، لا reuse pilot/شراء/DNS/راجح/فتح التسجيل أو SMTP أو دمج.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
