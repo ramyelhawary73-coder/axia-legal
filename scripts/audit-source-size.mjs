@@ -16,6 +16,7 @@ function kind(file) {
   if (file.endsWith("package-lock.json") || file.endsWith(".lock")) return "generated-lock";
   if (file.startsWith("supabase/migrations/")) return "migration-history";
   if (file.startsWith("supabase/review/")) return "sql-review";
+  if (file.startsWith("supabase/functions/axia-auth-mail-commercial/")) return "auth-mail-commercial";
   if (file.startsWith("supabase/functions/axia-auth-mail-pilot/")) return "auth-mail-pilot";
   if (file.startsWith("supabase/functions/")) return "push-shared";
   if (file.startsWith("workers/")) return "notification-worker";

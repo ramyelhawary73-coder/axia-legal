@@ -60,6 +60,9 @@ flowchart TD
 | `supabase/migrations/` | تاريخ SQL المطبق/المراجع؛ لا تعيد تسمية أو تقسيم migration مطبق، استخدم migration إضافية |
 | `supabase/review/` | SQL مراجعة لا يطبق تلقائيًا؛ بعض الملفات تاريخية |
 | `supabase/functions/_shared/` | التشفير والتحقق من اشتراك Push |
+| `supabase/functions/axia-auth-mail-commercial/` | مرشح مستقل disabled signed hook/eligibility/atomic caps/HMAC/receipt؛ لا نشر |
+| `supabase/review/axia_auth_mail_commercial*.review.sql` | SQL+rollback مراجعة فقط، scoped signup/recovery، 5 private FORCE RLS؛ لا apply |
+| `tests/auth-mail-commercial*` | isolated signed Deno + PG concurrency/rollback + real GoTrue transaction visibility |
 | `docs/AXIA_AUTH_MAIL_PRODUCTION_ACTIVATION_REVIEW_AR.md` | **مقترح فقط**: إنتاجي مستقل، invite/recovery eligibility، quotas/monitor/rollback؛ لا تنفيذ أو تفعيل |
 | `supabase/functions/axia-auth-mail-pilot/` | **نُشر v1** (Draft #109)، موقّع مستلم واحد، OTP signup/recovery؛ قبول TLS مع DB OFF، تجاوز 429 في retry مضبوط، 2/2 Delivered، cleanup مكتمل (Hook غير مربوط/0 pilot secrets) |
 | `supabase/review/axia_auth_mail_pilot.review.sql` | SQL مطابق طبق مرة واحدة migration 20261228172631، نافذة مقفلة وslots2 immutable، دور NOLOGIN/password NULL/limit0 بعد قبول النقل، لا تفعيل |

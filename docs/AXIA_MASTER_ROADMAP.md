@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW — scoped transport PASS 2/2, production design proposal only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PRODUCTION-GUARD-PREP — candidate signed commercial hook and review SQL passed targeted isolated tests, disabled only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PRODUCTION-GUARD-PREP — implementation candidate (29 ديسمبر 2026)
+
+- تنفيذ منفصل SQL review-only + signed Edge disabled-by-default: نطاق Before User Created committed invite قبل إنشاء الهوية، verified recovery enrolled active member، platform denied، gate ≤30m و2/hr/10/day/100/month/2 recipient-day atomic، HMAC replay/outcome، strict TLS role NOLOGIN. لا تغيير pilot.
+- **15/15 مجموعات جديدة**: Deno signed 6، PG17.12 6 (16 concurrent، uncommitted identity، caps/rollback)، GoTrue v2.200.0 3 (actual native other-office denied pre-identity، signup across transaction/OTP8، recovery OTP/password reset)، entrypoint check. صفر رسائل خارجية.
+- [تقرير implementation/digests والrollback](AXIA_AUTH_MAIL_PRODUCTION_GUARD_PREP_AR.md). Review-ready فقط؛ CAPTCHA/abuse + app acceptance وhosted exact SQL/ACL/disabled deployment approvals لاحقًا؛ لا public signup/recovery/SMTP إطلاق، لا SQL/Secrets أو نشر/دمج.
 
 ## AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW — مقترح فقط (29 ديسمبر 2026)
 
@@ -3629,9 +3635,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-IMPLEMENTATION (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-GUARD-REVIEW (بانتظار الاعتماد)**
 
-> اعتمد حزمة المراجعة، ونفّذ Hook إنتاجي مستقل مقفل مع scoped Before User Created وrecovery eligibility، الحجز الذري والحدود والمراقبة وrollback على فرع مستقل واختبارات محلية جديدة فقط. اعرض SHA SQL/code والـPreview للمراجعة قبل أي تطبيق مستضاف أو تفعيل، لا reuse pilot/شراء/DNS/راجح/فتح التسجيل أو SMTP أو دمج.
+> اعتمد مراجعة SQL/rollback وEdge source SHA بعد 15/15 مجموعات محلية. نفّذ CAPTCHA client/native token path وإجراء قبول login/signup/recovery/resend على Preview/isolated فقط، وراجع ACL الفعلية ومخاطر privacy/TLS. اعرض exact configuration قبل أي hosted apply أو disabled deploy، لا فتح signup/recovery/SMTP، لا reuse pilot أو شراء أو DNS أو راجح أو دمج.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
