@@ -1,0 +1,51 @@
+{
+  "stage": "FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2C",
+  "date": "2026-12-29",
+  "source_base": "62cde0bda5f09d7eb2aa4d943faad6039a42c2ee",
+  "environment": "disposable loopback, 2 fictional users, 2 fictional offices",
+  "versions": {
+    "postgres": "17.12",
+    "pg_npm_integrity": "sha512-8N6O9R9fadbb8Fnab2DUwhjVr4zKck8+Z1kTuEKiMdPvlzySv1vVNZLCttsv3ErkIkDwvHq0eWBNi9kAmfrPcw==",
+    "gotrue": "v2.200.0",
+    "gotrue_amd64_manifest": "sha256:b782026e322b3a6926c36cf2037b3d68e2a821f76e0c3fc5548d9cef47f395dd",
+    "gotrue_binary_sha256": "6f4e67d594bc8a6530b64b10a1131715a8afac0daca5e6b43cae79073cf42b8e",
+    "postgrest": "14.12",
+    "postgrest_amd64_manifest": "sha256:560895fc1f6cb78f36ae64682c85bfc923c73da2d3a473ae2f55755fd7991ad1",
+    "postgrest_binary_sha256": "3b452073d38d5cb9ffb1cace1ef261afe4fa443a447d74062baf041474a1ec02",
+    "mailpit": "1.35.1",
+    "mailpit_amd64_manifest": "sha256:c77114b22db59fa1ce39612a85f000fd078dd90f3beeb6abb5ecf1889f960721",
+    "mailpit_binary_sha256": "f2755d0867cb668527af9de5b20aec5e822ddd29dc631d2933966d9c538a8cc5",
+    "storage_image": "v1.112.8",
+    "storage_amd64_manifest": "sha256:8f347ba181d882fc166469ecd6cdadbc9df396ed6fc2c680cfc7d381348fdc33",
+    "storage_node": "26.15.1",
+    "sdk": "2.118.0"
+  },
+  "adopted": 102,
+  "new_passed": 18,
+  "auth_rest_groups": [
+    "actual password login, legacy AAL1 and exact A/B data separation while gate empty",
+    "actual AAL1 protected workspace RPC state and direct RLS read denied",
+    "direct PostgREST AAL1 insert denied and update changes zero rows",
+    "real PG Storage policy with signed AAL1 JWT denies A; B remains scoped",
+    "actual GoTrue SDK enroll, challengeAndVerify, live AAL2 and PostgREST authorization",
+    "AAL2 authorized CRUD limited to A and cross-office writes rejected",
+    "real PG Storage policy AAL2 select and scoped insert allowed",
+    "actual recovery email captured by local Mailpit; verify OTP creates AAL1 and RLS denies",
+    "actual signed JWT with expired DB session fails closed through PostgREST",
+    "revoked session JWT still cryptographically valid but access denied",
+    "real invite with conflicting B membership forbidden; then matching synthetic B in unassigned state requires MFA",
+    "same second user actual GoTrue AAL2 then invite accepted exactly once as staff",
+    "live context ACL no anon/service and newly added private table not selectable by tenant",
+    "real rollback rejects enabled office, then rollback UI→extension→foundation while disabled"
+  ],
+  "storage_groups": [
+    "actual private Storage AAL1 download and signed URL denied; B can download only its object",
+    "actual Storage archive policy hides an archived object then restores synthetic metadata",
+    "actual Storage AAL2 download, signed URL, upload and cross-office deny",
+    "new Storage signed URL denied after revoke; prior signed URL residual tested"
+  ],
+  "rpc_median_ms": 15.8,
+  "residual_http": 200,
+  "hosted_changes": false,
+  "ready_for_real_office": false
+}

@@ -1,0 +1,17 @@
+{
+  "name": "axia-office-mfa-real-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test:auth": "AXIA_SKIP_STORAGE=1 node real-acceptance.mjs",
+    "test:storage": "AXIA_STORAGE_ONLY=1 node real-acceptance.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.118.0",
+    "pg": "8.16.3"
+  }
+}

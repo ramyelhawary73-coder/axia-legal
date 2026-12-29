@@ -9,9 +9,18 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2B 46/46 new local + focused typecheck, 56 adopted. RAJIH access gate approval and actual isolated service acceptance remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2C actual isolated Auth/PostgREST/Storage 18/18, 102 adopted. Signed URL residual remediation & RAJIH access gate approval remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2C — actual isolated Auth/PostgREST/Storage acceptance (29 ديسمبر 2026)
+
+- **18/18 مجموعة اختبار حقيقية جديدة PASS**: 14 GoTrue/PG/PostgREST و4 Storage API، مع اعتماد 102 فحصًا محليًا سابقًا + focused strict typecheck دون إعادة. مجموع 120 فحصًا وظيفيًا/مجموعة معتمدة عبر المراحل، وليست كلها جديدة أو hosted. اختبار على جهاز معزول بمكتبين وهميين وحسابين فقط؛ لا Supabase project جديد أو اتصال ببيانات مستضافة، لا رسائل خارجية. فحوص Storage أعادت فقط تهيئة حسابات الاختبار/TOTP الضرورية في fixture جديد، وليس إعادة مجموعة 14.
+- استخدام PostgreSQL **17.12** من npm embedded-postgres linux-x64 17.12.0-beta.19، Auth **v2.200.0**، PostgREST **14.12**، Mailpit **1.35.1**، Storage API official image **v1.112.8** مع Node musl **26.15.1** من نفس الصورة. تحقق SHA لكل Docker manifest/blob، npm integrity؛ جميع الخدمات مقيدة بloopback وبمفاتيح/كلمات مرور مولَّدة محليًا وملفات مؤقتة محذوفة. Mailpit local only/no relay، رسالة recovery OTP اختبارية واحدة ضمن harness Auth. Storage official backend=file، لا مزود S3 خارجي أو كتابة hosted.
+- اختبار SDK GoTrue الحقيقي enroll/challengeAndVerify ثم JWT AAL2 وsession.aal2 وcontext ready من PostgreSQL؛ AAL1 قبل التحقق وبعد OTP recovery يظهر MFA_REQUIRED ويُمنع direct PostgREST SELECT/INSERT/UPDATE؛ AAL2 يسمح بعمليات A المصرح بها فقط، B غير المشمول بقي يعمل. رفض session منتهية/محذوفة رغم JWT valid، دعوتان منطقيًا (تعارض B وB بعد إزالة عضويته الاصطناعية في نفس fixture)، قبول صحيح لنفس المستخدم بعد MFA وإنشاء عضوية staff مرة واحدة، لا تغيير دور بالتكرار. ACL وrollback UI→extension→foundation مع تعطيل A تم إثباتهما. 5 access RPC في loopback median **15.8 ms** (لا أداء Production claim).
+- Storage الحقيقي: AAL1 منع download/sign/upload، B own download فقط؛ AAL2 download/sign/upload مصرح، رفض cross-office/archived. بعد إلغاء session رفض **إصدار signed URL جديد**، لكن الرابط السابق الموقع (60s) عاد **HTTP200** قبل انتهائه، سلوك متوقع لسند bearer لا يمكن استرجاعه. هذا عائق قبل التفعيل؛ ليس تجاوزًا لRLS بعد revocation لإصدار روابط جديدة. لا تسليم أول مكتب حتى إعداد منع إنشاء روابط جديدة طويلة الأجل للمكتب المحمي وتنزيل مصادق دون رابط bearer، مع مراجعة أي روابط كانت صادرة قبل التفعيل. Hosted catalog read-only أكد وجود `storage.allow_only_operation(text)` و`allow_any_operation(text[])` و`storage.operation()`؛ لا كتابة. Official local image operation names: sign/sign_many/sign_upload_url/get_authenticated/upload; يلزم review دقيق لـoperation-aware policy قبل تطبيقها، حفظ دعم المطور ومكتب B. لا تأثير على الرابط العام الحالي.
+- الدليل والجهاز: `tests/isolated/office-mfa-real/` harness قابل للتكرار؛ exact hosted catalog RLS representative policies/central functions + Auth/Storage migration واقعی، fixture مصطنع **وليس** نسخة DB كاملة؛ لا نشر Preview أو Production ولا كامل UI real hosted. لا CI مطلوب؛ لا خلط قوانين راجح.
+- **القرار:** قبول الخدمات الحقيقية لمسار MFA (review-only) نجح؛ لا تفعيل. المرحلة التالية `FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING` (review-only) لمعالجة residual signed URL وصلاحيات الملف دون توسيع service role. حارس وصول راجح ينتظر الاعتماد الصريح؛ Turnstile physical acceptance مستقل. قبل أول مكتب فعلي: review/merge/deploy متناسق وبصمات SQL وخطة رجوع بعد الاعتماد، تجارب مكتب اصطناعي فقط، وموافقة الاستضافة التجارية.
 
 ## FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2B — lawyer TOTP UI review (29 ديسمبر 2026)
 
@@ -3705,11 +3714,11 @@ Before marking a PR ready:
 
 > اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
-**مسار مستقل — FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2C (قبول الخدمات الحقيقية المعزولة)**
+**مسار مستقل — FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING (مراجعة منع الروابط الموقعة الجديدة)**
 
 > اعتمد مراجعة catalog فقط عند cd463bf. جهّز SQL وrollback قابل للمراجعة (office gate OFF/empty) وواجهة MFA منفصلة للمحامي، مع اختبارات محلية AAL1/AAL2 والـRLS والتخزين وقبول الدعوة وعزل المكاتب. اعرض البصمات والفروق والاختبارات قبل أي hosted SQL أو تفعيل لمكتب اصطناعي محدد. لا تعديل للمطور أو بيانات المكتب أو راجح أو Push أو CAPTCHA/SMTP، ولا تسليم حقيقة قبل القبول.
 
-> اعتمد 30/30 + 26/26 + 46/46 وtypecheck الموجه، اختبر GoTrue/PostgREST/Storage فعليًا على بيئة محلية معزولة بمكتبين مع حالات دعوة/استرداد/RLS وسحب جلسة وموبايل وديسكتوب. الحماية OFF/empty، لا تعديل راجح route قبل اعتماد حارس الدخول فقط (لا مكتبة أو موديل أو مزوّد). راجع التوافق والـACL والأداء وخطة rollback المتسلسلة قبل أي كتابة مستضافة؛ لا تكرر السابق ولا تغيّر حسابات أو بيانات أو إعدادات الإنتاج.
+> اعتمد R2C 18/18 actual و102 السابقين وtypecheck الموجه. جهّز منع signed URL issuance للمكتب المحمي بعملية Storage الدقيقة دون منع التنزيل المصادق (بلا service role)، مع rollback واختبار AAL1/AAL2/revoked/archived/cross-office ومكتب B ودعم المطور. راجع أثر أي روابط صادرة قبل التفعيل وحدود TTL ولا تدّعي استعادتها. لا كتابة hosted أو تفعيل. حارس راجح مستقل ينتظر الاعتماد؛ لا تغيير مكتبة أو موديل أو مزوّد.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

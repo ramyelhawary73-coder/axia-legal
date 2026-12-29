@@ -13,6 +13,8 @@
 
 > **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
 
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2C:** `tests/isolated/office-mfa-real/` تشغيل رسمي GoTrue v2.200.0/PG17.12/PostgREST14.12/Storage v1.112.8/Mailpit المحلي؛ 18/18 فعلية و102 السابقة معتمدة. [التقرير](AXIA_FIRST_OFFICE_MFA_REAL_ACCEPTANCE_AR.md)، [JSON](AXIA_FIRST_OFFICE_MFA_REAL_EVIDENCE.json). روابط موقعة سبق إصدارها بقيت HTTP200 بعد revoke؛ مطلوب منع إصدار روابط جديدة للمكتب المحمي وتنزيل مصادق. لا تفعيل أو راجح.
+
 > **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2B:** `src/components/office-mfa-panel.tsx` و`office-mfa-workspace-boundary.tsx` و`src/app/api/office-mfa/route.ts` و`src/lib/api/office-mfa.ts`؛ دمج شاشة الدعوة والصفحة الرئيسية، SQL context/rollback للمراجعة فقط. `tests/isolated/office-mfa-ui/` 46/46 جديدة + strict typecheck موجه؛ gate off، راجع [تقرير R2B](AXIA_FIRST_OFFICE_MFA_UI_AR.md). لا نشر؛ GoTrue/PostgREST/Storage الفعلي مطلوب وحارس راجح ينتظر الاعتماد.
 
 > **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2A:** `supabase/review/axia_office_mfa_extension.review.sql` + rollback، `tests/isolated/office-mfa-extension/`، `src/lib/api/workspace.ts`، `errors.ts`، `staff-foundation.ts`؛ 26/26 جديدة محليًا. Route/API audit في [تقرير R2A](AXIA_FIRST_OFFICE_MFA_EXTENSION_AR.md). Push للمكتب المشمول مغلق، B غير مشمول. راجح access guard conditional عائق؛ لا تعديل له. TOTP UI/GoTrue/PostgREST/Storage acceptance لا تزال مطلوبة. لا تطبيق.
