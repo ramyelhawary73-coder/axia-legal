@@ -5,6 +5,16 @@
 
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
+> **AUTH-MAIL-GATED-RELEASE (29 ديسمبر 2026):** Production `cd463bf`؛ تطبيق SQL `20261229040406` وEdge v1 التجاري مغلقان، NOLOGIN/slots0، native CAPTCHA/signup/recovery/SMTP/platform OFF، لا Send Email Hook. راجع [إثبات الإصدار والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#gated-release--deployed-disabled-receipt)؛ لا تفعيل أو أول مكتب قبل اختبارات واقعية مقيدة ومراجعة AAL2/RLS.
+
+> **AUTH-MAIL-TURNSTILE-PREPARATION:** widget واحد `AXIA Legal Auth` Free Managed، hostname axialegal.app، pre-clearance OFF؛ لا مفاتيح في التطبيق أو Supabase ولا تفعيل. تحقق Production cd463bf وCAPTCHA required:false وrecovery 503. مسار القبول المحدود فقط بعد الموافقة.
+
+> **AUTH-CAPTCHA-HOSTED-ACCEPTANCE partial:** public sitekey Production-only staged، no enable/redeploy؛ CAPTCHA required:false. Baseline owner sign-in لا يعد قبولًا اصطناعيًا؛ اختبار B على Preview invalid_credentials؛ التفعيل متوقف حتى بيانات صحيحة، لا reset أو global logout أو تغيير بيانات.
+
+> **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
+
+> **FIRST-OFFICE-MFA-RLS-DESIGN (مراجعة فقط):** central office gate + actual AAL2 session/TOTP؛ 66 public +5 Storage +5 private policies no direct AAL. مقترح office_mfa_requirements private RLS+FORCE default-OFF، explicit direct RLS/Storage+invite guards، /auth/mfa مستقل للمحامي، Push protected office OFF. لا تغيير مستضاف. [التصميم والمخاطر والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#first-office-mfa-rls-design--independent-read-only-checkpoint-29-ديسمبر-2026).
+
 ## 1. ماذا تعني إعادة الهيكلة؟
 
 - **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.
