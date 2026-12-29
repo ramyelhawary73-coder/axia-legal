@@ -13,6 +13,8 @@
 
 > **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
 
+> **FIRST-OFFICE-MFA-RELEASE-REVIEW:** [مراجعة الإصدار الأمني وبصمات SQL وخطة الرجوع](AXIA_FIRST_OFFICE_MFA_RELEASE_REVIEW_AR.md)، typecheck/lint/build و4 HTTP محلية PASS؛ 9/9 hosted catalog baseline تطابق rollback، Preview READY محمي (قبول متصفح مصادق pending). لا دمج أو SQL أو تفعيل.
+
 > **FIRST-OFFICE-RAJIH-ACCESS-GUARD:** `src/app/api/rajih/route.ts` + خيار strict منفصل داخل `src/lib/api/workspace.ts`؛ هوية/عضوية/MFA/office/matter قبل أي provider أو retrieval حتى flag اللوحة OFF. تعدد المكاتب مرفوض مؤقتًا. `tests/rajih-access-guard.test.mjs` 25/25 جديدة، 168 مع السابقة؛ [التقرير](AXIA_FIRST_OFFICE_RAJIH_ACCESS_GUARD_AR.md). لا تغيير في corpus/provider/agent أو نشر.
 
 > **FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING:** `supabase/review/axia_office_mfa_storage.review.sql` + rollback، `src/lib/api/workspace.ts`، `src/app/api/documents/[id]/download/route.ts`، `src/app/api/platform/control/route.ts`، `src/components/office-backup-panel.tsx`؛ stream مصادق بلا bearer للمكتب المحمي. [تقرير](AXIA_FIRST_OFFICE_MFA_STORAGE_AR.md) و[نتائج](AXIA_FIRST_OFFICE_MFA_STORAGE_EVIDENCE.json)، 23/23 جديدة + 120 سابقة. سياسة restrictive operation-aware تمنع توقيع روابط جديدة؛ السابقة لا تستعاد. B legacy والدعم المقيد محفوظان. لا تطبيق أو تفعيل.

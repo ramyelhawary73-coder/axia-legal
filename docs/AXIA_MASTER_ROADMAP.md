@@ -9,9 +9,14 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-RAJIH-ACCESS-GUARD 25/25 new local, 143 adopted. Integrated security release review and physical CAPTCHA remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-RAJIH-ACCESS-GUARD 25/25 new local, 143 adopted. Integrated security release review local PASS, protected Preview READY but authenticated acceptance pending; physical CAPTCHA remains; first-office gates closed. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-MFA-RELEASE-REVIEW — gated, not activated (29 ديسمبر 2026)
+
+- [تقرير الإصدار الأمني وبصمات SQL/rollback وخطة التطبيق والرجوع](AXIA_FIRST_OFFICE_MFA_RELEASE_REVIEW_AR.md) عند شجرة الحارس المختبرة eea3eef. 168 مجموعة وظيفية معتمدة، typecheck كامل + lint موجه + full build PASS (24/24 routes required) + 4 فحوص HTTP loopback. 9/9 تعريفات hosted تطابق rollback، viewان security_invoker، 4/4/4/0 counts، كل SQL جديد غائب، لا كتابة. 8 بصمات unchanged. Vercel Preview READY exact eea3eef، SSO 302 ومحاولة اتصال المتصفح timed out؛ لم يثبت قبول مصادق. لا تعطيل SSO أو دمج أو تفعيل. Production cd463bf وCAPTCHA required:false/recovery503.
+- القرار: مراجعة فنية ناجحة؛ القبول المحمي والاعتماد قبل الإصدار المغلق، ثم تجربة MFA اصطناعية منفصلة، لا مكتب حقيقي أو قوانين/مزود أو شراء أو DNS. لا تكرار الفحوص السابقة.
 
 ## FIRST-OFFICE-RAJIH-ACCESS-GUARD — review-only (29 ديسمبر 2026)
 
@@ -3728,9 +3733,9 @@ Before marking a PR ready:
 
 > اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
-**مسار مستقل — FIRST-OFFICE-MFA-RELEASE-REVIEW (مراجعة الإصدار قبل الاعتماد)**
+**مسار مستقل — FIRST-OFFICE-MFA-GATED-RELEASE (قبول Preview المحمي ثم اعتماد الإصدار المغلق)**
 
-> اعتمد 168 فحصًا وظيفيًا/مجموعة: 143 سابقًا + 25 حارس راجح. راجع شجرة Draft PR #112 مقارنة بـmain cd463bf؛ البصمات الأربع وrollback بالعكس، خيارات MFA off/empty، ACL وعزل البيانات، build/typecheck وPreview إذا متاح. لا تطبيق hosted أو دمج قبل قرار المالك. لا تفعيل مكتب له روابط bearer قديمة غير محسومة. قبول Turnstile على هاتف المالك مستقل، لا تفعيل مكتب حقيقي أو بريد عام أو شراء أو DNS أو قوانين/مزود راجح.
+> اعتمد 168 فحصًا وظيفيًا/مجموعة وtypecheck/lint/build و4 HTTP محليًا و9 تعريفات catalog مع viewين. استكمل قبول Preview المحمي دون تكرار الفحوص أو تخفيف SSO، ثم اعتمد تطبيق SQL الأربع بالبصمات وخطة الرجوع في تقرير الإصدار، office gate فارغ/UI OFF. بعد القبول والموافقة المحددة فقط ادمج وانشر شجرة مرشح #112 وتحقق من الإصدار مع كل البوابات مغلقة. لا تفعيل مكتب له روابط bearer قديمة غير محسومة. قبول Turnstile على هاتف المالك مستقل، لا تفعيل مكتب حقيقي أو بريد عام أو شراء أو DNS أو قوانين/مزود راجح.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
