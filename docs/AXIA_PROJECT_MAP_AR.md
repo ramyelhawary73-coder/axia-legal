@@ -60,8 +60,8 @@ flowchart TD
 | `supabase/migrations/` | تاريخ SQL المطبق/المراجع؛ لا تعيد تسمية أو تقسيم migration مطبق، استخدم migration إضافية |
 | `supabase/review/` | SQL مراجعة لا يطبق تلقائيًا؛ بعض الملفات تاريخية |
 | `supabase/functions/_shared/` | التشفير والتحقق من اشتراك Push |
-| `supabase/functions/axia-auth-mail-pilot/` | **نُشر v1** (Draft #109)، موقّع مستلم واحد، OTP signup/recovery؛ قبول TLS مع DB OFF، 429 منع إرسال Auth، cleanup مكتمل (Hook غير مربوط/0 pilot secrets) |
-| `supabase/review/axia_auth_mail_pilot.review.sql` | SQL مطابق طبق مرة واحدة migration 20261228172631، نافذة مقفلة وslots صفر، دور NOLOGIN/password NULL/limit0 بعد تجربة 429، لا تفعيل |
+| `supabase/functions/axia-auth-mail-pilot/` | **نُشر v1** (Draft #109)، موقّع مستلم واحد، OTP signup/recovery؛ قبول TLS مع DB OFF، تجاوز 429 في retry مضبوط، 2/2 Delivered، cleanup مكتمل (Hook غير مربوط/0 pilot secrets) |
+| `supabase/review/axia_auth_mail_pilot.review.sql` | SQL مطابق طبق مرة واحدة migration 20261228172631، نافذة مقفلة وslots2 immutable، دور NOLOGIN/password NULL/limit0 بعد قبول النقل، لا تفعيل |
 | `tests/auth-mail-pilot.deno.mjs` / `tests/auth-mail-pilot-sql.sh` | اختبارات توقيع وسياسة الإرسال وحجز متزامن على PostgreSQL محلي فقط |
 | `tests/`, `scripts/` | اختبارات محلية، fixtures، فحص البناء، اختبارات واجهة اصطناعية، أدوات الصيانة |
 | `docs/` | الخطة، الأدلة، قرارات المعمارية وسجل الأدلة |

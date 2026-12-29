@@ -9,9 +9,16 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PILOT-TRANSPORT — hosted TLS/isolation verified; 429 prevented actual send, stopped without retry. DB gate closed and temporary role/Resend key/six secrets/hook/synthetic identity cleaned, no slots or emails; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PILOT-TRANSPORT-RETRY — scoped transport PASS 2/2 Delivered, complete teardown, immutable two slots; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF, production activation separately gated. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PILOT-TRANSPORT-RETRY — قبول 2/2 Delivered (29 ديسمبر 2026)
+
+- اعتماد فحوص سابقة؛ direct signed Edge dummy HTTP403/DB OFF، reserve_calls1→2/slots0، TLS ناجح بلا Auth quota. انقضاء التوقيع؛ هوية اصطناعية unconfirmed بلا membership، signup OFF.
+- 02:29:17Z فتح مؤقت، طلبا native confirmation/recovery فقط HTTP200/200، Resend Delivered للرسالتين من no-reply@axialegal.app للـalias المعتمد وبالعناوين الصحيحة؛ immutable slots signup/recovery فقط. لا OTP live verification (هوية unconfirmed وحُذفت)؛ المحلي السابق 5/5 قائم.
+- إغلاق كامل: window NULL، NOLOGIN PASSWORD NULL expiry1970 limit0، backend1 terminated وsessions0، حذف مفتاح scoped و6 secrets وSend Email Hook فقط، 15 Push/Before User Created محفوظة. حذف synthetic بعد 43 FK checks؛ 4/4/4/0 baseline وsynthetic user/identity/profile/session/OTP صفر، slots2 immutable. [إثبات التسليم والتنظيف](AXIA_AUTH_MAIL_PILOT_PREP_AR.md).
+- قرار: قبول transport الحقيقي **PASSED**، لا إطلاق عام. تصميم ومراجعة production-safe activation منفصل مع قيد invite-only/recovery ومراقبة وrollback، عدم إعادة استعمال pilot الثنائي، اعتماد قبول OTP hosted عند الحاجة. لا دمج أو إعدادات عامة/SMTP/DNS/شراء/راجح قبل اعتماد.
 
 ## AUTH-MAIL-PILOT-TRANSPORT — عزل ناجح، Auth rate-limit منع الإرسال (28 ديسمبر 2026)
 
@@ -3616,9 +3623,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PILOT-RATE-LIMIT-RECOVERY (بانتظار اعتماد الاستئناف)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW (بانتظار الاعتماد)**
 
-> اعتمد عزل وTLS ورفض الإرسال السابق، ولا تعد SQL أو Edge deployment أو الاختبارات السابقة. تحقّق من تجدد حصة Auth قبل اعتماد تجربة mail ثانية محدودة؛ جهّز credential قصير العمر ومفتاح scoped جديدين، واختبر الاتصال مع DB OFF دون استهلاك Auth quota إن أمكن. بعد الاعتماد اختبر confirmation/recovery فقط للـalias نفسه ضمن ≤30 دقيقة، ثم أغلق وألغِ الصلاحيات. لا رفع rate limit العام أو تفعيل signup/recovery/SMTP أو DNS أو شراء أو راجح أو دمج قبل القبول.
+> اعتمد 2/2 Delivered وعزل TLS وتنظيف pilot؛ لا تعِد الاختبارات أو SQL أو Edge deployment. جهّز تصميم انتقال إنتاجي آمن منفصل لرسائل staff invite-only وpassword recovery، قوالب 8-digit OTP والحدود والمراقبة وrollback، واعرض طريقة credential/مزود مستدامة والتفعيل المحدود والقبول النهائي قبل أي تغيير. لا توسيع pilot الثنائي أو فتح التسجيل العام أو SMTP أو شراء أو DNS أو راجح أو دمج دون موافقة.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
