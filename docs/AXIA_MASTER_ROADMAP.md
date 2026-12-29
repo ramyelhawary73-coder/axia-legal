@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-RAJIH-ACCESS-GUARD 25/25 new local, 143 adopted. Integrated security release review local PASS, protected Preview READY but authenticated acceptance pending; physical CAPTCHA remains; first-office gates closed. See [NEXT ACTION](#23-next-action).
+> **Current package:** FIRST-OFFICE-MFA-GATED-RELEASE: PR #112 merged; Production ba382bd READY, 4 exact SQL migrations applied with zero enabled workspaces; 9/9 live HTTP checks and protected Preview accepted. Physical CAPTCHA and separately scoped synthetic-office MFA acceptance pending. No first real office. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-MFA-GATED-RELEASE — deployed, gates closed (29 ديسمبر 2026)
+
+- [إثبات التنفيذ والنشر](AXIA_FIRST_OFFICE_MFA_GATED_RELEASE_AR.md). Owner approval 11:27 Cairo: Preview 401d085 protected SSO accepted، 8/8 SQL/rollback fingerprints exact، 9/9 baseline definitions + 2 views no drift. SQL applied sequentially: 20261229093205 foundation، 20261229093216 extension، 20261229093238 UI، 20261229093246 Storage. Gate rows 0 RLS+FORCE postgres-only؛ no unauth context، B legacy unchanged، 4/4/4/0 auth unchanged، mail roles NOLOGIN limit0، mail gates closed. INFO expected owner-only RLS; existing WARN counts unchanged. No rollback/reapply.
+- PR #112 squash main ba382bd89e4ecd59090b7b41d6e1d0f627956685، exact approved tree c012ff80؛ Vercel Production READY dpl_HrkhqGLNaxA1znhNqbxoN7nyd2mS، staged SSO verified then promoted (old alias cd463bf), axialegal.app manifest ba382bd. 9/9 live HTTP checks PASS، RAJIH unauth 401/no-store، MFA unauth 307، captcha false، login/demo/PWA200، recovery/platform503. 0 GitHub Actions and no error/fatal group in deployment runtime last 10m. 168 prior checks adopted. No provider/corpus/Secrets or native auth setting change; dashboard session expired, native SMTP/CAPTCHA UI not reread; public signup OFF and email gates closed verified.
+- التالي: قبول محدود لمكتب اصطناعي منفصل فقط وبعد اعتماد نطاق الاختبار؛ لا تفعيل مكتب حقيقي أو تفعيل عام. Turnstile physical phone acceptance مسار مستقل عند استعداد المالك.
 
 ## FIRST-OFFICE-MFA-RELEASE-REVIEW — gated, not activated (29 ديسمبر 2026)
 
@@ -3733,9 +3739,9 @@ Before marking a PR ready:
 
 > اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
-**مسار مستقل — FIRST-OFFICE-MFA-GATED-RELEASE (قبول Preview المحمي ثم اعتماد الإصدار المغلق)**
+**مسار مستقل — FIRST-OFFICE-MFA-SYNTHETIC-ACCEPTANCE (تهيئة وقبول محدود بعد اعتماد المالك)**
 
-> اعتمد 168 فحصًا وظيفيًا/مجموعة وtypecheck/lint/build و4 HTTP محليًا و9 تعريفات catalog مع viewين. استكمل قبول Preview المحمي دون تكرار الفحوص أو تخفيف SSO، ثم اعتمد تطبيق SQL الأربع بالبصمات وخطة الرجوع في تقرير الإصدار، office gate فارغ/UI OFF. بعد القبول والموافقة المحددة فقط ادمج وانشر شجرة مرشح #112 وتحقق من الإصدار مع كل البوابات مغلقة. لا تفعيل مكتب له روابط bearer قديمة غير محسومة. قبول Turnstile على هاتف المالك مستقل، لا تفعيل مكتب حقيقي أو بريد عام أو شراء أو DNS أو قوانين/مزود راجح.
+> اعتمد الإصدار المغلق ba382bd وSQL الأربع المطبقة مرة واحدة، 168 فحصًا سابقًا و9/9 HTTP الفعلية. حدّد مكتبًا وحسابًا اصطناعيين معزولين لا يمسان بيانات قائمة ولا حساب المطور أو B pilot، واعرض exact gate/مدة/خطة إغلاق وشرط عدم وجود bearer links قديمة. بعد الاعتماد اختبر MFA AAL1/AAL2 وRLS/Storage ورفض راجح قبل المزوّد، وقبول الهاتف، ثم أغلق البوابة وألغِ الاتصال والجلسات المؤقتة. لا تفعيل مكتب حقيقي أو رفع بوابات Auth-mail/SMTP/registration أو شراء/DNS أو تغيير قوانين/مزود. اختبار Turnstile على هاتف المالك مستقل وفق اعتماده السابق عند الاستعداد.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
