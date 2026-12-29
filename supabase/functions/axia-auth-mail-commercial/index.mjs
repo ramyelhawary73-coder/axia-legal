@@ -4,6 +4,7 @@ import { Webhook } from "./webhook.mjs";
 import postgres from "npm:postgres@3.4.8";
 import { makeHandler, importTagKey } from "./handler.mjs";
 import { templates } from "./templates.mjs";
+import { isDedicatedConnection } from "./connection-config.mjs";
 
 const enabled=Deno.env.get("AXIA_AUTH_MAIL_COMMERCIAL_ENABLED");
 const expiresAt=Date.parse(Deno.env.get("AXIA_AUTH_MAIL_COMMERCIAL_EXPIRES_AT") || "");
@@ -13,17 +14,7 @@ const ca=Deno.env.get("AXIA_AUTH_MAIL_COMMERCIAL_DB_CA");
 const key=Deno.env.get("AXIA_AUTH_MAIL_COMMERCIAL_RESEND_KEY");
 const tagSecret=Deno.env.get("AXIA_AUTH_MAIL_COMMERCIAL_TAG_KEY");
 let handler=makeHandler({enabled:"0"});
-function isDedicatedConnection(value) {
-  try {
-    const url=new URL(value);
-    return ["postgres:","postgresql:"].includes(url.protocol) && !!url.password && !url.search && !url.hash &&
-      ((url.hostname==="db.qshgczulivsxztgrbqew.supabase.co" &&
-        url.username==="axia_auth_mail_commercial_client" && url.port==="5432") ||
-       (url.hostname.endsWith(".pooler.supabase.com") &&
-        url.username==="axia_auth_mail_commercial_client.qshgczulivsxztgrbqew" && url.port==="6543")) &&
-      url.pathname==="/postgres";
-  } catch {return false;}
-}
+
 try {
 if(enabled==="1" && Number.isFinite(expiresAt) && secret?.startsWith("v1,whsec_") && isDedicatedConnection(dsn) && ca && key && tagSecret) {
   const tagKey=await importTagKey(tagSecret);
