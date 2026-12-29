@@ -20,7 +20,9 @@ test("Phase 5 creates reusable AXIA brand logo component and vector app icon", (
 
 test("Phase 5 login page connects directly to the real Supabase SSR login server action", () => {
   assert.match(loginPage, /import \{ login \} from "@\/app\/login\/actions"/);
-  assert.match(loginPage, /<form action=\{login\}/);
+  assert.match(loginPage, /<form action=\{submit\}/);
+  assert.match(loginPage, /captcha\.take\(formData\)/);
+  assert.match(loginPage, /await login\(formData\)/);
   assert.match(loginPage, /name="email"/);
   assert.match(loginPage, /name="password"/);
   assert.match(loginPage, /name="next"/);

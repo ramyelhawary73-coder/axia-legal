@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AxiaBrandLogo } from "@/components/axia-brand-logo";
+import { useAuthCaptcha } from "@/components/auth-captcha-field";
 import { invitationLogin, invitationLogout } from "./actions";
 import { isInvitationToken } from "@/lib/staff-invitations";
 import { buildStaffSignupProof } from "@/lib/staff-signup-proof";
@@ -22,6 +23,7 @@ export default function AcceptStaffInvitation() {
   const [accepted, setAccepted] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [checkEmail, setCheckEmail] = useState(false);
+  const captcha=useAuthCaptcha(mode==="signup"?"staff-signup":"staff-login",Boolean(session&&!session.authenticated&&!checkEmail&&hasInvitation));
 
   async function loadSession() {
     const response = await fetch("/api/staff-invitations/accept", { cache: "no-store" });
@@ -77,6 +79,7 @@ export default function AcceptStaffInvitation() {
   }
   async function submit(formData: FormData) {
     await run(async () => {
+      if(!captcha.take(formData))throw new Error("أكمل التحقق الأمني ثم حاول مرة أخرى.");
       if (mode === "login") {
         const result = await invitationLogin(formData);
         if (result.error) setError(result.error);
@@ -87,7 +90,7 @@ export default function AcceptStaffInvitation() {
         if (!inviteProof || invitation !== token.current) throw new Error("افتح رابط الدعوة الأصلي وأدخل البريد المدعو.");
         const response = await fetch("/api/staff-registration", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: formData.get("email"), password: formData.get("password"), passwordConfirmation: formData.get("passwordConfirmation"), inviteProof }),
+          body: JSON.stringify({ email: formData.get("email"), password: formData.get("password"), passwordConfirmation: formData.get("passwordConfirmation"), captchaToken:formData.get("captchaToken"), inviteProof }),
         });
         await readJsonResponse(response, "تعذر بدء التسجيل. حاول لاحقًا.");
         setCheckEmail(true);
@@ -158,7 +161,8 @@ export default function AcceptStaffInvitation() {
               <label className="block space-y-2"><span>تأكيد كلمة المرور</span><input required name="passwordConfirmation" type="password" autoComplete="new-password" minLength={12} maxLength={128} dir="ltr" className={inputClass} /></label>
               <p className="text-xs leading-6 text-[var(--text-muted)]">استخدم ١٢ حرفًا على الأقل. لا تشارك كلمة مرورك مع إدارة المكتب.</p>
             </>}
-            <button disabled={busy} className={primaryClass}>{busy ? "جارٍ التحقق..." : mode === "signup" ? "إنشاء الحساب ومتابعة التأكيد" : "تسجيل الدخول للمتابعة"}</button>
+            {captcha.field}
+            <button disabled={busy||!captcha.ready} className={primaryClass}>{busy ? "جارٍ التحقق..." : mode === "signup" ? "إنشاء الحساب ومتابعة التأكيد" : "تسجيل الدخول للمتابعة"}</button>
             {session.registrationEnabled ? <button type="button" disabled={busy} onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); }} className="min-h-11 w-full rounded-xl border border-[var(--border)] px-4 py-2 text-sm">{mode === "login" ? "ليس لدي حساب — إنشاء حساب" : "لدي حساب — تسجيل الدخول"}</button> : <p className="text-sm leading-7 text-[var(--text-muted)]">إنشاء الحسابات الجديدة غير متاح حاليًا. تواصل مع إدارة المكتب.</p>}
           </form>
         ) : !error ? <p role="status">جارٍ التحقق من حسابك...</p> : null}

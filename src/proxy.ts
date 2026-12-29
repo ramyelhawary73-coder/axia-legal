@@ -7,6 +7,7 @@ export async function proxy(request: NextRequest) {
   if ((request.method === "GET" || request.method === "HEAD") && demoPublicGetPaths.has(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
+  if ((request.method === "GET" || request.method === "HEAD") && ["/api/auth-captcha", "/auth-captcha.js"].includes(request.nextUrl.pathname)) return NextResponse.next();
   if ((request.method === "GET" || request.method === "POST") && request.nextUrl.pathname === "/api/reminders/dispatch") {
     return NextResponse.next();
   }

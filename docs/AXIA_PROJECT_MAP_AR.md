@@ -60,6 +60,17 @@ flowchart TD
 | `supabase/migrations/` | تاريخ SQL المطبق/المراجع؛ لا تعيد تسمية أو تقسيم migration مطبق، استخدم migration إضافية |
 | `supabase/review/` | SQL مراجعة لا يطبق تلقائيًا؛ بعض الملفات تاريخية |
 | `supabase/functions/_shared/` | التشفير والتحقق من اشتراك Push |
+| `src/lib/auth-captcha.ts` / `src/app/api/auth-captcha/` | Runtime public sitekey only، disabled default، no-store، no secret |
+| `src/components/auth-captcha-field.tsx` / `public/auth-captcha.js` | Responsive fresh single-use browser token widget wrapper، login/invite/recovery request |
+| `src/app/auth/recovery/` / `src/lib/auth-email-flow-view.ts` | طلب CAPTCHA منفصل عن OTP/password completion، strict-origin raw only |
+| `docs/AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md` | security acceptance isolated، SQL review digests + provider configuration + AAL2/RLS blockers |
+| `supabase/functions/axia-auth-mail-commercial/` | مرشح مستقل disabled signed hook/eligibility/atomic caps/HMAC/receipt؛ لا نشر |
+| `supabase/review/axia_auth_mail_commercial*.review.sql` | SQL+rollback مراجعة فقط، scoped signup/recovery، 5 private FORCE RLS؛ لا apply |
+| `tests/auth-mail-commercial*` | isolated signed Deno + PG concurrency/rollback + real GoTrue transaction visibility |
+| `docs/AXIA_AUTH_MAIL_PRODUCTION_ACTIVATION_REVIEW_AR.md` | **مقترح فقط**: إنتاجي مستقل، invite/recovery eligibility، quotas/monitor/rollback؛ لا تنفيذ أو تفعيل |
+| `supabase/functions/axia-auth-mail-pilot/` | **نُشر v1** (Draft #109)، موقّع مستلم واحد، OTP signup/recovery؛ قبول TLS مع DB OFF، تجاوز 429 في retry مضبوط، 2/2 Delivered، cleanup مكتمل (Hook غير مربوط/0 pilot secrets) |
+| `supabase/review/axia_auth_mail_pilot.review.sql` | SQL مطابق طبق مرة واحدة migration 20261228172631، نافذة مقفلة وslots2 immutable، دور NOLOGIN/password NULL/limit0 بعد قبول النقل، لا تفعيل |
+| `tests/auth-mail-pilot.deno.mjs` / `tests/auth-mail-pilot-sql.sh` | اختبارات توقيع وسياسة الإرسال وحجز متزامن على PostgreSQL محلي فقط |
 | `tests/`, `scripts/` | اختبارات محلية، fixtures، فحص البناء، اختبارات واجهة اصطناعية، أدوات الصيانة |
 | `docs/` | الخطة، الأدلة، قرارات المعمارية وسجل الأدلة |
 | `android/`, `gradle/` | الأساس الأصلي التجريبي؛ لا يساوي PWA، يتطلب مسار اختبار منفصل |

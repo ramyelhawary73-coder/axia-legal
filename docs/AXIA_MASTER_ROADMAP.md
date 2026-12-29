@@ -9,9 +9,53 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — exact invite-only SQL applied and Hook bound; signup OFF; Resend sender approved and scoped form staged, SMTP/templates not active. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PRODUCTION-SECURITY-ACCEPTANCE — CAPTCHA and independent SQL hardening candidate isolated only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PRODUCTION-SECURITY-ACCEPTANCE — isolated candidate (29 ديسمبر 2026)
+
+- #110: CAPTCHA app disabled-by-default، exact runtime public config/no-store، fresh token لكل login/invite/signup/recover request؛ native resend no app caller/middleware protected. طلب/إكمال recovery منفصلان عند enabled، OTP completion/confirm بلا third-party script؛ exact Origin POST محفوظ، strict-origin raw فقط يمنع تسريب path/query ويصلح Chromium null Origin. PWA/other pages unchanged.
+- Independent SQL hardening: READ COMMITTED only، banned/deleted inviter/recovery deny، rollback private schema USAGE revoked؛ **4/4** new focused SQL. SQL SHA `06432df8ded2fe41fe41e1de3ec0aae9bd4a6e909e9681842fcee9776afc5468` / rollback `2bf4c7deed50e20166b6a8e895d022e8724079e7e2d6c242d978db4828b28432`. Native GoTrue public dummy CAPTCHA missing/success/denied/spent isolates tested; 34 affected-route/config +16 PWA/login groups، compiled browser desktop/mobile 4 groups + final separated recovery-only PASS، focused lint/type/build. No hosted calls/mail.
+- [التقرير والإعدادات المقترحة](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md). Real provider/widget/physical device hosted acceptance and owner privacy/TLS, AAL2/RLS risk decision for confidential offices remain; no launch. No live widget, secret, SQL, SMTP/signup/recovery/platform activation/merge/شراء/DNS/راجح.
+
+## AUTH-MAIL-PRODUCTION-GUARD-PREP — implementation candidate (29 ديسمبر 2026)
+
+- تنفيذ منفصل SQL review-only + signed Edge disabled-by-default: نطاق Before User Created committed invite قبل إنشاء الهوية، verified recovery enrolled active member، platform denied، DSN exact direct/pooler فقط، gate ≤30m و2/hr/10/day/100/month/2 recipient-day atomic، HMAC replay/outcome، strict TLS role NOLOGIN. لا تغيير pilot.
+- **18/18 مجموعات جديدة** (15 سابقة في المرشح + 3 DSN exact host/config بعد مراجعة مستقلة): Deno signed 6، PG17.12 6 (16 concurrent، uncommitted identity، caps/rollback)، GoTrue v2.200.0 3 (actual native other-office denied pre-identity، signup across transaction/OTP8، recovery OTP/password reset)، entrypoint check. صفر رسائل خارجية.
+- [تقرير implementation/digests والrollback](AXIA_AUTH_MAIL_PRODUCTION_GUARD_PREP_AR.md). Review-ready فقط؛ CAPTCHA/abuse + app acceptance وhosted exact SQL/ACL/disabled deployment approvals لاحقًا؛ لا public signup/recovery/SMTP إطلاق، لا SQL/Secrets أو نشر/دمج.
+
+## AUTH-MAIL-PRODUCTION-ACTIVATION-REVIEW — مقترح فقط (29 ديسمبر 2026)
+
+- اعتمد 2/2 Delivered و5/5 native local؛ لا إعادة اختبار. read-only baseline 4/4/4/0 وpilot role NOLOGIN/slots2/window OFF؛ hook exact ACL ثابت.
+- [حزمة مراجعة الإنتاج](AXIA_AUTH_MAIL_PRODUCTION_ACTIVATION_REVIEW_AR.md): اختيار Send Email Hook مستقل وSMTP OFF، قيد Before User Created نفسه قبل فتح signup، committed invitation proof لا قراءة identity غير committed في pooler، recovery confirmed scoped member فقط بدون developer/demo، سقوف ذرية 2/hr/10/day/100/month/2 recipient-day، monitor + rollback. CAPTCHA/DoS residual وretention/Free capacity موثقة. لا SQL أو secrets أو إرسال أو تفعيل.
+- المرحلة القادمة تنفيذ منفصل Preview/isolated exact reviewed SQL/code، قبول فقط الفحوص الجديدة قبل اعتماد تطبيق أو فتح قيد limited office. لا merge/publish/شراء أو DNS/راجح.
+
+## AUTH-MAIL-PILOT-TRANSPORT-RETRY — قبول 2/2 Delivered (29 ديسمبر 2026)
+
+- اعتماد فحوص سابقة؛ direct signed Edge dummy HTTP403/DB OFF، reserve_calls1→2/slots0، TLS ناجح بلا Auth quota. انقضاء التوقيع؛ هوية اصطناعية unconfirmed بلا membership، signup OFF.
+- 02:29:17Z فتح مؤقت، طلبا native confirmation/recovery فقط HTTP200/200، Resend Delivered للرسالتين من no-reply@axialegal.app للـalias المعتمد وبالعناوين الصحيحة؛ immutable slots signup/recovery فقط. لا OTP live verification (هوية unconfirmed وحُذفت)؛ المحلي السابق 5/5 قائم.
+- إغلاق كامل: window NULL، NOLOGIN PASSWORD NULL expiry1970 limit0، backend1 terminated وsessions0، حذف مفتاح scoped و6 secrets وSend Email Hook فقط، 15 Push/Before User Created محفوظة. حذف synthetic بعد 43 FK checks؛ 4/4/4/0 baseline وsynthetic user/identity/profile/session/OTP صفر، slots2 immutable. [إثبات التسليم والتنظيف](AXIA_AUTH_MAIL_PILOT_PREP_AR.md).
+- قرار: قبول transport الحقيقي **PASSED**، لا إطلاق عام. تصميم ومراجعة production-safe activation منفصل مع قيد invite-only/recovery ومراقبة وrollback، عدم إعادة استعمال pilot الثنائي، اعتماد قبول OTP hosted عند الحاجة. لا دمج أو إعدادات عامة/SMTP/DNS/شراء/راجح قبل اعتماد.
+
+## AUTH-MAIL-PILOT-TRANSPORT — عزل ناجح، Auth rate-limit منع الإرسال (28 ديسمبر 2026)
+
+- قبول GoTrue المحلي الجديد 5/5: Signup OFF + Admin هوية اصطناعية غير مؤكدة وzero mail/membership، Send Email Hook الفعلي يرفض عند الإغلاق بلا SMTP fallback، signup/recovery OTP8 والتحقق/تغيير كلمة السر ناجحان محليًا، 2 signed local payloads، صفر خارجي.
+- Hosted pilot scoped: key Resend domain-only، DB role credential مؤقت limit1/expiry18:35/strict CA TLS، Before User Created unchanged. exact unconfirmed synthetic alias no membership/session. native closed probe HTTP500 وreserve_calls0؛ بعد enabled=1/DB dates NULL وLOGIN، closed native probe HTTP500 مع reserve_calls 0→1 تحت role وslots0/Resend key no activity، أثبت الاتصال ورفض DB gate.
+- 18:19:25Z نافذة DB فتح <16min، actual confirmation طلب واحد HTTP429 `over_email_send_rate_limit` قبل Hook؛ لم يذهب إلى Resend، slots0، لا recovery ولا retry. 18:19:43Z إغلاق DB فوری، NOLOGIN PASSWORD NULL expiry1970 limit0، reset timeout، backend terminated1 وrole sessions0، لا global rate/DNS/SMTP/Signup/Rajih change. cleanup تم: Scoped key revoked (unused)، 6 secrets removed، Send Email Hook removed only، synthetic ID حذف بعد 43 FK count-only؛ 4/4/4/0 baseline، role/session/slots صفر. [إثبات المرحلة وحدودها](AXIA_AUTH_MAIL_PILOT_PREP_AR.md).
+- قرار: عزل وTLS مقبولان، البريد الحقيقي غير مقبول بعد؛ استكمال بعد تجدد حصة Auth (≥19:20 UTC محافظًا، قراءة الحصة وقتها)، لا رفع limit العام؛ cleanup مكتمل. لا تكرر native closed probes، وإذا لزم اختبار اتصال جديد أجرِ signed dummy مباشرًا على Edge والـDB OFF دون Auth quota. لا دمج.
+
+## AUTH-MAIL-PILOT-DISABLED — تطبيق البنية المغلقة (28 ديسمبر 2026)
+
+- بعد اعتماد #109 عند `991e78f` وSHA256 SQL `19542962c2e652dffa244fa885d658e980e08a08d53b8aa15e66154f914aba23`، migration `20261228172631 axia_auth_mail_pilot_disabled` مرة واحدة على Supabase الرئيسي. NOLOGIN/NOINHERIT بلا عضويات، dates NULL والslots صفر، جدولان RLS FORCE، ACL/body مطابقان، 4/4/4/0 identities/profiles/memberships/invitations ثابتة. Security WARN بلا زيادة، INFO +2 deny-all مقصود.
+- Edge v1 `12009958-88e0-41ce-82f2-9175c68b4b6e` deployed disabled، 4/4 runtime blobs مطابقة، GET 405/unsigned POST 403/forged POST 403؛ بعد ذلك slot zero/window OFF. لا secrets، لا Send Email Hook binding، SMTP OFF وsignup OFF. Native Magic Link/OTP issuance OFF مع Email/confirm ON، OTP8/3600 unchanged، Before User Created قائم. Push/Rajih/DNS unchanged.
+- ACL PUBLIC المتبقية: 118 pgvector routines non-definer، RPC legal match invoker (no table/column SELECT على الجدولين)، TEMP/CONNECT/USAGE public، zero application relation/sequence access أو إضافي SECURITY DEFINER. لا LOGIN حتى اعتماد النطاق وإعادة فحصه. [تفاصيل التطبيق والبصمات والانتقال](AXIA_AUTH_MAIL_PILOT_PREP_AR.md#auth-mail-pilot-disabled--إثبات-التطبيق-المستضاف-28-ديسمبر-2026-17261731-utc). Main/Production `99fcc23` لا دمج.
+
+## AUTH-MAIL-PILOT-PREP — مراجعة فقط (28 ديسمبر 2026)
+
+- #108 مدمج وProduction `99fcc23` READY وmanifest مطابق؛ البوابات مغلقة. اختبار Resend واحد harmless Delivered (18:56 القاهرة)، دون OTP مستضاف؛ قبول native magiclink issuance OFF محليًا 5/5 مع تحذير shared verify semantics. لا تغيير إعداد الإنتاج في هذه الحزمة.
+- Send Email Hook موقّع ومحدود بمستلم اصطناعي واحد وsignup/recovery، 8 أرقام وقوالب #108 نفسها. DB مقفل بتوقيت أقصى 30 دقيقة، reservation ذري immutable واحد لكل غرض (حتى الفشل)، دور محدود NOLOGIN وRLS FORCE. SQL للمراجعة فقط. لا نشر Edge أو secret أو SQL أو إرسال حقيقي.
+- تقرير [التجهيز وخطوات الاعتماد](AXIA_AUTH_MAIL_PILOT_PREP_AR.md). بعد القبول المحلي، اعتمد البصمة وراجع صلاحيات الدور كاملة قبل أي SQL/Edge/Hook activation، ولا تفتح التسجيل أو SMTP أو تصلح راجح ضمن هذه الخطوة.
 
 ## FIRST-OFFICE-AUTH-HOOK-AND-SMTP-PREP — حماية مستضافة مغلقة (28 ديسمبر 2026)
 
@@ -3597,9 +3641,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — FIRST-OFFICE-AUTH-GATED-RELEASE (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-DISABLED-RELEASE-REVIEW (بانتظار الاعتماد)**
 
-> اعتمد تطبيق SQL والـHook المثبتين مع استمرار Signup OFF. أوافق على نشر الكود المتوافق من Draft PR #108 بعد فحص SHA والاختبارات السابقة فقط، مع إبقاء AXIA_STAFF_REGISTRATION_ENABLED وAXIA_STAFF_INVITE_HOOK_READY وAXIA_AUTH_RECOVERY_ENABLED وبوابة الإدارة العامة مغلقة. جهز الانتقال المدعوم لتكوين Resend Free على no-reply@axialegal.app ومفتاح Sending access المقيد بالنطاق والقوالب المحضرة بالبصمات، واعرض طريقة الحفظ قبل تفعيل SMTP أو أي رسالة. لا DNS أو شراء أو تغيير راجح. بعد اعتماد عنوان اصطناعي بعينه ومكتب B، اختبر قبول البريد والاسترداد وفحص الولوج دون كشف كلمة مرور؛ لا فتح Signup قبل قبول مستقل.
+> راجع stacked #110 فوق #109 عند dfd2a3b، وقارن combined diff مع main 99fcc23 قبل أي دمج. اعتمد المرشح بعد فحوص القبول المحلي وSQL/rollback fingerprints الجديدة. راجع ترتيب نشر app compatible flags OFF ثم SQL/Edge disabled فقط (NOLOGIN، no-send)، وتأكد من ACL وMFA/RLS policy للبيانات الحساسة ومسار hosted synthetic OTP قبل أي تفعيل. اعرض إعدادات Turnstile Free وResend TLS/retention للمالك؛ لا فتح التسجيل/الاسترداد/SMTP أو شراء أو DNS أو راجح أو دمج دون اعتماد دقيق.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
