@@ -5,6 +5,7 @@ import { abstain, cairoResearchDate, type RajihCitation } from "@/lib/rajih/poli
 import type { StartResearchTiming } from "@/lib/rajih/provider";
 import { lookupPublishedArticle, prefetchNamedLaw } from "@/lib/rajih/retrieval";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { resolveWorkspace } from "@/lib/api/workspace";
 import { workspaceErrorResponse } from "@/lib/api/errors";
 import { PLATFORM_UUID } from "@/lib/platform-control";
@@ -55,46 +56,80 @@ export async function POST(request: Request) {
   }
 
   let supabase: Awaited<ReturnType<typeof createClient>>;
+  let userId: string;
+  const stagedControls = process.env.AXIA_CONTROL_CENTER_ENABLED === "1";
+  const hosted = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
+  const configured = Boolean(getSupabasePublicConfig());
+  const unavailable = () => NextResponse.json(
+    { error: "خدمة راجح غير متاحة مؤقتاً. أعد المحاولة بعد قليل." },
+    { status: 503, headers: { "Cache-Control": "private, no-store" } },
+  );
+  // A missing hosted configuration must never fall through to the mock client.
+  if (hosted && !configured) return unavailable();
+
   try {
-    supabase = await createClient();
+    if (configured || stagedControls) {
+      const headers = new Headers(request.headers);
+      const headerOffice = headers.get("x-axia-organization-id")?.trim();
+      if ((headerOffice && !PLATFORM_UUID.test(headerOffice)) ||
+          (payload.organizationId !== undefined &&
+            (typeof payload.organizationId !== "string" || !PLATFORM_UUID.test(payload.organizationId))) ||
+          (headerOffice && payload.organizationId && headerOffice !== payload.organizationId)) {
+        return NextResponse.json({ error: "المكتب غير صالح." }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
+      }
+      if (payload.organizationId) headers.set("x-axia-organization-id", payload.organizationId);
+      const workspace = await resolveWorkspace(new Request(request.url, { headers }), { requireSingleActiveOffice: true });
+      if (!workspace.ok) {
+        if (workspace.code === "WORKSPACE_AMBIGUOUS") {
+          return NextResponse.json({ error: "راجح غير متاح حالياً للحساب المرتبط بأكثر من مكتب حفاظاً على عزل البيانات.", code: workspace.code }, { status: 409, headers: { "Cache-Control": "private, no-store" } });
+        }
+        const response = workspaceErrorResponse(workspace.code);
+        response.headers.set("Cache-Control", "private, no-store");
+        return response;
+      }
+      supabase = workspace.supabase;
+      userId = workspace.userId;
+      if (!PLATFORM_UUID.test(workspace.organizationId) ||
+          (headerOffice && headerOffice !== workspace.organizationId) ||
+          (payload.organizationId && payload.organizationId !== workspace.organizationId)) {
+        return NextResponse.json({ error: "مساحة العمل المطلوبة غير متاحة." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+      }
+      // Keep existing subscription entitlement semantics. Access is unconditional;
+      // subscription entitlement remains behind its original staged control.
+      if (stagedControls) {
+        const entitlement = await supabase.rpc("axia_rajih_entitled", { p_office: workspace.organizationId });
+        if (entitlement.error || entitlement.data !== true) return NextResponse.json({ error: "راجح غير متاح في اشتراك المكتب أو انتهت صلاحية الوصول." }, { status: entitlement.error ? 503 : 403, headers: { "Cache-Control": "private, no-store" } });
+      }
+      if (payload.matterId !== undefined) {
+        if (typeof payload.matterId !== "string" || !PLATFORM_UUID.test(payload.matterId)) {
+          return NextResponse.json({ error: "ملف القضية غير صالح." }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
+        }
+        const matter = await supabase.from("matters").select("id")
+          .eq("id", payload.matterId).eq("organization_id", workspace.organizationId).maybeSingle();
+        if (matter.error) return unavailable();
+        if (!matter.data || matter.data.id !== payload.matterId) {
+          return NextResponse.json({ error: "ملف القضية غير متاح لهذا الحساب." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+        }
+      }
+      // Do not introduce an office identifier into provider messages or audit
+      // writes when the old unstaged flow did not request one.
+      if (payload.organizationId || stagedControls) payload.organizationId = workspace.organizationId;
+    } else {
+      // Unconfigured local fixture only: preserve the existing demo research flow.
+      supabase = await createClient();
+      const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+      const subject = claimsData?.claims?.sub;
+      if (claimsError || typeof subject !== "string") {
+        return NextResponse.json({ error: "انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد المحاولة." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+      }
+      userId = subject;
+    }
   } catch {
-    return NextResponse.json(
-      {
-        error: "خدمة راجح غير متاحة مؤقتاً. أعد المحاولة بعد قليل.",
-      },
-      { status: 503 },
-    );
-  }
-
-  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims?.sub;
-
-  if (claimsError || typeof userId !== "string") {
-    return NextResponse.json(
-      {
-        error: "انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد المحاولة.",
-      },
-      { status: 401 },
-    );
-  }
-
-  // During the staged rollout old installations retain their existing behavior.
-  // After activation, entitlement is checked before ANY provider call.
-  if (process.env.AXIA_CONTROL_CENTER_ENABLED === "1") {
-    if (payload.organizationId && !PLATFORM_UUID.test(payload.organizationId)) return NextResponse.json({ error: "المكتب غير صالح." }, { status: 400 });
-    const headers = new Headers(request.headers);
-    if (payload.organizationId) headers.set("x-axia-organization-id", payload.organizationId);
-    const workspace = await resolveWorkspace(new Request(request.url, { headers }));
-    if (!workspace.ok) return workspaceErrorResponse(workspace.code);
-    if (workspace.userId !== userId) return NextResponse.json({ error: "انتهت الجلسة." }, { status: 401 });
-    const entitlement = await supabase.rpc("axia_rajih_entitled", { p_office: workspace.organizationId });
-    if (entitlement.error || entitlement.data !== true) return NextResponse.json({ error: "راجح غير متاح في اشتراك المكتب أو انتهت صلاحية الوصول." }, { status: entitlement.error ? 503 : 403 });
-    payload.organizationId = workspace.organizationId;
+    return unavailable();
   }
 
   const researchDate = cairoResearchDate();
   const startedAt = performance.now();
-  const hosted = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
   const timings: {
     phase: Parameters<StartResearchTiming>[0];
     attempt?: number;

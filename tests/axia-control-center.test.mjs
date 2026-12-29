@@ -119,7 +119,7 @@ test('draft reads and paginated immutable history always scope the verified offi
 });
 test('suspended, expired and blocked workspaces report their real status without reading legal records',async()=>{
   for(const access of ['WORKSPACE_SUSPENDED','WORKSPACE_EXPIRED','MEMBER_SUSPENDED']){
-    let reads=0;const workspace=load('src/lib/api/workspace.ts',{'@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}}),getUser:async()=>({data:{user:{id:uid}}})},rpc:async()=>({data:[{organization_id:office,access}]}),from(){reads++;throw new Error('must not read legal rows');}})}},{AXIA_CONTROL_CENTER_ENABLED:'1'});
+    let reads=0;const workspace=load('src/lib/api/workspace.ts',{'@/lib/supabase/config':{getSupabasePublicConfig:()=>({url:'https://db.example',publishableKey:'fixture'})},'@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}}),getUser:async()=>({data:{user:{id:uid}}})},rpc:async()=>({data:[{organization_id:office,access}]}),from(){reads++;throw new Error('must not read legal rows');}})}},{AXIA_CONTROL_CENTER_ENABLED:'1'});
     const result=await workspace.resolveWorkspace(new Request(origin));assert.equal(result.ok,false);assert.equal(result.code,access);assert.equal(reads,0);
   }
 });
@@ -132,7 +132,8 @@ test('RAJIH checks office entitlement before any provider call',async()=>{
       '@/lib/rajih/policy':{cairoResearchDate:()=>{throw new Error('unexpected research date');}},
       '@/lib/rajih/retrieval':{lookupPublishedArticle:async()=>{lookups++;throw new Error('unexpected lookup');}},
       '@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}})},rpc:async()=>entitlement})},
-      '@/lib/api/workspace':{resolveWorkspace:async()=>({ok:true,userId:uid,organizationId:office})},
+      '@/lib/supabase/config':{getSupabasePublicConfig:()=>({url:'https://db.example',publishableKey:'fixture'})},
+      '@/lib/api/workspace':{resolveWorkspace:async()=>({ok:true,userId:uid,organizationId:office,supabase:{rpc:async()=>entitlement}})},
       '@/lib/api/errors':{workspaceErrorResponse:()=>Response.json({}, {status:403})},
       '@/lib/platform-control':{PLATFORM_UUID:/^[0-9a-f-]{36}$/i},
     },{AXIA_CONTROL_CENTER_ENABLED:'1'});

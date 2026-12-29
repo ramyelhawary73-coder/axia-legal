@@ -22,6 +22,20 @@ export async function POST(request: Request) {
     }
     if (body.action === "file") {
       if (data?.path !== body.input.path) return platformError("PLATFORM_UNAVAILABLE");
+      // New support downloads are streamed with the authenticated operator's
+      // reviewed AAL2 grant and exact leased path. The database/RLS rechecks it.
+      if (request.headers.get("accept") === "application/octet-stream") {
+        const file = await context.supabase.storage.from("legal-documents")
+          .download(data.path, {}, { cache: "no-store", signal: request.signal }).asStream();
+        if (file.error || !file.data) return platformError("PLATFORM_UNAVAILABLE");
+        return new Response(file.data, { headers: {
+          "Content-Type": "application/octet-stream", "Content-Disposition": "attachment",
+          "Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff", "Vary": "Accept, Cookie",
+        } });
+      }
+      // Legacy clients retain the 30s ticket for non-protected offices. RLS
+      // rejects signing protected paths even if an older client asks for JSON.
       const { data: signed, error: signError } = await context.supabase.storage.from("legal-documents").createSignedUrl(data.path, 30);
       const publicConfig = getSupabasePublicConfig();
       if (signError || !signed?.signedUrl || !publicConfig || new URL(signed.signedUrl).origin !== new URL(publicConfig.url).origin) return platformError("PLATFORM_UNAVAILABLE");

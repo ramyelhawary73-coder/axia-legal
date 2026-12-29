@@ -25,6 +25,8 @@ export async function hasStaffFoundation(
 export function staffRpcError(
   error: { code?: string; message?: string } | null,
 ) {
+  if (error?.message === "MFA_REQUIRED")
+    return staffJson({ error: "يلزم إكمال المصادقة الثنائية قبل قبول الدعوة.", code: "MFA_REQUIRED" }, 403);
   if (error?.message === "STAFF_RATE_LIMIT")
     return staffJson(
       {

@@ -25,9 +25,14 @@ export function OfficeBackupPanel({ officeId, reason, request }: { officeId: str
       if (snapshot.version !== 3) throw new Error("إصدار التصدير القديم لا يتضمن جميع طلبات المكتب. لم يتم إنشاء نسخة ناقصة؛ يلزم تحديث الخادم.");
       if (snapshot.organizationId !== officeId) throw new Error("المكتب اتغير. لم يتم إنشاء نسخة.");
       const completed = await completeOfficeSnapshot(snapshot, async path => {
-        const ticket = await request<{ url: string }>("file", { path });
         signal.throwIfAborted();
-        const response = await fetch(ticket.url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal });
+        // Each file request is authorized again against the same AAL2 lease.
+        // Keep the path in the POST body, with no transferable bearer URL.
+        const response = await fetch("/api/platform/control", {
+          method: "POST", credentials: "same-origin", referrerPolicy: "no-referrer", cache: "no-store", signal,
+          headers: { "Content-Type": "application/json", Accept: "application/octet-stream" },
+          body: JSON.stringify({ action: "file", officeId, input: { path } }),
+        });
         if (!response.ok) throw new Error("تعذر تحميل ملف؛ تم إيقاف التصدير بالكامل.");
         const expected = Number(snapshot.storage.find(item => item.path === path)?.size);
         const reader = response.body?.getReader();

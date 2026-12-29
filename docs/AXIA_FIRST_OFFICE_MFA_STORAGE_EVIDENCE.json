@@ -1,0 +1,48 @@
+{
+  "stage": "FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING",
+  "source_base": "bce5b58463e559636883c3d36db8111cce1e13b3",
+  "date": "2026-12-29",
+  "review_sql_sha256": "b1c76a3c1d50c2e68570ce0dd476431d6117e5d4323c5b46bc04d4f707961320",
+  "rollback_sha256": "0a8c09b290dd0c4842cbe7935e33b705196801687b39e3989848f2b1dde0dcbb",
+  "adopted": 120,
+  "new_functional": 23,
+  "actual_storage_groups": 9,
+  "latency_groups": 1,
+  "api_contract_groups": 11,
+  "browser_groups": 2,
+  "targeted_regressions": 4,
+  "scoped_typecheck": "pass",
+  "storage_image": "supabase/storage-api:v1.112.8",
+  "auth": "v2.200.0",
+  "postgres": "17.12",
+  "postgrest": "14.12",
+  "loopback_stream_median_ms": {
+    "protectedA": 44.4,
+    "legacyB": 48.2
+  },
+  "sample_count_per_scope": 5,
+  "actual_storage": [
+    "closed gate legacy sign works",
+    "AAL1 stream and signing/upload denied",
+    "AAL2 stream exact bytes upload list",
+    "AAL2 single/bulk/signed-upload denied",
+    "cross-office archived denied",
+    "B legacy sign/bulk/upload and own stream retained",
+    "scoped synthetic AAL2 support archived stream only, no sign and revoke denied",
+    "revoked session no stream/sign",
+    "restrictive ACL and rollback reviewed"
+  ],
+  "backup_viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "old_bearer_url_residual": "not revoked by this policy; R2C observed 200",
+  "hosted_changes": false,
+  "ready_for_real_office": false
+}

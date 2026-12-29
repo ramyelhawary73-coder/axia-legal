@@ -394,6 +394,7 @@ test("RAJIH returns library excerpts without an analysis when providers fail", a
       prefetchNamedLaw: async (_db, prompt) => prompt.includes("174") ? [citation] : [],
     },
     "@/lib/supabase/server": { createClient: async () => ({ auth: { getClaims: async () => ({ data: { claims: { sub: "fixture" } } }) } }) },
+    "@/lib/supabase/config": { getSupabasePublicConfig: () => null },
     "@/lib/api/workspace": {},
     "@/lib/api/errors": {},
     "@/lib/platform-control": {},

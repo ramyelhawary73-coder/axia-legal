@@ -5,6 +5,30 @@
 
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
+> **AUTH-MAIL-GATED-RELEASE (29 ديسمبر 2026):** Production `cd463bf`؛ تطبيق SQL `20261229040406` وEdge v1 التجاري مغلقان، NOLOGIN/slots0، native CAPTCHA/signup/recovery/SMTP/platform OFF، لا Send Email Hook. راجع [إثبات الإصدار والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#gated-release--deployed-disabled-receipt)؛ لا تفعيل أو أول مكتب قبل اختبارات واقعية مقيدة ومراجعة AAL2/RLS.
+
+> **AUTH-MAIL-TURNSTILE-PREPARATION:** widget واحد `AXIA Legal Auth` Free Managed، hostname axialegal.app، pre-clearance OFF؛ لا مفاتيح في التطبيق أو Supabase ولا تفعيل. تحقق Production cd463bf وCAPTCHA required:false وrecovery 503. مسار القبول المحدود فقط بعد الموافقة.
+
+> **AUTH-CAPTCHA-HOSTED-ACCEPTANCE partial:** public sitekey Production-only staged، no enable/redeploy؛ CAPTCHA required:false. Baseline owner sign-in لا يعد قبولًا اصطناعيًا؛ اختبار B على Preview invalid_credentials؛ التفعيل متوقف حتى بيانات صحيحة، لا reset أو global logout أو تغيير بيانات.
+
+> **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
+
+> **FIRST-OFFICE-MFA-RELEASE-REVIEW:** [مراجعة الإصدار الأمني وبصمات SQL وخطة الرجوع](AXIA_FIRST_OFFICE_MFA_RELEASE_REVIEW_AR.md)، typecheck/lint/build و4 HTTP محلية PASS؛ 9/9 hosted catalog baseline تطابق rollback، Preview READY محمي (قبول متصفح مصادق pending). لا دمج أو SQL أو تفعيل.
+
+> **FIRST-OFFICE-RAJIH-ACCESS-GUARD:** `src/app/api/rajih/route.ts` + خيار strict منفصل داخل `src/lib/api/workspace.ts`؛ هوية/عضوية/MFA/office/matter قبل أي provider أو retrieval حتى flag اللوحة OFF. تعدد المكاتب مرفوض مؤقتًا. `tests/rajih-access-guard.test.mjs` 25/25 جديدة، 168 مع السابقة؛ [التقرير](AXIA_FIRST_OFFICE_RAJIH_ACCESS_GUARD_AR.md). لا تغيير في corpus/provider/agent أو نشر.
+
+> **FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING:** `supabase/review/axia_office_mfa_storage.review.sql` + rollback، `src/lib/api/workspace.ts`، `src/app/api/documents/[id]/download/route.ts`، `src/app/api/platform/control/route.ts`، `src/components/office-backup-panel.tsx`؛ stream مصادق بلا bearer للمكتب المحمي. [تقرير](AXIA_FIRST_OFFICE_MFA_STORAGE_AR.md) و[نتائج](AXIA_FIRST_OFFICE_MFA_STORAGE_EVIDENCE.json)، 23/23 جديدة + 120 سابقة. سياسة restrictive operation-aware تمنع توقيع روابط جديدة؛ السابقة لا تستعاد. B legacy والدعم المقيد محفوظان. لا تطبيق أو تفعيل.
+
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2C:** `tests/isolated/office-mfa-real/` تشغيل رسمي GoTrue v2.200.0/PG17.12/PostgREST14.12/Storage v1.112.8/Mailpit المحلي؛ 18/18 فعلية و102 السابقة معتمدة. [التقرير](AXIA_FIRST_OFFICE_MFA_REAL_ACCEPTANCE_AR.md)، [JSON](AXIA_FIRST_OFFICE_MFA_REAL_EVIDENCE.json). روابط موقعة سبق إصدارها بقيت HTTP200 بعد revoke؛ مطلوب منع إصدار روابط جديدة للمكتب المحمي وتنزيل مصادق. لا تفعيل أو راجح.
+
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2B:** `src/components/office-mfa-panel.tsx` و`office-mfa-workspace-boundary.tsx` و`src/app/api/office-mfa/route.ts` و`src/lib/api/office-mfa.ts`؛ دمج شاشة الدعوة والصفحة الرئيسية، SQL context/rollback للمراجعة فقط. `tests/isolated/office-mfa-ui/` 46/46 جديدة + strict typecheck موجه؛ gate off، راجع [تقرير R2B](AXIA_FIRST_OFFICE_MFA_UI_AR.md). لا نشر؛ GoTrue/PostgREST/Storage الفعلي مطلوب وحارس راجح ينتظر الاعتماد.
+
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2A:** `supabase/review/axia_office_mfa_extension.review.sql` + rollback، `tests/isolated/office-mfa-extension/`، `src/lib/api/workspace.ts`، `errors.ts`، `staff-foundation.ts`؛ 26/26 جديدة محليًا. Route/API audit في [تقرير R2A](AXIA_FIRST_OFFICE_MFA_EXTENSION_AR.md). Push للمكتب المشمول مغلق، B غير مشمول. راجح access guard conditional عائق؛ لا تعديل له. TOTP UI/GoTrue/PostgREST/Storage acceptance لا تزال مطلوبة. لا تطبيق.
+
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP (foundation review):** `supabase/review/axia_office_mfa_foundation.review.sql` + rollback، `tests/isolated/office-mfa-foundation/` قبول محلي 30/30، gate empty/OFF. دوال خاصة تتحقق من الجلسة والعامل الحي؛ توسيع مدروس للأربع دوال المركزية. لا تطبيق، لا واجهة بعد؛ التغطية والاختبار المستضاف غير مكتملان.
+
+> **FIRST-OFFICE-MFA-RLS-DESIGN (مراجعة فقط):** central office gate + actual AAL2 session/TOTP؛ 66 public +5 Storage +5 private policies no direct AAL. مقترح office_mfa_requirements private RLS+FORCE default-OFF، explicit direct RLS/Storage+invite guards، /auth/mfa مستقل للمحامي، Push protected office OFF. لا تغيير مستضاف. [التصميم والمخاطر والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#first-office-mfa-rls-design--independent-read-only-checkpoint-29-ديسمبر-2026).
+
 ## 1. ماذا تعني إعادة الهيكلة؟
 
 - **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.
