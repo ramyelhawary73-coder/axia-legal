@@ -5,6 +5,8 @@
 
 هذه خريطة الصيانة الحالية لمنتج AXIA Legal المستقل عن AXIA ERP وYEGMAA. المرجع التنفيذي للحالة والإصدارات والقرارات هو [AXIA_MASTER_ROADMAP.md](AXIA_MASTER_ROADMAP.md). أما [جرد الملفات الكامل](AXIA_SOURCE_INVENTORY.csv) فهو سجل آلي للمسارات والتصنيف وعدد الأسطر الفعلية والحجم، وليس نسخة من بيانات المستخدمين أو مفاتيح النظام.
 
+> **AUTH-MAIL-GATED-RELEASE (29 ديسمبر 2026):** Production `cd463bf`؛ تطبيق SQL `20261229040406` وEdge v1 التجاري مغلقان، NOLOGIN/slots0، native CAPTCHA/signup/recovery/SMTP/platform OFF، لا Send Email Hook. راجع [إثبات الإصدار والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#gated-release--deployed-disabled-receipt)؛ لا تفعيل أو أول مكتب قبل اختبارات واقعية مقيدة ومراجعة AAL2/RLS.
+
 ## 1. ماذا تعني إعادة الهيكلة؟
 
 - **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.

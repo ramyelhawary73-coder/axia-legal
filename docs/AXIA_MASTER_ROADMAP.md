@@ -9,9 +9,17 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PRODUCTION-SECURITY-ACCEPTANCE — CAPTCHA and independent SQL hardening candidate isolated only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-GATED-RELEASE — app/SQL/Edge deployed disabled; Production cd463bf; signup/recovery/platform/SMTP/CAPTCHA OFF. Cloudflare sign-in pending; commercial hosting, physical notifications, confidential-office MFA/RLS and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-GATED-RELEASE — deployed disabled (29 ديسمبر 2026)
+
+- Owner-approved combined #109/#110 `cfb3ad2e67e47ea27f9773cf01cfc8596c46945d` (50 scoped paths) released once, merge `cd463bf53efdd14b0868163f6fbcce9da5b045e1` exact same tree, 0 additional file changes, #109 auto-closed by ancestry, [skip ci] push runs0; Vercel `dpl_B4P1fH4rURuXLUDMCTuNcooLtT9P` READY. Custom domain release manifest cd463bf. /login, /demo, /invitations/accept 200, CAPTCHA config {required:false}, /auth-captcha.js no-store; confirmation/recovery 503 strict-origin no-store no cookie; platform 503; staff invitation registrationEnabled:false.
+- Supabase main migration `20261229040406` applied exact SHA256 `06432df8ded2fe41fe41e1de3ec0aae9bd4a6e909e9681842fcee9776afc5468`, rollback review SHA `2bf4c7deed50e20166b6a8e895d022e8724079e7e2d6c242d978db4828b28432` not applied. Five private RLS+FORCE tables; commercial role NOLOGIN limit0, closed singleton gate (null dates/false), all commercial scope/attempt rows0; ACL verified, 7 existing WARN unchanged; users/profiles/memberships/invitations 4/4/4/0; old pilot evidence preserved.
+- Commercial disabled Edge v1 `b6c6dd86-3713-4105-9de8-7500ab8c8589`, bundle SHA256 `d117b0bccef93270d0b2a618895c0fbcfb8abf9a164b169ea5e18ee3ddf8c5af` with all five runtime files exact; POST {} 403 no-store, no mail. Native signup/CAPTCHA/SMTP OFF, only Before User Created hook; no Send Email Hook. Seven commercial and old pilot secrets absent; 15 push secrets intact. No change DNS/Rajih, no purchase or new real email.
+- Cloudflare account signed out, no widget or key created. Next: owner sign-in, prepare Free Managed widget as proposed (canonical hostname, preclearance OFF, no DNS) but no activation; verify compatible existing login/UI on scoped synthetic fixture, then separate owner-approved hosted CAPTCHA/mail/office acceptance with cleanup. Real office still blocked on MFA/AAL2 + RLS policy, retention/TLS consent, commercial hosting and physical notification/legal acceptance.
+- [Deployment evidence on PR #110](https://github.com/ramyelhawary73-coder/axia-legal/pull/110#issuecomment-8173800825) and [full security acceptance + rollback](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md). Previous successful tests adopted, no rerun. This receipt only documents verified closed release, not service activation.
 
 ## AUTH-MAIL-PRODUCTION-SECURITY-ACCEPTANCE — isolated candidate (29 ديسمبر 2026)
 
@@ -3641,9 +3649,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-DISABLED-RELEASE-REVIEW (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-TURNSTILE-PREPARATION (بانتظار دخول المالك)**
 
-> راجع stacked #110 فوق #109 عند dfd2a3b، وقارن combined diff مع main 99fcc23 قبل أي دمج. اعتمد المرشح بعد فحوص القبول المحلي وSQL/rollback fingerprints الجديدة. راجع ترتيب نشر app compatible flags OFF ثم SQL/Edge disabled فقط (NOLOGIN، no-send)، وتأكد من ACL وMFA/RLS policy للبيانات الحساسة ومسار hosted synthetic OTP قبل أي تفعيل. اعرض إعدادات Turnstile Free وResend TLS/retention للمالك؛ لا فتح التسجيل/الاسترداد/SMTP أو شراء أو DNS أو راجح أو دمج دون اعتماد دقيق.
+> اعتمد GATED-RELEASE عند cd463bf (SQL/Edge/app مغلقون). سجّل الدخول إلى Cloudflare بحساب المالك ثم جهّز Free Managed Turnstile للموقع دون تفعيل أو تغيير DNS. اختبر واجهة الدخول في نطاق اصطناعي مع بقاء المصادقة الحالية سليمة؛ اعرض الإعدادات ومسار الاختبار المحدود قبل CAPTCHA/Send Email Hook أو فتح أي خدمة. لا تسجيل عام أو Recovery أو SMTP أو شراء أو راجح. استكمل موافقة MFA/RLS والخصوصية والاستضافة قبل أول مكتب فعلي.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 
