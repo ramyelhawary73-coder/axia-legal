@@ -13,6 +13,8 @@
 
 > **AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1:** B baseline HTTPS200/local logout204، no reset؛ التجربة السلبية للواجهة inconclusive قبل widget state، no retry، rollback flag0/old READY cd463bf؛ تشخيص /login OFF مرة واحدة net::ERR_EMPTY_RESPONSE قبل HTTP، لا إعادة محاولة. CAPTCHA app/native OFF وrecovery503. لا قبول hosted أو تفعيل حتى التشخيص.
 
+> **FIRST-OFFICE-MFA-RLS-GUARD-PREP (foundation review):** `supabase/review/axia_office_mfa_foundation.review.sql` + rollback، `tests/isolated/office-mfa-foundation/` قبول محلي 30/30، gate empty/OFF. دوال خاصة تتحقق من الجلسة والعامل الحي؛ توسيع مدروس للأربع دوال المركزية. لا تطبيق، لا واجهة بعد؛ التغطية والاختبار المستضاف غير مكتملان.
+
 > **FIRST-OFFICE-MFA-RLS-DESIGN (مراجعة فقط):** central office gate + actual AAL2 session/TOTP؛ 66 public +5 Storage +5 private policies no direct AAL. مقترح office_mfa_requirements private RLS+FORCE default-OFF، explicit direct RLS/Storage+invite guards، /auth/mfa مستقل للمحامي، Push protected office OFF. لا تغيير مستضاف. [التصميم والمخاطر والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#first-office-mfa-rls-design--independent-read-only-checkpoint-29-ديسمبر-2026).
 
 ## 1. ماذا تعني إعادة الهيكلة؟

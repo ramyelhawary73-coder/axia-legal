@@ -9,9 +9,17 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); independent FIRST-OFFICE-MFA-RLS-DESIGN read-only checkpoint complete. Real browser/physical acceptance and scoped MFA/RLS implementation review remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-MFA-RLS-GUARD-PREP foundation local 30/30, review only. Real browser/physical acceptance and remaining scoped MFA/RLS implementation remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-MFA-RLS-GUARD-PREP — foundation review (29 ديسمبر 2026)
+
+- مرحلة محلية أولى، لا تفعيل. انطلاقًا من main `cd463bf` مع سجل #111 `bc01828`. Production لم يتغير.
+- تجهيز SQL مراجعة فقط `supabase/review/axia_office_mfa_foundation.review.sql`: SHA-256 `f8d9e7bc71e1db9197610aa1d0f22980857b81b13f26d04c710a399474694071`؛ rollback `bd49055b81f543e3a4c472348938e10b420117bc289f8631e8cb11588d38a2ab`.
+- بوابة مكتب اختيارية فارغة/OFF، جدول private RLS+FORCE دون وصول لأدوار العميل، دالتان داخليتان للتحقق من JWT + جلسة AAL2 حية وعامل TOTP موثّق وهوية نشطة. إضافة شروط إلى أربع دوال موجودة (office access, matter write, storage read/write) مع حفظ منطقها الأصلي. لا بيانات أو تفعيل في Supabase. لا يكفي هذا الأساس وحده لتأمين مكتب فعلي.
+- **30/30 فحصًا محليًا ناجحًا** على قاعدة PGlite 0.3.14 مع مكتبي اختبار. شمل AAL1، AAL2 الفعلي في fixture، رفض جلسة/عامل مفقود أو محذوف أو منتهٍ أو غير مطابق، مستخدم محذوف/محظور/غير مؤكّد، عزل مكتب B غير المشمول، ملفًا تمثيليًا عبر RLS، صلاحية viewer، ACL والتراجع الآمن. هذا اختبار PostgreSQL مع claims اصطناعية، لا قبول GoTrue/REST/Storage مستضاف ولا نجاح واجهة حقيقية. تشغيل `cd tests/isolated/office-mfa-foundation && npm ci && npm test`؛ لا تغيير اعتمادات التطبيق.
+- **القرار:** foundation محلي ناجح؛ لا دمج/تطبيق/تفعيل. بقي مسح RPC/SECURITY DEFINER والـRLS المتبقية، مسارات الدعم وexport وpush، MFA_REQUIRED وواجهة TOTP وتهيئة الدعوة، اختبار GoTrue حقيقي مع مكتبين اصطناعيين وPostgREST/Storage وواجهة موبايل/ديسكتوب وقياس أداء. راجع مطابقة تعريفات وACL الدوال الحالية قبل أي تطبيق مستقبلي. قبول Turnstile الواقعي مستقل ومعلق على الهاتف؛ app/native OFF. لا تغيير راجح أو DNS أو شراء أو إرسال.
 
 ## FIRST-OFFICE-MFA-RLS-DESIGN — independent read-only checkpoint (29 ديسمبر 2026)
 
@@ -3680,9 +3688,11 @@ Before marking a PR ready:
 
 > اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
-**مسار مستقل — FIRST-OFFICE-MFA-RLS-GUARD-PREP (بانتظار اعتماد التنفيذ المحلي)**
+**مسار مستقل — FIRST-OFFICE-MFA-RLS-GUARD-PREP-R2 (استكمال مراجعة المسارات والواجهة)**
 
 > اعتمد مراجعة catalog فقط عند cd463bf. جهّز SQL وrollback قابل للمراجعة (office gate OFF/empty) وواجهة MFA منفصلة للمحامي، مع اختبارات محلية AAL1/AAL2 والـRLS والتخزين وقبول الدعوة وعزل المكاتب. اعرض البصمات والفروق والاختبارات قبل أي hosted SQL أو تفعيل لمكتب اصطناعي محدد. لا تعديل للمطور أو بيانات المكتب أو راجح أو Push أو CAPTCHA/SMTP، ولا تسليم حقيقة قبل القبول.
+
+> اعتمد فحوص الأساس 30/30، راجع تغطية الدوال/RPC والسياسات المتبقية وأكمل واجهة MFA_REQUIRED وتدفق TOTP وقبول الدعوة دون تفعيل. اختبر GoTrue/PostgREST/Storage فعليًا في بيئة محلية معزولة بمكتبين؛ الحماية الجديدة تظل OFF/empty. راجع التوافق وخطة الرجوع قبل أي كتابة مستضافة. لا تكرر الاختبارات السابقة ولا تغيّر حسابات أو بيانات أو إعدادات الإنتاج.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

@@ -1,0 +1,22 @@
+create schema auth;
+create schema private;
+create schema storage;
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin;
+create type public.app_role as enum ('owner','admin','lawyer','staff','trainee','viewer');
+create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
+create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
+create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz,deleted_at timestamptz);
+create table auth.mfa_factors(id uuid primary key,user_id uuid,status text,factor_type text);
+create table auth.sessions(id uuid primary key,user_id uuid,aal text,factor_id uuid,not_after timestamptz);
+create table public.organizations(id uuid primary key);
+create table public.organization_members(organization_id uuid,user_id uuid,role public.app_role);
+create table public.matters(id uuid primary key,organization_id uuid);
+create table public.matter_members(matter_id uuid,user_id uuid,access_level text);
+create table private.office_controls(organization_id uuid,status text,expires_at timestamptz);
+create table private.office_member_access(organization_id uuid,user_id uuid,blocked boolean);
+create function private.can_access_matter(target_matter uuid) returns boolean language sql stable security definer set search_path to '' as $$
+select exists(select 1 from public.matters m join public.organization_members om on m.organization_id=om.organization_id where m.id=target_matter and om.user_id=auth.uid());
+$$;
+create table storage.objects(name text primary key,bucket_id text);
