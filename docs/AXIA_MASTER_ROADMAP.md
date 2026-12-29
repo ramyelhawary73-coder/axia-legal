@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-GATED-RELEASE — app/SQL/Edge deployed disabled; Production cd463bf; signup/recovery/platform/SMTP/CAPTCHA OFF. Cloudflare sign-in pending; commercial hosting, physical notifications, confidential-office MFA/RLS and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-TURNSTILE-PREPARATION — one Free Managed widget created, not activated; app/SQL/Edge disabled, Production cd463bf, all service gates OFF. Scoped approval pending; confidential-office MFA/RLS, hosting, notifications and Rajih remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-TURNSTILE-PREPARATION — widget created, not activated (29 ديسمبر 2026)
+
+- Owner signed into the correct Cloudflare account. One Free Managed widget `AXIA Legal Auth` created and verified in widget list (exactly one widget), configured hostname `axialegal.app` only (1/10), no pre-clearance. Provider hostname setting covers subdomains by design; application origin remains canonical. No key copied/read or installed, account email not recorded, no DNS/proxy/billing change. No Supabase or Vercel settings changed.
+- Actual Production readback: /axia-release.json release cd463bf, /api/auth-captcha 200 {required:false}, /auth/recovery 503; signup/recovery/SMTP/email/CAPTCHA still closed. No email or authentication attempt, no suite rerun.
+- Next scoped approval: stage only public sitekey in app runtime config and verify real compatible widget UI while native CAPTCHA remains OFF; secure private secret provision directly to Supabase only when authorized, then coordinated bounded synthetic existing-login/invitation/recovery and negative tests, rollback native CAPTCHA OFF before app widget is disabled. No real office or general activation before MFA/RLS, hosted recipient/mail gates, retention/TLS and commercial hosting acceptance.
 
 ## AUTH-MAIL-GATED-RELEASE — deployed disabled (29 ديسمبر 2026)
 
@@ -3649,9 +3655,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-TURNSTILE-PREPARATION (بانتظار دخول المالك)**
+**أمر التنفيذ الحالي — AUTH-MAIL-TURNSTILE-SCOPED-ACCEPTANCE (بانتظار الاعتماد)**
 
-> اعتمد GATED-RELEASE عند cd463bf (SQL/Edge/app مغلقون). سجّل الدخول إلى Cloudflare بحساب المالك ثم جهّز Free Managed Turnstile للموقع دون تفعيل أو تغيير DNS. اختبر واجهة الدخول في نطاق اصطناعي مع بقاء المصادقة الحالية سليمة؛ اعرض الإعدادات ومسار الاختبار المحدود قبل CAPTCHA/Send Email Hook أو فتح أي خدمة. لا تسجيل عام أو Recovery أو SMTP أو شراء أو راجح. استكمل موافقة MFA/RLS والخصوصية والاستضافة قبل أول مكتب فعلي.
+> اعتمد GATED-RELEASE عند cd463bf وFree Managed widget AXIA Legal Auth المجهز بلا تفعيل. بعد اعتماد النطاق، جهّز المفتاح العام فقط في runtime app واختبر توافق واجهة الدخول الفعلية مع إبقاء Native CAPTCHA OFF. المفتاح الخاص إلى Supabase فقط وقت اعتماد التفعيل والاختبار المحدود، مع خطة rollback: إيقاف Native أولًا ثم widget التطبيق. لا تسجيل عام أو استرداد عام أو SMTP أو إرسال غير معتمد أو شراء أو DNS أو راجح. استكمل MFA/RLS والخصوصية والاستضافة قبل أول مكتب فعلي.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

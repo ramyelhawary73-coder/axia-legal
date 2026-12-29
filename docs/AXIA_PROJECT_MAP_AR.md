@@ -7,6 +7,8 @@
 
 > **AUTH-MAIL-GATED-RELEASE (29 ديسمبر 2026):** Production `cd463bf`؛ تطبيق SQL `20261229040406` وEdge v1 التجاري مغلقان، NOLOGIN/slots0، native CAPTCHA/signup/recovery/SMTP/platform OFF، لا Send Email Hook. راجع [إثبات الإصدار والقبول](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md#gated-release--deployed-disabled-receipt)؛ لا تفعيل أو أول مكتب قبل اختبارات واقعية مقيدة ومراجعة AAL2/RLS.
 
+> **AUTH-MAIL-TURNSTILE-PREPARATION:** widget واحد `AXIA Legal Auth` Free Managed، hostname axialegal.app، pre-clearance OFF؛ لا مفاتيح في التطبيق أو Supabase ولا تفعيل. تحقق Production cd463bf وCAPTCHA required:false وrecovery 503. مسار القبول المحدود فقط بعد الموافقة.
+
 ## 1. ماذا تعني إعادة الهيكلة؟
 
 - **Refactoring**: إعادة ترتيب الكود حسب المسؤوليات مع بقاء الوظائف والسلوك والعقود الخارجية كما هي.
