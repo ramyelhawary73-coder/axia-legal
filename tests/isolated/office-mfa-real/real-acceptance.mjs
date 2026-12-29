@@ -33,7 +33,7 @@ function tokenClaims(s){return JSON.parse(Buffer.from(s.access_token.split('.')[
 function anonymizedError(e){return String(e?.message??e).replaceAll(secret,'[fixture-secret]').replaceAll(password,'[fixture-password]').replaceAll(authPass,'[fixture-password]').replaceAll(fixturePassword,'[fixture-password]').replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,'[fixture-token]');}
 async function check(name,fn){
  stage=name;
- if(process.env.AXIA_STORAGE_ONLY==='1'&&!name.startsWith('actual private Storage')&&!name.startsWith('actual Storage AAL2')&&!name.startsWith('new Storage signed URL')&&!name.startsWith('actual Storage archive')){
+ if(process.env.AXIA_STORAGE_ONLY==='1'&&process.env.AXIA_STORAGE_HARDENING!=='1'&&!name.startsWith('actual private Storage')&&!name.startsWith('actual Storage AAL2')&&!name.startsWith('new Storage signed URL')&&!name.startsWith('actual Storage archive')){
   if(['actual password login','actual GoTrue SDK enroll','revoked session JWT'].some(prefix=>name.startsWith(prefix)))await fn();
   return;
  }
@@ -92,7 +92,7 @@ try {
    await waitUrl('http://127.0.0.1:'+localPorts.storage+'/status',storage,30000);storageReady=true;console.log('STORAGE official runtime healthy');
   }catch(e){storageFailure=anonymizedError(e);const st=children.find(x=>x.name==='storage');st?.p.kill('SIGTERM');console.log('STORAGE UNAVAILABLE',storageFailure);const log=await readFile(path.join(tmp,'storage.log'),'utf8').catch(()=>null);if(log){const lines=log.split('\n').filter(x=>/not started|startupError|Error:|ERR_|error/.test(x)).slice(-2);console.log('STORAGE DIAGNOSTIC',lines.map(anonymizedError).join('\n').slice(0,1300));}}
  }
- if(process.env.AXIA_STORAGE_ONLY==='1'&&!storageReady)throw Error('Actual Storage unavailable; previous Auth/PostgREST results retained');
+ if((process.env.AXIA_STORAGE_ONLY==='1'||process.env.AXIA_STORAGE_HARDENING==='1'||process.env.AXIA_STORAGE_LATENCY_ONLY==='1')&&!storageReady)throw Error('Actual Storage unavailable; previous Auth/PostgREST results retained');
  stage='load synthetic office schema and exact review files into local PG';
  const f=await read('tests/isolated/office-mfa-foundation/fixture.sql');
  const filtered=f.split('\n').filter(l=>!/^create (schema auth|role (anon|authenticated|service_role)|function auth\.|table auth\.|schema storage|table storage\.objects)/.test(l)).join('\n');
@@ -111,6 +111,7 @@ try {
  await sql(await readFile(path.join(here,'rls.sql'),'utf8'));
  await sql(await readFile(path.join(here,'storage-rls.sql'),'utf8'));
  for(const name of ['axia_office_mfa_foundation.review.sql','axia_office_mfa_extension.review.sql','axia_office_mfa_ui_context.review.sql'])await sql(await read('supabase/review/'+name));
+ if(process.env.AXIA_STORAGE_HARDENING==='1'||process.env.AXIA_STORAGE_LATENCY_ONLY==='1')await sql(await read('supabase/review/axia_office_mfa_storage.review.sql'));
  // Do not permit PostgREST's authenticator to inherit/administer privileged roles.
  await sql('revoke postgres from authenticator');
  const rest=await run('postgrest',path.join(tools,'bin/postgrest'),[],{PGRST_DB_URI:`postgres://authenticator:${authPass}@127.0.0.1:${localPorts.pg}/postgres?sslmode=disable`,PGRST_DB_SCHEMAS:'public',PGRST_DB_ANON_ROLE:'anon',PGRST_JWT_SECRET:secret,PGRST_SERVER_HOST:'127.0.0.1',PGRST_SERVER_PORT:String(localPorts.rest),PGRST_LOG_LEVEL:'warn'});
@@ -133,6 +134,72 @@ try {
   for(const objectPath of [pathA,pathB]){const out=await admin.storage.from('legal-documents').upload(objectPath,bytes,{contentType:'application/pdf'});assert.equal(out.error,null);}
  }else await sql('insert into storage.objects(bucket_id,name) values ($1,$2),($1,$3)',['legal-documents',pathA,pathB]);
  let a1,b1,a2,b2,recovery;let signed;
+ if(process.env.AXIA_STORAGE_LATENCY_ONLY==='1'){
+  await sign(clientA,emailA);await sign(clientB,emailB);
+  await sql('insert into private.office_mfa_requirements values($1,true)',[A]);await enroll(clientA);
+  await check('loopback authenticated stream latency measured for protected A and legacy B',async()=>{
+   const results={protectedA:[],legacyB:[]};
+   for(let i=0;i<5;i++)for(const [label,client,object] of [['protectedA',clientA,pathA],['legacyB',clientB,pathB]]){
+    const start=performance.now();const res=await client.storage.from('legal-documents').download(object,{}, {cache:'no-store'}).asStream();
+    assert.equal(res.error,null);assert.deepEqual(new Uint8Array(await new Response(res.data).arrayBuffer()),bytes);
+    results[label].push(performance.now()-start);
+   }
+   console.log('LOOPBACK_STREAM_MEDIAN_MS',JSON.stringify(Object.fromEntries(Object.entries(results).map(([k,v])=>[k,Number(v.sort((x,y)=>x-y)[2].toFixed(1))]))));
+  });
+ }else if(process.env.AXIA_STORAGE_HARDENING==='1'){
+  const bucket='legal-documents',fileA=clientA.storage.from(bucket),fileB=clientB.storage.from(bucket);
+  const download=async storage=>storage.download(pathA,{}, {cache:'no-store'}).asStream();
+  await check('Storage new guard installed closed; A/B legacy signed links still work',async()=>{
+   a1=await sign(clientA,emailA);b1=await sign(clientB,emailB);
+   const a=await fileA.createSignedUrl(pathA,30),b=await fileB.createSignedUrl(pathB,30);assert.equal(a.error,null);assert.equal(b.error,null);assert.ok(a.data.signedUrl);assert.ok(b.data.signedUrl);
+   const ws=await clientA.rpc('axia_workspace_access');assert.equal(ws.data[0].mfa_protected,false);
+  });
+  await sql('insert into private.office_mfa_requirements values($1,true)',[A]);
+  const noSigned=async(storage,objectPath)=>{
+   const single=await storage.createSignedUrl(objectPath,600);assert.ok(single.error||!single.data?.signedUrl,'single signed URL issued');
+   const many=await storage.createSignedUrls([objectPath],600);assert.ok(many.error||!many.data?.some(x=>x.signedUrl),'bulk signed URL issued');
+   const upload=await storage.createSignedUploadUrl(A+'/general/denied-signed.pdf');assert.ok(upload.error||!upload.data?.signedUrl,'signed upload URL issued');
+  };
+  await check('protected AAL1 cannot stream/sign/bulk-sign/signed-upload or upload directly',async()=>{
+   assert.equal((await ctx(clientA)).state,'required');const stream=await download(fileA);assert.ok(stream.error||!stream.data);await noSigned(fileA,pathA);
+   assert.ok((await fileA.upload(pathNew,bytes,{contentType:'application/pdf'})).error);
+  });
+  await check('actual AAL2 authenticated stream returns exact bytes; upload and metadata list remain available',async()=>{
+   a2=await enroll(clientA);const r=await download(fileA);assert.equal(r.error,null);assert.deepEqual(new Uint8Array(await new Response(r.data).arrayBuffer()),bytes);
+   const upload=await fileA.upload(pathNew,bytes,{contentType:'application/pdf'});assert.equal(upload.error,null);
+   const list=await fileA.list(A+'/general');assert.equal(list.error,null);assert.ok(list.data.some(x=>x.name==='fixture-new.pdf'));
+   const ws=await clientA.rpc('axia_workspace_access');assert.equal(ws.data[0].mfa_protected,true);
+  });
+  await check('AAL2 protected office cannot mint single/multiple signed downloads or signed uploads',async()=>{await noSigned(fileA,pathA);});
+  await check('normal member cross-office and archived Storage stream remain denied',async()=>{
+   assert.ok((await fileA.download(pathB).asStream()).error);await sql('update public.documents set archived_at=now() where id=$1',[DA]);assert.ok((await download(fileA)).error);await sql('update public.documents set archived_at=null where id=$1',[DA]);
+  });
+  await check('legacy B signed single/bulk/upload URLs and own stream unchanged, A inaccessible',async()=>{
+   const single=await fileB.createSignedUrl(pathB,30),many=await fileB.createSignedUrls([pathB],30),up=await fileB.createSignedUploadUrl(B+'/general/b-signed-fixture.pdf');
+   assert.equal(single.error,null);assert.ok(single.data.signedUrl);assert.equal(many.error,null);assert.ok(many.data[0].signedUrl);assert.equal(up.error,null);assert.ok(up.data.signedUrl);
+   const r=await fileB.download(pathB,{}, {cache:'no-store'}).asStream();assert.equal(r.error,null);assert.deepEqual(new Uint8Array(await new Response(r.data).arrayBuffer()),bytes);assert.ok((await download(fileB)).error);
+  });
+  await check('dedicated synthetic AAL2 operator with exact export grant streams archived protected path only; no signing',async()=>{
+   b2=await enroll(clientB);const sid=tokenClaims(b2).session_id;
+   await sql('insert into private.platform_principals(user_id,enabled) values($1,true)',[ub]);
+   await sql("insert into private.office_support_grants(user_id,session_id,organization_id,purpose,expires_at,allowed_paths) values($1,$2,$3,'export',now()+interval '2 minutes',$4::jsonb)",[ub,sid,A,JSON.stringify({[pathA]:true})]);
+   await sql('update public.documents set archived_at=now() where id=$1',[DA]);
+   const r=await download(fileB);assert.equal(r.error,null);assert.deepEqual(new Uint8Array(await new Response(r.data).arrayBuffer()),bytes);
+   assert.ok((await fileB.download(pathNew).asStream()).error);await noSigned(fileB,pathA);
+   await sql('delete from private.office_support_grants where user_id=$1',[ub]);assert.ok((await download(fileB)).error);
+   await sql('delete from private.platform_principals where user_id=$1',[ub]);await sql('update public.documents set archived_at=null where id=$1',[DA]);
+  });
+  await check('revoked protected session denies new authenticated stream and all signing',async()=>{
+   await sql('delete from auth.sessions where id=$1',[tokenClaims(a2).session_id]);assert.ok((await download(fileA)).error);await noSigned(fileA,pathA);
+  });
+  await check('additional policy restrictive, private helper ACL and rollback only when no protected office',async()=>{
+   const pol=await sql("select permissive,cmd from pg_policies where schemaname='storage' and tablename='objects' and policyname='axia_mfa_storage_authenticated_only'");assert.deepEqual(pol.rows,[{permissive:'RESTRICTIVE',cmd:'ALL'}]);
+   for(const role of ['anon','service_role'])assert.equal((await sql("select has_function_privilege($1,'private.axia_office_storage_operation_allowed(text)','execute') ok",[role])).rows[0].ok,false);
+   const rollback=await read('supabase/review/axia_office_mfa_storage.rollback.review.sql');await assert.rejects(sql(rollback),/Disable and review/);await sql('rollback');await sql('update private.office_mfa_requirements set enabled=false');await sql(rollback);
+   assert.equal((await sql("select count(*)::int n from pg_policies where policyname='axia_mfa_storage_authenticated_only'")).rows[0].n,0);
+   const ws=await clientB.rpc('axia_workspace_access');assert.equal(ws.error,null);assert.equal('mfa_protected' in ws.data[0],false);assert.equal((await fileB.createSignedUrl(pathB,30)).error,null);
+  });
+ }else{
  await check('actual password login, legacy AAL1 and exact A/B data separation while gate empty',async()=>{a1=await sign(clientA,emailA);b1=await sign(clientB,emailB);assert.equal(tokenClaims(a1).aal,'aal1');assert.equal(tokenClaims(b1).aal,'aal1');assert.deepEqual(await selectRows(clientA,'clients'),[CA]);assert.deepEqual(await selectRows(clientB,'clients'),[CB]);assert.equal((await ctx(clientA)).state,'forbidden');});
  await sql('insert into private.office_mfa_requirements values ($1,true)',[A]);
  await check('actual AAL1 protected workspace RPC state and direct RLS read denied',async()=>{assert.equal((await ctx(clientA)).state,'required');const ws=await clientA.rpc('axia_workspace_access');assert.equal(ws.error,null);assert.equal(ws.data[0].access,'MFA_REQUIRED');for(const table of ['clients','matters','documents','organizations'])assert.deepEqual(await selectRows(clientA,table),[]);assert.deepEqual(await selectRows(clientB,'clients'),[CB]);});
@@ -154,6 +221,7 @@ try {
  await check('same second user actual GoTrue AAL2 then invite accepted exactly once as staff',async()=>{b2=await enroll(clientB);assert.equal((await ctx(clientB,invite)).state,'ready');const r=await clientB.rpc('axia_staff_accept',{p_token:invite});assert.equal(r.error,null);assert.equal(r.data.organizationId,A);assert.equal((await sql('select role::text from public.organization_members where user_id=$1',[ub])).rows[0].role,'staff');const replay=await clientB.rpc('axia_staff_accept',{p_token:invite});assert.equal(replay.error,null);assert.equal(replay.data.alreadyAccepted,true);assert.ok(!(await selectRows(clientB,'clients')).includes(CB));});
  await check('live context ACL no anon/service and newly added private table not selectable by tenant',async()=>{for(const role of ['anon','service_role'])assert.equal((await sql("select has_function_privilege($1,'public.axia_office_mfa_ui_context(text)','execute') ok",[role])).rows[0].ok,false);assert.equal((await sql("select has_table_privilege('authenticated','private.office_mfa_requirements','select') ok")).rows[0].ok,false);const latency=[];for(let i=0;i<5;i++){let t=performance.now();assert.equal((await ctx(clientB)).state,'ready');latency.push(performance.now()-t);}console.log('LOOPBACK_RPC_MS_MEDIAN',latency.sort((x,y)=>x-y)[2].toFixed(1));});
  await check('real rollback rejects enabled office, then rollback UI→extension→foundation while disabled',async()=>{const files=['axia_office_mfa_ui_context.rollback.review.sql','axia_office_mfa_extension.rollback.review.sql','axia_office_mfa_foundation.rollback.sql'];for(const file of files){await assert.rejects(sql(await read('supabase/review/'+file)),/Disable and review/);await sql('rollback');}await sql('update private.office_mfa_requirements set enabled=false');for(const file of files)await sql(await read('supabase/review/'+file));assert.equal((await sql("select to_regclass('private.office_mfa_requirements') f")).rows[0].f,null);assert.equal((await sql("select to_regprocedure('public.axia_office_mfa_ui_context(text)') f")).rows[0].f,null);});
+ }
  console.log('TOTAL',count,'STORAGE',storageReady?'actual':'not-accepted');
 }catch(e){console.error('ERROR stage='+stage,anonymizedError(e),e.code??'');for(const n of ['pg','auth','postgrest','storage']){const s=await readFile(path.join(tmp,n+'.log'),'utf8').catch(()=>null);if(s){const lines=s.split('\n').filter(l=>/FATAL|ERROR|fatal|startupError|error|panic|exception/.test(l)).slice(-3);if(lines.length)console.error(n,anonymizedError(lines.join('\n')).slice(0,1400));}}process.exitCode=1;}
 finally{await conn?.end().catch(()=>{});if(proxy)await new Promise(r=>proxy.close(r));for(const {p} of children.reverse())if(p.exitCode===null)p.kill('SIGTERM');await sleep(800);for(const {p} of children)if(p.exitCode===null)p.kill('SIGKILL');await sleep(300);await rm(tmp,{recursive:true,force:true});}

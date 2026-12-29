@@ -32,10 +32,9 @@ try{
       await context.route("**/api/platform/control",async route=>{
         const body=route.request().postDataJSON();
         if(body.action==="export")return route.fulfill({json:{data:makeSnapshot(version)}});
-        if(body.action==="file"){assert.equal(body.input.path,storagePath);files++;return route.fulfill({json:{data:{url:base+"/__fictional-recovery.pdf"}}});}
+        if(body.action==="file"){assert.equal(body.input.path,storagePath);assert.equal(route.request().headers()["accept"],"application/octet-stream");files++;return route.fulfill({status:200,contentType:"application/octet-stream",headers:{"Cache-Control":"private, no-store"},body:Buffer.from(bytes)});}
         return route.fallback();
       });
-      await context.route("**/__fictional-recovery.pdf",route=>route.fulfill({status:200,contentType:"application/pdf",body:Buffer.from(bytes)}));
       const page=await context.newPage();
       page.on("download",()=>downloads++);page.on("pageerror",e=>errors.push(e.message));
       await page.goto(base+"/platform",{waitUntil:"domcontentloaded"});

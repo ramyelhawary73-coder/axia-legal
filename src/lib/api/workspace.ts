@@ -28,6 +28,7 @@ export type WorkspaceContext =
       organizationId: string;
       role: WorkspaceRole;
       userLabel: string;
+      mfaProtected?: boolean;
     }
   | {
       ok: false;
@@ -43,6 +44,7 @@ export async function resolveWorkspace(request?: Request): Promise<WorkspaceCont
     return { ok: false, code: "SESSION_EXPIRED" };
   }
 
+  let mfaProtected = false;
   const stagedControls = typeof process !== "undefined" && process.env.AXIA_CONTROL_CENTER_ENABLED === "1";
   if (stagedControls || getSupabasePublicConfig()) {
     // Hosted office access is always checked, even while the platform UI is disabled.
@@ -56,12 +58,14 @@ export async function resolveWorkspace(request?: Request): Promise<WorkspaceCont
     const allowedStates = ["ready", "WORKSPACE_SUSPENDED", "WORKSPACE_EXPIRED", "MEMBER_SUSPENDED", "MFA_REQUIRED"];
     if (access.data.some((m: unknown) => !m || typeof m !== "object" ||
       !("organization_id" in m) || typeof m.organization_id !== "string" ||
-      !("access" in m) || typeof m.access !== "string" || !allowedStates.includes(m.access))) {
+      !("access" in m) || typeof m.access !== "string" || !allowedStates.includes(m.access) ||
+      ("mfa_protected" in m && typeof m.mfa_protected !== "boolean"))) {
       return { ok: false, code: "WORKSPACE_UNAVAILABLE" };
     }
     const requested = request?.headers.get("x-axia-organization-id")?.trim();
     if (!requested && access.data.length > 1) return { ok: false, code: "WORKSPACE_AMBIGUOUS" };
     const own = requested ? access.data.find((m: { organization_id: string }) => m.organization_id === requested) : access.data.length === 1 ? access.data[0] : null;
+    mfaProtected = own?.mfa_protected === true;
     if (own?.access === "MFA_REQUIRED") return { ok: false, code: "MFA_REQUIRED" };
     if (stagedControls && own && ["WORKSPACE_SUSPENDED", "WORKSPACE_EXPIRED", "MEMBER_SUSPENDED"].includes(own.access)) return { ok: false, code: own.access as WorkspaceErrorCode };
   }
@@ -114,5 +118,6 @@ export async function resolveWorkspace(request?: Request): Promise<WorkspaceCont
     organizationId: String(membership.organization_id),
     role: membership.role as WorkspaceRole,
     userLabel: profile?.full_name?.trim() || "المستخدم الحالي",
+    mfaProtected,
   };
 }

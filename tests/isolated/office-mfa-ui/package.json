@@ -12,7 +12,8 @@
     "test:ui": "node ui-browser.mjs",
     "test": "npm run typecheck && npm run test:sql && npm run test:api && npm run test:cache && npm run test:ui",
     "typecheck": "node typecheck.mjs",
-    "test:cache": "node cache-contract.mjs"
+    "test:cache": "node cache-contract.mjs",
+    "test:storage-hardening": "node storage-route-contract.mjs && node typecheck-storage.mjs && node backup-stream-browser.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.3.14",
