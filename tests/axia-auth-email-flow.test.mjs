@@ -29,7 +29,8 @@ function harness(options = {}) {
   const mode = options.mode ?? "recovery";
   const env = options.enabled === false ? {} : { AXIA_AUTH_RECOVERY_ENABLED:"1", AXIA_AUTH_RECOVERY_ORIGIN:origin };
   const helpers=load("src/lib/auth-email-flow.ts",{"@/lib/staff-invitations":domain},env);
-  const renderer=load("src/lib/auth-email-flow-view.ts",{"@/lib/auth-email-flow":helpers});
+  const captcha=load("src/lib/auth-captcha.ts");
+  const renderer=load("src/lib/auth-email-flow-view.ts",{"@/lib/auth-email-flow":helpers,"@/lib/auth-captcha":captcha});
   let consumed = false;
   const auth = {
     resetPasswordForEmail: async (...args) => { calls.push(["request", ...args]); if (options.resetThrows) throw Error("provider-private-detail"); return {error:options.resetError}; },
@@ -49,6 +50,7 @@ function harness(options = {}) {
     },
   };
   const route=load(`src/app/auth/${mode}/route.ts`,{
+    "@/lib/auth-captcha":captcha,
     "@/lib/supabase/server":{createClient:async()=>({auth:{getUser:async()=>{calls.push("current-user");return {data:{user:options.currentUser??null},error:options.currentError};}}})},
     "@/lib/supabase/email-auth":{createEmailAuthClient:()=>{calls.push("ephemeral-client");return {auth};},verifyRecoveryAssurance:recoveryAssurance},
     "@/lib/supabase/config":{getSupabasePublicConfig:()=>options.configured===false?null:{}},
@@ -69,7 +71,7 @@ for (const mode of ["confirm","recovery"]) {
     assert.equal(r.status,200);
     assert.doesNotMatch(await r.text(),/fixture-private-secret|attacker.invalid|legacy/);
     assert.match(r.headers.get("Cache-Control"),/no-store/);
-    assert.equal(r.headers.get("Referrer-Policy"),"no-referrer");
+    assert.equal(r.headers.get("Referrer-Policy"),"strict-origin");
     assert.match(r.headers.get("Content-Security-Policy"),/form-action 'self'; base-uri 'none'; frame-ancestors 'none'/);
     assert.equal(h.route.HEAD().status,405);
     assert.deepEqual(h.calls,[]);

@@ -7,6 +7,7 @@ import localFont from "next/font/local";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpLeft, BriefcaseBusiness, CalendarDays, Eye, EyeOff, Files, SunMoon, UsersRound, ClipboardList, BookOpen, Wallet, BookOpenCheck, ChartNoAxesCombined, ChevronDown, ShieldCheck, UserRoundCog, LayoutDashboard } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useAuthCaptcha } from "@/components/auth-captcha-field";
 import { login } from "@/app/login/actions";
 import { PwaInstallButton } from "@/components/pwa-install-promotion";
 import { RAJIH_BRAND_AR } from "@/lib/rajih/brand";
@@ -86,10 +87,10 @@ function ArchiveScene() {
   );
 }
 
-function LoginSubmitButton() {
+function LoginSubmitButton({ready}:{ready:boolean}) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={styles.submit}>
+    <button type="submit" disabled={pending||!ready} className={styles.submit}>
       {pending ? "جارٍ تسجيل الدخول…" : "تسجيل الدخول"}
     </button>
   );
@@ -102,10 +103,19 @@ function sanitizeNextPath(raw: string | null): string {
 function SignInPanel() {
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
+  const captcha=useAuthCaptcha("login");
+  const active=useRef(false);
+  async function submit(formData:FormData){
+    if(active.current||!captcha.take(formData))return;
+    active.current=true;
+    try{await login(formData);}finally{active.current=false;}
+  }
   const error = searchParams.get("error");
   const errorMessage = error === "missing_credentials"
     ? "أدخل البريد الإلكتروني المهني وكلمة المرور."
-    : error === "invalid_credentials"
+    : error === "captcha_required"
+      ? "أكمل التحقق الأمني ثم حاول مرة أخرى."
+      : error === "invalid_credentials"
       ? "تعذر تسجيل الدخول. راجع البريد الإلكتروني وكلمة المرور."
       : null;
 
@@ -114,7 +124,7 @@ function SignInPanel() {
       <h1 id="sign-in-title">تسجيل الدخول</h1>
       <p className={styles.intro}>ادخل إلى مساحة عمل مكتبك.</p>
 
-      <form action={login} className={styles.form}>
+      <form action={submit} className={styles.form}>
         <input type="hidden" name="next" value={sanitizeNextPath(searchParams.get("next"))} />
         {errorMessage && <p role="alert" className={styles.error}>{errorMessage}</p>}
         <div className={styles.field}>
@@ -136,7 +146,8 @@ function SignInPanel() {
             </button>
           </div>
         </div>
-        <LoginSubmitButton />
+        {captcha.field}
+        <LoginSubmitButton ready={captcha.ready} />
       </form>
 
       <p className={styles.help}><Link href="/demo">جرّب مكتب AXIA التجريبي بدون حساب</Link></p>

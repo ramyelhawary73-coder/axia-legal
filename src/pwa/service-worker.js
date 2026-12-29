@@ -37,7 +37,7 @@ self.addEventListener("fetch", event => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   // Never intercept APIs, callbacks or framework requests. Failed writes are never replayed.
-  if (["/api", "/auth", "/_next"].some(path => url.pathname === path || url.pathname.startsWith(path + "/"))) return;
+  if (url.pathname === "/auth-captcha.js" || ["/api", "/auth", "/_next"].some(path => url.pathname === path || url.pathname.startsWith(path + "/"))) return;
   if (!url.search && PUBLIC_ASSETS.includes(url.pathname)) {
     event.respondWith((async () => (await (await caches.open(CACHE_NAME)).match(url.href)) || fetch(request))());
   } else if (request.mode === "navigate") {

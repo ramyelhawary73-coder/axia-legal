@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { authCaptchaOptions } from "@/lib/auth-captcha";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: FormDataEntryValue | null) {
@@ -17,8 +18,10 @@ export async function login(formData: FormData) {
     redirect(`/login?error=missing_credentials&next=${encodeURIComponent(next)}`);
   }
 
+  const captcha=authCaptchaOptions(formData);
+  if(!captcha.ok) redirect(`/login?error=captcha_required&next=${encodeURIComponent(next)}`);
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, ...(captcha.token?{options:{captchaToken:captcha.token}}:{}) });
 
   if (error) {
     redirect(`/login?error=invalid_credentials&next=${encodeURIComponent(next)}`);

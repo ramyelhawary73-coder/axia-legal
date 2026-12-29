@@ -60,6 +60,10 @@ flowchart TD
 | `supabase/migrations/` | تاريخ SQL المطبق/المراجع؛ لا تعيد تسمية أو تقسيم migration مطبق، استخدم migration إضافية |
 | `supabase/review/` | SQL مراجعة لا يطبق تلقائيًا؛ بعض الملفات تاريخية |
 | `supabase/functions/_shared/` | التشفير والتحقق من اشتراك Push |
+| `src/lib/auth-captcha.ts` / `src/app/api/auth-captcha/` | Runtime public sitekey only، disabled default، no-store، no secret |
+| `src/components/auth-captcha-field.tsx` / `public/auth-captcha.js` | Responsive fresh single-use browser token widget wrapper، login/invite/recovery request |
+| `src/app/auth/recovery/` / `src/lib/auth-email-flow-view.ts` | طلب CAPTCHA منفصل عن OTP/password completion، strict-origin raw only |
+| `docs/AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md` | security acceptance isolated، SQL review digests + provider configuration + AAL2/RLS blockers |
 | `supabase/functions/axia-auth-mail-commercial/` | مرشح مستقل disabled signed hook/eligibility/atomic caps/HMAC/receipt؛ لا نشر |
 | `supabase/review/axia_auth_mail_commercial*.review.sql` | SQL+rollback مراجعة فقط، scoped signup/recovery، 5 private FORCE RLS؛ لا apply |
 | `tests/auth-mail-commercial*` | isolated signed Deno + PG concurrency/rollback + real GoTrue transaction visibility |

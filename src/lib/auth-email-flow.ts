@@ -2,7 +2,9 @@ import { normalizeStaffEmail } from "@/lib/staff-invitations";
 
 export const emailFlowHeaders = {
   "Cache-Control": "private, no-store, max-age=0",
-  "Referrer-Policy": "no-referrer",
+  // Chromium suppresses the Origin on navigation POST under no-referrer.
+  // strict-origin exposes only the public origin, never path/query credentials.
+  "Referrer-Policy": "strict-origin",
   "X-Robots-Tag": "noindex, nofollow",
   "X-Content-Type-Options": "nosniff",
   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",

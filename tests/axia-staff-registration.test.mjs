@@ -35,6 +35,7 @@ function signupHarness(options = {}) {
     signOut: async args => { calls.push(["signOut", args]); return { error: null }; },
   } };
   const api = load("src/app/api/staff-registration/route.ts", {
+    "@/lib/auth-captcha": load("src/lib/auth-captcha.ts"),
     "@/lib/supabase/server": { createClient: async () => { calls.push("createClient"); return client; } },
     "@/lib/supabase/config": { getSupabasePublicConfig: () => options.configured === false ? null : {} },
     "@/lib/staff-registration": { ...helpers(), getStaffRegistrationConfig: () => options.enabled === false ? null : { origin: options.applicationOrigin ?? origin } },

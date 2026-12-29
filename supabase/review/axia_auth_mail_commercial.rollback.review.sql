@@ -8,6 +8,7 @@ alter role axia_auth_mail_commercial_client reset statement_timeout;
 alter role axia_auth_mail_commercial_client reset idle_in_transaction_session_timeout;
 revoke execute on function private.axia_auth_mail_commercial_reserve(text,text,uuid,text,text,text),
  private.axia_auth_mail_commercial_finish(text,text,uuid) from axia_auth_mail_commercial_client;
+revoke usage on schema private from axia_auth_mail_commercial_client;
 create or replace function private.axia_before_user_created(event jsonb)
 returns jsonb
 language plpgsql security definer set search_path = '' as $$

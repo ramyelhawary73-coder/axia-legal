@@ -1,5 +1,6 @@
 "use server";
 
+import { authCaptchaOptions, CAPTCHA_ERROR } from "@/lib/auth-captcha";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 
@@ -10,8 +11,10 @@ export async function invitationLogin(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "أدخل البريد وكلمة المرور." };
+  const captcha=authCaptchaOptions(formData);
+  if(!captcha.ok)return {error:CAPTCHA_ERROR};
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, ...(captcha.token?{options:{captchaToken:captcha.token}}:{}) });
   return error
     ? { error: "تعذر الدخول. راجع بيانات الحساب وتأكيد البريد." }
     : { error: null };

@@ -1,3 +1,4 @@
+import { authCaptchaToken, CAPTCHA_ERROR } from "@/lib/auth-captcha";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { getStaffRegistrationConfig, registrationCredentials } from "@/lib/staff-registration";
@@ -45,6 +46,8 @@ export async function POST(request: Request) {
   const credentials = registrationCredentials(body);
   if (!credentials) return staffJson({ error: "افتح الدعوة الأصلية وأدخل بريدًا صحيحًا وكلمة مرور من ١٢ إلى ١٢٨ حرفًا متطابقة." }, 400);
 
+  const captcha=authCaptchaToken(body?.captchaToken);
+  if(!captcha.ok)return staffJson({error:CAPTCHA_ERROR},400);
   try {
     const supabase = await createClient();
     const current = await supabase.auth.getUser();
@@ -54,6 +57,7 @@ export async function POST(request: Request) {
       email: credentials.email, password: credentials.password,
       options: {
         emailRedirectTo: `${config.origin}/auth/confirm`,
+        ...(captcha.token?{captchaToken:captcha.token}:{}),
         data: { axia_staff_signup_proof: credentials.inviteProof },
       },
     });
@@ -62,6 +66,7 @@ export async function POST(request: Request) {
       await supabase.auth.signOut({ scope: "local" });
       return unavailable();
     }
+    if(error?.code==="captcha_failed")return staffJson({error:CAPTCHA_ERROR},400);
     if (error?.status === 429) return staffJson({ error: "تم بلوغ حد الطلبات. انتظر ثم أعد المحاولة." }, 429);
     if (error && (!error.status || error.status >= 500)) return unavailable();
     // Existing email and eligible new email share the same response. No delivery claim.

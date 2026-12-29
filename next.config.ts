@@ -38,12 +38,17 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: "/auth-captcha.js",
+        headers: [{ key: "Cache-Control", value: "no-store" },{ key: "Content-Type", value: "application/javascript; charset=utf-8" }],
+      },
+      {
         source: "/demo",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
         source: "/invitations/:path*",
         headers: [
+          { key: "Cache-Control", value: "private, no-store" },
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
@@ -56,6 +61,8 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      { source: "/auth/confirm", headers: [{ key: "Referrer-Policy", value: "strict-origin" }] },
+      { source: "/auth/recovery", headers: [{ key: "Referrer-Policy", value: "strict-origin" }] },
       {
         source: "/platform/:path*",
         headers: [

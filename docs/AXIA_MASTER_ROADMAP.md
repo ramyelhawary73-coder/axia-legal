@@ -9,9 +9,15 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-MAIL-PRODUCTION-GUARD-PREP — candidate signed commercial hook and review SQL passed targeted isolated tests, disabled only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-MAIL-PRODUCTION-SECURITY-ACCEPTANCE — CAPTCHA and independent SQL hardening candidate isolated only; main/Production #108 at 99fcc23; signup/recovery/platform/SMTP OFF. Commercial hosting, physical notifications and Rajih legal acceptance remain. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## AUTH-MAIL-PRODUCTION-SECURITY-ACCEPTANCE — isolated candidate (29 ديسمبر 2026)
+
+- #110: CAPTCHA app disabled-by-default، exact runtime public config/no-store، fresh token لكل login/invite/signup/recover request؛ native resend no app caller/middleware protected. طلب/إكمال recovery منفصلان عند enabled، OTP completion/confirm بلا third-party script؛ exact Origin POST محفوظ، strict-origin raw فقط يمنع تسريب path/query ويصلح Chromium null Origin. PWA/other pages unchanged.
+- Independent SQL hardening: READ COMMITTED only، banned/deleted inviter/recovery deny، rollback private schema USAGE revoked؛ **4/4** new focused SQL. SQL SHA `06432df8ded2fe41fe41e1de3ec0aae9bd4a6e909e9681842fcee9776afc5468` / rollback `2bf4c7deed50e20166b6a8e895d022e8724079e7e2d6c242d978db4828b28432`. Native GoTrue public dummy CAPTCHA missing/success/denied/spent isolates tested; 34 affected-route/config +16 PWA/login groups، compiled browser desktop/mobile 4 groups + final separated recovery-only PASS، focused lint/type/build. No hosted calls/mail.
+- [التقرير والإعدادات المقترحة](AXIA_AUTH_MAIL_PRODUCTION_SECURITY_ACCEPTANCE_AR.md). Real provider/widget/physical device hosted acceptance and owner privacy/TLS, AAL2/RLS risk decision for confidential offices remain; no launch. No live widget, secret, SQL, SMTP/signup/recovery/platform activation/merge/شراء/DNS/راجح.
 
 ## AUTH-MAIL-PRODUCTION-GUARD-PREP — implementation candidate (29 ديسمبر 2026)
 
@@ -3635,9 +3641,9 @@ Before marking a PR ready:
 
 نفّذ خطوة واحدة وشغّل اختبار قبولها. بعد الاختبار، اكتب بالترتيب **اللي اتعمل**، ثم **الاختبار ونتيجته**، ثم **أمر تنفيذ الخطوة اللي بعدها** بصيغة جاهزة للنسخ. لو الاختبار فشل، يكون الأمر لإصلاح السبب وإعادة نفس الاختبار قبل الانتقال.
 
-**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-GUARD-REVIEW (بانتظار الاعتماد)**
+**أمر التنفيذ الحالي — AUTH-MAIL-PRODUCTION-DISABLED-RELEASE-REVIEW (بانتظار الاعتماد)**
 
-> اعتمد مراجعة SQL/rollback وEdge source SHA بعد 18/18 مجموعات محلية. نفّذ CAPTCHA client/native token path وإجراء قبول login/signup/recovery/resend على Preview/isolated فقط، وراجع ACL الفعلية ومخاطر privacy/TLS. اعرض exact configuration قبل أي hosted apply أو disabled deploy، لا فتح signup/recovery/SMTP، لا reuse pilot أو شراء أو DNS أو راجح أو دمج.
+> راجع stacked #110 فوق #109 عند dfd2a3b، وقارن combined diff مع main 99fcc23 قبل أي دمج. اعتمد المرشح بعد فحوص القبول المحلي وSQL/rollback fingerprints الجديدة. راجع ترتيب نشر app compatible flags OFF ثم SQL/Edge disabled فقط (NOLOGIN، no-send)، وتأكد من ACL وMFA/RLS policy للبيانات الحساسة ومسار hosted synthetic OTP قبل أي تفعيل. اعرض إعدادات Turnstile Free وResend TLS/retention للمالك؛ لا فتح التسجيل/الاسترداد/SMTP أو شراء أو DNS أو راجح أو دمج دون اعتماد دقيق.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

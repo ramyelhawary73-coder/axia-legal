@@ -62,6 +62,9 @@ returns boolean language sql stable security invoker set search_path='' as $$
  join private.auth_mail_commercial_offices o on o.organization_id=i.organization_id and o.expires_at>at_time
  join private.office_controls c on c.organization_id=i.organization_id and c.status='active' and (c.expires_at is null or c.expires_at>at_time)
  join public.organization_members inviter on inviter.organization_id=i.organization_id and inviter.user_id=i.created_by
+ join auth.users inviter_identity on inviter_identity.id=inviter.user_id and inviter_identity.deleted_at is null
+  and (inviter_identity.banned_until is null or inviter_identity.banned_until<=at_time)
+  and inviter_identity.email_confirmed_at is not null and not inviter_identity.is_anonymous
  where i.email_normalized=address and i.status='pending' and i.expires_at>at_time
  and inviter.role::text in ('owner','admin') and (i.role::text<>'admin' or inviter.role::text='owner')
  and not exists(select 1 from private.office_member_access b where b.organization_id=i.organization_id and b.user_id=i.created_by and b.blocked)
@@ -89,6 +92,9 @@ create function private.axia_auth_mail_commercial_reserve(action_arg text,addres
 returns boolean language plpgsql security definer set search_path='' as $$
 declare t timestamptz; h timestamptz; d timestamptz; m timestamptz; gate private.auth_mail_commercial_gate%rowtype;
 begin
+ -- Reject stale-snapshot transaction modes; the serialized reservation counts
+ -- rely on PostgreSQL READ COMMITTED visibility after the row lock.
+ if pg_catalog.current_setting('transaction_isolation') <> 'read committed' then return false; end if;
  if action_arg is null or action_arg not in ('signup','recovery') or address is null or address<>pg_catalog.lower(pg_catalog.btrim(address))
  or length(address)>254 or user_arg is null or recipient_tag_arg is null or recipient_tag_arg !~ '^[0-9a-f]{64}$'
  or event_tag_arg is null or event_tag_arg !~ '^[0-9a-f]{64}$' then return false; end if;
@@ -107,6 +113,7 @@ begin
      join public.organization_members om on om.organization_id=r.organization_id and om.user_id=u.id
      join private.office_controls c on c.organization_id=r.organization_id and c.status='active' and (c.expires_at is null or c.expires_at>t)
      where u.id=user_arg and pg_catalog.lower(pg_catalog.btrim(u.email))=address and u.email_confirmed_at is not null and not u.is_anonymous
+     and u.deleted_at is null and (u.banned_until is null or u.banned_until<=t)
      and not exists(select 1 from private.platform_principals p where p.user_id=u.id)
      and not exists(select 1 from private.office_member_access b where b.organization_id=r.organization_id and b.user_id=u.id and b.blocked)
    ) then return false; end if;
