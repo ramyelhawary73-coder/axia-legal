@@ -9,9 +9,14 @@
 > **Last deployment SHA verified in this file before branding publication:** 2026-12-25 Cairo. Production `71b46a7b2241c0552fa70ed815c350a29338a124` (PR #88) returned HTTP 200 from `/axia-release.json` and `/login`. The branding release state is tracked by its PR and Vercel production record.
 > **Repository:** `ramyelhawary73-coder/axia-legal`
 > **Default branch:** `main`
-> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING 23/23 new local with actual Storage, 120 adopted. RAJIH access gate approval, transition review and physical CAPTCHA remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
+> **Current package:** AUTH-CAPTCHA-HOSTED-ACCEPTANCE-R1 rolled back safely (app/native OFF, cd463bf); FIRST-OFFICE-RAJIH-ACCESS-GUARD 25/25 new local, 143 adopted. Integrated security release review and physical CAPTCHA remain; first-office gates closed. See [NEXT ACTION](#23-next-action).
 
 ---
+
+## FIRST-OFFICE-RAJIH-ACCESS-GUARD — review-only (29 ديسمبر 2026)
+
+- اعتماد المالك 10:58 القاهرة على حارس الوصول فقط. [التقرير](AXIA_FIRST_OFFICE_RAJIH_ACCESS_GUARD_AR.md). Route وresolver يفرضان هوية fresh + own-membership RPC/RLS وحالة المكتب MFA حتى flag لوحة المشغّل OFF، يرفضان البيانات الغامضة والـoffice/matter المخالف قبل lookup/provider. منع الحساب متعدد المكاتب مؤقتًا حتى تقييد كل أدوات راجح بالمكتب المختار؛ بقية النظام دون تغيير. لا تغيير القوانين أو المكتبة أو المزوّد أو آلية التحليل أو SQL أو اشتراكات. لا إضافة معرف المكتب لطلب المزوّد غير المعرّف سابقًا.
+- 25/25 مجموعات جديدة في POST الحقيقي مع مكونات DB/AI وهمية، 3 regressions سابقة و3 إعادة اختبار موجهة للرسالة فقط PASS. 143 فحصًا سابقًا معتمدًا، الإجمالي 168. لا طلب AI خارجي. main/Production cd463bf، CAPTCHA required:false، recovery503. لا نشر أو تفعيل. مراجعة الإصدار المتكامل التالية: بصمات SQL، compatibility/ACL، build/typecheck وPreview، ثم قرار صريح قبل التطبيق.
 
 ## FIRST-OFFICE-MFA-STORAGE-DOWNLOAD-HARDENING — review-only (29 ديسمبر 2026)
 
@@ -3723,11 +3728,9 @@ Before marking a PR ready:
 
 > اعتمد GATED-RELEASE عند cd463bf ونجاح baseline حساب B الاصطناعي HTTP200 ثم local logout 204. النسخة التجريبية للواجهة رُجعت فورًا (native/app OFF). شخّص فشل الاختبار السلبي دون أي تجاوز للتحدي أو تكرار إذا كان هناك رفض من المزوّد، واعرض مسار اختبار متصفح واقعي محدود وقابل للتراجع قبل التفعيل. لا تكرار نجاح baseline أو reset أو تسجيل عام أو استرداد/SMTP أو إرسال أو DNS أو راجح أو شراء. استكمل جاهزية المكتب.
 
-**مسار مستقل — FIRST-OFFICE-MFA-RELEASE-REVIEW (بانتظار اعتماد حارس راجح المحدد)**
+**مسار مستقل — FIRST-OFFICE-MFA-RELEASE-REVIEW (مراجعة الإصدار قبل الاعتماد)**
 
-> اعتمد مراجعة catalog فقط عند cd463bf. جهّز SQL وrollback قابل للمراجعة (office gate OFF/empty) وواجهة MFA منفصلة للمحامي، مع اختبارات محلية AAL1/AAL2 والـRLS والتخزين وقبول الدعوة وعزل المكاتب. اعرض البصمات والفروق والاختبارات قبل أي hosted SQL أو تفعيل لمكتب اصطناعي محدد. لا تعديل للمطور أو بيانات المكتب أو راجح أو Push أو CAPTCHA/SMTP، ولا تسليم حقيقة قبل القبول.
-
-> اعتمد 23/23 الجديدة و120 السابقين، لا تكرر. أعطِ اعتمادًا محددًا لحارس دخول راجح فقط (رفض AAL1 قبل provider مستقلًا عن لوحة المشغّل، لا تغيير القوانين أو المزوّد أو طريقة التحليل) ثم جهز release review متكامل للـMFA والملفات مع بصمات SQL الأربع، ACL/data isolation/rollback، Preview وfull affected checks عند الحاجة. لا تفعّل مكتبًا له روابط سابقة غير محسومة، لا تطبيق hosted أو دمج ونشر قبل الاعتماد. Turnstile physical acceptance مسار مستقل.
+> اعتمد 168 فحصًا وظيفيًا/مجموعة: 143 سابقًا + 25 حارس راجح. راجع شجرة Draft PR #112 مقارنة بـmain cd463bf؛ البصمات الأربع وrollback بالعكس، خيارات MFA off/empty، ACL وعزل البيانات، build/typecheck وPreview إذا متاح. لا تطبيق hosted أو دمج قبل قرار المالك. لا تفعيل مكتب له روابط bearer قديمة غير محسومة. قبول Turnstile على هاتف المالك مستقل، لا تفعيل مكتب حقيقي أو بريد عام أو شراء أو DNS أو قوانين/مزود راجح.
 
 **أمر V3-B السابق (تم قبوله وإغلاقه)**
 

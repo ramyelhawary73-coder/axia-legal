@@ -132,7 +132,8 @@ test('RAJIH checks office entitlement before any provider call',async()=>{
       '@/lib/rajih/policy':{cairoResearchDate:()=>{throw new Error('unexpected research date');}},
       '@/lib/rajih/retrieval':{lookupPublishedArticle:async()=>{lookups++;throw new Error('unexpected lookup');}},
       '@/lib/supabase/server':{createClient:async()=>({auth:{getClaims:async()=>({data:{claims:{sub:uid}}})},rpc:async()=>entitlement})},
-      '@/lib/api/workspace':{resolveWorkspace:async()=>({ok:true,userId:uid,organizationId:office})},
+      '@/lib/supabase/config':{getSupabasePublicConfig:()=>({url:'https://db.example',publishableKey:'fixture'})},
+      '@/lib/api/workspace':{resolveWorkspace:async()=>({ok:true,userId:uid,organizationId:office,supabase:{rpc:async()=>entitlement}})},
       '@/lib/api/errors':{workspaceErrorResponse:()=>Response.json({}, {status:403})},
       '@/lib/platform-control':{PLATFORM_UUID:/^[0-9a-f-]{36}$/i},
     },{AXIA_CONTROL_CENTER_ENABLED:'1'});
