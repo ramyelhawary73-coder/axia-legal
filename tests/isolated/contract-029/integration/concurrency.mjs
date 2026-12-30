@@ -1,3 +1,4 @@
+import {setTimeout as wait} from "node:timers/promises";
 import {randomUUID,createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {promisify} from "node:util";
@@ -9,7 +10,9 @@ import {sample} from "../sample.mjs";
 
 assert.equal(process.env.AXIA_FULL_029,"1");
 const cold=process.argv.includes("--cold");
-const dual=cold||process.argv.includes("--dual");
+const idle=process.argv.includes("--idle");
+assert.ok(!(cold&&idle));
+const dual=cold||idle||process.argv.includes("--dual");
 const nodeAt=i=>dual&&i%2?secondary:local;
 const db=database();
 await db.connect();
@@ -53,9 +56,53 @@ async function batch(tasks){
   return reports;
 }
 try{
-  if(cold)await firstArchives();
+  if(idle)await afterIdle();
+  else if(cold)await firstArchives();
   else await throughput();
 }finally{await db.end();}
+
+async function workers(){
+  const {stdout}=await promisify(execFile)("python3",["integration/replicas.py","workers"]);
+  const state=JSON.parse(stdout);
+  assert.equal(state.length,2);
+  for(const host of state)assert.ok(host.processes.length>0);
+  return state;
+}
+async function afterIdle(){
+  assert.equal(process.env.AXIA_COLD_029,"1");
+  // Each host processes an actual pair before the silent period. Save the next
+  // revision beforehand, so no edit or navigation can wake either replica.
+  const prior=await Promise.all([save(2),save(3,1)]);
+  assert.ok((await batch(prior)).every(r=>!r.reused));
+  await Promise.all(prior.map(verify));
+  const test=await save(3);
+  const before=await workers();
+  console.log("Idle start, renderer counts",before.map(h=>h.processes.length).join(","));
+  const start=performance.now();
+  await wait(315000);
+  const elapsed=performance.now()-start;
+  assert.ok(elapsed>=315000);
+  const after=await workers();
+  for(const [i,h] of after.entries()){
+    assert.equal(h.container,before[i].container);
+    assert.equal(h.processes.length,1);
+    assert.ok(h.processes.every(id=>!before[i].processes.includes(id)));
+  }
+  console.log("PASS idle ms",Math.floor(elapsed),"same containers, all original converters retired, one new standby per server");
+  const reports=await batch(Array(4).fill(test));
+  assert.equal(reports.filter(r=>r.reused===true).length,3);
+  assert.equal(reports.filter(r=>r.reused===false).length,1);
+  for(const [i,r] of reports.entries())
+    console.log("timing idle",new URL(nodeAt(i)).port,r.reused?"reuse":"create",r.stages);
+  const {rows}=await db.query(`select finished_at is not null and verified_at is not null as committed
+    from private.review_uploads where matter=$1 and revision=$2`,[scope(3).matterId,test.revision]);
+  assert.deepEqual(rows,[{committed:true}]);
+  await verify(test,0);
+  await verify(test,1);
+  console.log("PASS post-idle single verified pair and hashes on both servers");
+  report("idle",reports.map(r=>r.ms));
+  assert.ok(reports.every(r=>r.ms<5000),"Slow archive after idle");
+}
 
 async function firstArchives(){
   assert.equal(process.env.AXIA_COLD_029,"1");

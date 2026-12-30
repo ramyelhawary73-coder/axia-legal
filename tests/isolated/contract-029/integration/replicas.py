@@ -1,4 +1,5 @@
 """Two disposable Next servers. Requires local rootless Docker and the cold029 CLI project."""
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 import os
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.request
 
@@ -50,7 +52,16 @@ def setup():
     shutil.copytree(source,stage,dirs_exist_ok=True,symlinks=True)
     target=stage/"tests/isolated/contract-029"
     shutil.copytree(app/".next/static",target/".next/static",dirs_exist_ok=True)
-    for f in [app/"export.py",app/"officekit.py",app/"integration/container-server.mjs"]:
+    # Prepare only system font metadata once, outside the container boot path.
+    # No document, user profile or application cache is part of the index.
+    with tempfile.TemporaryDirectory() as home:
+        subprocess.run(["fc-list"],env={"HOME":home,"PATH":os.environ["PATH"]},
+                       stdout=subprocess.DEVNULL,check=True,timeout=60)
+        for font in (Path(home)/".cache/fontconfig").glob("*-*.cache-[0-9]*"):
+            if font.is_file() and not font.is_symlink():
+                (target/"font-index").mkdir(exist_ok=True)
+                shutil.copyfile(font,target/"font-index"/font.name)
+    for f in [app/"worker.mjs",app/"export.py",app/"officekit.py",app/"integration/container-server.mjs"]:
         shutil.copyfile(f,target/f.name)
     for p in [stage,*stage.rglob("*")]:
         if not p.is_symlink():
@@ -144,6 +155,26 @@ def describe():
     assert all(a and b and a!=b for a,b in zip(*entries))
     print("PASS two read-only containers, distinct IDs, processes, IPs and network namespaces, private tmpfs",flush=True)
 
+def workers(port):
+    # Observe the test container without making an HTTP request or priming the app.
+    meta=json.loads(docker("inspect",spec(port)))[0]
+    if meta["Config"]["Labels"].get("axia.test")!="cold029" or meta["Config"]["Image"]!=image:
+        raise RuntimeError("Not a local replica")
+    code=r"""
+from pathlib import Path
+import json
+ids=[]
+for p in Path("/proc").glob("[0-9]*"):
+    try:
+        args=(p/"cmdline").read_bytes().split(bytes([0]))
+        if len(args)>=3 and args[1].endswith(b"/export.py") and args[2]==b"--worker":
+            ids.append(p.name+"-"+(p/"stat").read_text().split()[21])
+    except FileNotFoundError:
+        continue
+print(json.dumps(ids))
+"""
+    return {"container":meta["Id"],"processes":json.loads(docker("exec",meta["Id"],"python3","-c",code))}
+
 if __name__=="__main__":
     action=sys.argv[1]
     if action=="setup":
@@ -159,15 +190,16 @@ if __name__=="__main__":
             for p in ports:
                 stop(p)
         begin=time.monotonic()
-        for p in ports:
-            start(p)
-        for p in ports:
-            wait_ready(p)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(start,ports))
+            list(pool.map(wait_ready,ports))
         describe()
         print("READY ms",round(1000*(time.monotonic()-begin)),flush=True)
     elif action=="stop":
         for p in ports:
             stop(p)
+    elif action=="workers":
+        print(json.dumps([workers(port) for port in ports]))
     elif action=="check":
         describe()
     elif action=="probe":

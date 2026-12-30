@@ -1,7 +1,8 @@
 // This listener only runs in an isolated, local test container. Keep the API
 // origin, cookie names and existing loopback checks identical on both replicas.
 import {createServer,connect} from "node:net";
-import {mkdirSync} from "node:fs";
+import {preparePool} from "./worker.mjs";
+import {cpSync,existsSync,mkdirSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {once} from "node:events";
 if(process.env.VERCEL||process.env.AXIA_PREPARE_029!=="1"||
@@ -16,5 +17,6 @@ const proxy=createServer(client=>{
 proxy.listen(54321,"127.0.0.1");
 await once(proxy,"listening");
 mkdirSync(process.env.HOME,{recursive:true,mode:0o700});
-execFileSync("fc-list",[],{stdio:"ignore",timeout:30000});
-await import("./server.js");
+if(existsSync("./font-index"))cpSync("./font-index",process.env.HOME+"/.cache/fontconfig",{recursive:true});
+else execFileSync("fc-list",[],{stdio:"ignore",timeout:30000});
+await Promise.all([preparePool(),import("./server.js")]);

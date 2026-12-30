@@ -2,13 +2,24 @@ import {spawn} from "node:child_process";
 import {createInterface} from "node:readline";
 
 // One active conversion per worker. Stop on timeout, failure, parent EOF or idle.
-export function makeConverter(script){
+export function makeConverter(script,standby=false){
   let worker, timer, pending;
   const idleMs=process.env.AXIA_PREPARE_029==="1"?300000:60000;
   function stop(){
     clearTimeout(timer);
     worker?.stdin.end();
     worker=undefined;
+  }
+  // Drop the process that saw a document, including its temporary profile.
+  // Only the primary gets a fresh empty standby. No timer or synthetic traffic
+  // keeps rotating an untouched standby. A failed start falls back to on-demand.
+  function retire(){
+    stop();
+    if(standby){
+      start();
+      worker.unref();worker.stdin.unref();worker.stdout.unref();
+      console.log("029 idle replacement started");
+    }
   }
   function start(){
     const child=spawn(process.env.CODEX_PRIMARY_RUNTIME_PYTHON||"python3",[script,"--worker"],
@@ -31,7 +42,7 @@ export function makeConverter(script){
         clearTimeout(timer);
         pending.resolve(value);
         pending=undefined;
-        timer=setTimeout(stop,idleMs).unref();
+        timer=setTimeout(retire,idleMs).unref();
         child.unref();child.stdin.unref();child.stdout.unref();
       }catch{fail();}
     });
@@ -55,7 +66,7 @@ export function makeConverter(script){
   convert.prepare=()=>{
     if(worker||!process.env.LIBREOFFICE_PROGRAM)return;
     start();
-    timer=setTimeout(stop,idleMs).unref();
+    timer=setTimeout(retire,idleMs).unref();
     worker.unref();worker.stdin.unref();worker.stdout.unref();
   };
   return convert;
@@ -63,12 +74,15 @@ export function makeConverter(script){
 
 // Bound both memory and queue depth. Keep each LibreOffice profile process-local.
 export function makePool(script){
-  const workers=[makeConverter(script),makeConverter(script)];
+  const primary=makeConverter(script,process.env.AXIA_PREPARE_029==="1");
+  const workers=[makeConverter(script),primary];
   const available=[...workers],queue=[];
   let rendered=false;
   async function run(model){
     if(queue.length>=6)throw new Error("Local export queue full");
-    const worker=available.pop()??await new Promise(resolve=>queue.push(resolve));
+    // A spare may have expired. Prefer the primary even when the spare finished last.
+    const worker=available.includes(primary)?available.splice(available.indexOf(primary),1)[0]:
+      available.pop()??await new Promise(resolve=>queue.push(resolve));
     try{const result=await worker(model);rendered=true;return result;}
     finally{
       const next=queue.shift();
@@ -89,12 +103,15 @@ const poolKey=Symbol.for("axia.local.029.converters");
 export function serverPool(){
   return globalThis[poolKey]??=makePool(process.cwd()+"/export.py");
 }
-export async function preparePool(){
-  const pool=serverPool();
+// The container entry point overlaps converter startup with Next initialization.
+// The instrumentation hook waits on this same promise before accepting requests.
+const readyKey=Symbol.for("axia.local.029.initialized");
+export function preparePool(){
+  return globalThis[readyKey]??=prime();
+}
+async function prime(){
   const start=performance.now();
-  const empty={sections:[],number:"0",warning:"اختبار محلي",revision:0};
-  for(const pair of await Promise.all([pool(empty),pool(empty)])){
-    if(!pair.docx.startsWith("UEs")||!pair.pdf.startsWith("JVBER"))throw Error("Converter startup failed");
-  }
+  const pair=await serverPool()({sections:[],number:"0",warning:"اختبار محلي",revision:0});
+  if(!pair.docx.startsWith("UEs")||!pair.pdf.startsWith("JVBER"))throw Error("Converter startup failed");
   console.log("029 local converters ready ms",Math.round(performance.now()-start));
 }
