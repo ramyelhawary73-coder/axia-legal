@@ -112,3 +112,6 @@
   .preview h2 {margin-top:10px}
   .warning {margin-bottom:10px}
 }
+.app header .exit {background:transparent;color:white;border-color:#92adba;min-height:44px}
+@media(max-width:570px){.app header:has(.exit) .office {display:none}}
+.app header button.exit:hover:enabled {color:white;background:#23475d;border-color:#c9dce4}

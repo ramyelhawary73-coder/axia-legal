@@ -1,5 +1,7 @@
 """Build both review artifacts from the same stored, validated revision on loopback."""
 import json
+import base64
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -27,28 +29,63 @@ def line(text, size=13, color="19293D", bold=False, paragraph=None):
         props.append(element)
 
 
-data = json.load(sys.stdin)
-doc = Document()
-doc.core_properties.author = "AXIA Legal"
-sec = doc.sections[0]
-sec.page_width, sec.page_height = Mm(210), Mm(297)
-sec.left_margin = sec.right_margin = Mm(20)
-sec.top_margin = sec.bottom_margin = Mm(23)
-line(data["warning"], 11, "953F28", True, sec.header.paragraphs[0])
-line("AXIA LEGAL    /    AX-DOC-029    /    v0.1    /    R" + str(data["revision"]),
-     10, "815C18", False, sec.footer.paragraphs[0])
-line("مسودة عقد خدمات تقنية", 21, bold=True)
-line("ملف " + data["number"] + "     |     مراجعة " + str(data["revision"]), 11)
-for section in data["sections"]:
-    line(section["title"], 14, "795519", True)
-    line(section["text"])
-line("المصدر والسريان والحقوق بانتظار مراجعة محامٍ مصري مختص.", 11, "953F28")
-with tempfile.TemporaryDirectory() as directory:
-    folder = Path(directory)
-    doc.save(folder / "review.docx")
-    subprocess.run(["soffice", "-env:UserInstallation=" + (folder / "profile").as_uri(),
-                    "--headless", "--convert-to", "pdf", "--outdir", directory,
-                    str(folder / "review.docx")], check=True, capture_output=True, timeout=60)
-    import base64
-    print(json.dumps({ext: base64.b64encode((folder / ("review." + ext)).read_bytes()).decode("ascii")
-                      for ext in ("docx", "pdf")}))
+def render(data, profile, renderer=None):
+    global doc
+    doc = Document()
+    doc.core_properties.author = "AXIA Legal"
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
+    sec.left_margin = sec.right_margin = Mm(20)
+    sec.top_margin = sec.bottom_margin = Mm(23)
+    line(data["warning"], 11, "953F28", True, sec.header.paragraphs[0])
+    line("AXIA LEGAL    /    AX-DOC-029    /    v0.1    /    R" + str(data["revision"]),
+         10, "815C18", False, sec.footer.paragraphs[0])
+    line("مسودة عقد خدمات تقنية", 21, bold=True)
+    line("ملف " + data["number"] + "     |     مراجعة " + str(data["revision"]), 11)
+    for section in data["sections"]:
+        line(section["title"], 14, "795519", True)
+        line(section["text"])
+    line("المصدر والسريان والحقوق بانتظار مراجعة محامٍ مصري مختص.", 11, "953F28")
+    with tempfile.TemporaryDirectory() as directory:
+        folder = Path(directory)
+        doc.save(folder / "review.docx")
+        if renderer:
+            renderer.convert(folder)
+        else:
+            subprocess.run(["soffice", "-env:UserInstallation=" + profile.as_uri(),
+                            "--headless", "--convert-to", "pdf", "--outdir", directory,
+                            str(folder / "review.docx")], check=True, capture_output=True, timeout=60)
+        return {ext: base64.b64encode((folder / ("review." + ext)).read_bytes()).decode("ascii")
+                          for ext in ("docx", "pdf")}
+
+
+def serve():
+    # Keep the rendering engine warm, never reuse document handles or file paths.
+    with tempfile.TemporaryDirectory() as directory:
+        profile = Path(directory) / "profile"
+        os.environ["HOME"] = directory
+        renderer = None
+        if os.environ.get("LIBREOFFICE_PROGRAM"):
+            from officekit import Renderer
+            renderer = Renderer(os.environ["LIBREOFFICE_PROGRAM"], profile)
+        try:
+            for raw in sys.stdin:
+                try:
+                    print(json.dumps(render(json.loads(raw), profile, renderer)), flush=True)
+                except Exception:
+                    print("null", flush=True)
+                    break
+        finally:
+            if renderer:
+                renderer.close()
+
+
+if __name__ == "__main__":
+    if "--worker" in sys.argv:
+        serve()
+        # The dedicated child has already closed the kit and temporary profile.
+        # Avoid running LibreOffice native static destructors again at Python exit.
+        os._exit(0)
+    else:
+        with tempfile.TemporaryDirectory() as directory:
+            print(json.dumps(render(json.load(sys.stdin), Path(directory) / "profile")))

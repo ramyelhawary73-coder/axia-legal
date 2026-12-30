@@ -21,11 +21,14 @@ export type DraftBootstrap = { organizationId: string; userId: string; userLabel
 type Entry = { draft: LegalDraft; revision: number; dirty: boolean; archived: boolean; legacyId?: string };
 const clean = (d: LegalDraft): LegalDraft => ({ ...d, contentHtml: safeLegalHtml(d.contentHtml), versions: d.versions.map(v => ({ ...v, contentHtml: safeLegalHtml(v.contentHtml) })) });
 
-export function PersistentLegalEditor({ bootstrap, clients, matters, onClose, renderEditor }: {
+export function PersistentLegalEditor({ bootstrap, clients, matters, onClose, onOpenContract029, renderEditor }: {
+  onOpenContract029?: (matterId?: string) => void;
   bootstrap: DraftBootstrap; clients: Client[]; matters: Matter[]; onClose?: () => void; renderEditor: (props: DraftWorkspaceProps) => ReactNode;
 }) {
   const { askConfirmation } = useAxiaFeedback();
-  const [entries, setEntries] = useState<Entry[]>(() => bootstrap.drafts.filter(d => validDraft(d.payload)).map(d => ({ draft: clean({ ...d.payload, id: d.id, createdAt: d.created_at, updatedAt: d.updated_at }), revision: d.revision, dirty: false, archived: false })));
+  const structured = (row: StoredDraft) => onOpenContract029 &&
+    "pilot" in row.payload && (row.payload.pilot as { code?: string } | undefined)?.code === "AX-DOC-029";
+  const [entries, setEntries] = useState<Entry[]>(() => bootstrap.drafts.filter(d => validDraft(d.payload) && !structured(d)).map(d => ({ draft: clean({ ...d.payload, id: d.id, createdAt: d.created_at, updatedAt: d.updated_at }), revision: d.revision, dirty: false, archived: false })));
   const [activeId, setActiveId] = useState(bootstrap.drafts[0]?.id ?? "");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -104,6 +107,13 @@ export function PersistentLegalEditor({ bootstrap, clients, matters, onClose, re
         <button type="button" disabled={!bootstrap.canWrite} onClick={loadLegacy} className="rounded-lg border border-[var(--border)] px-3 py-2">مراجعة المسودات المحلية القديمة</button>
         {entries.some(e => e.dirty) ? <button type="button" onClick={downloadUnsaved} className="rounded-lg border border-[var(--border)] px-3 py-2">تنزيل التعديلات غير المحفوظة</button> : null}
       </div>
+      {onOpenContract029 && bootstrap.drafts.filter(structured).map(row => (
+        <button key={row.id} type="button" disabled={busy || entries.some(e => e.dirty)}
+          className="min-h-12 rounded-xl border border-teal-700 px-4 font-bold"
+          onClick={() => onOpenContract029(row.payload.matterId || undefined)}>
+          فتح مسودة الخدمات التقنية · {row.payload.caseNumber} · مراجعة {row.revision}
+        </button>
+      ))}
       {message ? <p role="status" className="text-sm leading-7">{message}</p> : null}
       {legacy.length ? <div className="flex flex-wrap items-center gap-2"><label htmlFor="legacy-draft">اختار مسودة تخص المكتب الحالي:</label><select id="legacy-draft" value={legacyId} onChange={e => setLegacyId(e.target.value)} className="max-w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2"><option value="">اختر المسودة</option>{legacy.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}</select><button type="button" disabled={!legacyId} onClick={async () => { const source = legacy.find(d => d.id === legacyId); if (source && await askConfirmation("أكد أن هذه المسودة تخص المكتب الحالي. لن تتغير النسخة المحلية الأصلية.")) create(source); }} className="rounded-lg border border-[var(--border)] px-3 py-2">استيراد نسخة للمكتب الحالي</button></div> : null}
     </div>
@@ -118,6 +128,6 @@ export function PersistentLegalEditor({ bootstrap, clients, matters, onClose, re
       </div>
       {history?.draftId === entry.draft.id ? <section className="space-y-3 rounded-xl border border-[var(--border)] p-4"><h3 className="font-bold">سجل الحفظ المؤكد — مراجعات غير قابلة للتعديل</h3>{history.versions.map(v => <details key={v.id} className="rounded-lg border border-[var(--border)] p-3"><summary className="cursor-pointer text-sm">مراجعة {v.revision} · {new Date(v.created_at).toLocaleString("ar-EG")}</summary><p className="mt-2 break-all text-xs">حساب الحفظ: {v.actor_id}</p><div className="my-3 max-h-72 overflow-auto" dangerouslySetInnerHTML={{ __html: safeLegalHtml(v.payload.contentHtml) }} /><button type="button" disabled={!bootstrap.canWrite || busy} onClick={async () => { if (validDraft(v.payload) && await askConfirmation("استعادة محتوى هذه المراجعة كحفظ جديد مع الاحتفاظ بالتاريخ؟")) { update({ ...v.payload, id: entry.draft.id, createdAt: entry.draft.createdAt }); setEditorEpoch(n => n + 1); } }} className="rounded-lg border border-[var(--border)] px-3 py-2 disabled:opacity-50">استعادة المحتوى كمراجعة جديدة</button></details>)}{history.nextBefore ? <button type="button" onClick={() => void loadHistory(history.nextBefore!)} className="rounded-lg border border-[var(--border)] px-3 py-2">مراجعات أقدم</button> : null}</section> : null}
       {bootstrap.canWrite ? renderEditor({ editorEpoch, draft: entry.draft, onUpdateDraft: update, onAddVersion: v => update({ versions: [v, ...entry.draft.versions], currentVersionNumber: v.versionNumber }), onRestoreVersion: (v, html, words, chars) => update({ contentHtml: v.contentHtml, versions: [{ id: crypto.randomUUID(), versionNumber: "قبل الاستعادة", timestamp: new Date().toISOString(), authorName: bootstrap.userLabel, note: "نسخة قبل استعادة مراجعة", contentHtml: html, wordCount: words, characterCount: chars }, ...entry.draft.versions] }), onCommitToArchive: () => setMessage("لحفظ مستند رسمي في الأرشيف، صدّر الملف ثم ارفعه من قسم المستندات؛ المسودة محفوظة مستقلة."), showToast: setMessage, persistenceState: entry.dirty ? "لم يؤكّد حفظ تعديلاتك في المكتب بعد" : `محفوظ في المكتب — مراجعة ${entry.revision}`, authorLabel: bootstrap.userLabel }) : <div className="rounded-xl border border-[var(--border)] p-5" dangerouslySetInnerHTML={{ __html: safeLegalHtml(entry.draft.contentHtml) }} />}
-    </> : <p className="p-5 text-[var(--text-muted)]">لا توجد مسودات محفوظة. ابدأ مسودة جديدة أو راجع المسودات المحلية القديمة لاستيراد ما يخص المكتب الحالي.</p>}
+    </> : bootstrap.drafts.some(structured) ? null : <p className="p-5 text-[var(--text-muted)]">لا توجد مسودات محفوظة. ابدأ مسودة جديدة أو راجع المسودات المحلية القديمة لاستيراد ما يخص المكتب الحالي.</p>}
   </div>;
 }

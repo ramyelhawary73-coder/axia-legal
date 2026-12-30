@@ -101,18 +101,20 @@ export function DocumentsView(props: Parameters<typeof useDocumentsViewModel>[0]
         <LegalRichTextEditor
           clients={clients}
           matters={matters}
+          onOpenContract029={props.onOpenContract029}
           initialDraftId={editorTargetDraftId}
           onSaveToArchive={handleGeneratedDocument}
           onCloseEditor={() => setActiveTab("archive")}
         />
       ) : activeTab === "templates" ? (
         <LegalTemplatesLibrary
+          onOpenContract029={props.onOpenContract029}
           clients={clients}
           matters={matters}
           onSaveDocument={handleGeneratedDocument}
         />
       ) : (
-        <DocumentArchive model={model} />
+        <DocumentArchive model={model} onOpenContract029={props.onOpenContract029} />
       )}
 
       {isUploadOpen && (

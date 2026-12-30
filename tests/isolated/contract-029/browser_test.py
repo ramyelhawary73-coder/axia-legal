@@ -1,16 +1,22 @@
 """Run against a freshly started fixture. No requests leave loopback."""
 import os
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 out = Path(os.environ["AXIA_029_OUTPUT"])
 out.mkdir(exist_ok=True, parents=True)
 base = "http://127.0.0.1:3149"
+stack = os.getenv("LOCAL029_WORK")
 errors = []
 external = []
 
 def click(page, text):
-    page.get_by_role("button", name=text, exact=True).click()
+    button=page.get_by_role("button", name=text, exact=True)
+    if page.viewport_size["width"]<1100:
+        button.tap()
+    else:
+        button.click()
 
 def start(w, h):
     page = browser.new_page(viewport={"width":w, "height":h}, has_touch=w<1100, is_mobile=w<650)
@@ -23,13 +29,23 @@ def start(w, h):
             external.append(request.request.url)
             request.abort()
     page.route("**/*", route)
-    page.goto(base)
+    if stack:
+        cookies = json.loads((Path(stack)/"sessions.json").read_text())["1"]["cookies"]
+        page.context.add_cookies([{"name":k,"value":v,"url":base} for k,v in cookies.items()])
+        page.goto(base+"/office")
+        page.get_by_role("button",name="فتح عقد الخدمات التقنية").wait_for()
+        assert page.evaluate("w => innerWidth===w && document.documentElement.scrollWidth<=w",w),w
+        if w in [390,1440]:
+            shot(page, "library-"+str(w))
+        click(page, "فتح عقد الخدمات التقنية")
+    else:
+        page.goto(base)
     click(page, "أوافق على التعبئة وفتح العقد")
     page.get_by_label("مكان الاتفاق").wait_for()
     return page
 
 def check(p):
-    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),p.viewport_size
+    assert p.evaluate("w => innerWidth===w && document.documentElement.scrollWidth<=w",p.viewport_size["width"]),p.viewport_size
     assert p.evaluate("""[...document.querySelectorAll('button,input,select,textarea')]
       .filter(el=>el.offsetWidth>0).every(el=>el.offsetHeight>=44 && el.getBoundingClientRect().right<=innerWidth+1 && el.getBoundingClientRect().left>=-1)"""),p.viewport_size
 
@@ -71,6 +87,8 @@ with sync_playwright() as pw:
     click(m,"حفظ مراجعة")
     saved(m,3)
     d.reload()
+    if stack:
+        click(d,"فتح عقد الخدمات التقنية")
     click(d,"أوافق على التعبئة وفتح العقد")
     assert d.get_by_label("مكان الاتفاق").input_value()=="القاهرة"
     print("PASS consent, desktop → touch conflict, comparison, offline retry, revision 3 → desktop",flush=True)
@@ -103,6 +121,28 @@ with sync_playwright() as pw:
         with m.expect_download() as download:
             click(m,title)
         download.value.save_as(out/title)
+    if stack:
+        for page,name in [(m,"mobile"),(d,"desktop")]:
+            click(page,"الوثائق")
+            page.get_by_text("AX-DOC-029-R4-TEST.pdf",exact=True).filter(visible=True).first.wait_for()
+            page.get_by_text("مسودة قيد المراجعة",exact=False).filter(visible=True).first.wait_for()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            shot(page,"documents-"+name)
+            page.get_by_role("button",name="فتح المسودة المرتبطة").first.click()
+            click(page,"أوافق على التعبئة وفتح العقد")
+            page.get_by_text("مراجعة 4",exact=True).first.wait_for()
+            click(page,"السجل")
+            click(page,"الوثائق")
+            click(page,"المسودات")
+            reopen=page.get_by_role("button",name="فتح مسودة الخدمات التقنية",exact=False)
+            reopen.first.wait_for()
+            assert "لا توجد مسودات محفوظة" not in page.locator("main").inner_text()
+            shot(page,"drafts-"+name)
+            reopen.first.click()
+            click(page,"أوافق على التعبئة وفتح العقد")
+            click(page,"المعاينة")
+            assert "ترجمة الدليل" in page.locator("article").inner_text()
+        print("PASS integrated library, archive, persistent editor and case-bound reopen",flush=True)
     print("PASS two rights, local archive R4 and both downloads",flush=True)
     for w,h in [(320,720),(390,844),(430,932),(768,1024),(844,390),(1024,768),(1440,900)]:
         page = start(w,h)

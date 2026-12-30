@@ -16,6 +16,7 @@ import { legalTemplatesCollection } from "@/lib/legal-templates-data";
 import { LegalTemplateGeneratorModal } from "@/components/legal-template-generator-modal";
 
 interface LegalTemplatesLibraryProps {
+  onOpenContract029?: (matterId?: string) => void;
   clients: Client[];
   matters: Matter[];
   preSelectedClientId?: string;
@@ -36,6 +37,7 @@ export function LegalTemplatesLibrary({
   clients,
   matters,
   preSelectedClientId,
+  onOpenContract029,
   onSaveDocument,
 }: LegalTemplatesLibraryProps) {
   const [selectedCategory, setSelectedCategory] = useState<"all" | TemplateCategory>("all");
@@ -63,6 +65,18 @@ export function LegalTemplatesLibrary({
 
   return (
     <div className="space-y-6">
+      {onOpenContract029 && ["all", "عقود واتفاقيات"].includes(selectedCategory)
+        && "عقد الخدمات التقنية AX-DOC-029".toLowerCase().includes(searchQuery.trim().toLowerCase()) && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-slate-900">
+          <div>
+            <span className="text-xs font-bold text-amber-900">للمراجعة فقط · <bdi>AX-DOC-029</bdi></span>
+            <h2 className="text-xl font-bold">عقد الخدمات التقنية</h2>
+            <p className="text-sm">بيانات اصطناعية · نسخة غير معتمدة وغير صالحة للتوقيع</p>
+          </div>
+          <button type="button" className="min-h-12 rounded-xl bg-teal-800 px-5 font-bold text-white"
+            onClick={() => onOpenContract029()}>فتح عقد الخدمات التقنية</button>
+        </section>
+      )}
       {/* Top Banner & Client Quick Bar */}
       <div className="rounded-3xl border border-[var(--border)] bg-gradient-to-br from-[var(--panel)] via-[var(--accent)]/40 to-[var(--panel)] p-6 sm:p-7 shadow-sm">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -86,7 +100,7 @@ export function LegalTemplatesLibrary({
           </div>
 
           {/* Quick Active Client Selector */}
-          <div className="rounded-2xl border border-[var(--axia-gold)]/40 bg-[var(--bg)]/90 p-4 shadow-md min-w-[280px] space-y-2.5">
+          <div className="rounded-2xl border border-[var(--axia-gold)]/40 bg-[var(--bg)]/90 p-4 shadow-md min-w-0 lg:min-w-[280px] space-y-2.5">
             <div className="flex items-center justify-between text-xs font-bold">
               <span className="flex items-center gap-1.5 text-[var(--axia-gold-light)]">
                 <UserCheck className="size-4 text-[var(--axia-gold)]" />
@@ -164,7 +178,7 @@ export function LegalTemplatesLibrary({
       </div>
 
       {/* Templates Grid */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filteredTemplates.map((template) => {
           return (
             <div

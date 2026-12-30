@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { makeConverter } from "./worker.mjs";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { fixture, sha, uid, fingerprint, sourceUrl } from "./fixture.mjs";
@@ -18,19 +18,7 @@ const conflict=()=>fail(409,"توجد مراجعة أحدث. احتفظ بتعد
 const invalid=()=>fail(400,"بيانات غير صالحة.");
 const render=(c,v)=>paragraphs(c,v,renderLegalTemplate);
 const escape=t=>t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-function convert(model) {
-  return new Promise((resolve,reject)=>{
-    const proc=execFile(process.env.CODEX_PRIMARY_RUNTIME_PYTHON || "python3",
-      [fileURLToPath(new URL("export.py",import.meta.url))],
-      {timeout:75000,maxBuffer:4*1024*1024},(err,out)=>{
-        if(err)return reject(err);
-        try{resolve(JSON.parse(out));}catch(error){reject(error);}
-      });
-    proc.stdin.on("error",reject);
-    proc.stdin.end(JSON.stringify(model));
-  });
-}
-
+const convert=makeConverter(fileURLToPath(new URL("export.py",import.meta.url)));
 const caseQuery=(table="matters")=>`select m.id,m.case_number as number,c.id as "clientId",c.name,c.address,c.capacity,c.reference,c.representation
  from ${table} m join clients c on c.id=m.client_id and c.organization_id=m.organization_id
  where m.organization_id=$1`;

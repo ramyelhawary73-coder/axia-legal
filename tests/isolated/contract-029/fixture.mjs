@@ -21,6 +21,12 @@ export async function fixture(schemaOnly=false) {
   await db.exec(await read("../office-mfa-foundation/fixture.sql"));
   await db.exec(await read("../office-mfa-foundation/baseline.sql"));
   await db.exec(await read("../../../supabase/review/axia_office_mfa_foundation.review.sql"));
+  await commonSchema(db,false);
+  if(!schemaOnly)await seedLocal(db);
+  return db;
+}
+
+export async function commonSchema(db,storage){
   const ops=await migration("20261019142538_axia_control_center_office_operations");
   const base=await migration("20260919115000_rajih_knowledge_and_matter_layer");
   await db.exec(`
@@ -39,8 +45,8 @@ export async function fixture(schemaOnly=false) {
     grant usage on schema auth,private,storage to authenticated;
     grant select on organizations,organization_members,matters,clients to authenticated;
     grant select,insert on documents,storage.objects to authenticated;
-    alter table storage.objects add column bytes bytea not null;
-    alter table storage.objects enable row level security;
+    ${storage?"":`alter table storage.objects add column bytes bytea not null;
+    alter table storage.objects enable row level security;`}
     alter table documents enable row level security;
     alter table matters enable row level security;
     alter table clients enable row level security;
@@ -51,15 +57,17 @@ export async function fixture(schemaOnly=false) {
     create policy cases on matters for select using(private.can_access_matter(id));
     create policy clients on clients for select using(exists(select from matters m where m.client_id=clients.id and m.organization_id=clients.organization_id));
     create policy docs on documents for select using(archived_at is null and private.is_organization_member(organization_id) and private.can_access_matter(matter_id));
-    create policy upload on documents for insert with check(created_by=auth.uid() and private.is_organization_member(organization_id)
+    ${storage?"":`create policy upload on documents for insert with check(created_by=auth.uid() and private.is_organization_member(organization_id)
       and private.can_write_matter(matter_id) and exists(select from matters m where m.id=matter_id and m.organization_id=documents.organization_id));
     create policy read_bytes on storage.objects for select using(bucket_id='legal-documents' and private.can_read_legal_storage_object(name)
       and exists(select from documents where storage_path=name));
     create policy write_bytes on storage.objects for insert with check(bucket_id='legal-documents' and private.can_write_legal_storage_object(name)
-      and exists(select from documents where storage_path=name and created_by=auth.uid()));
+      and exists(select from documents where storage_path=name and created_by=auth.uid()));`}
   `);
   await db.exec(await read("../../../supabase/review/axia_029.review.sql"));
-  if(schemaOnly)return db;
+}
+
+async function seedLocal(db){
   await db.exec(await read("local.sql"));
   for(const n of [1,2,3,4,5]){
     const office=uid(n===2?12:11);
@@ -70,13 +78,18 @@ export async function fixture(schemaOnly=false) {
     await db.query("insert into organization_members values($1,$2,$3)",[office,uid(n),["","lawyer","lawyer","viewer","staff","staff"][n]]);
   }
   await db.exec("insert into private.office_mfa_requirements select id,true from organizations");
+  await seedCases(db,uid);
+  return db;
+}
+
+export async function seedCases(db,actor){
   for(const n of [1,2,3]){
     const office=uid(n===2?12:11);
     await db.query("insert into clients values($1,$2,$3,'شارع المثال، مبنى ٧','المستفيد من الخدمة',$4,$5)",
        [uid(30+n),office,["","شركة المثال","شركة الاختبار ب","مؤسسة التدريب"][n],"TEST-C-0"+n,"تفويض اصطناعي "+n]);
     await db.query("insert into matters values($1,$2,$3,$4)",[uid(20+n),office,uid(30+n),"تجريبي "+n+" / ٢٠٢٦"]);
   }
-  for(const n of [3,4])await db.query("insert into matter_members values($1,$2,$3)",[uid(21),uid(n),n===3?"read":"write"]);
+  for(const n of [3,4])await db.query("insert into matter_members values($1,$2,$3)",[uid(21),actor(n),n===3?"read":"write"]);
   // S10 is a discovery record only. No external text is copied into the corpus.
   await db.query("insert into legal_sources(id,name,authority,source_url) values($1,'S10','WIPO Lex',$2)",[uid(40),sourceUrl]);
   const digest="d1ba7322a9b5c71fa5a8eb360dbf12d0a6684cfde64864b2d184c6d872e18812";
@@ -88,6 +101,6 @@ export async function fixture(schemaOnly=false) {
   await db.query("insert into private.axk_types(code,slug,title,sort_order) values($1,'technology-services','خدمات تقنية',29)",[code]);
   await db.query("insert into private.axk_templates(id,code) values($1,$2)",[uid(44),code]);
   await db.query("insert into private.axk_versions(id,template,v,author_id,body,fields,digest) values($1,$2,1,$3,$4,$5,$6)",
-    [uid(45),uid(44),uid(1),JSON.stringify(template),JSON.stringify({fields,rights}),fingerprint]);
+    [uid(45),uid(44),actor(1),JSON.stringify(template),JSON.stringify({fields,rights}),fingerprint]);
   return db;
 }

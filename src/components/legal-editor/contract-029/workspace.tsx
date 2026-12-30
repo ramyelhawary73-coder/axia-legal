@@ -18,7 +18,7 @@ function compare(a:Values,b:Values) {
     </details>:<small>مطابقة للمحرر</small>;
 }
 
-export default function Contract029(){
+export default function Contract029({matterId,onClose}:{matterId?:string;onClose?:()=>void} = {}){
   const [data,setData]=useState<Data>();
   const [index,setIndex]=useState(0);
   const [v,setV]=useState<Values>();
@@ -30,8 +30,11 @@ export default function Contract029(){
   const [notice,setNotice]=useState("");
   const operation=useRef("");
   useEffect(()=>{
-    request<Data>("open").then(setData).catch(()=>setNotice("تعذّر فتح المكتب المحلي. أعد تحميل الصفحة."));
-  },[]);
+    request<Data>("open",matterId?{matterId}:{}).then(result=>{
+      if(!result.cases.length)setNotice("لا توجد قضية متاحة لهذه الجلسة.");
+      setData(result);
+    }).catch(()=>setNotice("تعذّر فتح المكتب المحلي. أعد تحميل الصفحة."));
+  },[matterId]);
   useEffect(()=>{
     const leave=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
     if(dirty)window.addEventListener("beforeunload",leave);
@@ -101,8 +104,11 @@ export default function Contract029(){
   }
   return <div className={css.app}>
     <header><div className={css.wrap}>
+      {onClose&&<button className={css.exit} disabled={busy} onClick={()=>{
+        if(!busy&&(!dirty||confirm("مغادرة المسودة دون حفظ التعديلات؟")))onClose();
+      }}>الوثائق</button>}
       <strong dir="ltr"><Scale size={30}/> AXIA <span>LEGAL</span></strong>
-      <span><ShieldCheck size={17}/> مكتب تجريبي محلي</span>
+      <span className={css.office}><ShieldCheck size={17}/> مكتب تجريبي محلي</span>
     </div></header>
     <main className={css.wrap}>
       <fieldset disabled={busy} aria-busy={busy}>

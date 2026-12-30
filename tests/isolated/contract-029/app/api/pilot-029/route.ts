@@ -1,0 +1,151 @@
+// Included only by the isolated Next application. Session and RLS are the real project handlers.
+import {createHash,randomUUID} from "node:crypto";
+import {join} from "node:path";
+import {isDeepStrictEqual} from "node:util";
+import {resolveWorkspace} from "@/lib/api/workspace";
+import {GET as readDrafts,POST as writeDraft} from "@/app/api/drafts/route";
+import {GET as download} from "@/app/api/documents/[id]/download/route";
+import {GET as library} from "@/app/api/library/route";
+import {code,edition,fields,rights,template,warning,issues,paragraphs,type Case,type Values} from "@/lib/legal-templates/technology";
+import {renderLegalTemplate} from "@/lib/legal-templates/variables";
+import {normalizeArabic} from "@/lib/rajih/retrieval-ranking";
+import {abstain} from "@/lib/rajih/policy";
+import {citation,missing} from "@/lib/rajih/contract-evidence";
+import {makeConverter} from "../../../worker.mjs";
+import {sample} from "../../../sample.mjs";
+
+const convert=makeConverter(join(process.cwd(),"export.py"));
+const sourceUrl="https://www.wipo.int/wipolex/ar/legislation/details/22066";
+const source="00000000-0000-4000-8000-000000000042";
+const sha=(v:string|Uint8Array)=>createHash("sha256").update(v).digest("hex");
+const fingerprint=sha(JSON.stringify({code,edition,template,fields,rights}));
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const mime={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pdf:"application/pdf"};
+const tools:Record<string,string[]>={
+  open:["matterId","after"],history:["matterId","clientId"],search:["query","cursor"],evidence:["date"],
+  save:["matterId","clientId","consent","operation","revision","values"],
+  archive:["matterId","clientId","revision"],download:["id"]
+};
+const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
+const denied=()=>reply({message:"الوصول غير متاح لهذا الملف أو لهذه الجلسة."},403);
+const conflict=()=>reply({message:"توجد مراجعة أحدث. احتفظ بتعديلاتك وقارنها قبل الحفظ."},409);
+const invalid=()=>reply({message:"بيانات غير صالحة."},400);
+const escape=(s:string)=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+function render(c:Case,v:Values){return paragraphs(c,v,renderLegalTemplate);}
+export async function POST(request:Request){
+  // Next can normalize a loopback address to localhost on NextRequest.url.
+  // Validate the actual Host and Origin against the fixed local listener.
+  const base=new URL("http://127.0.0.1:3149");
+  if(process.env.NEXT_PUBLIC_SUPABASE_URL!=="http://127.0.0.1:54321"||process.env.VERCEL||
+     request.headers.get("host")!==base.host||request.headers.get("origin")!==base.origin||
+     request.headers.get("content-type")!=="application/json")return denied();
+  if(Number(request.headers.get("content-length"))>65000)return invalid();
+  const b=await request.json().catch(()=>null);
+  if(!b||typeof b.action!=="string"||!Object.hasOwn(tools,b.action)||
+    Object.keys(b).some(k=>k!=="action"&&!tools[b.action].includes(k)))return invalid();
+  const w=await resolveWorkspace(request,{requireSingleActiveOffice:true});
+  if(!w.ok||!w.mfaProtected)return denied();
+  const {supabase:db,organizationId:office}=w;
+  try{
+    if(b.action==="download"){
+      if(!uuid.test(b.id))return invalid();
+      const {data:file}=await db.from("review_files").select("content_hash").eq("id",b.id).maybeSingle();
+      if(!file)return denied();
+      const res=await download(new Request(base.origin+"/api/documents/"+b.id+"/download?mode=download"),{params:Promise.resolve({id:b.id})});
+      if(!res.ok)return denied();
+      const bytes=new Uint8Array(await res.arrayBuffer());
+      if(sha(bytes)!==file.content_hash)return denied();
+      return new Response(bytes,{headers:res.headers});
+    }
+    if(b.action==="search"||b.action==="evidence"){
+      if(b.action==="evidence"){
+        const response=await library(new Request(base.origin+"/api/library"));
+        if(!response.ok)return denied();
+        const {documents}=await response.json();
+        const {data:p,error}=await db.from("review_citation").select("*").eq("document_id",source).maybeSingle();
+        if(error||!p||p.source_url!==sourceUrl||!documents.some((d:{id:string})=>d.id===source))return reply(abstain(missing));
+        return reply(citation({...p,documentId:p.document_id,chunkId:p.chunk_id,sourceUrl:p.source_url,
+          effectiveFrom:p.effective_from,effectiveTo:p.effective_to},
+          {documentId:source,version:p.pin_version,chunkId:p.chunk_id,excerpt:p.pin_excerpt},b.date,abstain));
+      }
+      if(typeof b.query!=="string"||b.query.length>120)return invalid();
+      const q=normalizeArabic(b.query);
+      const cursor=b.cursor;
+      if((b.query.trim()&&!q)||cursor&&(cursor.q!==q||!uuid.test(cursor.id)||!Number.isFinite(Date.parse(cursor.at))))return invalid();
+      const {data:items,error}=await db.rpc("search_review_sources",{q,cursor_id:cursor?.id??null,cursor_time:cursor?.at??null});
+      if(error||!Array.isArray(items))return denied();
+      return reply({items:items.slice(0,100),cursor:items.length>100?{q,id:items[99].id,at:items[99].at}:null});
+    }
+    const open=b.action==="open";
+    if((!open||b.matterId!==undefined)&&!uuid.test(b.matterId))return invalid();
+    let query=db.from("matters").select("id,case_number,client_id,clients!inner(name,address,capacity,reference,representation)")
+      .eq("organization_id",office).order("id").limit(26);
+    if(b.after){if(!uuid.test(b.after))return invalid();query=query.gt("id",b.after);}
+    if(b.matterId)query=query.eq("id",b.matterId);
+    const {data,error}=await query;
+    if(error||!data)return denied();
+    const cases:Case[]=data.map((m:{id:string;case_number:string;client_id:string;clients:Omit<Case,"id"|"number"|"clientId">})=>({id:m.id,number:m.case_number,clientId:m.client_id,...(m.clients)}));
+    if(open)return reply({cases:cases.slice(0,25),after:cases.length>25?cases[24].id:null,sample,sourceUrl});
+    const c=cases[0];
+    if(!c||c.clientId!==b.clientId||![c.address,c.capacity,c.name,c.reference,c.representation,c.number].every(v=>v?.trim()))return denied();
+    const {data:current,error:lookup}=await db.from("legal_drafts").select("id,payload,revision").eq("organization_id",office)
+      .eq("matter_id",c.id).eq("archived",false).eq("payload->pilot->>code",code).maybeSingle();
+    if(lookup)return denied();
+    if(b.action==="history"){
+      if(!current)return reply({versions:[],files:[]});
+      const history=await readDrafts(new Request(base.origin+"/api/drafts?history="+current.id));
+      const {data:files,error}=await db.from("review_files").select("id,title,kind,revision").eq("draft_id",current.id).order("revision",{ascending:false});
+      if(!history.ok||error)return denied();
+      const result=await history.json();
+      if(result.nextBefore)return reply({message:"افتح سجل المسودات الكامل قبل المتابعة."},413);
+      return reply({files,versions:result.versions.map((v:{revision:number;payload:{pilot:{values:Values}};created_at:string})=>
+        ({revision:v.revision,values:v.payload.pilot.values,at:v.created_at}))});
+    }
+    if(!["owner","admin","lawyer","staff"].includes(w.role))return denied();
+    if(!Number.isSafeInteger(b.revision)||b.revision<0)return invalid();
+    if(b.action==="save"){
+      if(b.consent!==true||!uuid.test(b.operation))return denied();
+      const errors=issues(b.values);
+      if(errors.length)return reply({message:"راجع الحقول — "+errors.join("، ")},422);
+      const digest=sha(JSON.stringify(b));
+      if(current?.payload.pilot.operation===b.operation){
+        return current.payload.pilot.actor===w.userId&&current.payload.pilot.digest===digest?reply({revision:current.revision}):conflict();
+      }
+      if((current?.revision??0)!==b.revision)return conflict();
+      const id=current?.id??randomUUID();
+      const sections=render(c,b.values);
+      const draft={id,docType:"عقد واتفاقية",title:"مسودة خدمات تقنية "+code,matterId:c.id,clientId:c.clientId,
+        clientName:c.name,caseNumber:c.number,status:"مسودة قيد التحرير",versions:[],currentVersionNumber:"v"+(b.revision+1),
+        contentHtml:"<p>"+warning+"</p>"+sections.map(s=>"<h2>"+s.title+"</h2><p>"+escape(s.text)+"</p>").join(""),
+        pilot:{code,edition,fingerprint,actor:w.userId,operation:b.operation,digest,values:b.values,sections,source,approved:false}};
+      const saved=await writeDraft(new Request(base.origin+"/api/drafts",{method:"POST",headers:{"Content-Type":"application/json",Origin:base.origin},
+        body:JSON.stringify({officeId:office,id,revision:b.revision,draft})}));
+      if(!saved.ok)return saved.status===409?conflict():denied();
+      convert.prepare();
+      return reply({revision:(await saved.json()).draft.revision});
+    }
+    if(w.role==="staff")return denied();
+    if(!current||current.revision!==b.revision)return conflict();
+    const {pilot}=current.payload;
+    if(pilot.fingerprint!==fingerprint||pilot.approved!==false||issues(pilot.values).length||
+       !isDeepStrictEqual(pilot.sections,render(c,pilot.values)))return denied();
+    const {data:existing,error:check}=await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
+    if(check||!existing)return denied();
+    if(existing.length===2)return reply({revision:b.revision,reused:true});
+    if(existing.length)return conflict();
+    const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
+    const pair:Record<string,{id:string;hash:string}>={};
+    await Promise.all((["docx","pdf"] as const).map(async ext=>{
+      const bytes=Buffer.from(files[ext],"base64");
+      if(!bytes.subarray(0,5).toString().startsWith(ext==="pdf"?"%PDF-":"PK"))throw Error();
+      const id=randomUUID();
+      const path=office+"/"+c.id+"/029-"+id+"."+ext;
+      const upload=await db.storage.from("legal-documents").upload(path,bytes,{contentType:mime[ext],upsert:false});
+      if(upload.error)throw Error("Upload refused");
+      pair[ext]={id,hash:sha(bytes)};
+    }));
+    const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_pair:pair});
+    if(commit)return ["23505","40001"].includes(commit.code)?conflict():denied();
+    return reply({revision:b.revision,reused:false});
+  }catch{return reply({message:"تعذر إتمام الطلب المحلي. راجع السجل قبل إعادة المحاولة."},503);}
+}

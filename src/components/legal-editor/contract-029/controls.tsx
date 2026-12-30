@@ -6,7 +6,7 @@ import css from "./workspace.module.css";
 
 export async function request<T>(action:string, params:object={}) : Promise<T> {
   const response=await fetch("/api/pilot-029",{
-    method:"POST", cache:"no-store", credentials:"omit",
+    method:"POST", cache:"no-store", credentials:"same-origin",
     headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...params})
   });
   if(!response.ok) {
