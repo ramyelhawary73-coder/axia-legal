@@ -5,7 +5,7 @@ import pg from "pg";
 import {commonSchema,seedCases,uid} from "../fixture.mjs";
 
 export function database(){
-  const name=process.env.AXIA_FULL_029==="1"?"supabase_db_duo029":"supabase_db_local029";
+  const name=process.env.AXIA_COLD_029==="1"?"supabase_db_cold029":process.env.AXIA_FULL_029==="1"?"supabase_db_duo029":"supabase_db_local029";
   const port=execFileSync("docker",["port",name,"5432/tcp"],{encoding:"utf8"});
   if(!port.split("\n").some(line=>line.endsWith(":54322")))throw Error("Expected the isolated CLI project");
   return new pg.Client({host:"127.0.0.1",port:54322,user:"postgres",password:process.env.LOCAL029_DB_PASSWORD||"postgres",database:"postgres",ssl:false});

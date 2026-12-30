@@ -1,4 +1,4 @@
-"""Exercise a real partial Storage failure and lost browser acknowledgement in duo029 only."""
+"""Exercise a real partial Storage failure and lost browser acknowledgement in the isolated local stack."""
 from pathlib import Path
 import os
 import sys
@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 assert os.getenv("AXIA_FULL_029")=="1"
 def sql(query):
-    return subprocess.check_output(["docker","exec","supabase_db_duo029","psql","-U","postgres","-v","ON_ERROR_STOP=1","-Atc",query],text=True).strip()
+    return subprocess.check_output(["docker","exec","supabase_db_cold029" if os.getenv("AXIA_COLD_029")=="1" else "supabase_db_duo029","psql","-U","postgres","-v","ON_ERROR_STOP=1","-Atc",query],text=True).strip()
 
 def counts():
     return sql("""select (select count(*) from public.documents),(select count(*) from storage.objects),

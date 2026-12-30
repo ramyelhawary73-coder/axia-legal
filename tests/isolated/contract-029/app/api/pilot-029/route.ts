@@ -1,6 +1,5 @@
 // Included only by the isolated Next application. Session and RLS are the real project handlers.
 import {createHash,randomUUID} from "node:crypto";
-import {join} from "node:path";
 import {isDeepStrictEqual} from "node:util";
 import {resolveWorkspace} from "@/lib/api/workspace";
 import {GET as readDrafts,POST as writeDraft} from "@/app/api/drafts/route";
@@ -11,12 +10,12 @@ import {renderLegalTemplate} from "@/lib/legal-templates/variables";
 import {normalizeArabic} from "@/lib/rajih/retrieval-ranking";
 import {abstain} from "@/lib/rajih/policy";
 import {citation,missing} from "@/lib/rajih/contract-evidence";
-import {makePool} from "../../../worker.mjs";
+import {serverPool} from "../../../worker.mjs";
 import {sample} from "../../../sample.mjs";
 
 // Only a completion signal is shared. Each waiter re-reads the result with its own JWT.
 const inFlight=new Map<string,Promise<void>>();
-const convert=makePool(join(process.cwd(),"export.py"));
+const convert=serverPool();
 const sourceUrl="https://www.wipo.int/wipolex/ar/legislation/details/22066";
 const source="00000000-0000-4000-8000-000000000042";
 const sha=(v:string|Uint8Array)=>createHash("sha256").update(v).digest("hex");
@@ -35,6 +34,13 @@ const invalid=()=>reply({message:"بيانات غير صالحة."},400);
 const escape=(s:string)=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 function render(c:Case,v:Values){return paragraphs(c,v,renderLegalTemplate);}
 export async function POST(request:Request){
+  let last=performance.now();
+  const spans:string[]=[];
+  const mark=(name:string)=>{
+    const now=performance.now();
+    spans.push(name+";dur="+(now-last).toFixed(1));
+    last=now;
+  };
   // Next can normalize a loopback address to localhost on NextRequest.url.
   // Validate the actual Host and Origin against the fixed local listener.
   const base=new URL(process.env.AXIA_TEST_PORT==="3150"?"http://127.0.0.1:3150":"http://127.0.0.1:3149");
@@ -137,14 +143,20 @@ export async function POST(request:Request){
        !isDeepStrictEqual(pilot.sections,render(c,pilot.values)))return denied();
     const {data:existing,error:check}=await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
     if(check||!existing)return denied();
-    if(existing.length===2)return reply({revision:b.revision,reused:true});
+    mark("authorize");
+    const archived=(reused:boolean)=>{
+      const response=reply({revision:b.revision,reused});
+      if(process.env.AXIA_PREPARE_029==="1")response.headers.set("Server-Timing",spans.join(", "));
+      return response;
+    };
+    if(existing.length===2)return archived(true);
     if(existing.length)return conflict();
     const retry=()=>reply({message:"لم يتأكد اكتمال الأرشفة. المسودة محفوظة. أعد المحاولة للتحقق من الملفين."},503);
     const reuse=async()=>{
       const {data}=await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
       return data?.length===2;
     };
-    const reused=()=>reply({revision:b.revision,reused:true});
+    const reused=()=>{mark("wait");return archived(true);};
     const key=[office,w.userId,current.id,b.revision].join("/");
     const active=inFlight.get(key);
     if(active){
@@ -156,6 +168,7 @@ export async function POST(request:Request){
     let jobId:string|undefined;
     try{
       const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:null,p_pdf:null});
+      mark("reserve");
       if(error?.code==="23505"){
         // A different request has already reserved this version, possibly on another host.
         for(let i=0;i<55;i++){
@@ -167,6 +180,7 @@ export async function POST(request:Request){
       if(error||!job)return error?.code==="P0002"?conflict():retry();
       jobId=job.id;
       const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
+      mark("convert");
       const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
       if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
       const {data:bound,error:binding}=await db.rpc("bind_029",{p_job:job.id,p_word:sha(docx),p_pdf:sha(pdf)});
@@ -177,11 +191,13 @@ export async function POST(request:Request){
         if(result.error)throw Error("Upload refused");
       }));
       if(results.some(r=>r.status==="rejected"))return retry();
+      mark("upload");
       for(let i=0;i<60;i++){
         const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_job:job.id});
         if(!commit){
           jobId=undefined;
-          return reply({revision:b.revision,reused:false});
+          mark("verify-register");
+          return archived(false);
         }
         if(commit.code!=="P0290"){
           if(await reuse())return reused();

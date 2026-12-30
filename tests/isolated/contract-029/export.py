@@ -62,6 +62,7 @@ def render(data, profile, renderer=None):
 
 
 def serve():
+    global doc
     # Keep the rendering engine warm, never reuse document handles or file paths.
     with tempfile.TemporaryDirectory() as directory:
         profile = Path(directory) / "profile"
@@ -91,6 +92,9 @@ def serve():
                 except Exception:
                     print("null", flush=True)
                     break
+                finally:
+                    doc = None
+                    raw = None
         finally:
             if renderer:
                 renderer.close()

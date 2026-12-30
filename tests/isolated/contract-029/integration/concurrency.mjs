@@ -1,13 +1,15 @@
 import {randomUUID,createHash} from "node:crypto";
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
-import {go,local,secondary} from "./http.mjs";
+import {promisify} from "node:util";
+import {execFileSync,execFile} from "node:child_process";
+import {api,go,local,secondary} from "./http.mjs";
 import {database} from "./bootstrap.mjs";
 import {uid} from "../fixture.mjs";
 import {sample} from "../sample.mjs";
 
 assert.equal(process.env.AXIA_FULL_029,"1");
-const dual=process.argv.includes("--dual");
+const cold=process.argv.includes("--cold");
+const dual=cold||process.argv.includes("--dual");
 const nodeAt=i=>dual&&i%2?secondary:local;
 const db=database();
 await db.connect();
@@ -41,14 +43,48 @@ async function verify({n,revision},i=0){
 async function batch(tasks){
   const start=performance.now();
   const reports=await Promise.all(tasks.map(async({n,revision},i)=>{
-    const result=await go({action:"archive",...scope(n),revision},actor(n),nodeAt(i));
+    const res=await api("/api/pilot-029",actor(n),{action:"archive",...scope(n),revision},nodeAt(i));
+    assert.equal(res.status,200);
+    const result=await res.json();
     assert.equal(result.revision,revision);
-    return {ms:performance.now()-start,reused:result.reused};
+    return {ms:performance.now()-start,reused:result.reused,stages:res.headers.get("server-timing")};
   }));
   console.log("batch",tasks.length,"ms",reports.map(r=>Math.round(r.ms)).join(","),"reused",reports.filter(r=>r.reused).length);
   return reports;
 }
 try{
+  if(cold)await firstArchives();
+  else await throughput();
+}finally{await db.end();}
+
+async function firstArchives(){
+  assert.equal(process.env.AXIA_COLD_029,"1");
+  const times=[];
+  for(let round=1;round<=3;round++){
+    // Save using the previous pair of servers. Recreate both before archive.
+    const test=await save(3);
+    // Let the client receive FIN on pooled sockets while Docker replaces the servers.
+    const {stdout:output}=await promisify(execFile)("python3",["integration/replicas.py","recreate"],{encoding:"utf8"});
+    console.log("round",round,output.trim());
+    const reports=await batch(Array(4).fill(test));
+    const [creator]=reports.filter(r=>r.reused===false);
+    assert.ok(creator?.stages?.includes("verify-register"));
+    assert.equal(reports.filter(r=>r.reused===true).length,3);
+    for(const [i,r] of reports.entries()){
+      console.log("timing",round,new URL(nodeAt(i)).port,r.reused?"reuse":"create",r.stages);
+      times.push(r.ms);
+    }
+    const {rows}=await db.query(`select finished_at is not null and verified_at is not null as committed
+      from private.review_uploads where matter=$1 and revision=$2`,[scope(3).matterId,test.revision]);
+    assert.deepEqual(rows,[{committed:true}]);
+    await verify(test,0);
+    await verify(test,1);
+    console.log("PASS fresh servers, one reservation, both hashes and three-page PDF downloaded via both");
+  }
+  report("cold",times);
+  assert.ok(times.every(t=>t<5000),"Slow first archive after readiness");
+}
+async function throughput(){
   for(const n of [4,5])await db.query(`insert into matters(id,organization_id,client_id,case_number,title,created_by)
     select $1,organization_id,client_id,$2,title,created_by from matters where id=$3 on conflict(id) do nothing`,
     [scope(n).matterId,"تزامن "+n,uid(23)]);
@@ -81,7 +117,7 @@ try{
   console.log("PASS pairs, tenant match, both digests and three-page PDFs");
   assert.ok(duplicates.every(r=>r.ms<5000),"Slow duplicate export");
   assert.ok(times.every(t=>t<5000),"Slow concurrent export");
-}finally{await db.end();}
+}
 function report(size,times){
   times.sort((a,b)=>a-b);
   console.log("concurrency",size,"n",times.length,"p50",Math.round(times[Math.ceil(times.length/2)-1]),

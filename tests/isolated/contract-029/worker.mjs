@@ -4,6 +4,7 @@ import {createInterface} from "node:readline";
 // One active conversion per worker. Stop on timeout, failure, parent EOF or idle.
 export function makeConverter(script){
   let worker, timer, pending;
+  const idleMs=process.env.AXIA_PREPARE_029==="1"?300000:60000;
   function stop(){
     clearTimeout(timer);
     worker?.stdin.end();
@@ -30,7 +31,7 @@ export function makeConverter(script){
         clearTimeout(timer);
         pending.resolve(value);
         pending=undefined;
-        timer=setTimeout(stop,60000).unref();
+        timer=setTimeout(stop,idleMs).unref();
         child.unref();child.stdin.unref();child.stdout.unref();
       }catch{fail();}
     });
@@ -54,7 +55,7 @@ export function makeConverter(script){
   convert.prepare=()=>{
     if(worker||!process.env.LIBREOFFICE_PROGRAM)return;
     start();
-    timer=setTimeout(stop,60000).unref();
+    timer=setTimeout(stop,idleMs).unref();
     worker.unref();worker.stdin.unref();worker.stdout.unref();
   };
   return convert;
@@ -80,4 +81,20 @@ export function makePool(script){
     if(rendered)workers[0].prepare();
   };
   return run;
+}
+
+// Next loads instrumentation and handlers in different module graphs. Scope the pool
+// to one Node process. Never share documents, credentials or completion signals here.
+const poolKey=Symbol.for("axia.local.029.converters");
+export function serverPool(){
+  return globalThis[poolKey]??=makePool(process.cwd()+"/export.py");
+}
+export async function preparePool(){
+  const pool=serverPool();
+  const start=performance.now();
+  const empty={sections:[],number:"0",warning:"اختبار محلي",revision:0};
+  for(const pair of await Promise.all([pool(empty),pool(empty)])){
+    if(!pair.docx.startsWith("UEs")||!pair.pdf.startsWith("JVBER"))throw Error("Converter startup failed");
+  }
+  console.log("029 local converters ready ms",Math.round(performance.now()-start));
 }

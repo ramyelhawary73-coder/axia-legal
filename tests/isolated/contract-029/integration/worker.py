@@ -17,7 +17,7 @@ args=parser.parse_args()
 root=Path(os.environ["LOCAL029_WORK"]).resolve()
 if os.environ.get("VERCEL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL"):
     raise RuntimeError("Local CLI only")
-project="duo029" if os.getenv("AXIA_FULL_029")=="1" else "local029"
+project="cold029" if os.getenv("AXIA_COLD_029")=="1" else "duo029" if os.getenv("AXIA_FULL_029")=="1" else "local029"
 ports=subprocess.check_output(["docker","port","supabase_db_"+project,"5432/tcp"],text=True)
 config=dict(line.split("=",1) for line in (root/"status.env").read_text().splitlines() if "=" in line)
 if ":54322" not in ports or config["API_URL"]!='"http://127.0.0.1:54321"':

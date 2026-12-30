@@ -1,6 +1,7 @@
 // Keep 3149 and the cleanup worker running. Stop verification first to hold the commit boundary.
 import assert from "node:assert/strict";
-import {spawn} from "node:child_process";
+import {promisify} from "node:util";
+import {execFile,spawn} from "node:child_process";
 import {once} from "node:events";
 import {setTimeout as wait} from "node:timers/promises";
 import {randomUUID} from "node:crypto";
@@ -23,9 +24,17 @@ async function until(test,label){
 const history=(host=local)=>go({action:"history",...scope},1,host);
 const save=(sample,revision,host)=>api("/api/pilot-029",1,{action:"save",...scope,values:sample,revision,consent:true,operation:randomUUID()},host);
 let app,verifier;
+const isolated=process.env.AXIA_COLD_029==="1";
+async function replica(action){
+  const {stdout}=await promisify(execFile)("python3",["integration/replicas.py",action]);
+  if(stdout)console.log(stdout.trim());
+}
 try{
-  assert.ok(!await connected(),"3150 must be unused");
-  app=launch("3150");
+  if(isolated)await replica("check");
+  else{
+    assert.ok(!await connected(),"3150 must be unused");
+    app=launch("3150");
+  }
   await until(connected,"secondary start");
   const {sample}=await go({action:"open"},1,secondary);
   const previous=(await history()).versions[0].revision;
@@ -47,9 +56,12 @@ try{
     return !!id;
   },"two uploaded objects waiting for verifier");
   // Only the disposable Next child this test started, never an external PID.
-  const exited=once(app,"exit");
-  app.kill("SIGKILL");
-  await exited;
+  if(isolated)await replica("crash-secondary");
+  else{
+    const exited=once(app,"exit");
+    app.kill("SIGKILL");
+    await exited;
+  }
   assert.equal(await pending,0);
   assert.ok(!await connected());
   assert.equal((await history()).files.filter(f=>f.revision===revision).length,0);
@@ -59,7 +71,8 @@ try{
   verifier=spawn("python3",["integration/worker.py","verify"],{stdio:"inherit"});
   const result=await go(archive,1,local);
   assert.equal(result.reused,false);
-  app=launch("3150");
+  if(isolated)await replica("start-secondary");
+  else app=launch("3150");
   await until(connected,"secondary restart");
   assert.equal((await go(archive,1,secondary)).reused,true);
   const pair=(await history(secondary)).files.filter(f=>f.revision===revision);
