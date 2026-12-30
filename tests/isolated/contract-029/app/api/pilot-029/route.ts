@@ -37,7 +37,7 @@ function render(c:Case,v:Values){return paragraphs(c,v,renderLegalTemplate);}
 export async function POST(request:Request){
   // Next can normalize a loopback address to localhost on NextRequest.url.
   // Validate the actual Host and Origin against the fixed local listener.
-  const base=new URL("http://127.0.0.1:3149");
+  const base=new URL(process.env.AXIA_TEST_PORT==="3150"?"http://127.0.0.1:3150":"http://127.0.0.1:3149");
   if(process.env.NEXT_PUBLIC_SUPABASE_URL!=="http://127.0.0.1:54321"||process.env.VERCEL||
      request.headers.get("host")!==base.host||request.headers.get("origin")!==base.origin||
      request.headers.get("content-type")!=="application/json")return denied();
@@ -87,7 +87,11 @@ export async function POST(request:Request){
     const {data,error}=await query;
     if(error||!data)return denied();
     const cases:Case[]=data.map((m:{id:string;case_number:string;client_id:string;clients:Omit<Case,"id"|"number"|"clientId">})=>({id:m.id,number:m.case_number,clientId:m.client_id,...(m.clients)}));
-    if(open)return reply({cases:cases.slice(0,25),after:cases.length>25?cases[24].id:null,sample,sourceUrl});
+    if(open){
+      // A later save may land on a different server. Warm the engine without sending case data.
+      if(cases.length&&!b.after)convert.prepare();
+      return reply({cases:cases.slice(0,25),after:cases.length>25?cases[24].id:null,sample,sourceUrl});
+    }
     const c=cases[0];
     if(!c||c.clientId!==b.clientId||![c.address,c.capacity,c.name,c.reference,c.representation,c.number].every(v=>v?.trim()))return denied();
     const {data:current,error:lookup}=await db.from("legal_drafts").select("id,payload,revision").eq("organization_id",office)
@@ -151,13 +155,10 @@ export async function POST(request:Request){
     inFlight.set(key,new Promise<void>(resolve=>{complete=resolve;}));
     let jobId:string|undefined;
     try{
-      const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
-      const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
-      if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
-      const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:sha(docx),p_pdf:sha(pdf)});
+      const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:null,p_pdf:null});
       if(error?.code==="23505"){
         // A different request has already reserved this version, possibly on another host.
-        for(let i=0;i<25;i++){
+        for(let i=0;i<55;i++){
           if(await reuse())return reused();
           await new Promise(resolve=>setTimeout(resolve,120));
         }
@@ -165,6 +166,11 @@ export async function POST(request:Request){
       }
       if(error||!job)return error?.code==="P0002"?conflict():retry();
       jobId=job.id;
+      const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
+      const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
+      if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
+      const {data:bound,error:binding}=await db.rpc("bind_029",{p_job:job.id,p_word:sha(docx),p_pdf:sha(pdf)});
+      if(binding||!bound)return retry();
       const results=await Promise.allSettled((["docx","pdf"] as const).map(async ext=>{
         const path=office+"/"+c.id+"/029-"+job[ext]+"."+ext;
         const result=await db.storage.from("legal-documents").upload(path,ext==="pdf"?pdf:docx,{contentType:mime[ext],upsert:false});

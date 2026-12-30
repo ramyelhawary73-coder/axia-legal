@@ -1,65 +1,82 @@
-// Separate local verifier, never imported by Next. Only server-generated reservation paths.
-import {readFile} from "node:fs/promises";
-import {join} from "node:path";
-import {setTimeout as sleep} from "node:timers/promises";
+// This worker has one role, no database login, no filesystem grants and no signing material.
 import {createHash} from "node:crypto";
-import {createClient} from "@supabase/supabase-js";
-import {database} from "./bootstrap.mjs";
-
-const url="http://127.0.0.1:54321";
-const config=await readFile(join(process.env.LOCAL029_WORK,"status.env"),"utf8");
-const key=config.match(/^SERVICE_ROLE_KEY="([^"]+)"$/m)?.[1];
-if(!key||!config.includes('API_URL="'+url+'"')||process.env.VERCEL||process.env.NEXT_PUBLIC_SUPABASE_URL)
-  throw Error("Local CLI required");
-const db=database();
-await db.connect();
-const storage=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},
-  global:{fetch:(input,init)=>fetch(input,{...init,redirect:"error",signal:AbortSignal.timeout(5000)})}
-}).storage.from("legal-documents");
-const paths=j=>["029-"+j.word_id+".docx","029-"+j.pdf_id+".pdf"].map(n=>j.office+"/"+j.matter+"/"+n);
-const present=async names=>(await db.query(`select name,owner_id from storage.objects where bucket_id='legal-documents'
-  and name=any($1::text[])`,[names])).rows;
-
-async function inspect(j){
-  const names=paths(j);
-  const objects=await present(names);
-  if(j.abandoned_at){
-    if(objects.length){
-      const links=await db.query("select 1 from public.documents where storage_path=any($1::text[])",[names]);
-      if(links.rowCount)throw Error("Linked object protected");
-      const {error}=await storage.remove(objects.map(o=>o.name));
-      if(error||(await present(names)).length)throw Error("Cleanup deferred");
-    }
-    if(!j.cleaned_at||objects.length)await db.query("update private.review_uploads set cleaned_at=now() where id=$1 and abandoned_at is not null",[j.id]);
-    return;
+import {setTimeout as sleep} from "node:timers/promises";
+import assert from "node:assert/strict";
+let input="";
+for await(const chunk of process.stdin)input+=chunk;
+const {anon,token,mode,once,check,sample}=JSON.parse(input);
+assert.ok(["clean","verify"].includes(mode));
+assert.equal(process.permission.has("fs.read","/workspace"),false);
+assert.equal(process.permission.has("child"),false);
+const clean=mode==="clean";
+const base="http://127.0.0.1:54321";
+const bucket="legal-documents";
+const validPath=/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/029-[a-f0-9-]{36}\.(docx|pdf)$/;
+const object="/storage/v1/object/";
+const api=(path,method="GET",data)=>fetch(base+path,{method,redirect:"error",signal:AbortSignal.timeout(5000),
+  headers:{apikey:anon,Authorization:"Bearer "+token,"Content-Type":"application/json"},
+  body:data?JSON.stringify(data):undefined});
+async function rpc(name,params={}){
+  const res=await api("/rest/v1/rpc/"+name,"POST",params);
+  if(!res.ok){
+    const code=(await res.json().catch(()=>({}))).code;
+    throw Error(name+" "+res.status+" "+String(code).slice(0,10));
   }
-  if(objects.length!==2)return;
-  const hashes=await Promise.all(names.map(async name=>{
-    const {data,error}=await storage.download(name);
-    if(error)throw Error("Verification deferred");
-    return createHash("sha256").update(Buffer.from(await data.arrayBuffer())).digest("hex");
-  }));
-  const valid=objects.every(o=>o.owner_id===j.actor)&&hashes[0]===j.word_hash&&hashes[1]===j.pdf_hash;
-  await db.query(`update private.review_uploads set verified_at=case when $2 then now() end,
-    abandoned_at=case when not $2 then now() end where id=$1 and finished_at is null and abandoned_at is null`,[j.id,valid]);
+  return res.status===204?null:res.json();
 }
-async function reconcile(){
-  // Cancellation and commit contend on the same row. Once abandoned a job cannot publish.
-  await db.query(`update private.review_uploads set abandoned_at=now()
-    where expires_at<=now() and finished_at is null and abandoned_at is null`);
-  const {rows}=await db.query(`select * from private.review_uploads j where finished_at is null and
-    ((abandoned_at is null and verified_at is null)
-     or (abandoned_at is not null and (cleaned_at is null or exists(
-       select 1 from storage.objects o where bucket_id='legal-documents' and o.name in
-        (j.office||'/'||j.matter||'/029-'||j.word_id||'.docx',j.office||'/'||j.matter||'/029-'||j.pdf_id||'.pdf')))))`);
-  for(let i=0;i<rows.length;i+=4)await Promise.all(rows.slice(i,i+4).map(inspect));
+async function inspect(job){
+  const {id,lease,paths}=job;
+  assert.ok(paths.length===2&&paths.every(p=>validPath.test(p)));
+  const ticket={job:id,ticket:lease};
+  if(clean){
+    assert.equal(job.hashes,undefined);
+    const res=await api(object+bucket,"DELETE",{prefixes:paths});
+    if(!res.ok)throw Error("remove "+res.status);
+    await res.arrayBuffer();
+    await rpc("cleanup_done_029",ticket);
+  }else{
+    const hashes=await Promise.all(paths.map(async p=>{
+      const res=await api(object+"authenticated/"+bucket+"/"+p);
+      if(!res.ok)throw Error("verify "+res.status);
+      return createHash("sha256").update(Buffer.from(await res.arrayBuffer())).digest("hex");
+    }));
+    await rpc("verify_done_029",{...ticket,valid:hashes.every((h,i)=>h===job.hashes[i])});
+  }
+  console.log("PASS",mode,"processed one lease");
 }
-let run=!process.argv.includes("--once");
-for(const signal of ["SIGINT","SIGTERM"])process.on(signal,()=>{run=false;});
-try{
+async function limits(){
+  assert.ok(validPath.test(sample));
+  for(const table of ["clients","legal_drafts","documents","organization_members"]){
+    const res=await api("/rest/v1/"+table+"?select=*&limit=1");
+    assert.ok([401,403].includes(res.status),table+" "+res.status);
+  }
+  const other=await api("/rest/v1/rpc/"+(clean?"verify":"cleanup")+"_next_029","POST",{});
+  assert.ok([401,403,404].includes(other.status));
+  for(const p of [sample,"00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000021/029-00000000-0000-4000-8000-000000000099.pdf"]){
+    assert.ok(!(await api(object+"authenticated/"+bucket+"/"+p)).ok);
+    assert.ok(!(await api(object+"sign/"+bucket+"/"+p,"POST",{expiresIn:60})).ok);
+  }
+  // The dedicated test file remains intact even on a successful empty batch response.
+  const removal=await api(object+bucket,"DELETE",{prefixes:[sample]});
+  if(removal.ok)assert.deepEqual(await removal.json(),[]);
+  const list=await api(object+"list/"+bucket,"POST",{prefix:""});
+  if(list.ok)assert.deepEqual(await list.json(),[]);
+  console.log("PASS",mode,"denied client/draft/document/member tables, opposite RPC, reading, signing and deleting committed file, no list results");
+}
+if(check)await limits();
+else{
+  let active=!once,failures=0;
+  for(const signal of ["SIGINT","SIGTERM"])process.on(signal,()=>{active=false;});
   do{
-    try{await reconcile();}
-    catch(e){if(!run)throw e;console.warn("Retrying local verification");await sleep(500);}
-    if(run)await sleep(100);
-  }while(run);
-}finally{await db.end();}
+    try{
+      const jobs=await rpc(clean?"cleanup_next_029":"verify_next_029");
+      await Promise.all(jobs.map(inspect));
+      failures=0;
+    }catch(e){
+      console.warn("Worker retry",mode,e.message.slice(0,58));
+      if(!active||++failures>=12)throw Error("Worker paused. Check role and lease health.");
+      await sleep(400);
+    }
+    if(active)await sleep(clean?250:85);
+  }while(active);
+}

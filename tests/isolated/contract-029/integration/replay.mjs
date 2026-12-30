@@ -1,56 +1,31 @@
-// Local diagnostic only. Use an empty full029 CLI project. Never call hosted migrations.
+// Verify the CLI's actual history. No substitutions in any original migration.
 import {readFile,readdir} from "node:fs/promises";
 import {database} from "./bootstrap.mjs";
 import assert from "node:assert/strict";
-
 assert.equal(process.env.AXIA_FULL_029,"1");
 const db=database();
 const root=new URL("../../../../supabase/",import.meta.url);
 const read=p=>readFile(new URL(p,import.meta.url),"utf8");
-const migrations=new URL("migrations/",root);
-const names=(await readdir(migrations)).filter(n=>n.endsWith(".sql")).sort();
-assert.equal(names.length,30,"Review additional migrations first");
-const review=n=>new URL("review/axia_"+n+".sql",root);
-const raw=process.argv.includes("--raw");
-const persist=process.argv.includes("--prepare")&&!raw;
+const names=(await readdir(new URL("migrations/",root))).filter(n=>n.endsWith(".sql")).sort();
 await db.connect();
-let step;
-async function apply(label,sql){
-  step=label;
-  // Hold all files under one rollback boundary. Preserve PL/pgSQL blocks.
-  await db.query(sql.replace(/^(?:begin|commit);[ \t]*\r?$/gmi,""));
-  console.log("PASS",label);
-}
 try{
-  await db.query("begin");
-  assert.equal((await db.query("select to_regclass('public.organizations') as t")).rows[0].t,null);
-  const first=await read(new URL(names[0],migrations));
-  for(const name of names){
-    let sql=await read(new URL(name,migrations));
-    if(!raw&&name===names[1]){
-      await apply("missing core metadata",await read("prerequisites.sql"));
-      const auth=await read("../../../sql/control-center-fixture/authorization-functions.sql");
-      const end=auth.indexOf("CREATE OR REPLACE FUNCTION private.can_access_matter");
-      assert.ok(end>0);
-      await apply("membership functions",auth.slice(0,end)+`
-        create policy own_office on organizations for select to authenticated using(private.is_organization_member(id));
-        create policy own_membership on organization_members for select to authenticated using(user_id=auth.uid() and private.is_organization_member(organization_id));`);
-      const type=sql.match(/^create type public\.knowledge_status .*;$/m)[0];
-      assert.ok(first.includes(type));
-      sql=sql.replace(type,"-- identical enum already defined by foundation");
+  const {rows}=await db.query("select version,name from supabase_migrations.schema_migrations order by version");
+  assert.deepEqual(rows.map(r=>r.version+"_"+r.name+".sql"),names);
+  assert.equal(rows.length,32);
+  assert.equal((await db.query("select count(*)::int n from cron.job")).rows[0].n,0);
+  assert.equal((await db.query("select count(*)::int n from pg_extension where extname='pg_net'")).rows[0].n,0);
+  console.log("PASS",rows.length,"CLI migration versions and names match repository, zero scheduled jobs, no pg_net");
+  if(process.argv.includes("--prepare")){
+    // Only the isolated test overlays are loaded here, after verifying the official ledger.
+    assert.equal((await db.query("select to_regclass('private.office_mfa_requirements') as t")).rows[0].t,null);
+    await db.query("begin");
+    await db.query(await read("prerequisites.sql"));
+    const overlays=["foundation","extension","storage","ui_context"].map(k=>"office_mfa_"+k);
+    for(const name of [...overlays,"029"]){
+      const sql=await read(new URL("review/axia_"+name+".review.sql",root));
+      await db.query(sql.replace(/^(?:begin|commit);[ \t]*\r?$/gmi,""));
     }
-    if(!raw&&name.startsWith("20261226184015"))await apply("reminder prerequisites",await read(review("production_reminders")));
-    await apply(name,sql);
+    await db.query("commit");
+    console.log("PASS isolated review overlay only, 4 MFA packages and AX-DOC-029");
   }
-  if(!raw){
-    for(const kind of ["foundation","extension","storage","ui_context"])
-      await apply("MFA "+kind,await read(review("office_mfa_"+kind+".review")));
-    await apply("AX-DOC-029",await read(review("029.review")));
-  }
-  await db.query(persist?"commit":"rollback");
-  console.log("PASS",names.length,persist?"prepared":"rolled back");
-}catch(e){
-  await db.query("rollback");
-  console.error("STOP",step,e.code,e.message,e.hint??"");
-  process.exitCode=1;
-}finally{await db.end();}
+}catch(e){await db.query("rollback");throw e;}finally{await db.end();}

@@ -16,6 +16,7 @@ export async function fullFixture(db,users){
   await exec(await read("../local.sql"));
   await exec(await read("reservations.sql"));
   await exec(await read("integrated.sql"));
+  await exec(await read("worker-roles.sql"));
   for(const n of [1,2,3,4,5]){
     const office=uid(n===2?12:11);
     await db.query("insert into organizations(id,name,slug,created_by) values($1,$2,$3,$4) on conflict do nothing",

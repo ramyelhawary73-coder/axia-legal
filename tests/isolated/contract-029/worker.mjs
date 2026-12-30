@@ -50,7 +50,7 @@ export function makeConverter(script){
       worker.stdin.write(JSON.stringify(model)+"\n");
     });
   };
-  // Start only after an authorized editor save. No document data travels during warm-up.
+  // Start on authorized editor access or save. No document data travels during warm-up.
   convert.prepare=()=>{
     if(worker||!process.env.LIBREOFFICE_PROGRAM)return;
     start();

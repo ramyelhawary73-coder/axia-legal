@@ -42,3 +42,25 @@ try{
     from private.review_uploads`))[0]));
   await db.query("rollback");
 }finally{await db.end();}
+
+const policyDB=database();
+await policyDB.connect();
+try{
+  for(const role of ["ax029_clean","ax029_verify"]){
+    const {rows:[r]}=await policyDB.query(`select not rolcanlogin and not rolbypassrls and not rolsuper
+      and not rolcreaterole and not rolcreatedb and not rolinherit as isolated,
+      has_table_privilege(rolname,'storage.objects','delete') as can_delete,
+      has_table_privilege(rolname,'storage.objects','insert,update') as can_write,
+      has_column_privilege(rolname,'private.review_uploads','verified_at','update') as can_verify,
+      has_column_privilege(rolname,'private.review_uploads','word_hash','select') as hashes,
+      pg_has_role(rolname,'service_role','MEMBER') or pg_has_role(rolname,'authenticated','MEMBER') as elevated
+      from pg_roles where rolname=$1`,[role]);
+    assert.deepEqual(r,{isolated:true,can_delete:role==="ax029_clean",can_write:false,
+      can_verify:role==="ax029_verify",hashes:role==="ax029_verify",elevated:false});
+    console.log("PASS role",role,"no login, no bypass, no inherited app roles, distinct column privileges");
+  }
+  const {rows:[r]}=await policyDB.query(`select count(*)::int n from private.review_uploads
+    where lease is not null or lease_end is not null`);
+  assert.equal(r.n,0);
+  console.log("PASS no outstanding lease");
+}finally{await policyDB.end();}
