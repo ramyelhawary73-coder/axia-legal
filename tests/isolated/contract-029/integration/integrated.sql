@@ -1,5 +1,4 @@
 -- Test stack only. Apply after the actual AXIA draft and Storage policies.
-alter table public.matters add foreign key(client_id,organization_id) references public.clients(id,organization_id);
 grant select on public.profiles to authenticated;
 grant select(status,is_test_only,reviewed_by,publication_date) on public.legal_knowledge_documents to authenticated;
 alter table public.legal_sources enable row level security;
@@ -51,12 +50,13 @@ create view public.review_files with (security_invoker=true) as
 grant select on public.review_files to authenticated;
 
 -- Upload with the user's JWT first. Publish both document records or neither.
-create function public.register_review_pair(p_draft uuid,p_revision integer,p_pair jsonb)
+create function public.register_review_pair(p_draft uuid,p_revision integer,p_job uuid)
 returns void language plpgsql security invoker set search_path='' as $$
 declare
  d public.legal_drafts;
  ver uuid;
- item jsonb;
+ job private.review_uploads;
+ digest text;
  fmt text;
  file_id uuid;
 begin
@@ -68,21 +68,25 @@ begin
     or d.payload#>>'{pilot,code}' is distinct from 'AX-DOC-029' then raise insufficient_privilege; end if;
  select v.id into strict ver from public.legal_draft_versions v join private.axk_outputs o on o.revision_id=v.id
    where v.draft_id=d.id and v.revision=d.revision and o.kind='draft';
+ select * into strict job from private.review_uploads where id=p_job and draft=d.id and revision=d.revision
+   and actor=auth.uid() and office=d.organization_id and matter=d.matter_id
+   and abandoned_at is null and finished_at is null and expires_at>clock_timestamp() for update;
+ if job.verified_at is null then raise exception using errcode='P0290', message='VERIFYING'; end if;
+ update private.review_uploads set finished_at=now() where id=p_job;
  foreach fmt in array array['docx','pdf'] loop
-   item:=p_pair->fmt;
-   file_id:=(item->>'id')::uuid;
-   if file_id is null or (item->>'hash') is null or (item->>'hash')!~'^[0-9a-f]{64}$' then raise invalid_parameter_value;end if;
+   file_id:=case when fmt='pdf' then job.pdf_id else job.word_id end;
+   digest:=case when fmt='pdf' then job.pdf_hash else job.word_hash end;
    insert into public.documents(id,organization_id,matter_id,title,storage_path,mime_type,content_hash,created_by)
    values(file_id,d.organization_id,d.matter_id,'AX-DOC-029-R'||d.revision||'-TEST.'||fmt,
      d.organization_id||'/'||d.matter_id||'/029-'||file_id||'.'||fmt,
      case when fmt='pdf' then 'application/pdf' else 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' end,
-     item->>'hash',auth.uid());
+     digest,auth.uid());
    insert into private.axk_outputs(organization_id,matter_id,revision_id,version_id,file_id,operation_id,actor,kind)
    values(d.organization_id,d.matter_id,ver,'00000000-0000-4000-8000-000000000045',file_id,gen_random_uuid(),auth.uid(),fmt);
  end loop;
 end $$;
-revoke all on function public.register_review_pair(uuid,integer,jsonb) from public,anon;
-grant execute on function public.register_review_pair(uuid,integer,jsonb) to authenticated;
+revoke all on function public.register_review_pair(uuid,integer,uuid) from public,anon;
+grant execute on function public.register_review_pair(uuid,integer,uuid) to authenticated;
 
 -- Query the same eligible rows as /api/library, with keyset pagination for Arabic search.
 create function public.search_review_sources(q text, cursor_time timestamptz, cursor_id uuid)

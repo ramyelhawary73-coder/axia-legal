@@ -6,6 +6,7 @@ import {createRequire} from "node:module";
 import {writeFile,readFile,stat} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {bootstrap,database} from "./bootstrap.mjs";
+import {fullFixture} from "./full-fixture.mjs";
 const work=resolve(process.env.LOCAL029_WORK);
 const {TOTP}=createRequire(join(work,"package.json"))("otpauth");
 const url="http://127.0.0.1:54321";
@@ -43,7 +44,8 @@ try{
     await db.query("begin");
     try{
       // Review scripts include transaction wrappers, removed only for this outer test transaction.
-      await bootstrap({query:(sql,params)=>db.query(sql.replace(/^begin;\s*$/gmi,"").replace(/^commit;\s*$/gmi,""),params)},users.map(u=>u.id));
+      const init=process.env.AXIA_FULL_029==="1"?fullFixture:bootstrap;
+      await init({query:(sql,params)=>db.query(sql.replace(/^begin;\s*$/gmi,"").replace(/^commit;\s*$/gmi,""),params)},users.map(u=>u.id));
       await db.query("commit");
     }catch(e){await db.query("rollback");throw e;}
     console.log("PASS local schema, tenant and case fixtures");

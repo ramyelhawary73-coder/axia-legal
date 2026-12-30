@@ -11,10 +11,12 @@ import {renderLegalTemplate} from "@/lib/legal-templates/variables";
 import {normalizeArabic} from "@/lib/rajih/retrieval-ranking";
 import {abstain} from "@/lib/rajih/policy";
 import {citation,missing} from "@/lib/rajih/contract-evidence";
-import {makeConverter} from "../../../worker.mjs";
+import {makePool} from "../../../worker.mjs";
 import {sample} from "../../../sample.mjs";
 
-const convert=makeConverter(join(process.cwd(),"export.py"));
+// Only a completion signal is shared. Each waiter re-reads the result with its own JWT.
+const inFlight=new Map<string,Promise<void>>();
+const convert=makePool(join(process.cwd(),"export.py"));
 const sourceUrl="https://www.wipo.int/wipolex/ar/legislation/details/22066";
 const source="00000000-0000-4000-8000-000000000042";
 const sha=(v:string|Uint8Array)=>createHash("sha256").update(v).digest("hex");
@@ -78,7 +80,7 @@ export async function POST(request:Request){
     }
     const open=b.action==="open";
     if((!open||b.matterId!==undefined)&&!uuid.test(b.matterId))return invalid();
-    let query=db.from("matters").select("id,case_number,client_id,clients!inner(name,address,capacity,reference,representation)")
+    let query=db.from("matters").select("id,case_number,client_id,clients!matters_client_tenant_fkey!inner(name,address,capacity,reference,representation)")
       .eq("organization_id",office).order("id").limit(26);
     if(b.after){if(!uuid.test(b.after))return invalid();query=query.gt("id",b.after);}
     if(b.matterId)query=query.eq("id",b.matterId);
@@ -133,19 +135,61 @@ export async function POST(request:Request){
     if(check||!existing)return denied();
     if(existing.length===2)return reply({revision:b.revision,reused:true});
     if(existing.length)return conflict();
-    const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
-    const pair:Record<string,{id:string;hash:string}>={};
-    await Promise.all((["docx","pdf"] as const).map(async ext=>{
-      const bytes=Buffer.from(files[ext],"base64");
-      if(!bytes.subarray(0,5).toString().startsWith(ext==="pdf"?"%PDF-":"PK"))throw Error();
-      const id=randomUUID();
-      const path=office+"/"+c.id+"/029-"+id+"."+ext;
-      const upload=await db.storage.from("legal-documents").upload(path,bytes,{contentType:mime[ext],upsert:false});
-      if(upload.error)throw Error("Upload refused");
-      pair[ext]={id,hash:sha(bytes)};
-    }));
-    const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_pair:pair});
-    if(commit)return ["23505","40001"].includes(commit.code)?conflict():denied();
-    return reply({revision:b.revision,reused:false});
+    const retry=()=>reply({message:"لم يتأكد اكتمال الأرشفة. المسودة محفوظة. أعد المحاولة للتحقق من الملفين."},503);
+    const reuse=async()=>{
+      const {data}=await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
+      return data?.length===2;
+    };
+    const reused=()=>reply({revision:b.revision,reused:true});
+    const key=[office,w.userId,current.id,b.revision].join("/");
+    const active=inFlight.get(key);
+    if(active){
+      await active;
+      return await reuse()?reused():retry();
+    }
+    let complete!:()=>void;
+    inFlight.set(key,new Promise<void>(resolve=>{complete=resolve;}));
+    let jobId:string|undefined;
+    try{
+      const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
+      const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
+      if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
+      const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:sha(docx),p_pdf:sha(pdf)});
+      if(error?.code==="23505"){
+        // A different request has already reserved this version, possibly on another host.
+        for(let i=0;i<25;i++){
+          if(await reuse())return reused();
+          await new Promise(resolve=>setTimeout(resolve,120));
+        }
+        return retry();
+      }
+      if(error||!job)return error?.code==="P0002"?conflict():retry();
+      jobId=job.id;
+      const results=await Promise.allSettled((["docx","pdf"] as const).map(async ext=>{
+        const path=office+"/"+c.id+"/029-"+job[ext]+"."+ext;
+        const result=await db.storage.from("legal-documents").upload(path,ext==="pdf"?pdf:docx,{contentType:mime[ext],upsert:false});
+        if(result.error)throw Error("Upload refused");
+      }));
+      if(results.some(r=>r.status==="rejected"))return retry();
+      for(let i=0;i<60;i++){
+        const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_job:job.id});
+        if(!commit){
+          jobId=undefined;
+          return reply({revision:b.revision,reused:false});
+        }
+        if(commit.code!=="P0290"){
+          if(await reuse())return reused();
+          return commit.code==="40001"?conflict():retry();
+        }
+        await new Promise(resolve=>setTimeout(resolve,125));
+      }
+      return retry();
+    }catch{return retry();}
+    finally{
+      inFlight.delete(key);
+      complete();
+      // A lost response may hide a successful commit. Never delete from this handler.
+      if(jobId)await Promise.resolve(db.rpc("cancel_029",{p_job:jobId})).catch(()=>undefined);
+    }
   }catch{return reply({message:"تعذر إتمام الطلب المحلي. راجع السجل قبل إعادة المحاولة."},503);}
 }

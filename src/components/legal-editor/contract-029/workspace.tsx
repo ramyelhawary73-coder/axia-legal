@@ -27,6 +27,7 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
   const [dirty,setDirty]=useState(false);
   const [busy,setBusy]=useState(false);
   const [tab,setTab]=useState(0);
+  const [retryRevision,setRetryRevision]=useState<number>();
   const [notice,setNotice]=useState("");
   const operation=useRef("");
   useEffect(()=>{
@@ -73,6 +74,7 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
     if(!data||!c)return;
     act(async()=>{
       const [last]=(await refresh()).versions;
+      setRetryRevision(undefined);
       setRevision(last?.revision||0);
       if(last){setV(last.values);setDirty(false);}else change(data.sample);
       setTab(0);
@@ -88,7 +90,13 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
   }
   function archive(){
     act(async()=>{
-      await request("archive",{...scope,revision});
+      try{
+        await request("archive",{...scope,revision});
+        setRetryRevision(undefined);
+      }catch(error){
+        if(!(error instanceof Error && "status" in error && error.status!==503))setRetryRevision(revision);
+        throw error;
+      }
       setTab(2);
       await refresh();
       setNotice("ارتبطت نسختا الاختبار بالمراجعة "+revision+".");
@@ -143,7 +151,7 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
             <span>{revision?"مراجعة "+revision:"مسودة جديدة"}{dirty?" · غير محفوظة":""}</span>
             <button className={css.primary} disabled={!dirty||errors.length>0||latest!==revision} onClick={save}><Save/>حفظ مراجعة</button>
             <button disabled={dirty||!revision||errors.length>0||latest!==revision} onClick={archived?()=>setTab(2):archive}>
-              <Files/>{archived?"ملفات القضية":"أرشفة Word وPDF"}</button>
+              <Files/>{archived?"ملفات القضية":retryRevision===revision&&!dirty?"إعادة الأرشفة":"أرشفة Word وPDF"}</button>
           </div>
           {errors.length>0&&<div role="alert" className={css.note}>راجع قبل الحفظ — {errors.join("، ")}</div>}
           <div className={css.frame} data-tab={tab}>

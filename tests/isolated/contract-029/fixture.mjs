@@ -90,6 +90,10 @@ export async function seedCases(db,actor){
     await db.query("insert into matters values($1,$2,$3,$4)",[uid(20+n),office,uid(30+n),"تجريبي "+n+" / ٢٠٢٦"]);
   }
   for(const n of [3,4])await db.query("insert into matter_members values($1,$2,$3)",[uid(21),actor(n),n===3?"read":"write"]);
+  return seedCatalog(db,actor);
+}
+
+export async function seedCatalog(db,actor){
   // S10 is a discovery record only. No external text is copied into the corpus.
   await db.query("insert into legal_sources(id,name,authority,source_url) values($1,'S10','WIPO Lex',$2)",[uid(40),sourceUrl]);
   const digest="d1ba7322a9b5c71fa5a8eb360dbf12d0a6684cfde64864b2d184c6d872e18812";

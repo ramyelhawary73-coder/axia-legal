@@ -59,3 +59,25 @@ export function makeConverter(script){
   };
   return convert;
 }
+
+// Bound both memory and queue depth. Keep each LibreOffice profile process-local.
+export function makePool(script){
+  const workers=[makeConverter(script),makeConverter(script)];
+  const available=[...workers],queue=[];
+  let rendered=false;
+  async function run(model){
+    if(queue.length>=6)throw new Error("Local export queue full");
+    const worker=available.pop()??await new Promise(resolve=>queue.push(resolve));
+    try{const result=await worker(model);rendered=true;return result;}
+    finally{
+      const next=queue.shift();
+      if(next)next(worker);else available.push(worker);
+    }
+  }
+  // Avoid two competing cold starts when one new draft receives duplicate submissions.
+  run.prepare=()=>{
+    workers[1].prepare();
+    if(rendered)workers[0].prepare();
+  };
+  return run;
+}

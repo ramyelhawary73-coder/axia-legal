@@ -5,9 +5,9 @@ import pg from "pg";
 import {commonSchema,seedCases,uid} from "../fixture.mjs";
 
 export function database(){
-  const name="supabase_db_local029";
+  const name=process.env.AXIA_FULL_029==="1"?"supabase_db_full029":"supabase_db_local029";
   const port=execFileSync("docker",["port",name,"5432/tcp"],{encoding:"utf8"});
-  if(!port.includes(":54322"))throw Error("Expected the local029 CLI project");
+  if(!port.split("\n").some(line=>line.endsWith(":54322")))throw Error("Expected the isolated CLI project");
   return new pg.Client({host:"127.0.0.1",port:54322,user:"postgres",password:process.env.LOCAL029_DB_PASSWORD||"postgres",database:"postgres",ssl:false});
 }
 const read=p=>readFile(new URL(p,import.meta.url),"utf8");
@@ -45,6 +45,8 @@ export async function bootstrap(client,users){
   `);
   await exec(await review("storage"));
   await exec(await read("../local.sql"));
+  await exec("alter table public.matters add constraint matters_client_tenant_fkey foreign key(client_id,organization_id) references public.clients(id,organization_id)");
+  await exec(await read("reservations.sql"));
   await exec(await read("integrated.sql"));
   const actor=n=>users[n-1];
   for(const n of [1,2,3,4,5]){

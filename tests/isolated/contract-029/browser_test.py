@@ -59,7 +59,8 @@ def saved(page,n):
 def step(page,n):
     page.locator("#steps button").nth(n).click()
 
-with sync_playwright() as pw:
+if __name__=="__main__":
+  with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM","/usr/bin/chromium"),headless=True)
     assert browser.new_context().request.post(base+"/api/pilot-029",data={"action":"open"}).status==403
     d = start(1440,900)
