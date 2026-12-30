@@ -1,0 +1,66 @@
+"""Local style templates must preserve every paragraph and never retain prior inputs."""
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+from docx import Document
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+from review_pdf import ReviewPDF
+
+spec = importlib.util.spec_from_file_location("review_export", root / "export.py")
+export = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(export)
+
+
+def check(folder):
+    # Test literal slot-like values and escaping, including adjacent punctuation.
+    for n, tag in [(0, "عينة"), (6, "اختبار & AXIA_SLOT_3_END <نص> "), (6, "اختبار & AXIA_SLOT_4_END <نص>"), (6, "تمويل & AXIA_SLOT_0_END")]:
+        rows = list(export.layout(dict(
+            revision=n + 1, number=tag, warning="مسودة غير معتمدة",
+            sections=[dict(title="العنوان", text=f"{i} < > & {tag}") for i in range(n)])))
+        path = folder / "result.docx"
+        export.fill_word(path, rows)
+        export.write_word(folder / "plain.docx", rows)
+        with ZipFile(path) as fast, ZipFile(folder / "plain.docx") as original:
+            assert fast.namelist() == original.namelist()
+            for key in original.namelist():
+                assert fast.read(key) == original.read(key), key
+        doc = Document(path)
+        assert [p.text for p in doc.paragraphs] == [r.text for r in rows[2:]]
+        assert doc.sections[0].header.paragraphs[0].text == rows[0].text
+        assert doc.sections[0].footer.paragraphs[0].text == rows[1].text
+    assert "اختبار" not in doc.paragraphs[1].text
+    print("PASS empty and six-section Word, all ZIP parts match, literal placeholders and XML escaping")
+
+
+with TemporaryDirectory() as work:
+    folder = Path(work)
+    export.prepare_styles(folder)
+    export.__file__ = str(folder / "export.py")
+    check(folder)
+
+# The direct PDF path must not drop the middle of a paragraph at a page break.
+with TemporaryDirectory() as work:
+    folder = Path(work)
+    marker = [f"AX{i:04d}" for i in range(210)]
+    text = " ".join(f"بند اختبار بالعربية {s}" for s in marker)
+    rows = list(export.layout(dict(warning="مسودة تجريبية", number="123", revision=8,
+                                  sections=[dict(title="بنود اختبار", text=text)])))
+    pdf = ReviewPDF()
+    pdf.convert(folder, rows)
+    result = subprocess.check_output(["pdftotext", "-layout", str(folder / "review.pdf"), "-"]).decode()
+    pages = [p for p in result.split("\f") if p.strip()]
+    assert len(pages) >= 2
+    assert all("تجريبية" in p and "R8" in p for p in pages)
+    assert all(result.count(s) == 1 for s in marker)
+    try:
+        pdf.convert(folder, [*rows, export.Row(chr(0x10fffd))])
+    except ValueError as error:
+        assert "Unrepresentable" in str(error)
+    else:
+        raise AssertionError("Missing glyph accepted")
+    print("PASS PDF page breaks,", len(marker), "unique markers, repeated warning, unsupported glyph rejected")

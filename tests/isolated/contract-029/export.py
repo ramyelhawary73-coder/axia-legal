@@ -8,13 +8,28 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from docx import Document
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
-from docx.shared import Mm, Pt, RGBColor
+from collections import namedtuple
 
 
-def line(text, size=13, color="19293D", bold=False, paragraph=None):
+Row = namedtuple("Row", "text size color bold", defaults=(13, "19293D", False))
+
+
+def layout(data):
+    yield Row(data["warning"], 11, "953F28", True)
+    yield Row("AXIA LEGAL    /    AX-DOC-029    /    v0.1    /    R" + str(data["revision"]), 10, "815C18")
+    yield Row("مسودة عقد خدمات تقنية", 21, bold=True)
+    yield Row("ملف " + data["number"] + "     |     مراجعة " + str(data["revision"]), 11)
+    for section in data["sections"]:
+        yield Row(section["title"], 14, "795519", True)
+        yield Row(section["text"])
+    yield Row("المصدر والسريان والحقوق بانتظار مراجعة محامٍ مصري مختص.", 11, "953F28")
+
+
+def line(doc, row, paragraph=None):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Pt, RGBColor
+    text, size, color, bold = row
     p = paragraph if paragraph is not None else doc.add_paragraph()
     p._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
     p.paragraph_format.line_spacing = 1.18
@@ -31,27 +46,69 @@ def line(text, size=13, color="19293D", bold=False, paragraph=None):
         props.append(element)
 
 
-def render(data, profile, renderer=None):
-    global doc
+def write_word(path, rows):
+    from docx import Document
+    from docx.shared import Mm
     doc = Document()
     doc.core_properties.author = "AXIA Legal"
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Mm(210), Mm(297)
     sec.left_margin = sec.right_margin = Mm(20)
     sec.top_margin = sec.bottom_margin = Mm(23)
-    line(data["warning"], 11, "953F28", True, sec.header.paragraphs[0])
-    line("AXIA LEGAL    /    AX-DOC-029    /    v0.1    /    R" + str(data["revision"]),
-         10, "815C18", False, sec.footer.paragraphs[0])
-    line("مسودة عقد خدمات تقنية", 21, bold=True)
-    line("ملف " + data["number"] + "     |     مراجعة " + str(data["revision"]), 11)
-    for section in data["sections"]:
-        line(section["title"], 14, "795519", True)
-        line(section["text"])
-    line("المصدر والسريان والحقوق بانتظار مراجعة محامٍ مصري مختص.", 11, "953F28")
+    line(doc, rows[0], sec.header.paragraphs[0])
+    line(doc, rows[1], sec.footer.paragraphs[0])
+    for row in rows[2:]:
+        line(doc, row)
+    doc.save(path)
+
+
+def prepare_styles(target):
+    # Only fixed styles and numbered XML text runs. No saved case or document.
+    for count in (0, 6):
+        rows = layout(dict(warning="", revision=0, number="", sections=[dict(title="", text="")] * count))
+        slots = [row._replace(text=f"AXIA_SLOT_{i}_END") for i, row in enumerate(rows)]
+        write_word(target / f"styles-{len(slots)}.docx", slots)
+
+
+def fill_word(path, rows):
+    import re
+    from zipfile import ZipFile, ZIP_DEFLATED
+    source = Path(__file__).with_name(f"styles-{len(rows)}.docx")
+    if not source.is_file():
+        return write_word(path, rows)
+    seen = []
+
+    def fill(match):
+        pos = int(match[1])
+        seen.append(pos)
+        value = rows[pos].text
+        if any(ord(c) < 32 or ord(c) in (65534, 65535) for c in value):
+            raise ValueError("Invalid XML text")
+        # Match python-docx's handling of leading and trailing spaces.
+        tag = b'<w:t xml:space="preserve">' if value.strip() != value else b"<w:t>"
+        text = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        return tag + text.encode("utf-8") + b"</w:t>"
+
+    # A single substitution pass prevents user text from being interpreted as a slot.
+    with ZipFile(source) as archive, ZipFile(path, "w", ZIP_DEFLATED, compresslevel=1) as output:
+        for name in archive.namelist():
+            part = archive.read(name)
+            if name in ("word/document.xml", "word/header1.xml", "word/footer1.xml"):
+                part = re.sub(rb"<w:t>AXIA_SLOT_([0-9]+)_END</w:t>", fill, part)
+            output.writestr(name, part)
+    if sorted(seen) != list(range(len(rows))):
+        raise ValueError("Unexpected review template")
+
+
+def render(data, profile, renderer=None):
+    rows = list(layout(data))
     with tempfile.TemporaryDirectory() as directory:
         folder = Path(directory)
-        doc.save(folder / "review.docx")
-        if renderer:
+        direct = renderer and os.getenv("AXIA_PDF_029") == "pango"
+        (fill_word if direct else write_word)(folder / "review.docx", rows)
+        if direct:
+            renderer.convert(folder, rows)
+        elif renderer:
             renderer.convert(folder)
         else:
             subprocess.run(["soffice", "-env:UserInstallation=" + profile.as_uri(),
@@ -62,12 +119,11 @@ def render(data, profile, renderer=None):
 
 
 def serve():
-    global doc
     # Keep the rendering engine warm, never reuse document handles or file paths.
     with tempfile.TemporaryDirectory() as directory:
         profile = Path(directory) / "profile"
         home = Path.home()
-        if home.name in {".axia-029-fonts-3149", ".axia-029-fonts-3150"}:
+        if os.getenv("AXIA_PDF_029") != "pango" and home.name in {".axia-029-fonts-3149", ".axia-029-fonts-3150"}:
             # Copy only fontconfig indexes. Keep all files and writable state process-local.
             target = Path(directory) / ".cache" / "fontconfig"
             target.mkdir(parents=True, mode=0o700)
@@ -76,7 +132,13 @@ def serve():
                     shutil.copyfile(index, target / index.name)
         os.environ["HOME"] = directory
         renderer = None
-        if os.environ.get("LIBREOFFICE_PROGRAM"):
+        if os.getenv("AXIA_PDF_029") == "pango":
+            config = Path(__file__).with_name("review-fonts.conf")
+            if config.is_file():
+                os.environ["FONTCONFIG_FILE"] = str(config)
+            from review_pdf import ReviewPDF
+            renderer = ReviewPDF()
+        elif os.environ.get("LIBREOFFICE_PROGRAM"):
             from officekit import Renderer
             renderer = Renderer(os.environ["LIBREOFFICE_PROGRAM"], profile)
         try:
@@ -93,7 +155,6 @@ def serve():
                     print("null", flush=True)
                     break
                 finally:
-                    doc = None
                     raw = None
         finally:
             if renderer:

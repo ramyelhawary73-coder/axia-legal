@@ -9,7 +9,8 @@ import re
 import unicodedata
 
 out = Path(os.environ["AXIA_029_OUTPUT"])
-word = out / "AX-DOC-029-R4-TEST.docx"
+revision = int(os.getenv("AXIA_SAMPLE_REVISION", "4"))
+word = out / f"AX-DOC-029-R{revision}-TEST.docx"
 pdf = word.with_suffix(".pdf")
 with ZipFile(word) as z:
     assert z.testzip() is None
@@ -20,9 +21,9 @@ with ZipFile(word) as z:
 doc = Document(word)
 assert all("w:bidi" in p._p.xml for p in doc.paragraphs if p.text)
 assert "غير معتمدة" in doc.sections[0].header.paragraphs[0].text
-assert "R4" in doc.sections[0].footer.paragraphs[0].text
+assert f"R{revision}" in doc.sections[0].footer.paragraphs[0].text
 word_text = "\n".join(p.text for p in doc.paragraphs)
-print("PASS DOCX RTL, no macros or external relationships, header warning and revision R4")
+print("PASS DOCX RTL, no macros or external relationships, header warning and revision", revision)
 def normalized(text):
     return re.sub(r"[\s\u200e\u200f\u202a-\u202e\u0640]", "", unicodedata.normalize("NFKC",text))
 for path in [pdf,out/"print-test.pdf"]:

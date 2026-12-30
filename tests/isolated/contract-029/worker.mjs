@@ -23,7 +23,7 @@ export function makeConverter(script,standby=false){
   }
   function start(){
     const child=spawn(process.env.CODEX_PRIMARY_RUNTIME_PYTHON||"python3",[script,"--worker"],
-      {stdio:["pipe","pipe","ignore"],env:{PATH:process.env.PATH,LANG:"C.UTF-8",HOME:process.env.HOME,LIBREOFFICE_PROGRAM:process.env.LIBREOFFICE_PROGRAM,LD_LIBRARY_PATH:process.env.LIBREOFFICE_PROGRAM,SAL_USE_VCLPLUGIN:"svp"}});
+      {stdio:["pipe","pipe","ignore"],env:{AXIA_PDF_029:process.env.AXIA_PDF_029,PATH:process.env.PATH,LANG:"C.UTF-8",HOME:process.env.HOME,LIBREOFFICE_PROGRAM:process.env.LIBREOFFICE_PROGRAM,LD_LIBRARY_PATH:process.env.AXIA_PDF_029==="pango"?undefined:process.env.LIBREOFFICE_PROGRAM,SAL_USE_VCLPLUGIN:"svp"}});
     const fail=()=>{
       if(child!==worker)return;
       const task=pending;

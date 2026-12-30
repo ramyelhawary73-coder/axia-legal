@@ -10,13 +10,17 @@ import {sample} from "../sample.mjs";
 
 assert.equal(process.env.AXIA_FULL_029,"1");
 const cold=process.argv.includes("--cold");
-const idle=process.argv.includes("--idle");
+const independentIdle=process.argv.includes("--idle-independent");
+const idle=independentIdle||process.argv.includes("--idle");
 assert.ok(!(cold&&idle));
 const dual=cold||idle||process.argv.includes("--dual");
 const nodeAt=i=>dual&&i%2?secondary:local;
 const db=database();
 await db.connect();
-const scope=n=>({matterId:uid(20+n),clientId:uid(n===2?32:33)});
+// Avoid exhausting the 50-version UI history on a restored synthetic database.
+const fresh=process.argv.includes("--fresh-matters");
+const matters=new Map([2,3,4,5].map(n=>[n,fresh?randomUUID():uid(20+n)]));
+const scope=n=>({matterId:matters.get(n),clientId:uid(n===2?32:33)});
 const actor=n=>n===2?2:1;
 const values=structuredClone(sample);
 const text="نص اختبار لقياس امتداد الفقرة عبر أسطر متتابعة مع مراعاة اتجاه الكتابة باللغة العربية. ";
@@ -56,6 +60,15 @@ async function batch(tasks){
   return reports;
 }
 try{
+  if(fresh){
+    assert.equal(process.env.AXIA_COLD_029,"1");
+    for(const [n,id] of matters){
+      const copy=await db.query(`insert into matters(id,organization_id,client_id,case_number,title,created_by)
+        select $1,organization_id,client_id,$2,title,created_by from matters where id=$3`,
+        [id,"تزامن "+n+" "+id.slice(0,8),uid(n===2?22:23)]);
+      assert.equal(copy.rowCount,1);
+    }
+  }
   if(idle)await afterIdle();
   else if(cold)await firstArchives();
   else await throughput();
@@ -75,7 +88,7 @@ async function afterIdle(){
   const prior=await Promise.all([save(2),save(3,1)]);
   assert.ok((await batch(prior)).every(r=>!r.reused));
   await Promise.all(prior.map(verify));
-  const test=await save(3);
+  const tasks=independentIdle?await Promise.all([2,3,4,5].map(save)):Array(4).fill(await save(3));
   const before=await workers();
   console.log("Idle start, renderer counts",before.map(h=>h.processes.length).join(","));
   const start=performance.now();
@@ -89,7 +102,17 @@ async function afterIdle(){
     assert.ok(h.processes.every(id=>!before[i].processes.includes(id)));
   }
   console.log("PASS idle ms",Math.floor(elapsed),"same containers, all original converters retired, one new standby per server");
-  const reports=await batch(Array(4).fill(test));
+  const reports=await batch(tasks);
+  if(independentIdle){
+    assert.ok(reports.every(r=>r.reused===false));
+    for(const [i,r] of reports.entries())console.log("timing independent",new URL(nodeAt(i)).port,r.stages);
+    await Promise.all(tasks.map(verify));
+    console.log("PASS four independent post-idle pairs and hashes on the opposite server");
+    report("independent",reports.map(r=>r.ms));
+    assert.ok(reports.every(r=>r.ms<5000),"Slow independent archive after idle");
+    return;
+  }
+  const [test]=tasks;
   assert.equal(reports.filter(r=>r.reused===true).length,3);
   assert.equal(reports.filter(r=>r.reused===false).length,1);
   for(const [i,r] of reports.entries())
@@ -106,13 +129,16 @@ async function afterIdle(){
 
 async function firstArchives(){
   assert.equal(process.env.AXIA_COLD_029,"1");
-  const times=[];
+  const times=[],boots=[];
   for(let round=1;round<=3;round++){
     // Save using the previous pair of servers. Recreate both before archive.
     const test=await save(3);
     // Let the client receive FIN on pooled sockets while Docker replaces the servers.
     const {stdout:output}=await promisify(execFile)("python3",["integration/replicas.py","recreate"],{encoding:"utf8"});
     console.log("round",round,output.trim());
+    const ms=Number(output.match(/^READY ms (\d+)$/m)?.[1]);
+    assert.ok(Number.isFinite(ms)&&ms>0);
+    boots.push(ms);
     const reports=await batch(Array(4).fill(test));
     const [creator]=reports.filter(r=>r.reused===false);
     assert.ok(creator?.stages?.includes("verify-register"));
@@ -129,10 +155,13 @@ async function firstArchives(){
     console.log("PASS fresh servers, one reservation, both hashes and three-page PDF downloaded via both");
   }
   report("cold",times);
+  if(process.argv.includes("--strict-start")){
+    assert.ok(boots.every(t=>t<5000),"Cold start must be below 5 s in every round");
+  }
   assert.ok(times.every(t=>t<5000),"Slow first archive after readiness");
 }
 async function throughput(){
-  for(const n of [4,5])await db.query(`insert into matters(id,organization_id,client_id,case_number,title,created_by)
+  if(!fresh)for(const n of [4,5])await db.query(`insert into matters(id,organization_id,client_id,case_number,title,created_by)
     select $1,organization_id,client_id,$2,title,created_by from matters where id=$3 on conflict(id) do nothing`,
     [scope(n).matterId,"تزامن "+n,uid(23)]);
   if(dual){

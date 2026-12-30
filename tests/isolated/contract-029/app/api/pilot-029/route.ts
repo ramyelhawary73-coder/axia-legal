@@ -90,7 +90,13 @@ export async function POST(request:Request){
       .eq("organization_id",office).order("id").limit(26);
     if(b.after){if(!uuid.test(b.after))return invalid();query=query.gt("id",b.after);}
     if(b.matterId)query=query.eq("id",b.matterId);
-    const {data,error}=await query;
+    // Both reads are scoped by this request's verified office and RLS. Do not
+    // render or reserve anything until the joined client and draft agree.
+    const [{data,error},draftResult]=await Promise.all([
+      query,
+      open?null:db.from("legal_drafts").select("id,payload,revision").eq("organization_id",office)
+        .eq("matter_id",b.matterId).eq("archived",false).eq("payload->pilot->>code",code).maybeSingle()
+    ]);
     if(error||!data)return denied();
     const cases:Case[]=data.map((m:{id:string;case_number:string;client_id:string;clients:Omit<Case,"id"|"number"|"clientId">})=>({id:m.id,number:m.case_number,clientId:m.client_id,...(m.clients)}));
     if(open){
@@ -100,9 +106,8 @@ export async function POST(request:Request){
     }
     const c=cases[0];
     if(!c||c.clientId!==b.clientId||![c.address,c.capacity,c.name,c.reference,c.representation,c.number].every(v=>v?.trim()))return denied();
-    const {data:current,error:lookup}=await db.from("legal_drafts").select("id,payload,revision").eq("organization_id",office)
-      .eq("matter_id",c.id).eq("archived",false).eq("payload->pilot->>code",code).maybeSingle();
-    if(lookup)return denied();
+    if(!draftResult||draftResult.error||c.id!==b.matterId)return denied();
+    const current=draftResult.data;
     if(b.action==="history"){
       if(!current)return reply({versions:[],files:[]});
       const history=await readDrafts(new Request(base.origin+"/api/drafts?history="+current.id));

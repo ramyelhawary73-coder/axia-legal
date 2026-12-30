@@ -17,6 +17,8 @@ const proxy=createServer(client=>{
 proxy.listen(54321,"127.0.0.1");
 await once(proxy,"listening");
 mkdirSync(process.env.HOME,{recursive:true,mode:0o700});
-if(existsSync("./font-index"))cpSync("./font-index",process.env.HOME+"/.cache/fontconfig",{recursive:true});
-else execFileSync("fc-list",[],{stdio:"ignore",timeout:30000});
+if(process.env.AXIA_PDF_029!=="pango"){
+  if(existsSync("./font-index"))cpSync("./font-index",process.env.HOME+"/.cache/fontconfig",{recursive:true});
+  else execFileSync("fc-list",[],{stdio:"ignore",timeout:30000});
+}
 await Promise.all([preparePool(),import("./server.js")]);

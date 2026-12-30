@@ -40,7 +40,8 @@ with sync_playwright() as pw:
         ui.shot(p,{390:"phone-a",1440:"desktop-b"}.get(width,f"history-{width}"))
         if width==390:
             for ext in ["docx","pdf"]:
-                name="AX-DOC-029-R5-TEST."+ext
+                revision=int(os.getenv("AXIA_SAMPLE_REVISION","5"))
+                name=f"AX-DOC-029-R{revision}-TEST."+ext
                 with p.expect_download() as download:
                     ui.click(p,name)
                 download.value.save_as(ui.out/name)
