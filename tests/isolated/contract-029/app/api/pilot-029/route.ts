@@ -11,9 +11,11 @@ import {normalizeArabic} from "@/lib/rajih/retrieval-ranking";
 import {abstain} from "@/lib/rajih/policy";
 import {citation,missing} from "@/lib/rajih/contract-evidence";
 import {serverPool} from "../../../worker.mjs";
+import {ExportQueue,withProgress} from "./queue";
 import {sample} from "../../../sample.mjs";
 
 // Only a completion signal is shared. Each waiter re-reads the result with its own JWT.
+const exportsQueue=new ExportQueue();
 const inFlight=new Map<string,Promise<void>>();
 const convert=serverPool();
 const sourceUrl="https://www.wipo.int/wipolex/ar/legislation/details/22066";
@@ -163,60 +165,75 @@ export async function POST(request:Request){
     };
     const reused=()=>{mark("wait");return archived(true);};
     const key=[office,w.userId,current.id,b.revision].join("/");
-    const active=inFlight.get(key);
-    if(active){
-      await active;
-      return await reuse()?reused():retry();
-    }
-    let complete!:()=>void;
-    inFlight.set(key,new Promise<void>(resolve=>{complete=resolve;}));
-    let jobId:string|undefined;
-    try{
-      const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:null,p_pdf:null});
-      mark("reserve");
-      if(error?.code==="23505"){
-        // A different request has already reserved this version, possibly on another host.
-        for(let i=0;i<55;i++){
-          if(await reuse())return reused();
-          await new Promise(resolve=>setTimeout(resolve,120));
+    return await withProgress(request,async update=>{
+      const active=inFlight.get(key);
+      if(active){
+        update("waiting");
+        await active;
+        return await reuse()?reused():retry();
+      }
+      let complete!:()=>void;
+      inFlight.set(key,new Promise<void>(resolve=>{complete=resolve;}));
+      let release:(()=>void)|null=null;
+      let jobId:string|undefined;
+      try{
+        release=await exportsQueue.acquire(()=>update("waiting"));
+        if(!release)return retry();
+        mark("queue");
+        update("preparing");
+        const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:null,p_pdf:null});
+        mark("reserve");
+        if(error?.code==="23505"){
+          release();
+          update("verifying");
+          // A different request has already reserved this version, possibly on another host.
+          for(let i=0;i<55;i++){
+            if(await reuse())return reused();
+            await new Promise(resolve=>setTimeout(resolve,120));
+          }
+          return retry();
+        }
+        if(error||!job)return error?.code==="P0002"?conflict():retry();
+        jobId=job.id;
+        const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
+        mark("convert");
+        const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
+        if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
+        const {data:bound,error:binding}=await db.rpc("bind_029",{p_job:job.id,p_word:sha(docx),p_pdf:sha(pdf)});
+        if(binding||!bound)return retry();
+        const results=await Promise.allSettled((["docx","pdf"] as const).map(async ext=>{
+          const path=office+"/"+c.id+"/029-"+job[ext]+"."+ext;
+          const result=await db.storage.from("legal-documents").upload(path,ext==="pdf"?pdf:docx,{contentType:mime[ext],upsert:false});
+          if(result.error)throw Error("Upload refused");
+        }));
+        if(results.some(r=>r.status==="rejected"))return retry();
+        mark("upload");
+        update("verifying");
+        // Give the independent verifier one poll interval before attempting
+        // publication. Avoid an early unverified transaction on every burst.
+        await new Promise(resolve=>setTimeout(resolve,85));
+        for(let i=0;i<60;i++){
+          const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_job:job.id});
+          if(!commit){
+            jobId=undefined;
+            mark("verify-register");
+            return archived(false);
+          }
+          if(commit.code!=="P0290"){
+            if(await reuse())return reused();
+            return commit.code==="40001"?conflict():retry();
+          }
+          await new Promise(resolve=>setTimeout(resolve,125));
         }
         return retry();
+      }catch{return retry();}
+      finally{
+        release?.();
+        inFlight.delete(key);
+        complete();
+        // A lost response may hide a successful commit. Never delete from this handler.
+        if(jobId)await Promise.resolve(db.rpc("cancel_029",{p_job:jobId})).catch(()=>undefined);
       }
-      if(error||!job)return error?.code==="P0002"?conflict():retry();
-      jobId=job.id;
-      const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
-      mark("convert");
-      const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
-      if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
-      const {data:bound,error:binding}=await db.rpc("bind_029",{p_job:job.id,p_word:sha(docx),p_pdf:sha(pdf)});
-      if(binding||!bound)return retry();
-      const results=await Promise.allSettled((["docx","pdf"] as const).map(async ext=>{
-        const path=office+"/"+c.id+"/029-"+job[ext]+"."+ext;
-        const result=await db.storage.from("legal-documents").upload(path,ext==="pdf"?pdf:docx,{contentType:mime[ext],upsert:false});
-        if(result.error)throw Error("Upload refused");
-      }));
-      if(results.some(r=>r.status==="rejected"))return retry();
-      mark("upload");
-      for(let i=0;i<60;i++){
-        const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_job:job.id});
-        if(!commit){
-          jobId=undefined;
-          mark("verify-register");
-          return archived(false);
-        }
-        if(commit.code!=="P0290"){
-          if(await reuse())return reused();
-          return commit.code==="40001"?conflict():retry();
-        }
-        await new Promise(resolve=>setTimeout(resolve,125));
-      }
-      return retry();
-    }catch{return retry();}
-    finally{
-      inFlight.delete(key);
-      complete();
-      // A lost response may hide a successful commit. Never delete from this handler.
-      if(jobId)await Promise.resolve(db.rpc("cancel_029",{p_job:jobId})).catch(()=>undefined);
-    }
+    });
   }catch{return reply({message:"تعذر إتمام الطلب المحلي. راجع السجل قبل إعادة المحاولة."},503);}
 }

@@ -4,8 +4,13 @@ import { Scale, PencilLine, Eye, History, BookOpen, Printer, Save, Files, Downlo
 import {renderLegalTemplate} from "@/lib/legal-templates/variables";
 import {code, edition, fields, issues, paragraphs, warning, type Values, type Case} from "@/lib/legal-templates/technology";
 import {Evidence, Inputs, request} from "./controls";
+import type {Phase} from "./progress";
 import css from "./workspace.module.css";
 
+const progressLabels={
+  sending:"جارٍ إرسال طلب التصدير",waiting:"طلبك في طابور التصدير",
+  preparing:"جارٍ إعداد Word وPDF",verifying:"جارٍ التحقق من الملفين",refreshing:"جارٍ تحديث سجل القضية"
+};
 type Data={cases:Case[];after:string|null;sample:Values;sourceUrl:string};
 type Revisions={versions:{revision:number;values:Values;at:string}[];files:{id:string;title:string;revision:number}[]};
 const tabs=[["تحرير",PencilLine],["المعاينة",Eye],["السجل",History],["راجح",BookOpen]] as const;
@@ -25,6 +30,7 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
   const [history,setHistory]=useState(empty);
   const [revision,setRevision]=useState(0);
   const [dirty,setDirty]=useState(false);
+  const [phase,setPhase]=useState<Phase>();
   const [busy,setBusy]=useState(false);
   const [tab,setTab]=useState(0);
   const [retryRevision,setRetryRevision]=useState<number>();
@@ -68,7 +74,7 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
         if(error.status===403){setV(undefined);setHistory(empty);setData(undefined);setDirty(false);}
         setNotice(error.message);
       }else setNotice("تعذّر الاتصال بالمكتب المحلي. تحقق من السجل قبل إعادة المحاولة.");
-    }finally{setBusy(false);}
+    }finally{setPhase(undefined);setBusy(false);}
   }
   function load(){
     if(!data||!c)return;
@@ -91,7 +97,9 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
   function archive(){
     act(async()=>{
       try{
-        await request("archive",{...scope,revision});
+        setPhase("sending");
+        await request("archive",{...scope,revision},{revision,update:setPhase});
+        setPhase("refreshing");
         setRetryRevision(undefined);
       }catch(error){
         if(!(error instanceof Error && "status" in error && error.status!==503))setRetryRevision(revision);
@@ -119,6 +127,10 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
       <span className={css.office}><ShieldCheck size={17}/> مكتب تجريبي محلي</span>
     </div></header>
     <main className={css.wrap}>
+      {phase&&<div className={css.progress} role="status" aria-live="polite" aria-atomic="true" data-phase={phase}>
+        <Files aria-hidden="true" size={23}/>
+        <div><strong>{progressLabels[phase]}</strong><small>المراجعة {revision} · {phase==="waiting"?"سيبدأ التصدير تلقائيًا عند حلول دورك":"اترك الصفحة مفتوحة حتى يكتمل الطلب"}</small></div>
+      </div>}
       <fieldset disabled={busy} aria-busy={busy}>
         <div className={css.title}>
           <div><div className={css.crumb}>مكتبة العقود　/　<bdi>{code}</bdi></div>
@@ -129,7 +141,7 @@ export default function Contract029({matterId,onClose}:{matterId?:string;onClose
             }
           }}><FolderOpen/>{c.number}</button>}
         </div>
-        {busy&&<div role="status" className={css.note}>جارٍ تنفيذ الطلب محليًا…</div>}
+        {busy&&!phase&&<div role="status" className={css.note}>جارٍ تنفيذ الطلب محليًا…</div>}
         {notice&&<div role="alert" className={css.note}>{notice}</div>}
         {c&&data&&!v&&<div className={css.start}>
           <h2><FileText/> إعداد مسودة اختبار</h2>

@@ -56,7 +56,8 @@ class Link(BaseHTTPRequestHandler):
         conn = HTTPConnection("127.0.0.1", 3149, timeout=20)
         try:
             conn.request("POST", endpoint, body, {"Origin": primary,
-                         "Content-Type": "application/json", "Cookie": self.headers["Cookie"]})
+                         "Content-Type": "application/json", "Accept": self.headers.get("Accept", "*/*"),
+                         "Cookie": self.headers["Cookie"]})
             res = conn.getresponse()
             data = res.read()
         finally:

@@ -115,3 +115,11 @@
 .app header .exit {background:transparent;color:white;border-color:#92adba;min-height:44px}
 @media(max-width:570px){.app header:has(.exit) .office {display:none}}
 .app header button.exit:hover:enabled {color:white;background:#23475d;border-color:#c9dce4}
+
+.progress {position:sticky;top:6px;z-index:2;display:flex;align-items:center;gap:12px;margin-block:8px;
+  padding:11px 14px;border:1px solid #acd7cd;background:#e7f6f1;border-radius:12px;color:#085448;box-shadow:0 3px 10px #132f4210}
+.progress svg {flex-shrink:0}
+.progress small {display:block;color:#325b58;line-height:1.65}
+.progress strong {display:block;line-height:1.6}
+.progress[data-phase="waiting"] {border-inline-start:4px solid #b5812a}
+@media print {.progress {display:none}}

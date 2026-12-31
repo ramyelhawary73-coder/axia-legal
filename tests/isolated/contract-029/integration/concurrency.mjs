@@ -14,7 +14,10 @@ const independentIdle=process.argv.includes("--idle-independent");
 const idle=independentIdle||process.argv.includes("--idle");
 assert.ok(!(cold&&idle));
 const boundary=process.argv.includes("--boundary");
-const stress=boundary||process.argv.includes("--stress");
+const screen=process.argv.includes("--queue-ui");
+const confirmQueue=process.argv.includes("--queue-confirm");
+const queueTest=confirmQueue||process.argv.includes("--queue");
+const stress=screen||queueTest||boundary||process.argv.includes("--stress");
 const dual=stress||cold||idle||process.argv.includes("--dual");
 const nodeAt=i=>dual&&i%2?secondary:local;
 const db=database();
@@ -23,7 +26,7 @@ await db.connect();
 const fresh=process.argv.includes("--fresh-matters");
 if(stress)assert.ok(fresh&&!cold&&!idle&&process.env.AXIA_COLD_029==="1");
 const peak=16, rounds=3;
-const ids=Array.from({length:stress?peak*rounds:4},(_,i)=>i+2);
+const ids=Array.from({length:screen?15:stress?peak*rounds:4},(_,i)=>i+2);
 const matters=new Map(ids.map(n=>[n,fresh?randomUUID():uid(20+n)]));
 // Alternate tenants every two requests so each listener receives both.
 const actor=n=>stress?1+Math.floor((n-2)/2)%2:n===2?2:1;
@@ -238,7 +241,7 @@ async function wave(tasks,phase,round){
   const pending=[[],[]];
   async function send({n,revision},i){
     if(phase==="paced"&&i>=14)await Promise.race(pending[i%2]);
-    const host=nodeAt(i);
+    const host=phase==="single"||phase==="screen"?local:phase==="skew"?i%4===3?secondary:local:nodeAt(i);
     const entry={phase,round,width:tasks.length,index:i,port:new URL(host).port,tenant:actor(n)};
     if(phase==="paced")entry.waitMs=Math.ceil(performance.now()-start);
     try{
@@ -250,6 +253,15 @@ async function wave(tasks,phase,round){
         assert.equal(result.revision,revision);
         assert.equal(typeof result.reused,"boolean");
         entry.reused=result.reused;
+        if(queueTest||screen){
+          const timing=res.headers.get("server-timing");
+          const wait=timing?.match(/queue;dur=([0-9.]+)/);
+          if(wait){
+            entry.queueMs=Number(wait[1]);
+            entry.stages=timing;
+          }
+          if(!result.reused)assert.ok(wait&&timing.includes("verify-register"));
+        }
       }
     }catch(error){
       if(!(error instanceof TypeError||error.name==="TimeoutError"))throw error;
@@ -267,12 +279,16 @@ async function wave(tasks,phase,round){
 }
 async function pressure(){
   let failed=0;
-  const plan=boundary?[["limit",14,rounds],["paced",peak,rounds]]:[["before",4,1],["load",8,rounds],["load",12,rounds],
+  const plan=screen?[["screen",15,1]]:confirmQueue?[["balanced",peak,rounds]]:queueTest?[
+    ["before",4,1],["balanced",peak,rounds],["skew",peak,rounds],
+    ["single",peak,rounds],["same",peak,rounds],["after",4,1]
+  ]:boundary?[["limit",14,rounds],["paced",peak,rounds]]:[["before",4,1],["load",8,rounds],["load",12,rounds],
     ["load",peak,rounds],["same",peak,rounds],["after",4,1]];
   for(const [phase,width,count] of plan){
     const same=phase==="same";
     const tasks=await chunks(ids.slice(0,count*(same?1:width)),save);
     const results=[];
+    if(screen)console.log("START foreground queue test");
     for(let i=0;i<count;i++){
       const batch=same?Array(width).fill(tasks[i]):tasks.slice(i*width,(i+1)*width);
       results.push(...await wave(batch,phase,i+1));
@@ -293,7 +309,11 @@ async function pressure(){
         assert.equal(retry.status,200);
       }
     }
-    await chunks(tasks,same?t=>verify(t,0):verify);
+    if(queueTest&&width===peak&&!same){
+      console.log("queue",phase,"max ms",Math.max(...good.map(r=>r.queueMs)));
+      assert.ok(good.some(r=>r.queueMs>0),"Expected a measured wait");
+    }
+    await chunks(tasks,(task,i)=>verify(task,same||phase==="screen"||phase==="single"?0:phase==="skew"?Number(i===3):i));
     if(same)await chunks(tasks,t=>verify(t,1));
     for(const {n,revision} of tasks){
       // A rejected request leaves an abandoned reservation for the cleaner.

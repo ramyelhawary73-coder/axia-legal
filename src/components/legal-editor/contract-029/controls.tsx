@@ -2,18 +2,26 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2, UserRound, Search, BookOpen } from "lucide-react";
 import {fields, sections, rights, type Right, type Values, type Case} from "@/lib/legal-templates/technology";
 import type { RajihAnswer } from "@/lib/rajih/policy";
+import {readProgress,type Phase} from "./progress";
 import css from "./workspace.module.css";
 
-export async function request<T>(action:string, params:object={}) : Promise<T> {
+export async function request<T>(action:string, params:object={},progress?:{revision:number;update:(phase:Phase)=>void}) : Promise<T> {
   const response=await fetch("/api/pilot-029",{
     method:"POST", cache:"no-store", credentials:"same-origin",
-    headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...params})
+    headers:{"Content-Type":"application/json",...(progress?{Accept:"application/x-ndjson"}:{})},body:JSON.stringify({action,...params})
   });
   if(!response.ok) {
     const {message}=await response.json();
     throw Object.assign(new Error(message||"تعذر الوصول"),{status:response.status});
   }
-  return action==="download"? response.blob() as Promise<T>: response.json();
+  if(progress&&response.headers.get("content-type")?.startsWith("application/x-ndjson")){
+    await readProgress(response,progress.revision,progress.update);
+    return undefined as T;
+  }
+  if(action==="download")return response.blob() as Promise<T>;
+  const data=await response.json();
+  if(progress&&data?.revision!==progress.revision)throw Error("Unexpected revision");
+  return data;
 }
 
 const blank:Right={right:"",extent:"",purpose:"",duration:"",territory:""};
