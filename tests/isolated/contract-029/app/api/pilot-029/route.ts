@@ -2,6 +2,7 @@
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import { downloads } from "@/lib/legal-templates/blank-sources";
+import civilReview from "@/lib/legal-templates/civil-review.json";
 import tradeReview from "@/lib/legal-templates/trade-review.json";
 import marketsReview from "@/lib/legal-templates/markets-review.json";
 import specialReview from "@/lib/legal-templates/special-review.json";
@@ -121,7 +122,7 @@ export async function POST(request:Request){
       const path=process.env.AXIA_REVIEW_PACK;
       if(!path || !["owner","admin","lawyer"].includes(w.role))return denied();
       const payload=await readFile(path);
-      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256].includes(sha(payload)))return denied();
+      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256].includes(sha(payload)))return denied();
       return reply(JSON.parse(payload.toString("utf8")));
     }
     if(b.action==="download"){
