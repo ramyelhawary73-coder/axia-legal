@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import statusReview from "@/lib/legal-templates/status-review.json";
 import kinshipReview from "@/lib/legal-templates/kinship-review.json";
 import marriageReview from "@/lib/legal-templates/marriage-review.json";
 import familyReview from "@/lib/legal-templates/family-review.json";
@@ -20,7 +21,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -28,7 +29,8 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({صغار:"صغير",صغيره:"صغير",خطوبه:"خطبه",
+    .map(w=>({مصاريف:"مصروفات",احكام:"حكم",قيود:"قيد",
+      صغار:"صغير",صغيره:"صغير",خطوبه:"خطبه",
       انذارات:"انذار",اعتراضات:"اعتراض",متجمدات:"متجمد",
       نفقات:"نفقه",مساكن:"مسكن",اوامر:"امر",ارتفاقات:"ارتفاق",
       جمارك:"جمرك",جمركيه:"جمرك",مقاولات:"مقاول",تظلمات:"تظلم",
