@@ -14,6 +14,7 @@ import "./contract-register.css";
 type Row = typeof register.records[number];
 export type ReviewCopies = Record<string, {
   version: string;
+  kind?: string;
   paragraphs: string[];
   files: { pdf: string; docx: string };
 }>;
@@ -38,6 +39,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
   copies: ReviewCopies;
   onOpenContract029?: () => void;
 }) {
+  const written = Boolean(copies["AX-LIT-C01"]);
   const total = Object.keys(copies).length;
   const [view,setView] = useState(total ? "blank" : "files");
   const [query, setQuery] = useState("");
@@ -63,12 +65,12 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
   return <section className="ax-register" dir="rtl" aria-label="مكتبة العقود والصيغ">
     <header>
       <div><BookOpen size={19}/> <bdi>AXIA LEGAL</bdi> <span> / </span> مكتبة المكتب</div>
-      <h2>{view==="blank" ? "نماذج فارغة" : "العقود والصيغ"}</h2>
-      <p>{view==="blank" ? "عقود وصحف دعاوى ومذكرات بلا بيانات أطراف" : view==="links" ? "دليل صفحات الناشرين المصريين" : view==="files" ? "نماذج من مصادر مصرية وقطرية" :
+      <h2>{view==="blank" ? (written ? "العقود وصيغ التقاضي" : "نماذج فارغة") : "العقود والصيغ"}</h2>
+      <p>{view==="blank" ? (written ? "صياغة AXIA للمراجعة القانونية • بيانات الأطراف فارغة" : "عقود وصحف دعاوى ومذكرات بلا بيانات أطراف") : view==="links" ? "دليل صفحات الناشرين المصريين" : view==="files" ? "نماذج من مصادر مصرية وقطرية" :
         ordered.length+" نوعًا في "+groups.length+" مجموعة"+(count ? " • "+count+" للمراجعة" : "")}</p>
     </header>
     <div className="ar-switch">
-      {total>0 && <button type="button" aria-pressed={view==="blank"} onClick={()=>setView("blank")}>فارغة ({total})</button>}
+      {total>0 && <button type="button" aria-pressed={view==="blank"} onClick={()=>setView("blank")}>{written ? "صيغ Word" : "فارغة"} ({total})</button>}
       <button type="button" aria-pressed={view==="files"} onClick={()=>setView("files")}>المصادر ({downloads.length})</button>
       <button type="button" aria-pressed={view==="register"} onClick={()=>setView("register")}>فهرس Excel ({ordered.length})</button>
       {!folder && <button type="button" aria-pressed={view==="links"} onClick={()=>setView("links")}>روابط الناشرين</button>}
