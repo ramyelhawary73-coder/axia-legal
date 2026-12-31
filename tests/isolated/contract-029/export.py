@@ -9,6 +9,9 @@ import subprocess
 import sys
 import tempfile
 from collections import namedtuple
+from functools import lru_cache
+from io import BytesIO
+from zipfile import ZipFile, ZIP_DEFLATED
 
 
 Row = namedtuple("Row", "text size color bold", defaults=(13, "19293D", False))
@@ -70,9 +73,24 @@ def prepare_styles(target):
         write_word(target / f"styles-{len(slots)}.docx", slots)
 
 
+@lru_cache(maxsize=2)
+def style_package(source):
+    # Cache only build-time styles. Never pass document rows or output bytes here.
+    static = BytesIO()
+    slots = []
+    with ZipFile(source) as template, ZipFile(static, "w", ZIP_DEFLATED, compresslevel=1) as fixed:
+        order = template.namelist()
+        for name in order:
+            data = template.read(name)
+            if name in ("word/document.xml", "word/header1.xml", "word/footer1.xml"):
+                slots.append((name, data))
+            else:
+                fixed.writestr(name, data)
+    return static.getvalue(), tuple(slots), tuple(order)
+
+
 def fill_word(path, rows):
     import re
-    from zipfile import ZipFile, ZIP_DEFLATED
     source = Path(__file__).with_name(f"styles-{len(rows)}.docx")
     if not source.is_file():
         return write_word(path, rows)
@@ -90,12 +108,13 @@ def fill_word(path, rows):
         return tag + text.encode("utf-8") + b"</w:t>"
 
     # A single substitution pass prevents user text from being interpreted as a slot.
-    with ZipFile(source) as archive, ZipFile(path, "w", ZIP_DEFLATED, compresslevel=1) as output:
-        for name in archive.namelist():
-            part = archive.read(name)
-            if name in ("word/document.xml", "word/header1.xml", "word/footer1.xml"):
-                part = re.sub(rb"<w:t>AXIA_SLOT_([0-9]+)_END</w:t>", fill, part)
-            output.writestr(name, part)
+    static, slots, order = style_package(source)
+    path.write_bytes(static)
+    with ZipFile(path, "a", ZIP_DEFLATED, compresslevel=1) as output:
+        for name, part in slots:
+            output.writestr(name, re.sub(rb"<w:t>AXIA_SLOT_([0-9]+)_END</w:t>", fill, part))
+        # Keep the source central directory order and one copy of every part.
+        output.filelist.sort(key=lambda entry: order.index(entry.filename))
     if sorted(seen) != list(range(len(rows))):
         raise ValueError("Unexpected review template")
 

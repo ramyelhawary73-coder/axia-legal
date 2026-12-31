@@ -139,6 +139,8 @@ def settings(port):
          "LIBREOFFICE_PROGRAM":"/office/program","NEXT_TELEMETRY_DISABLED":"1",
          "AXIA_PREPARE_029":"1","AXIA_TEST_PORT":port,"PORT":port,"HOSTNAME":"0.0.0.0",
          "NEXT_PUBLIC_SUPABASE_URL":"http://127.0.0.1:54321","AXIA_CONTROL_CENTER_ENABLED":"1","NODE_ENV":"production"}
+    if os.getenv("AXIA_BATCH_READ_029")=="1":
+        env["AXIA_BATCH_READ_029"]="1"
     if fast_pdf():
         # Both replicas and their Python renderers share this four-vCPU fixture.
         # Bound V8 background threads in the build probe and at runtime alike.

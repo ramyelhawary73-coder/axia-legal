@@ -1,22 +1,37 @@
-// Match the verifier batch size and limit simultaneous Storage writes.
-// Wait before creating a DB reservation or allocating any file bytes.
-const activeLimit=4, totalLimit=16;
+// Never retain more than 16 accepted jobs per listener. Once both uploads
+// finish, overlap a bounded number of remote checks with new conversions.
+// Each active job issues two concurrent writes. Cap Storage at four per host.
+const activeLimit=2, overlapLimit=2, totalLimit=16;
 export class ExportQueue {
-  private running=0;
+  private active=0;
+  private verifying=0;
   private readonly pending:Array<()=>void>=[];
+
+  private handoff(){
+    const next=this.pending.shift();
+    if(next)next();else this.active--;
+  }
+
   async acquire(waiting:()=>void){
-    if(this.running<activeLimit)this.running++;
+    if(this.active+this.verifying+this.pending.length>=totalLimit)return null;
+    if(this.active<activeLimit)this.active++;
     else{
-      if(this.pending.length>=totalLimit-activeLimit)return null;
       waiting();
       await new Promise<void>(resolve=>this.pending.push(resolve));
     }
-    let held=true;
-    return ()=>{
-      if(!held)return;
-      held=false;
-      const next=this.pending.shift();
-      if(next)next();else this.running--;
+    let state:"active"|"verifying"|"done"="active";
+    return {
+      uploaded:()=>{
+        if(state!=="active"||this.verifying>=overlapLimit)return;
+        state="verifying";
+        this.verifying++;
+        this.handoff();
+      },
+      release:()=>{
+        if(state==="active")this.handoff();
+        if(state==="verifying")this.verifying--;
+        state="done";
+      }
     };
   }
 }

@@ -96,3 +96,26 @@ with TemporaryDirectory() as work:
         if not valid:
             assert "AssertionError" in run.stderr
     print("PASS intact downloaded Word accepted, missing xml:space rejected with identical text")
+
+# The reusable ZIP contains no mutable runs or output from earlier revisions.
+with TemporaryDirectory() as work:
+    folder = Path(work)
+    export.prepare_styles(folder)
+    export.__file__ = str(folder / "export.py")
+    export.style_package.cache_clear()
+    rows = list(export.layout(dict(number="CASE-99", revision=7, warning="اختبار",
+                    sections=[dict(title="قالب", text="PRIVATE-MARK-"+str(i)) for i in range(6)])))
+    source = folder/f"styles-{len(rows)}.docx"
+    static, slots, _ = export.style_package(source)
+    with ZipFile(BytesIO(static)) as archive:
+        assert not set(archive.namelist()).intersection(name for name, _ in slots)
+    assert len(slots) == 3
+    export.fill_word(folder/"a.docx", rows)
+    export.fill_word(folder/"b.docx", [r._replace(text="طلب مستقل") for r in rows])
+    with ZipFile(folder/"b.docx") as result:
+        assert not result.testzip()
+        assert len(set(result.namelist())) == len(result.namelist())
+        assert all(b"PRIVATE-MARK" not in result.read(name) for name in result.namelist())
+    assert export.style_package.cache_info().hits == 2
+    assert export.style_package.cache_info().currsize == 1
+    print("PASS shared styles exclude mutable XML, no retained case markers or duplicate ZIP entries")

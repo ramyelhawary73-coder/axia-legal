@@ -6,6 +6,7 @@ import {execFileSync,execFile} from "node:child_process";
 import {api,go,local,secondary} from "./http.mjs";
 import {database} from "./bootstrap.mjs";
 import {uid} from "../fixture.mjs";
+import {loaded} from "./cpu-load.mjs";
 import {sample} from "../sample.mjs";
 
 assert.equal(process.env.AXIA_FULL_029,"1");
@@ -16,7 +17,8 @@ assert.ok(!(cold&&idle));
 const boundary=process.argv.includes("--boundary");
 const screen=process.argv.includes("--queue-ui");
 const confirmQueue=process.argv.includes("--queue-confirm");
-const queueTest=confirmQueue||process.argv.includes("--queue");
+const idleCpu=process.argv.includes("--idle-cpu");
+const queueTest=idleCpu||confirmQueue||process.argv.includes("--queue");
 const stress=screen||queueTest||boundary||process.argv.includes("--stress");
 const dual=stress||cold||idle||process.argv.includes("--dual");
 const nodeAt=i=>dual&&i%2?secondary:local;
@@ -257,7 +259,8 @@ async function wave(tasks,phase,round){
           const timing=res.headers.get("server-timing");
           const wait=timing?.match(/queue;dur=([0-9.]+)/);
           if(wait){
-            entry.queueMs=Number(wait[1]);
+            entry.officeWaitMs=Number(timing.match(/office-wait;dur=([0-9.]+)/)?.[1]??0);
+            entry.queueMs=Number((Number(wait[1])+entry.officeWaitMs).toFixed(1));
             entry.stages=timing;
           }
           if(!result.reused)assert.ok(wait&&timing.includes("verify-register"));
@@ -278,12 +281,19 @@ async function wave(tasks,phase,round){
   return results;
 }
 async function pressure(){
-  let failed=0;
-  const plan=screen?[["screen",15,1]]:confirmQueue?[["balanced",peak,rounds]]:queueTest?[
+  let failed=0,insufficientLoad=0;
+  const plan=idleCpu?[["post-idle",peak,2],["skew",peak,1],["single",peak,1]]:screen?[["screen",15,1]]:confirmQueue?[["balanced",peak,rounds]]:queueTest?[
     ["before",4,1],["balanced",peak,rounds],["skew",peak,rounds],
     ["single",peak,rounds],["same",peak,rounds],["after",4,1]
   ]:boundary?[["limit",14,rounds],["paced",peak,rounds]]:[["before",4,1],["load",8,rounds],["load",12,rounds],
     ["load",peak,rounds],["same",peak,rounds],["after",4,1]];
+  if(idleCpu){
+    assert.ok(!screen&&!confirmQueue&&!boundary);
+    // Start both renderers with actual work, never with the timed revisions.
+    const prior=await Promise.all([save(2),save(4,1)]);
+    assert.ok((await batch(prior)).every(r=>r.reused===false));
+    await Promise.all(prior.map(verify));
+  }
   for(const [phase,width,count] of plan){
     const same=phase==="same";
     const tasks=await chunks(ids.slice(0,count*(same?1:width)),save);
@@ -291,7 +301,27 @@ async function pressure(){
     if(screen)console.log("START foreground queue test");
     for(let i=0;i<count;i++){
       const batch=same?Array(width).fill(tasks[i]):tasks.slice(i*width,(i+1)*width);
-      results.push(...await wave(batch,phase,i+1));
+      const run=()=>wave(batch,phase,i+1);
+      if(phase==="post-idle"){
+        const before=await workers();
+        const start=performance.now();
+        console.log("Idle start",i+1,new Date().toISOString());
+        await wait(315000);
+        const elapsed=performance.now()-start;
+        assert.ok(elapsed>=315000);
+        const after=await workers();
+        for(const [index,host] of after.entries()){
+          assert.equal(host.container,before[index].container);
+          assert.equal(host.processes.length,1);
+          assert.ok(!before[index].processes.includes(host.processes[0]));
+        }
+        console.log("PASS idle",i+1,"ms",Math.floor(elapsed),"same containers, both renderers replaced");
+      }
+      if(idleCpu){
+        const {result,measured}=await loaded(phase+"-"+(i+1),run);
+        if(!measured)insufficientLoad++;
+        results.push(...result);
+      }else results.push(...await run());
     }
     const good=results.filter(r=>r.status===200);
     const slow=good.filter(r=>r.ms>=5000).length;
@@ -326,5 +356,6 @@ async function pressure(){
     }
     console.log("PASS",phase,width,tasks.length,"unique verified pairs with matching Word and PDF");
   }
+  assert.equal(insufficientLoad,0,"Insufficient measured background CPU time");
   assert.equal(failed,0,"All original replies must be HTTP 200 in under 5000 ms");
 }

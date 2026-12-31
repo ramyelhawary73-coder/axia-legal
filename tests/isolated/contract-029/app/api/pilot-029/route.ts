@@ -1,6 +1,7 @@
 // Included only by the isolated Next application. Session and RLS are the real project handlers.
 import {createHash,randomUUID} from "node:crypto";
 import {isDeepStrictEqual} from "node:util";
+import {createClient} from "@/lib/supabase/server";
 import {resolveWorkspace} from "@/lib/api/workspace";
 import {GET as readDrafts,POST as writeDraft} from "@/app/api/drafts/route";
 import {GET as download} from "@/app/api/documents/[id]/download/route";
@@ -16,6 +17,9 @@ import {sample} from "../../../sample.mjs";
 
 // Only a completion signal is shared. Each waiter re-reads the result with its own JWT.
 const exportsQueue=new ExportQueue();
+// Bound the first fan-out to Auth and PostgREST after idle. Only the slot is
+// shared. Each request resolves its own session, MFA, office and membership.
+const officeChecks=new ExportQueue();
 const inFlight=new Map<string,Promise<void>>();
 const convert=serverPool();
 const sourceUrl="https://www.wipo.int/wipolex/ar/legislation/details/22066";
@@ -35,6 +39,22 @@ const conflict=()=>reply({message:"توجد مراجعة أحدث. احتفظ ب
 const invalid=()=>reply({message:"بيانات غير صالحة."},400);
 const escape=(s:string)=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 function render(c:Case,v:Values){return paragraphs(c,v,renderLegalTemplate);}
+// Optional cold029-only read. Same fresh session and strict single-office rules.
+// The invoker RPC reads membership, matter, draft and links in a single snapshot.
+async function archiveRead(request:Request,matter:string){
+  if(!uuid.test(matter))return {ok:false} as const;
+  const supabase=await createClient();
+  const claims=await supabase.auth.getClaims();
+  const userId=claims.data?.claims?.sub;
+  if(claims.error||typeof userId!=="string")return {ok:false} as const;
+  const fresh=await supabase.auth.getUser();
+  if(fresh.error||fresh.data.user?.id!==userId||fresh.data.user.is_anonymous===true)return {ok:false} as const;
+  const {data,error}=await supabase.rpc("archive_read_029",{p_matter:matter});
+  const requested=request.headers.get("x-axia-organization-id")?.trim();
+  if(error||!data||data.actor!==userId||!uuid.test(data.office)||requested&&requested!==data.office||
+    !["owner","admin","lawyer"].includes(data.role)||!Array.isArray(data.files))return {ok:false} as const;
+  return {ok:true,supabase,userId,organizationId:data.office,role:data.role,mfaProtected:true,snapshot:data} as const;
+}
 export async function POST(request:Request){
   let last=performance.now();
   const spans:string[]=[];
@@ -53,7 +73,14 @@ export async function POST(request:Request){
   const b=await request.json().catch(()=>null);
   if(!b||typeof b.action!=="string"||!Object.hasOwn(tools,b.action)||
     Object.keys(b).some(k=>k!=="action"&&!tools[b.action].includes(k)))return invalid();
-  const w=await resolveWorkspace(request,{requireSingleActiveOffice:true});
+  const archive=b.action==="archive";
+  const checkSlot=archive?await officeChecks.acquire(()=>{}):null;
+  if(archive&&!checkSlot)return reply({message:"الطابور ممتلئ. أعد المحاولة بعد قليل."},503);
+  if(archive)mark("office-wait");
+  const w=await (archive&&process.env.AXIA_BATCH_READ_029==="1"
+    ?archiveRead(request,b.matterId)
+    :resolveWorkspace(request,{requireSingleActiveOffice:true}))
+    .finally(()=>checkSlot?.release());
   if(!w.ok||!w.mfaProtected)return denied();
   const {supabase:db,organizationId:office}=w;
   try{
@@ -94,7 +121,10 @@ export async function POST(request:Request){
     if(b.matterId)query=query.eq("id",b.matterId);
     // Both reads are scoped by this request's verified office and RLS. Do not
     // render or reserve anything until the joined client and draft agree.
-    const [{data,error},draftResult]=await Promise.all([
+    const snapshot="snapshot" in w?w.snapshot:null;
+    const [{data,error},draftResult]=snapshot
+      ?[{data:[snapshot.matter],error:null},{data:snapshot.draft,error:null}]
+      :await Promise.all([
       query,
       open?null:db.from("legal_drafts").select("id,payload,revision").eq("organization_id",office)
         .eq("matter_id",b.matterId).eq("archived",false).eq("payload->pilot->>code",code).maybeSingle()
@@ -148,7 +178,7 @@ export async function POST(request:Request){
     const {pilot}=current.payload;
     if(pilot.fingerprint!==fingerprint||pilot.approved!==false||issues(pilot.values).length||
        !isDeepStrictEqual(pilot.sections,render(c,pilot.values)))return denied();
-    const {data:existing,error:check}=await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
+    const {data:existing,error:check}=snapshot?{data:snapshot.files,error:null}:await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
     if(check||!existing)return denied();
     mark("authorize");
     const archived=(reused:boolean)=>{
@@ -174,17 +204,17 @@ export async function POST(request:Request){
       }
       let complete!:()=>void;
       inFlight.set(key,new Promise<void>(resolve=>{complete=resolve;}));
-      let release:(()=>void)|null=null;
+      let slot:Awaited<ReturnType<ExportQueue["acquire"]>>=null;
       let jobId:string|undefined;
       try{
-        release=await exportsQueue.acquire(()=>update("waiting"));
-        if(!release)return retry();
+        slot=await exportsQueue.acquire(()=>update("waiting"));
+        if(!slot)return retry();
         mark("queue");
         update("preparing");
         const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:null,p_pdf:null});
         mark("reserve");
         if(error?.code==="23505"){
-          release();
+          slot.release();
           update("verifying");
           // A different request has already reserved this version, possibly on another host.
           for(let i=0;i<55;i++){
@@ -208,10 +238,11 @@ export async function POST(request:Request){
         }));
         if(results.some(r=>r.status==="rejected"))return retry();
         mark("upload");
+        slot.uploaded();
         update("verifying");
-        // Give the independent verifier one poll interval before attempting
-        // publication. Avoid an early unverified transaction on every burst.
-        await new Promise(resolve=>setTimeout(resolve,85));
+        // Under contention the verifier also needs to fetch both files. Avoid
+        // repeatedly taking the draft lock while its first read is pending.
+        await new Promise(resolve=>setTimeout(resolve,200));
         for(let i=0;i<60;i++){
           const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_job:job.id});
           if(!commit){
@@ -228,7 +259,7 @@ export async function POST(request:Request){
         return retry();
       }catch{return retry();}
       finally{
-        release?.();
+        slot?.release();
         inFlight.delete(key);
         complete();
         // A lost response may hide a successful commit. Never delete from this handler.
