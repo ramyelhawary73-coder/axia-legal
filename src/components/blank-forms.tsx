@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import marketsReview from "@/lib/legal-templates/markets-review.json";
 import specialReview from "@/lib/legal-templates/special-review.json";
 import realtyReview from "@/lib/legal-templates/realty-review.json";
 import fieldsReview from "@/lib/legal-templates/fields-review.json";
@@ -14,7 +15,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -22,7 +23,8 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({تعويضات:"تعويض",ضرايب:"ضريب",ضريبه:"ضريب",تركات:"ترك",تركه:"ترك",اخطاء:"خطا",جرايم:"جريمه",
+    .map(w=>({بنوك:"بنك",شكاوي:"شكوي",اعتمادات:"اعتماد",ضمانات:"ضمان",
+      تعويضات:"تعويض",ضرايب:"ضريب",ضريبه:"ضريب",تركات:"ترك",تركه:"ترك",اخطاء:"خطا",جرايم:"جريمه",
       ايجارات:"ايجار",جنايات:"جنايه",مذكرات:"مذكره",دعاوي:"دعوي",صحف:"صحيفه",عقود:"عقد"}[w] || w))
     .filter(w=>!["فارغ","فارغه","فاضي","فاضيه","نموذج","نماذج","صيغه","صيغ"].includes(w));
 }
