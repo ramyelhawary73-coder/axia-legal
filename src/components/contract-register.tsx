@@ -17,6 +17,7 @@ export type ReviewCopies = Record<string, {
   kind?: string;
   practice?: string;
   topic?: string;
+  stage?: string;
   expanded?: boolean;
   paragraphs: string[];
   files: { pdf: string; docx: string };

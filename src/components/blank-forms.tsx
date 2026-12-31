@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import appealsReview from "@/lib/legal-templates/appeals-review.json";
 import expandedReview from "@/lib/legal-templates/expanded-review.json";
 import { MATTER_CATEGORY_OPTIONS } from "@/lib/matters-domain";
 import fullReview from "@/lib/legal-templates/full-review.json";
@@ -10,7 +11,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms];
+const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...appealsReview.forms];
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 function terms(value: string) {
@@ -24,18 +25,26 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
   const [group,setGroup] = useState("");
   const [filter,setFilter] = useState("");
   const [practice,setPractice] = useState("");
+  const [stage,setStage] = useState("");
+  const stages = new Map<string, number>();
+  for (const {id} of appealsReview.forms) {
+    const name = copies[id]?.stage;
+    if (name) stages.set(name,(stages.get(name) ?? 0)+1);
+  }
+  const hasStages = stages.size > 0;
   const expanded = Boolean(copies["AX-LIT-P01"]);
   const written = Boolean(copies["AX-LIT-C01"]);
   const filters = [["","الكل"],["دعوى","صحف دعاوى"],["دفاع","مذكرات دفاع"],
     ...(expanded ? [["petitions","طلبات وادعاء"]] : []),["new","الدفعة الأخيرة"]];
   const rank = (id: string) => {
     const {kind,expanded:recent} = copies[id];
+    if (copies[id].stage) return -1;
     if (recent) return id.startsWith("AX-LIT-") ? Number(id.slice(-2)) : 25;
     if (kind==="دعوى" || kind==="دفاع") return id==="AX-DOC-068" ? 26 : 27;
     return kind ? 28 : 29;
   };
   function reset() {
-    setFilter("");setGroup("");setPractice("");setQuery("");
+    setFilter("");setStage("");setGroup("");setPractice("");setQuery("");
   }
   const available = entries.filter(e=>copies[e.id]).sort((a,b)=>rank(a.id)-rank(b.id));
   const search = terms(query);
@@ -43,10 +52,11 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     if (group && category!==group) return false;
     const { kind, paragraphs:[title], practice:branch, topic, expanded:recent } = copies[id];
     if (practice && practice!==branch) return false;
-    if (filter==="new" && !(expanded ? recent : kind)) return false;
+    if (stage && stage!==copies[id].stage) return false;
+    if (filter==="new" && !(hasStages ? copies[id].stage : expanded ? recent : kind)) return false;
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
     if ((filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
-    const words = terms([title,category,id,branch,topic,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
+    const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
       id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
     return search.every(t=>words.includes(t));
   });
@@ -54,7 +64,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     <div className={expanded ? "ar-tools ar-specialties" : "ar-tools"}>
       <label><Search size={20}/><input type="search" aria-label="بحث في النماذج الفارغة"
         placeholder="ابحث عن مذكرة أو عقد أو صحيفة" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-      <select aria-label="مجموعة النماذج" value={group} onChange={e=>{setGroup(e.target.value);setPractice("");setFilter("");}}>
+      <select aria-label="مجموعة النماذج" value={group} onChange={e=>{setGroup(e.target.value);setStage("");setPractice("");setFilter("");}}>
         <option value="">كل المجموعات</option>
         {[...new Set(available.map(e=>e.group))].map(g=><option key={g}>{g}</option>)}
       </select>
@@ -63,10 +73,15 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
         <option value="">تخصص التقاضي</option>
         {MATTER_CATEGORY_OPTIONS.map(({value})=><option key={value}>{value}</option>)}
       </select>}
+      {hasStages && <select className="ar-stage" aria-label="أقسام الدفعة الجديدة" value={stage}
+        onChange={e=>{setStage(e.target.value);setGroup("");setPractice("");setFilter(e.target.value ? "new" : "");setQuery("");}}>
+        <option value="">أقسام الدفعة الجديدة</option>
+        {Array.from(stages,([name,count])=><option key={name} value={name}>{name} ({count})</option>)}
+      </select>}
     </div>
     {written && <nav className={expanded ? "ar-specialty-tabs" : undefined} aria-label="تصفية صيغ Word">
       {filters.map(([key,label])=><button key={key} type="button" aria-pressed={filter===key}
-        onClick={()=>{if (!key) reset(); else {setFilter(key);setGroup("");setQuery("");}}}>{label}</button>)}
+        onClick={()=>{if (!key) reset(); else {setFilter(key);setGroup("");setQuery("");if(key==="new"){setStage("");setPractice("");}}}}>{label}</button>)}
     </nav>}
     <div className="ar-line ar-blank-help">
       <span>{written ? "استبدل البيانات بين المعقوفين في نسخة Word." : "عدّل نسخة Word أو اطبع PDF. راجع الصيغة قبل الاستخدام."}</span>
@@ -79,7 +94,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
         return <article key={id} className="ar-download ar-blank">
           <div className="ar-line"><span>{branch ? branch+" · "+topic : group}</span>{!general && <bdi>{id}</bdi>}</div>
           <strong>{title}</strong>
-          <span className="ar-kind">{recent ? (branch ? kind : "صيغة محدّثة")+" • بيانات مظللة" : general ? "سطور فارغة للكتابة" : kind ? "صياغة جديدة • خانات مظللة" : "صيغة سابقة • خانات بين معقوفين"}</span>
+          <span className="ar-kind">{recent ? (branch ? [copies[id].stage,kind].filter(Boolean).join(" · ") : "صيغة محدّثة")+" • بيانات مظللة" : general ? "سطور فارغة للكتابة" : kind ? "صياغة جديدة • خانات مظللة" : "صيغة سابقة • خانات بين معقوفين"}</span>
           <div className="ar-files">
             {(["docx","pdf"] as const).map(ext=><a key={ext} download={title+"."+ext}
               href={"data:"+mime[ext]+";base64,"+files[ext]}>
