@@ -1,4 +1,6 @@
 // Included only by the isolated Next application. Session and RLS are the real project handlers.
+import {readFile} from "node:fs/promises";
+import register from "@/lib/legal-templates/register.json";
 import {createHash,randomUUID} from "node:crypto";
 import {isDeepStrictEqual} from "node:util";
 import {createClient} from "@/lib/supabase/server";
@@ -29,7 +31,7 @@ const fingerprint=sha(JSON.stringify({code,edition,template,fields,rights}));
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const mime={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pdf:"application/pdf"};
 const tools:Record<string,string[]>={
-  open:["matterId","after"],history:["matterId","clientId"],search:["query","cursor"],evidence:["date"],
+  register:[],open:["matterId","after"],history:["matterId","clientId"],search:["query","cursor"],evidence:["date"],
   save:["matterId","clientId","consent","operation","revision","values"],
   archive:["matterId","clientId","revision"],download:["id"]
 };
@@ -84,6 +86,14 @@ export async function POST(request:Request){
   if(!w.ok||!w.mfaProtected)return denied();
   const {supabase:db,organizationId:office}=w;
   try{
+    if(b.action==="register"){
+      // Original AXIA review drafts only. No browser-supplied paths or office data.
+      const path=process.env.AXIA_REVIEW_PACK;
+      if(!path || !["owner","admin","lawyer"].includes(w.role))return denied();
+      const payload=await readFile(path);
+      if(sha(payload)!==register.sha256)return denied();
+      return reply(JSON.parse(payload.toString("utf8")));
+    }
     if(b.action==="download"){
       if(!uuid.test(b.id))return invalid();
       const {data:file}=await db.from("review_files").select("content_hash").eq("id",b.id).maybeSingle();

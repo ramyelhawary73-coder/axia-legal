@@ -13,6 +13,7 @@ import {
 import { LegalTemplate, TemplateCategory } from "@/types/legal-template";
 import { Client, Matter, LegalDocument } from "@/types/legal";
 import { legalTemplatesCollection } from "@/lib/legal-templates-data";
+import { ContractRegister, type ReviewCopies } from "./contract-register";
 import { LegalTemplateGeneratorModal } from "@/components/legal-template-generator-modal";
 
 interface LegalTemplatesLibraryProps {
@@ -40,6 +41,32 @@ export function LegalTemplatesLibrary({
   onOpenContract029,
   onSaveDocument,
 }: LegalTemplatesLibraryProps) {
+  const [copies, setCopies] = useState<ReviewCopies>();
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function openRegister() {
+    setFailed(false);
+    if (!onOpenContract029) {
+      setCopies({});
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/pilot-029", {
+        method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({action: "register"}),
+      });
+      if (!response.ok) throw new Error();
+      setCopies(await response.json());
+    } catch {
+      setFailed(true);
+      setCopies({});
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const [selectedCategory, setSelectedCategory] = useState<"all" | TemplateCategory>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeClientId, setActiveClientId] = useState<string>(
@@ -63,8 +90,23 @@ export function LegalTemplatesLibrary({
     });
   }, [selectedCategory, searchQuery]);
 
+  if (copies) return (
+    <div className="space-y-3">
+      <button type="button" className="min-h-12 px-3 font-bold" onClick={() => setCopies(undefined)}>
+        العودة للقوالب
+      </button>
+      {failed && <p role="alert">تعذر تحميل مسودات المراجعة الخاصة. الفهرس متاح.</p>}
+      <ContractRegister copies={copies} onOpenContract029={onOpenContract029}/>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
+      <button type="button" disabled={loading} onClick={openRegister}
+        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-teal-800 px-4 py-3 font-bold text-white">
+        <BookOpen className="size-5"/>
+        {loading ? "جارٍ فتح المكتبة…" : "مكتبة العقود والصيغ"}
+      </button>
       {onOpenContract029 && ["all", "عقود واتفاقيات"].includes(selectedCategory)
         && "عقد الخدمات التقنية AX-DOC-029".toLowerCase().includes(searchQuery.trim().toLowerCase()) && (
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-slate-900">
