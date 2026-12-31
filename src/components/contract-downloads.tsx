@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Download, ExternalLink, Search } from "lucide-react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
-import downloads from "@/lib/legal-templates/downloads.json";
+import { downloads } from "@/lib/legal-templates/blank-sources";
 
 const publishers: Record<string,string> = {
   Ministry: "وزارة العمل المصرية",
@@ -20,13 +20,12 @@ const publishers: Record<string,string> = {
 
 type Source = typeof downloads[number];
 type Mode = { folder?: boolean; pilot?: boolean };
-const international = (row: Source) => ["Common Paper","QIC"].includes(row.publisher);
-const pleading = (row: Source) => row.group === "أوراق التقاضي" && !international(row);
+const international = (row: Source) => row.publisher === "QIC";
+
 
 // A related form can help research an Excel type without filling its missing template.
 export const referenceOnly = (row: Source) =>
-  ["GOEIC","QIC","Manshurat","AFTE"].includes(row.publisher) ||
-  (row.publisher === "CRCICA" && row.code !== "AX-DOC-061");
+  ["GOEIC","QIC"].includes(row.publisher);
 
 export function SourceFiles({ row, folder, pilot }: Mode & { row: Source }) {
   const [busy,setBusy] = useState("");
@@ -81,8 +80,8 @@ function words(text: string) {
     .filter(t=>!["","عقد","نموذج","صيغه","صيغ"].includes(t));
 }
 
-export function ContractDownloads({ folder = false, pilot = false, initialQuery = "" }: Mode & { initialQuery?: string }) {
-  const [query,setQuery] = useState(initialQuery);
+export function ContractDownloads({ folder = false, pilot = false }: Mode) {
+  const [query,setQuery] = useState("");
   const [source,setSource] = useState("");
   const [group,setGroup] = useState("");
   const terms = words(query);
@@ -94,7 +93,6 @@ export function ContractDownloads({ folder = false, pilot = false, initialQuery 
     if (group && group !== item.group) return false;
     if (source === "egypt" && international(item)) return false;
     if (source === "global" && !international(item)) return false;
-    if (source === "court" && !pleading(item)) return false;
     if (source === "property" && item.publisher !== "Property Finder") return false;
     const text = words([item.title,item.code,item.group,item.id,publishers[item.publisher],item.kind].join(" ")).join(" ");
     return terms.every(t => text.includes(t));
@@ -102,7 +100,7 @@ export function ContractDownloads({ folder = false, pilot = false, initialQuery 
   return <>
     <div className="ar-tools">
       <label><Search size={20}/>
-        <input type="search" aria-label="بحث في ملفات المصادر" placeholder="ابحث عن مذكرة دفاع أو صحيفة دعوى"
+        <input type="search" aria-label="بحث في ملفات المصادر" placeholder="ابحث عن بيع أو إيجار أو شركة"
           value={query} onChange={e => setQuery(e.target.value)}/>
       </label>
       <select aria-label="تصنيف الملفات" value={group} onChange={e => setGroup(e.target.value)}>
@@ -111,11 +109,11 @@ export function ContractDownloads({ folder = false, pilot = false, initialQuery 
       </select>
     </div>
     <nav aria-label="نوع المصدر" className="ar-filters">
-      {[["","الكل"],["court","تقاضٍ مصري"],["egypt","مصر"],["property","بيع وإيجار"],["global","دولي"]].map(([id,label]) =>
+      {[["","الكل"],["egypt","مصر"],["property","بيع وإيجار"],["global","قطر"]].map(([id,label]) =>
         <button key={id} type="button" aria-pressed={source===id} onClick={()=>setSource(id)}>{label}</button>)}
       <span role="status">{rows.length} نتيجة</span>
     </nav>
-    <p className="ar-disclaimer">للمراجعة الخاصة فقط. أوراق القضايا أمثلة منشورة، والنماذج الدولية للمقارنة. يشير رقم Excel إلى أقرب نوع.</p>
+    <p className="ar-disclaimer">نماذج للمراجعة الخاصة. النماذج القطرية للمقارنة فقط. يشير رقم Excel إلى أقرب نوع.</p>
     <div className="ar-cards">
       {rows.map(row=>{
         const common = row.publisher === "Common Paper";

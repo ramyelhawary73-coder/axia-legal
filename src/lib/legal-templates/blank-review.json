@@ -1,0 +1,53 @@
+{
+  "sha256": "e2823ded9a9ef9904adc4ecb8c389fe3689706886958a5e61716526fe7d6d037",
+  "forms": [
+    {
+      "id": "AX-FORM-DEFENCE",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-FORM-CONTRACT",
+      "group": "العقود العامة"
+    },
+    {
+      "id": "AX-FORM-CLAIM",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-FORM-REPLY",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-FORM-CLOSING",
+      "group": "أوراق التقاضي"
+    }
+  ],
+  "sources": [
+    "EG01",
+    "EG02",
+    "EG03",
+    "EG04",
+    "EG05",
+    "EG06",
+    "EG07",
+    "EG08",
+    "EG09",
+    "EG10",
+    "EG11",
+    "EG12",
+    "EG13",
+    "EG14",
+    "EG15",
+    "EG16",
+    "EG17",
+    "EG31",
+    "EG32",
+    "EG33",
+    "QA01",
+    "QA02",
+    "QA03",
+    "QA04",
+    "QA05",
+    "QA06"
+  ]
+}

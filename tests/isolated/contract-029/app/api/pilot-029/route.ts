@@ -1,7 +1,8 @@
 // Included only by the isolated Next application. Session and RLS are the real project handlers.
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
-import downloads from "@/lib/legal-templates/downloads.json";
+import { downloads } from "@/lib/legal-templates/blank-sources";
+import blankReview from "@/lib/legal-templates/blank-review.json";
 import egyptReview from "@/lib/legal-templates/egypt-review.json";
 import register from "@/lib/legal-templates/register.json";
 import {createHash,randomUUID} from "node:crypto";
@@ -112,7 +113,7 @@ export async function POST(request:Request){
       const path=process.env.AXIA_REVIEW_PACK;
       if(!path || !["owner","admin","lawyer"].includes(w.role))return denied();
       const payload=await readFile(path);
-      if(![register.sha256,egyptReview.sha256].includes(sha(payload)))return denied();
+      if(![register.sha256,egyptReview.sha256,blankReview.sha256].includes(sha(payload)))return denied();
       return reply(JSON.parse(payload.toString("utf8")));
     }
     if(b.action==="download"){

@@ -82,6 +82,7 @@
 .ax-register .ar-linked {display:grid;gap:6px;border-top:1px solid var(--edge);padding-block:12px}
 .ax-register .ar-files button {padding:0;border:0;box-shadow:none;flex-direction:row}
 .ax-register .ar-files button:disabled {opacity:.7;cursor:wait}
-@media(max-width:520px) {
-  .ax-register nav.ar-filters {grid-template-columns:auto 1.7fr 1fr 1.5fr 1fr}
-}
+.ax-register .ar-blank-help {margin-bottom:14px}
+.ax-register .ar-blank {padding-bottom:16px}
+.ax-register .ar-blank .ar-files a:last-child {background:#e4efef;color:#135650}
+.ax-register .ar-switch button {overflow-wrap:normal}

@@ -6,7 +6,8 @@ import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
 import { references, referenceHome } from "@/lib/legal-templates/source-titles";
 import register from "@/lib/legal-templates/register.json";
 import { ContractDownloads, SourceFiles, referenceOnly } from "./contract-downloads";
-import downloads from "@/lib/legal-templates/downloads.json";
+import { downloads } from "@/lib/legal-templates/blank-sources";
+import { BlankForms } from "./blank-forms";
 import { EgyptReferenceLinks } from "./egypt-reference-links";
 import "./contract-register.css";
 
@@ -37,8 +38,8 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
   copies: ReviewCopies;
   onOpenContract029?: () => void;
 }) {
-  const [view,setView] = useState(folder ? "files" : "register");
-  const [fileSearch,setFileSearch] = useState("");
+  const total = Object.keys(copies).length;
+  const [view,setView] = useState(total ? "blank" : "files");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [mode, setMode] = useState("all");
@@ -62,16 +63,17 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
   return <section className="ax-register" dir="rtl" aria-label="مكتبة العقود والصيغ">
     <header>
       <div><BookOpen size={19}/> <bdi>AXIA LEGAL</bdi> <span> / </span> مكتبة المكتب</div>
-      <h2>العقود والصيغ</h2>
-      <p>{view==="links" ? "دليل صفحات الناشرين المصريين" : view==="files" ? "ملفات من مصادر مصرية ودولية" :
+      <h2>{view==="blank" ? "نماذج فارغة" : "العقود والصيغ"}</h2>
+      <p>{view==="blank" ? "عقود وصحف دعاوى ومذكرات بلا بيانات أطراف" : view==="links" ? "دليل صفحات الناشرين المصريين" : view==="files" ? "نماذج من مصادر مصرية وقطرية" :
         ordered.length+" نوعًا في "+groups.length+" مجموعة"+(count ? " • "+count+" للمراجعة" : "")}</p>
     </header>
     <div className="ar-switch">
-      <button type="button" aria-pressed={view==="files"} onClick={()=>{setFileSearch("");setView("files");}}>المصادر ({downloads.length})</button>
+      {total>0 && <button type="button" aria-pressed={view==="blank"} onClick={()=>setView("blank")}>فارغة ({total})</button>}
+      <button type="button" aria-pressed={view==="files"} onClick={()=>setView("files")}>المصادر ({downloads.length})</button>
       <button type="button" aria-pressed={view==="register"} onClick={()=>setView("register")}>فهرس Excel ({ordered.length})</button>
-      <button type="button" aria-pressed={view==="links"} onClick={()=>setView("links")}>روابط الناشرين</button>
+      {!folder && <button type="button" aria-pressed={view==="links"} onClick={()=>setView("links")}>روابط الناشرين</button>}
     </div>
-    {view==="links" ? <EgyptReferenceLinks/> : view==="files" ? <ContractDownloads folder={folder} pilot={pilot} initialQuery={fileSearch}/> : <>
+    {view==="blank" ? <BlankForms copies={copies}/> : view==="links" ? <EgyptReferenceLinks/> : view==="files" ? <ContractDownloads folder={folder} pilot={pilot}/> : <>
     <div className="ar-tools">
       <label><Search size={20}/>
         <input type="search" aria-label="البحث في العقود والصيغ" placeholder="ابحث بالاسم أو رقم الصيغة"
@@ -120,12 +122,11 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
             <SourceFiles row={item} folder={folder} pilot={pilot}/>
           </div>)}
         </div>}
-        {current.id==="AX-DOC-066" && <button className="ar-editor" type="button" onClick={()=>{
+        {["AX-DOC-066","AX-DOC-068"].includes(current.id) && copies["AX-FORM-DEFENCE"] && <button className="ar-editor" type="button" onClick={()=>{
           dialog.current?.close();
           setCurrent(undefined);
-          setFileSearch("صحيفة دعوى");
-          setView("files");
-        }}>تصفّح صحف الدعاوى الأخرى في المصادر</button>}
+          setView("blank");
+        }}>عرض النماذج العامة الفارغة</button>}
         {titlesFor(current.id).length > 0 && <div className="ar-refs">
           <h4>عناوين من مستشارك الذكي</h4>
           <small>مطابقة بالعنوان فقط. لم يُنزّل النص. في «الصيغ والنماذج» اختر القسم وابحث بالعنوان.</small>
