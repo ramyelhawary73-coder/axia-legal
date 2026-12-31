@@ -62,3 +62,11 @@
  .ax-register nav button {font-size:12px;padding-inline:3px}
  .ax-register nav span {grid-column:1/-1;margin:2px 0 0}
 }
+.ax-register .ar-switch {display:flex;gap:4px;background:#e0e9ed;padding:4px;border-radius:14px;margin-top:14px}
+.ax-register .ar-switch button {flex:1;font-size:14px;font-weight:700;border-radius:11px}
+.ax-register .ar-switch button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #102c4320;color:var(--teal)}
+.ax-register .ar-download {border:1px solid var(--edge);border-radius:16px;background:white;padding:16px 16px 4px;display:flex;flex-direction:column;gap:7px;line-height:1.6}
+.ax-register .ar-download strong {font-size:17px}
+.ax-register .ar-download .ar-files {margin-top:5px}
+.ax-register .ar-download .ar-origin {display:inline-flex;align-items:center;color:var(--teal);gap:5px;text-decoration:underline}
+.ax-register .ar-disclaimer {font-size:13px;color:var(--muted);margin-bottom:14px}

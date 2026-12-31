@@ -5,6 +5,8 @@ import { ArrowLeft, BookOpen, Download, FileText, Search, X } from "lucide-react
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
 import { references, referenceHome } from "@/lib/legal-templates/source-titles";
 import register from "@/lib/legal-templates/register.json";
+import { ContractDownloads } from "./contract-downloads";
+import downloads from "@/lib/legal-templates/downloads.json";
 import "./contract-register.css";
 
 type Row = typeof register.records[number];
@@ -29,10 +31,12 @@ function searchTerms(text: string) {
     .filter(word => word && !["عقد", "صيغه", "نموذج"].includes(word));
 }
 
-export function ContractRegister({ copies, onOpenContract029 }: {
+export function ContractRegister({ copies, onOpenContract029, folder = false }: {
+  folder?: boolean;
   copies: ReviewCopies;
   onOpenContract029?: () => void;
 }) {
+  const [showFiles, setShowFiles] = useState(folder);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [mode, setMode] = useState("all");
@@ -54,8 +58,14 @@ export function ContractRegister({ copies, onOpenContract029 }: {
     <header>
       <div><BookOpen size={19}/> <bdi>AXIA LEGAL</bdi> <span> / </span> مكتبة المكتب</div>
       <h2>العقود والصيغ</h2>
-      <p>{ordered.length} نوعًا في {groups.length} مجموعة <span> • </span> {count} مسودات للمراجعة</p>
+      <p>{showFiles ? "ملفات من مصادر مصرية ودولية" :
+        ordered.length+" نوعًا في "+groups.length+" مجموعة"+(count ? " • "+count+" مسودات للمراجعة" : "")}</p>
     </header>
+    <div className="ar-switch">
+      <button type="button" aria-pressed={showFiles} onClick={()=>setShowFiles(true)}>ملفات المصادر ({downloads.length})</button>
+      <button type="button" aria-pressed={!showFiles} onClick={()=>setShowFiles(false)}>فهرس Excel ({ordered.length})</button>
+    </div>
+    {showFiles ? <ContractDownloads folder={folder}/> : <>
     <div className="ar-tools">
       <label><Search size={20}/>
         <input type="search" aria-label="البحث في العقود والصيغ" placeholder="ابحث بالاسم أو رقم الصيغة"
@@ -122,5 +132,6 @@ export function ContractRegister({ copies, onOpenContract029 }: {
         <small>حقوق الاستخدام غير محققة · بانتظار المراجعة القانونية</small>
       </article>}
     </dialog>
+    </>}
   </section>;
 }
