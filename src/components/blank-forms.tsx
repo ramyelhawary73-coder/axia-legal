@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import fieldsReview from "@/lib/legal-templates/fields-review.json";
 import appealsReview from "@/lib/legal-templates/appeals-review.json";
 import expandedReview from "@/lib/legal-templates/expanded-review.json";
 import { MATTER_CATEGORY_OPTIONS } from "@/lib/matters-domain";
@@ -11,12 +12,14 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...appealsReview.forms];
+const collections = [...fieldsReview.forms, ...appealsReview.forms];
+const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
+const fieldIds = new Set(fieldsReview.forms.map(({id})=>id));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({مذكرات:"مذكره",دعاوي:"دعوي",صحف:"صحيفه",عقود:"عقد"}[w] || w))
+    .map(w=>({جنايات:"جنايه",مذكرات:"مذكره",دعاوي:"دعوي",صحف:"صحيفه",عقود:"عقد"}[w] || w))
     .filter(w=>!["فارغ","فارغه","فاضي","فاضيه","نموذج","نماذج","صيغه","صيغ"].includes(w));
 }
 
@@ -27,7 +30,8 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
   const [practice,setPractice] = useState("");
   const [stage,setStage] = useState("");
   const stages = new Map<string, number>();
-  for (const {id} of appealsReview.forms) {
+  const hasFields = fieldsReview.forms.some(({id})=>copies[id]);
+  for (const {id} of collections) {
     const name = copies[id]?.stage;
     if (name) stages.set(name,(stages.get(name) ?? 0)+1);
   }
@@ -38,6 +42,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     ...(expanded ? [["petitions","طلبات وادعاء"]] : []),["new","الدفعة الأخيرة"]];
   const rank = (id: string) => {
     const {kind,expanded:recent} = copies[id];
+    if (fieldIds.has(id)) return -2;
     if (copies[id].stage) return -1;
     if (recent) return id.startsWith("AX-LIT-") ? Number(id.slice(-2)) : 25;
     if (kind==="دعوى" || kind==="دفاع") return id==="AX-DOC-068" ? 26 : 27;
@@ -53,7 +58,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     const { kind, paragraphs:[title], practice:branch, topic, expanded:recent } = copies[id];
     if (practice && practice!==branch) return false;
     if (stage && stage!==copies[id].stage) return false;
-    if (filter==="new" && !(hasStages ? copies[id].stage : expanded ? recent : kind)) return false;
+    if (filter==="new" && !(hasFields ? fieldIds.has(id) : hasStages ? copies[id].stage : expanded ? recent : kind)) return false;
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
     if ((filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
     const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
@@ -73,9 +78,9 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
         <option value="">تخصص التقاضي</option>
         {MATTER_CATEGORY_OPTIONS.map(({value})=><option key={value}>{value}</option>)}
       </select>}
-      {hasStages && <select className="ar-stage" aria-label="أقسام الدفعة الجديدة" value={stage}
-        onChange={e=>{setStage(e.target.value);setGroup("");setPractice("");setFilter(e.target.value ? "new" : "");setQuery("");}}>
-        <option value="">أقسام الدفعة الجديدة</option>
+      {hasStages && <select className="ar-stage" aria-label="أقسام التقاضي" value={stage}
+        onChange={e=>{setStage(e.target.value);setGroup("");setPractice("");setFilter("");setQuery("");}}>
+        <option value="">أقسام التقاضي</option>
         {Array.from(stages,([name,count])=><option key={name} value={name}>{name} ({count})</option>)}
       </select>}
     </div>
