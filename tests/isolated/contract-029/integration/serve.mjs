@@ -20,6 +20,7 @@ export function launch(port){
   }catch{console.warn("System font cache not prepared. Using normal converter setup.");}
   return spawn(process.execPath,[createRequire(import.meta.url).resolve("next/dist/bin/next"),"start","-H","127.0.0.1","-p",port],{
     env:{AXIA_TEST_PORT:port,LIBREOFFICE_PROGRAM:process.env.LIBREOFFICE_PROGRAM,PATH:process.env.PATH,HOME:home,
+      AXIA_SOURCE_DIR:process.env.AXIA_SOURCE_DIR,AXIA_REVIEW_PACK:process.env.AXIA_REVIEW_PACK,
       NEXT_TELEMETRY_DISABLED:"1",NEXT_PUBLIC_SUPABASE_URL:url,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:key,
       AXIA_CONTROL_CENTER_ENABLED:"1",NODE_ENV:"production"},
     stdio:"inherit"

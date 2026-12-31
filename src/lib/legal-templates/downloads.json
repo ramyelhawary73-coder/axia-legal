@@ -1,5 +1,352 @@
 [
   {
+    "id": "EG19",
+    "title": "مذكرة دفاع هيئة قناة السويس في تظلم حجز إيفر جيفن",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "Manshurat",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://manshurat.org/node/72265",
+    "pages": 15,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG19 - مذكرة دفاع هيئة قناة السويس في تظلم حجز إيفر جيفن.pdf",
+      "url": "",
+      "sha256": "9702a906f5fcc71a8822e5884b17f832dadec95238ab371aa2892c7ba1cdb0c4"
+    }
+  },
+  {
+    "id": "EG20",
+    "title": "صحيفة دعوى بث جلسات مجلس الشيوخ",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "AFTE",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://afteegypt.org/legal-profiles-2/2022/01/05/33247-afteegypt.html",
+    "pages": 15,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG20 - صحيفة دعوى بث جلسات مجلس الشيوخ.pdf",
+      "url": "https://afteegypt.org/wp-content/uploads/2021/05/%D8%AF%D8%B9%D9%88%D9%89-%D8%A8%D8%AB-%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B4%D9%8A%D9%88%D8%AE.pdf",
+      "sha256": "16531ffad64004afddef81e47369ae7780089e85397e5ae81d1dff44fd30c590"
+    }
+  },
+  {
+    "id": "EG21",
+    "title": "مذكرة دفاع ملاك السفينة في دعوى ثبوت الدين وتأييد الحجز",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "Manshurat",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://manshurat.org/node/72266",
+    "pages": 35,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG21 - مذكرة دفاع ملاك السفينة في دعوى ثبوت الدين وتأييد الحجز.pdf",
+      "url": "",
+      "sha256": "38dea4577b9a56898471fbcbdaaa142dc612eceba158a818359268c1d1894090"
+    }
+  },
+  {
+    "id": "EG22",
+    "title": "صحيفة دعوى الطعن على اللائحة الطلابية",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "AFTE",
+    "kind": "منشور قضائي · حُجبت بيانات مقدّم الدعوى",
+    "sourcePage": "https://afteegypt.org/legal-profiles-2/legal-petitions/2012/02/21/516-afteegypt.html",
+    "pages": 6,
+    "originalSha256": "2be438cd0bf4c0c051f5c3a7b38ffac9e91c0f9e5cfa4d9e6cf2067496c2612f",
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG22 - صحيفة دعوى الطعن على اللائحة الطلابية.pdf",
+      "url": "",
+      "sha256": "89473e2b699d8bb2d08e55ff4c9811122c6ab27643fa1723817d6a7b07cd599d"
+    }
+  },
+  {
+    "id": "EG23",
+    "title": "صحيفة دعوى وقف الانتخابات الطلابية",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "AFTE",
+    "kind": "منشور قضائي · حُجبت بيانات مقدّم الدعوى",
+    "sourcePage": "https://afteegypt.org/legal-profiles-2/legal-petitions/2012/03/24/584-afteegypt.html",
+    "pages": 9,
+    "originalSha256": "a004cc71d941878652d9d028ba010d2688bd62f6cb92436bee312564c8a218cb",
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG23 - صحيفة دعوى وقف الانتخابات الطلابية.pdf",
+      "url": "",
+      "sha256": "a659dc0b29202967b6be151893b46a2acb15100b88b42636e32e5b7d156ad692"
+    }
+  },
+  {
+    "id": "EG24",
+    "title": "مذكرة دفاع في دعوى القيود على رسائل المحمول",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "AFTE",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://afteegypt.org/legal-profiles-2/legal-petitions/2010/11/13/192-afteegypt.html",
+    "pages": 21,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG24 - مذكرة دفاع في دعوى القيود على رسائل المحمول.pdf",
+      "url": "https://afteegypt.org/wp-content/uploads/2010/11/aps-001.pdf",
+      "sha256": "db1f1ac6193a9b64b62134f517175162a7defdc2f85b680bde0d8b488e4a5c01"
+    }
+  },
+  {
+    "id": "EG25",
+    "title": "مذكرة الدفاع الثانية في الشق المستعجل بدعوى رسائل المحمول",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "AFTE",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://afteegypt.org/legal-profiles-2/legal-petitions/2010/11/20/193-afteegypt.html",
+    "pages": 15,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG25 - مذكرة الدفاع الثانية في الشق المستعجل بدعوى رسائل المحمول.pdf",
+      "url": "https://afteegypt.org/wp-content/uploads/2010/11/aps-00-2.pdf",
+      "sha256": "0468b148baca156eb9edae8eacf8502067c4739cfa4ea24f1f755c3bf7c556fd"
+    }
+  },
+  {
+    "id": "EG26",
+    "title": "مذكرة الدفاع الثالثة في دعوى تنظيم رسائل المحمول",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "AFTE",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://afteegypt.org/legal-profiles-2/legal-petitions/2010/11/22/194-afteegypt.html",
+    "pages": 10,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG26 - مذكرة الدفاع الثالثة في دعوى تنظيم رسائل المحمول.pdf",
+      "url": "https://afteegypt.org/wp-content/uploads/2010/11/aps-003.pdf",
+      "sha256": "26bb771113f41b7b2efeaa36aa5534e1bfd91440c7f071a9872e54ebf84098ba"
+    }
+  },
+  {
+    "id": "EG27",
+    "title": "طلب على عريضة لرفع الحجز التحفظي عن إيفر جيفن",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-067",
+    "publisher": "Manshurat",
+    "kind": "ورقة قضائية منشورة",
+    "sourcePage": "https://manshurat.org/node/73018",
+    "pages": 3,
+    "pdf": {
+      "path": "مصر/أوراق التقاضي/EG27 - طلب على عريضة لرفع الحجز التحفظي عن إيفر جيفن.pdf",
+      "url": "",
+      "sha256": "00713551b606654ed01b3e0f8dc0272f0df3cf9fa12071c21ed55ba7ebbbc69a"
+    }
+  },
+  {
+    "id": "EG28",
+    "title": "شروط التحكيم النموذجية ضمن قواعد ٢٠٢٤",
+    "group": "إنهاء النزاع",
+    "code": "AX-DOC-061",
+    "publisher": "CRCICA",
+    "kind": "ملحق نموذجي · ص ٧٥ و٧٦",
+    "sourcePage": "https://crcica.org/ar/arbitration/crcica-arbitration-rules/",
+    "pages": 77,
+    "pdf": {
+      "path": "مصر/إنهاء النزاع/EG28 - شروط التحكيم النموذجية ضمن قواعد ٢٠٢٤.pdf",
+      "url": "https://crcica.org/rules/arbitration/cr_arb_rules_ar.pdf",
+      "sha256": "f49eb4947d7ab6200575234e8049d659a30c86a23c7dbf6ef7aa667f667e3b73"
+    }
+  },
+  {
+    "id": "EG29",
+    "title": "شروط الوساطة النموذجية ضمن قواعد ٢٠١٣",
+    "group": "إنهاء النزاع",
+    "code": "AX-DOC-060",
+    "publisher": "CRCICA",
+    "kind": "مرجع مرتبط · ص ١٨ و١٩",
+    "sourcePage": "https://crcica.org/ar/mediation/crcica-mediation-rules/",
+    "pages": 19,
+    "pdf": {
+      "path": "مصر/إنهاء النزاع/EG29 - شروط الوساطة النموذجية ضمن قواعد ٢٠١٣.pdf",
+      "url": "https://crcica.org/wp-content/uploads/2022/07/crcica_mediation_rules_ar_2013.pdf",
+      "sha256": "4a2532eed22fe565bcc54d37ec9b9d3983857019efa2d151ecdc86c7f827b915"
+    }
+  },
+  {
+    "id": "EG30",
+    "title": "شروط مجلس تسوية المنازعات واتفاقية العضو",
+    "group": "إنهاء النزاع",
+    "code": "AX-DOC-060",
+    "publisher": "CRCICA",
+    "kind": "مرجع مرتبط · ص ٤١ إلى ٤٨",
+    "sourcePage": "https://crcica.org/ar/dispute-board/crcica-dispute-board-rules/",
+    "pages": 48,
+    "pdf": {
+      "path": "مصر/إنهاء النزاع/EG30 - شروط مجلس تسوية المنازعات واتفاقية العضو.pdf",
+      "url": "https://crcica.org/wp-content/uploads/2022/04/cr_db_rules_ar.pdf",
+      "sha256": "d8dac8ce70bba4f1c527b1b83c7ac41968cdd12c5c953042fca8ce8c5e748f15"
+    }
+  },
+  {
+    "id": "EG31",
+    "title": "طلب إضافة عقد وكالة إلى سجل الوكلاء التجاريين",
+    "group": "التجارة والخدمات",
+    "code": "AX-DOC-026",
+    "publisher": "GOEIC",
+    "kind": "نماذج قيد مرفقة بالوكالة",
+    "sourcePage": "https://www.goeic.gov.eg/documents/show/961/preview",
+    "pages": 5,
+    "pdf": {
+      "path": "مصر/التجارة والخدمات/EG31 - طلب إضافة عقد وكالة إلى سجل الوكلاء التجاريين.pdf",
+      "url": "https://www.goeic.gov.eg/upload/online/2024/01/documents/files/ar/961.pdf",
+      "sha256": "5c2f99f5afb7394d71828c15416c1a84581fe2cdfc8614aa0fdd3cfae3fc31dd"
+    }
+  },
+  {
+    "id": "EG32",
+    "title": "قيد وإعادة قيد وكيل تجاري فرد",
+    "group": "التجارة والخدمات",
+    "code": "AX-DOC-026",
+    "publisher": "GOEIC",
+    "kind": "نماذج قيد مرفقة بالوكالة",
+    "sourcePage": "https://www.goeic.gov.eg/documents/show/962/preview",
+    "pages": 6,
+    "pdf": {
+      "path": "مصر/التجارة والخدمات/EG32 - قيد وإعادة قيد وكيل تجاري فرد.pdf",
+      "url": "https://www.goeic.gov.eg/upload/online/2024/01/documents/files/ar/962.pdf",
+      "sha256": "e2acb2b83f662441eb5f5b70703eb2ad8425e982510139eb5e94527253ccbd83"
+    }
+  },
+  {
+    "id": "EG33",
+    "title": "قيد وإعادة قيد شركة وكالة تجارية",
+    "group": "التجارة والخدمات",
+    "code": "AX-DOC-026",
+    "publisher": "GOEIC",
+    "kind": "نماذج قيد مرفقة بالوكالة",
+    "sourcePage": "https://www.goeic.gov.eg/documents/show/963/preview",
+    "pages": 6,
+    "pdf": {
+      "path": "مصر/التجارة والخدمات/EG33 - قيد وإعادة قيد شركة وكالة تجارية.pdf",
+      "url": "https://www.goeic.gov.eg/upload/online/2024/01/documents/files/ar/963.pdf",
+      "sha256": "88f23e81edf70d62b91884dfdaaf3ce8fe0b98439416dc1d73174d1defdd347e"
+    }
+  },
+  {
+    "id": "QA01",
+    "title": "صحيفة الدعوى",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "QIC",
+    "kind": "نموذج قطري للمقارنة فقط",
+    "sourcePage": "https://www.qicdrc.gov.qa/ar/resource-library",
+    "pages": 4,
+    "docx": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA01 - صحيفة الدعوى.docx",
+      "url": "https://www.qicdrc.gov.qa/sites/default/files/form/2022-08/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%B5%D8%AD%D9%8A%D9%81%D8%A9%20%D8%A7%D9%84%D8%AF%D8%B9%D9%88%D9%89%201.docx",
+      "sha256": "084a7092b6ea846683dfe9c0b2188a3b4a105a95e302dda040a8a109f3c63ee0"
+    },
+    "pdf": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA01 - صحيفة الدعوى.pdf",
+      "url": "",
+      "sha256": "2c69510a610e9baacda9022a632de697b51399420c507b7996a05c1689fc24f3"
+    }
+  },
+  {
+    "id": "QA02",
+    "title": "صحيفة الدفاع والدعوى الفرعية",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "QIC",
+    "kind": "نموذج قطري للمقارنة فقط",
+    "sourcePage": "https://www.qicdrc.gov.qa/ar/resource-library",
+    "pages": 4,
+    "docx": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA02 - صحيفة الدفاع والدعوى الفرعية.docx",
+      "url": "https://www.qicdrc.gov.qa/sites/default/files/form/2025-02/2%20%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%B5%D8%AD%D9%8A%D9%81%D8%A9%20%D8%AF%D9%81%D8%A7%D8%B9%20%D8%AF%D8%B9%D9%88%D9%89%20%D9%81-.docx",
+      "sha256": "a5aa16e84af0411a33b94ef40478bc79537c234a9ff204e71d28408503495b53"
+    },
+    "pdf": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA02 - صحيفة الدفاع والدعوى الفرعية.pdf",
+      "url": "",
+      "sha256": "255b14b6a6db121117eac4f540009ce6615e458f863e8dc98778a81844fb849f"
+    }
+  },
+  {
+    "id": "QA03",
+    "title": "مذكرة رد على دفاع ودعوى فرعية",
+    "group": "أوراق التقاضي",
+    "code": "AX-DOC-068",
+    "publisher": "QIC",
+    "kind": "نموذج قطري للمقارنة فقط",
+    "sourcePage": "https://www.qicdrc.gov.qa/ar/resource-library",
+    "pages": 3,
+    "docx": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA03 - مذكرة رد على دفاع ودعوى فرعية.docx",
+      "url": "https://www.qicdrc.gov.qa/sites/default/files/form/2022-08/%D9%85%D8%B0%D9%83%D8%B1%D8%A9%20%D8%B1%D8%AF%20%D8%B9%D9%84%D9%89%20%D8%AF%D9%81%D8%A7%D8%B9%20%203.docx",
+      "sha256": "18f225b65415c06e1abb4b0f70df414bf09241ca4e971b61e4c694d9dca437db"
+    },
+    "pdf": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA03 - مذكرة رد على دفاع ودعوى فرعية.pdf",
+      "url": "",
+      "sha256": "7af9dfc7abaf225dfea0dc943a51a71fbe05f2a1a66ed87d2e478d403aa0a155"
+    }
+  },
+  {
+    "id": "QA04",
+    "title": "طلب الاستئناف",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "QIC",
+    "kind": "نموذج قطري للمقارنة فقط",
+    "sourcePage": "https://www.qicdrc.gov.qa/ar/resource-library",
+    "pages": 5,
+    "docx": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA04 - طلب الاستئناف.docx",
+      "url": "https://www.qicdrc.gov.qa/sites/default/files/form/2022-08/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D8%A7%D9%95%D8%B3%D8%AA%D9%8A%D9%94%D9%86%D8%A7%D9%81%204.docx",
+      "sha256": "b47fb059f6646ce4d163048b707a1b008bad8b4279623a4636dda69203a617ab"
+    },
+    "pdf": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA04 - طلب الاستئناف.pdf",
+      "url": "",
+      "sha256": "836a29564e3ea43b8c933a15c467ec7ae96729ed710bdb0fc9a66a9079943810"
+    }
+  },
+  {
+    "id": "QA05",
+    "title": "الطلبات الإضافية",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "QIC",
+    "kind": "نموذج قطري للمقارنة فقط",
+    "sourcePage": "https://www.qicdrc.gov.qa/ar/resource-library",
+    "pages": 4,
+    "docx": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA05 - الطلبات الإضافية.docx",
+      "url": "https://www.qicdrc.gov.qa/sites/default/files/form/2022-08/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A7%D9%95%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%20%205_0.docx",
+      "sha256": "75f35768728f621be472d7c04d79ed564d98ed732e37c8fef28a608298884f9f"
+    },
+    "pdf": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA05 - الطلبات الإضافية.pdf",
+      "url": "",
+      "sha256": "5420420f34b79bc8f6d8d9a860cc8d9b888465570c432f64433fbe8f2482ac20"
+    }
+  },
+  {
+    "id": "QA06",
+    "title": "الرد على الطلبات الإضافية",
+    "group": "أوراق التقاضي",
+    "code": "",
+    "publisher": "QIC",
+    "kind": "نموذج قطري للمقارنة فقط",
+    "sourcePage": "https://www.qicdrc.gov.qa/ar/resource-library",
+    "pages": 4,
+    "docx": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA06 - الرد على الطلبات الإضافية.docx",
+      "url": "https://www.qicdrc.gov.qa/sites/default/files/form/2022-08/%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%B1%D8%AF%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A7%D9%95%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%206_0.docx",
+      "sha256": "df01fc2d756c97fd0add948dffbf4f8b4b1dae6a500042baa770a97bc0cc1c20"
+    },
+    "pdf": {
+      "path": "مقارنة قطرية/أوراق التقاضي/QA06 - الرد على الطلبات الإضافية.pdf",
+      "url": "",
+      "sha256": "fda693ed8ce7d3b0ecd1f7e03db4fa30ff35961f0d528e29b31ca0ee5d6a83e9"
+    }
+  },
+  {
     "id": "EG09",
     "title": "بيع قطعة أرض مبانٍ",
     "group": "العقارات",

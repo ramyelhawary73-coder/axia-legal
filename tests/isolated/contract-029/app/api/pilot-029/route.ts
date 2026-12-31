@@ -1,5 +1,7 @@
 // Included only by the isolated Next application. Session and RLS are the real project handlers.
 import {readFile} from "node:fs/promises";
+import {join} from "node:path";
+import downloads from "@/lib/legal-templates/downloads.json";
 import egyptReview from "@/lib/legal-templates/egypt-review.json";
 import register from "@/lib/legal-templates/register.json";
 import {createHash,randomUUID} from "node:crypto";
@@ -32,7 +34,7 @@ const fingerprint=sha(JSON.stringify({code,edition,template,fields,rights}));
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const mime={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pdf:"application/pdf"};
 const tools:Record<string,string[]>={
-  register:[],open:["matterId","after"],history:["matterId","clientId"],search:["query","cursor"],evidence:["date"],
+  sourceFile:["id","format"],register:[],open:["matterId","after"],history:["matterId","clientId"],search:["query","cursor"],evidence:["date"],
   save:["matterId","clientId","consent","operation","revision","values"],
   archive:["matterId","clientId","revision"],download:["id"]
 };
@@ -87,6 +89,24 @@ export async function POST(request:Request){
   if(!w.ok||!w.mfaProtected)return denied();
   const {supabase:db,organizationId:office}=w;
   try{
+    if(b.action==="sourceFile"){
+      const dir=process.env.AXIA_SOURCE_DIR;
+      if(!dir || !["owner","admin","lawyer"].includes(w.role))return denied();
+      if(b.format!=="pdf" && b.format!=="docx")return invalid();
+      const format:"pdf"|"docx"=b.format;
+      // Only the versioned manifest supplies paths. Never fetch a URL on a cache miss.
+      const file=downloads.find(item=>item.id===b.id)?.[format];
+      if(!file)return denied();
+      const bytes=await readFile(join(dir,file.path)).catch(()=>null);
+      if(!bytes || sha(bytes)!==file.sha256)return denied();
+      const name=encodeURIComponent(file.path.split("/").at(-1)!);
+      return new Response(new Uint8Array(bytes),{headers:{
+        "Cache-Control":"private, no-store",
+        "X-Content-Type-Options":"nosniff",
+        "Content-Type":mime[format],
+        "Content-Disposition":`attachment; filename="${b.id}.${format}"; filename*=UTF-8''${name}`
+      }});
+    }
     if(b.action==="register"){
       // Original AXIA review drafts only. No browser-supplied paths or office data.
       const path=process.env.AXIA_REVIEW_PACK;

@@ -43,7 +43,7 @@
 .ax-register article p {margin-block:9px}
 .ax-register small {font-size:13px;color:var(--muted)}
 .ax-register .ar-note {background:#fff6e3;padding:10px 14px;color:#754e07;font-size:14px;border-radius:10px;margin-block:14px}
-.ax-register .ar-files a,.ax-register .ar-editor {background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;text-decoration:none;border-radius:10px;font-weight:700}
+.ax-register .ar-files :is(a,button),.ax-register .ar-editor {background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;text-decoration:none;border-radius:10px;font-weight:700}
 .ax-register .ar-editor {width:100%}
 @media(min-width:660px) {
  .ax-register {padding:22px}
@@ -76,4 +76,12 @@
 .ax-register .ar-publisher strong {font-size:15px}
 @media (max-width:520px) {
   .ax-register .ar-switch button {font-size:12px;min-height:50px}
+}
+
+.ax-register .ar-kind {align-self:flex-start;background:#e7f4f1;color:#0c584f;border-radius:7px;padding:3px 8px;font-size:12px}
+.ax-register .ar-linked {display:grid;gap:6px;border-top:1px solid var(--edge);padding-block:12px}
+.ax-register .ar-files button {padding:0;border:0;box-shadow:none;flex-direction:row}
+.ax-register .ar-files button:disabled {opacity:.7;cursor:wait}
+@media(max-width:520px) {
+  .ax-register nav.ar-filters {grid-template-columns:auto 1.7fr 1fr 1.5fr 1fr}
 }
