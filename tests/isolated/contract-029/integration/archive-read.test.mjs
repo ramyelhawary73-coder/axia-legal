@@ -11,9 +11,13 @@ async function read(actor){
   return res.json();
 }
 for(const actor of [0,2,3,4,5,"aal1-0"])assert.equal(await read(actor),null);
-const {draft,matter,files}=await read(1);
+const snapshot=await read(1);
+const {draft,matter,fileCount}=snapshot;
 assert.equal(matter.id,matterId);
-assert.equal(files.length,2);
+assert.equal(fileCount,2);
+assert.equal("files" in snapshot,false);
+assert.deepEqual(Object.keys(draft.payload),["pilot"]);
+assert.deepEqual(Object.keys(draft.payload.pilot).sort(),["approved","code","fingerprint","sections","values"]);
 assert.equal(draft.payload.pilot.code,"AX-DOC-029");
 const body={action:"archive",matterId,clientId:matter.client_id,revision:draft.revision};
 for(const actor of [0,2,3,4,5,"aal1-0"])assert.equal((await api("/api/pilot-029",actor,body)).status,403);

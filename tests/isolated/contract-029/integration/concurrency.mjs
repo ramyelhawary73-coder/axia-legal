@@ -18,6 +18,8 @@ const boundary=process.argv.includes("--boundary");
 const screen=process.argv.includes("--queue-ui");
 const confirmQueue=process.argv.includes("--queue-confirm");
 const idleCpu=process.argv.includes("--idle-cpu");
+const high=process.argv.includes("--high-cpu");
+if(high)assert.ok(idleCpu&&process.env.AXIA_BATCH_READ_029==="1");
 const queueTest=idleCpu||confirmQueue||process.argv.includes("--queue");
 const stress=screen||queueTest||boundary||process.argv.includes("--stress");
 const dual=stress||cold||idle||process.argv.includes("--dual");
@@ -260,7 +262,8 @@ async function wave(tasks,phase,round){
           const wait=timing?.match(/queue;dur=([0-9.]+)/);
           if(wait){
             entry.officeWaitMs=Number(timing.match(/office-wait;dur=([0-9.]+)/)?.[1]??0);
-            entry.queueMs=Number((Number(wait[1])+entry.officeWaitMs).toFixed(1));
+            entry.storageWaitMs=Number(timing.match(/storage-wait;dur=([0-9.]+)/)?.[1]??0);
+            entry.queueMs=Number((Number(wait[1])+entry.officeWaitMs+entry.storageWaitMs).toFixed(1));
             entry.stages=timing;
           }
           if(!result.reused)assert.ok(wait&&timing.includes("verify-register"));
@@ -318,7 +321,7 @@ async function pressure(){
         console.log("PASS idle",i+1,"ms",Math.floor(elapsed),"same containers, both renderers replaced");
       }
       if(idleCpu){
-        const {result,measured}=await loaded(phase+"-"+(i+1),run);
+        const {result,measured}=await loaded(phase+"-"+(i+1),run,high);
         if(!measured)insufficientLoad++;
         results.push(...result);
       }else results.push(...await run());

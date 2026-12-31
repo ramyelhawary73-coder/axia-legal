@@ -2,21 +2,15 @@
 // exact same stored paths as the verifier. No grants or role changes.
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {database} from "./bootstrap.mjs";
+import {standalone} from "./local-step.mjs";
 
 assert.equal(process.env.AXIA_COLD_029,"1");
 assert.equal(process.env.AXIA_FULL_029,"1");
-const mode=process.argv[2];
-assert.ok(["apply","restore"].includes(mode));
 const source=await readFile(new URL("reservations.sql",import.meta.url),"utf8");
 const guard=source.match(/create policy reserved_029 on storage\.objects as restrictive for insert to authenticated with check(\([^;]+\));/)[1];
 const stored=guard.replace(/objects\.name in\s*\(j\.office\|\|[^;]+?'\.pdf'\)/,"objects.name in (j.word_path,j.pdf_path)");
 assert.notEqual(stored,guard);
-const db=database();
-await db.connect();
-try{
-  await db.query("begin");
-  await db.query("set local lock_timeout='3s'");
+export async function paths(db,mode){
   const paths=await db.query(`select count(*)::int as total, count(*) filter(where
     word_path is distinct from office||'/'||matter||'/029-'||word_id||'.docx' or
     pdf_path is distinct from office||'/'||matter||'/029-'||pdf_id||'.pdf')::int as invalid
@@ -41,12 +35,11 @@ try{
     and roles=array['authenticated']::name[]`)).rows.map(r=>[r.policyname,r.with_check]));
   const before=await read();
   assert.ok(before.reserved_029&&[before.queue_probe_original,before.queue_probe_stored].includes(before.reserved_029));
-  await db.query("alter policy reserved_029 on storage.objects with check"+(mode==="apply"?stored:guard));
-  assert.equal((await read()).reserved_029,mode==="apply"?before.queue_probe_stored:before.queue_probe_original);
+  if(mode==="verify"||mode==="baseline")
+    assert.equal(before.reserved_029,mode==="verify"?before.queue_probe_stored:before.queue_probe_original);
+  else await db.query("alter policy reserved_029 on storage.objects with check"+(mode==="apply"?stored:guard));
+  assert.equal((await read()).reserved_029,mode==="restore"||mode==="baseline"?before.queue_probe_original:before.queue_probe_stored);
   for(const name of ["original","stored"])await db.query("drop policy queue_probe_"+name+" on storage.objects");
-  await db.query("commit");
   console.log("PASS",mode,"local restrictive upload policy, exact generated paths on",paths.rows[0].total,"reservations");
-}finally{
-  await db.query("rollback");
-  await db.end();
 }
+await standalone(import.meta.url,paths);

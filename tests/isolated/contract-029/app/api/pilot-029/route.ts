@@ -16,7 +16,7 @@ import {ExportQueue,withProgress} from "./queue";
 import {sample} from "../../../sample.mjs";
 
 // Only a completion signal is shared. Each waiter re-reads the result with its own JWT.
-const exportsQueue=new ExportQueue();
+const exportsQueue=new ExportQueue(1);
 // Bound the first fan-out to Auth and PostgREST after idle. Only the slot is
 // shared. Each request resolves its own session, MFA, office and membership.
 const officeChecks=new ExportQueue();
@@ -52,7 +52,7 @@ async function archiveRead(request:Request,matter:string){
   const {data,error}=await supabase.rpc("archive_read_029",{p_matter:matter});
   const requested=request.headers.get("x-axia-organization-id")?.trim();
   if(error||!data||data.actor!==userId||!uuid.test(data.office)||requested&&requested!==data.office||
-    !["owner","admin","lawyer"].includes(data.role)||!Array.isArray(data.files))return {ok:false} as const;
+    !["owner","admin","lawyer"].includes(data.role)||!Number.isSafeInteger(data.fileCount)||data.fileCount<0)return {ok:false} as const;
   return {ok:true,supabase,userId,organizationId:data.office,role:data.role,mfaProtected:true,snapshot:data} as const;
 }
 export async function POST(request:Request){
@@ -178,16 +178,16 @@ export async function POST(request:Request){
     const {pilot}=current.payload;
     if(pilot.fingerprint!==fingerprint||pilot.approved!==false||issues(pilot.values).length||
        !isDeepStrictEqual(pilot.sections,render(c,pilot.values)))return denied();
-    const {data:existing,error:check}=snapshot?{data:snapshot.files,error:null}:await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
-    if(check||!existing)return denied();
+    const {count,error:check}=snapshot?{count:snapshot.fileCount,error:null}:await db.from("review_files").select("id",{count:"exact",head:true}).eq("draft_id",current.id).eq("revision",b.revision);
+    if(check||count==null)return denied();
     mark("authorize");
     const archived=(reused:boolean)=>{
       const response=reply({revision:b.revision,reused});
       if(process.env.AXIA_PREPARE_029==="1")response.headers.set("Server-Timing",spans.join(", "));
       return response;
     };
-    if(existing.length===2)return archived(true);
-    if(existing.length)return conflict();
+    if(count===2)return archived(true);
+    if(count)return conflict();
     const retry=()=>reply({message:"لم يتأكد اكتمال الأرشفة. المسودة محفوظة. أعد المحاولة للتحقق من الملفين."},503);
     const reuse=async()=>{
       const {data}=await db.from("review_files").select("id").eq("draft_id",current.id).eq("revision",b.revision);
@@ -211,8 +211,15 @@ export async function POST(request:Request){
         if(!slot)return retry();
         mark("queue");
         update("preparing");
-        const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:null,p_pdf:null});
-        mark("reserve");
+        // Render only the authorized snapshot, in process-local temporary storage.
+        // Claim the version with its final digests before either upload. A stale
+        // revision or another host winning the claim cannot publish these bytes.
+        const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
+        mark("convert");
+        const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
+        if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
+        const {data:job,error}=await db.rpc("reserve_029",{p_draft:current.id,p_revision:b.revision,p_word:sha(docx),p_pdf:sha(pdf)});
+        mark("reserve-bind");
         if(error?.code==="23505"){
           slot.release();
           update("verifying");
@@ -225,12 +232,10 @@ export async function POST(request:Request){
         }
         if(error||!job)return error?.code==="P0002"?conflict():retry();
         jobId=job.id;
-        const files=await convert({sections:pilot.sections,number:c.number,warning,revision:b.revision});
-        mark("convert");
-        const docx=Buffer.from(files.docx,"base64"),pdf=Buffer.from(files.pdf,"base64");
-        if(docx.subarray(0,2).toString()!=="PK"||pdf.subarray(0,5).toString()!=="%PDF-")return retry();
-        const {data:bound,error:binding}=await db.rpc("bind_029",{p_job:job.id,p_word:sha(docx),p_pdf:sha(pdf)});
-        if(binding||!bound)return retry();
+        // Overlap this small write with the previous pair, then acquire the
+        // Storage permit only when both files are ready and bound.
+        await slot.upload();
+        mark("storage-wait");
         const results=await Promise.allSettled((["docx","pdf"] as const).map(async ext=>{
           const path=office+"/"+c.id+"/029-"+job[ext]+"."+ext;
           const result=await db.storage.from("legal-documents").upload(path,ext==="pdf"?pdf:docx,{contentType:mime[ext],upsert:false});
@@ -242,7 +247,7 @@ export async function POST(request:Request){
         update("verifying");
         // Under contention the verifier also needs to fetch both files. Avoid
         // repeatedly taking the draft lock while its first read is pending.
-        await new Promise(resolve=>setTimeout(resolve,200));
+        await new Promise(resolve=>setTimeout(resolve,155));
         for(let i=0;i<60;i++){
           const {error:commit}=await db.rpc("register_review_pair",{p_draft:current.id,p_revision:b.revision,p_job:job.id});
           if(!commit){

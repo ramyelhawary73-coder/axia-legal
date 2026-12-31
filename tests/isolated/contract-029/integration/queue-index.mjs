@@ -1,14 +1,8 @@
 // Disposable, local-only index for the text path component used by Storage.
 import assert from "node:assert/strict";
-import {database} from "./bootstrap.mjs";
+import {standalone} from "./local-step.mjs";
 assert.ok(process.env.AXIA_FULL_029==="1"&&process.env.AXIA_COLD_029==="1");
-const mode=process.argv[2];
-assert.ok(["apply","restore"].includes(mode));
-const db=database();
-await db.connect();
-try{
-  await db.query("begin");
-  await db.query("set local lock_timeout='3s'");
+export async function pathIndex(db,mode){
   const {rows:[row]}=await db.query("select matter from private.review_uploads where finished_at is not null limit 1");
   const plan=async()=>{
     const {rows}=await db.query(`explain (analyze,format json) select id from public.matters
@@ -23,14 +17,12 @@ try{
     await db.query("comment on index public.queue029_matter_path is 'cold029 local queue fixture'");
     await db.query("analyze public.matters");
   }else{
-    const {rows:[meta]}=await db.query("select obj_description('public.queue029_matter_path'::regclass,'pg_class') as marker");
+    const {rows:[meta]}=await db.query("select obj_description(indexrelid,'pg_class') as marker,pg_get_indexdef(indexrelid) as ddl from pg_index where indexrelid='public.queue029_matter_path'::regclass and indisvalid and indisready");
     assert.equal(meta.marker,"cold029 local queue fixture");
-    await db.query("drop index public.queue029_matter_path");
+    assert.equal(meta.ddl,"CREATE INDEX queue029_matter_path ON public.matters USING btree (((id)::text), organization_id)");
+    if(mode==="restore")await db.query("drop index public.queue029_matter_path");
   }
   await plan();
-  await db.query("commit");
   console.log("PASS",mode,"local path index");
-}finally{
-  await db.query("rollback");
-  await db.end();
 }
+await standalone(import.meta.url,pathIndex);

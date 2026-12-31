@@ -1,36 +1,77 @@
-// Never retain more than 16 accepted jobs per listener. Once both uploads
-// finish, overlap a bounded number of remote checks with new conversions.
-// Each active job issues two concurrent writes. Cap Storage at four per host.
-const activeLimit=2, overlapLimit=2, totalLimit=16;
-export class ExportQueue {
-  private active=0;
-  private verifying=0;
+// Move a job between bounded stages without giving up its admission.
+// Passing a permit directly to the oldest waiter prevents queue jumping.
+class Permits {
+  private used=0;
   private readonly pending:Array<()=>void>=[];
-
-  private handoff(){
-    const next=this.pending.shift();
-    if(next)next();else this.active--;
-  }
-
-  async acquire(waiting:()=>void){
-    if(this.active+this.verifying+this.pending.length>=totalLimit)return null;
-    if(this.active<activeLimit)this.active++;
+  private readonly limit:number;
+  constructor(limit:number){this.limit=limit;}
+  async take(waiting:()=>void){
+    if(this.used<this.limit)this.used++;
     else{
       waiting();
       await new Promise<void>(resolve=>this.pending.push(resolve));
     }
-    let state:"active"|"verifying"|"done"="active";
+  }
+  give(){
+    const next=this.pending.shift();
+    if(next)next();else this.used--;
+  }
+}
+
+export class ExportQueue {
+  private accepted=0;
+  private readonly preparing:Permits;
+  private uploading=new Permits(2);
+  private lastRelease=0;
+  private readonly clock:()=>number;
+  private verifying=0;
+  constructor(preparations:1|2=2,clock=()=>performance.now()){
+    this.preparing=new Permits(preparations);
+    this.clock=clock;
+    this.lastRelease=clock();
+  }
+
+  async acquire(waiting:()=>void){
+    if(this.accepted>=16)return null;
+    // Each pair sends two concurrent writes. Limit the first burst after
+    // 5 minutes idle to one pair per listener, until all its checks drain.
+    // No timer, keep-alive traffic or cross-request session data.
+    if(!this.accepted)this.uploading=new Permits(this.clock()-this.lastRelease>=300000?1:2);
+    const uploads=this.uploading;
+    this.accepted++;
+    try{
+      await this.preparing.take(waiting);
+    }catch(error){
+      this.accepted--;
+      throw error;
+    }
+    let state:"preparing"|"pending"|"uploading"|"verifying"|"done"="preparing";
     return {
+      upload:async()=>{
+        if(state!=="preparing")throw Error("Invalid upload transition");
+        state="pending";
+        await uploads.take(()=>{});
+        // A caller may have released a pending job during shutdown.
+        if((state as string)==="done"){
+          uploads.give();
+          throw Error("Released upload");
+        }
+        state="uploading";
+        this.preparing.give();
+      },
       uploaded:()=>{
-        if(state!=="active"||this.verifying>=overlapLimit)return;
+        if(state!=="uploading"||this.verifying>=2)return;
         state="verifying";
         this.verifying++;
-        this.handoff();
+        uploads.give();
       },
       release:()=>{
-        if(state==="active")this.handoff();
+        if(state==="done")return;
+        if(state==="preparing"||state==="pending")this.preparing.give();
+        if(state==="uploading")uploads.give();
         if(state==="verifying")this.verifying--;
         state="done";
+        if(--this.accepted===0)this.lastRelease=this.clock();
       }
     };
   }
