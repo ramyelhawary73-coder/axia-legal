@@ -15,6 +15,9 @@ type Row = typeof register.records[number];
 export type ReviewCopies = Record<string, {
   version: string;
   kind?: string;
+  practice?: string;
+  topic?: string;
+  expanded?: boolean;
   paragraphs: string[];
   files: { pdf: string; docx: string };
 }>;

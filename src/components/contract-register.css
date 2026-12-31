@@ -86,3 +86,19 @@
 .ax-register .ar-blank {padding-bottom:16px}
 .ax-register .ar-blank .ar-files a:last-child {background:#e4efef;color:#135650}
 .ax-register .ar-switch button {overflow-wrap:normal}
+
+.ax-register .ar-specialties {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ax-register .ar-specialties label {grid-column:1/-1}
+.ax-register .ar-blank .ar-line {flex-wrap:nowrap}
+.ax-register .ar-blank bdi {flex-shrink:0}
+@media(min-width:760px) {
+  .ax-register .ar-specialties {grid-template-columns:2fr 1fr 1fr}
+  .ax-register .ar-specialties label {grid-column:auto}
+}
+@media(max-width:520px) {
+  .ax-register nav.ar-specialty-tabs {grid-template-columns:repeat(2,1fr);gap:4px}
+  .ax-register nav.ar-specialty-tabs button {background:#e0e9ed;font-size:13px}
+  .ax-register nav.ar-specialty-tabs button[aria-pressed=true] {background:var(--ink)}
+  .ax-register nav.ar-specialty-tabs button:first-child {grid-column:1/-1}
+  .ax-register .ar-specialties select {padding-inline:5px;font-size:14px}
+}

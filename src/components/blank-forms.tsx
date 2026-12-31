@@ -3,12 +3,14 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import expandedReview from "@/lib/legal-templates/expanded-review.json";
+import { MATTER_CATEGORY_OPTIONS } from "@/lib/matters-domain";
 import fullReview from "@/lib/legal-templates/full-review.json";
 import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const entries = [...catalog.forms, ...register.records, ...fullReview.forms];
+const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms];
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 function terms(value: string) {
@@ -21,35 +23,50 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
   const [query,setQuery] = useState("");
   const [group,setGroup] = useState("");
   const [filter,setFilter] = useState("");
+  const [practice,setPractice] = useState("");
+  const expanded = Boolean(copies["AX-LIT-P01"]);
   const written = Boolean(copies["AX-LIT-C01"]);
-  const filters = [["","الكل"],["دعوى","صحف دعاوى"],["دفاع","مذكرات دفاع"],["new","الدفعة الأخيرة"]];
+  const filters = [["","الكل"],["دعوى","صحف دعاوى"],["دفاع","مذكرات دفاع"],
+    ...(expanded ? [["petitions","طلبات وادعاء"]] : []),["new","الدفعة الأخيرة"]];
   const rank = (id: string) => {
-    const kind = copies[id].kind;
-    if (kind==="دعوى" || kind==="دفاع") return id==="AX-DOC-068" ? 0 : 1;
-    return kind ? 2 : 3;
+    const {kind,expanded:recent} = copies[id];
+    if (recent) return id.startsWith("AX-LIT-") ? Number(id.slice(-2)) : 25;
+    if (kind==="دعوى" || kind==="دفاع") return id==="AX-DOC-068" ? 26 : 27;
+    return kind ? 28 : 29;
   };
+  function reset() {
+    setFilter("");setGroup("");setPractice("");setQuery("");
+  }
   const available = entries.filter(e=>copies[e.id]).sort((a,b)=>rank(a.id)-rank(b.id));
   const search = terms(query);
   const rows = available.filter(({id,group:category})=>{
     if (group && category!==group) return false;
-    const { kind, paragraphs:[title] } = copies[id];
-    if (filter && (filter==="new" ? !kind : filter!==kind)) return false;
-    const words = terms([title,category,id,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
+    const { kind, paragraphs:[title], practice:branch, topic, expanded:recent } = copies[id];
+    if (practice && practice!==branch) return false;
+    if (filter==="new" && !(expanded ? recent : kind)) return false;
+    if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
+    if ((filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
+    const words = terms([title,category,id,branch,topic,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
       id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
     return search.every(t=>words.includes(t));
   });
   return <>
-    <div className="ar-tools">
+    <div className={expanded ? "ar-tools ar-specialties" : "ar-tools"}>
       <label><Search size={20}/><input type="search" aria-label="بحث في النماذج الفارغة"
         placeholder="ابحث عن مذكرة أو عقد أو صحيفة" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-      <select aria-label="مجموعة النماذج" value={group} onChange={e=>setGroup(e.target.value)}>
+      <select aria-label="مجموعة النماذج" value={group} onChange={e=>{setGroup(e.target.value);setPractice("");setFilter("");}}>
         <option value="">كل المجموعات</option>
         {[...new Set(available.map(e=>e.group))].map(g=><option key={g}>{g}</option>)}
       </select>
+      {expanded && <select aria-label="تخصص التقاضي" value={practice}
+        onChange={e=>{setPractice(e.target.value);setGroup("");}}>
+        <option value="">تخصص التقاضي</option>
+        {MATTER_CATEGORY_OPTIONS.map(({value})=><option key={value}>{value}</option>)}
+      </select>}
     </div>
-    {written && <nav aria-label="تصفية صيغ Word">
+    {written && <nav className={expanded ? "ar-specialty-tabs" : undefined} aria-label="تصفية صيغ Word">
       {filters.map(([key,label])=><button key={key} type="button" aria-pressed={filter===key}
-        onClick={()=>{setFilter(key);setGroup("");setQuery("");}}>{label}</button>)}
+        onClick={()=>{if (!key) reset(); else {setFilter(key);setGroup("");setQuery("");}}}>{label}</button>)}
     </nav>}
     <div className="ar-line ar-blank-help">
       <span>{written ? "استبدل البيانات بين المعقوفين في نسخة Word." : "عدّل نسخة Word أو اطبع PDF. راجع الصيغة قبل الاستخدام."}</span>
@@ -58,11 +75,11 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     <div className="ar-cards">
       {rows.map(({id,group})=>{
         const general = id.startsWith("AX-FORM-");
-        const {files,paragraphs:[title],kind} = copies[id];
+        const {files,paragraphs:[title],kind,practice:branch,topic,expanded:recent} = copies[id];
         return <article key={id} className="ar-download ar-blank">
-          <div className="ar-line"><span>{group}</span>{!general && <bdi>{id}</bdi>}</div>
+          <div className="ar-line"><span>{branch ? branch+" · "+topic : group}</span>{!general && <bdi>{id}</bdi>}</div>
           <strong>{title}</strong>
-          <span className="ar-kind">{general ? "سطور فارغة للكتابة" : kind ? "صياغة جديدة • خانات مظللة" : "صيغة سابقة • خانات بين معقوفين"}</span>
+          <span className="ar-kind">{recent ? (branch ? kind : "صيغة محدّثة")+" • بيانات مظللة" : general ? "سطور فارغة للكتابة" : kind ? "صياغة جديدة • خانات مظللة" : "صيغة سابقة • خانات بين معقوفين"}</span>
           <div className="ar-files">
             {(["docx","pdf"] as const).map(ext=><a key={ext} download={title+"."+ext}
               href={"data:"+mime[ext]+";base64,"+files[ext]}>
@@ -72,7 +89,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
       })}
     </div>
     {!rows.length && <div className="ar-empty">لا توجد نماذج مطابقة
-      <button type="button" onClick={()=>{setGroup("");setQuery("");setFilter("");}}>عرض الكل</button>
+      <button type="button" onClick={reset}>عرض الكل</button>
     </div>}
   </>;
 }
