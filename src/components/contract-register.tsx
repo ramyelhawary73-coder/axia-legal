@@ -7,6 +7,7 @@ import { references, referenceHome } from "@/lib/legal-templates/source-titles";
 import register from "@/lib/legal-templates/register.json";
 import { ContractDownloads } from "./contract-downloads";
 import downloads from "@/lib/legal-templates/downloads.json";
+import { EgyptReferenceLinks } from "./egypt-reference-links";
 import "./contract-register.css";
 
 type Row = typeof register.records[number];
@@ -36,7 +37,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
   copies: ReviewCopies;
   onOpenContract029?: () => void;
 }) {
-  const [showFiles, setShowFiles] = useState(folder);
+  const [view,setView] = useState(folder ? "files" : "register");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [mode, setMode] = useState("all");
@@ -47,10 +48,11 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
     if (group && group !== row.group) return false;
     if (mode === "site" && !titlesFor(row.id).length) return false;
     if (mode === "draft" && !copies[row.id]) return false;
-    if (mode === "index" && copies[row.id]) return false;
-    const words = searchTerms([row.title, row.id, row.group, ...row.sources, ...titlesFor(row.id).map(r => r.title)].join(" ")).join(" ");
+    if (mode === "index" && (copies[row.id] || downloads.some(item=>item.code===row.id))) return false;
+    const words = searchTerms([row.title, row.id, row.group, copies[row.id]?.paragraphs[0] || "", ...downloads.filter(item=>item.code===row.id).map(item=>item.title), ...row.sources, ...titlesFor(row.id).map(r => r.title)].join(" ")).join(" ");
     return terms.every(term => words.includes(term));
   });
+  const linked = downloads.filter(item=>item.code===current?.id);
   const draft = current && copies[current.id];
   const count = ordered.filter(row => copies[row.id]).length;
 
@@ -58,14 +60,15 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
     <header>
       <div><BookOpen size={19}/> <bdi>AXIA LEGAL</bdi> <span> / </span> مكتبة المكتب</div>
       <h2>العقود والصيغ</h2>
-      <p>{showFiles ? "ملفات من مصادر مصرية ودولية" :
-        ordered.length+" نوعًا في "+groups.length+" مجموعة"+(count ? " • "+count+" مسودات للمراجعة" : "")}</p>
+      <p>{view==="links" ? "دليل صفحات الناشرين المصريين" : view==="files" ? "ملفات من مصادر مصرية ودولية" :
+        ordered.length+" نوعًا في "+groups.length+" مجموعة"+(count ? " • "+count+" للمراجعة" : "")}</p>
     </header>
     <div className="ar-switch">
-      <button type="button" aria-pressed={showFiles} onClick={()=>setShowFiles(true)}>ملفات المصادر ({downloads.length})</button>
-      <button type="button" aria-pressed={!showFiles} onClick={()=>setShowFiles(false)}>فهرس Excel ({ordered.length})</button>
+      <button type="button" aria-pressed={view==="files"} onClick={()=>setView("files")}>المصادر ({downloads.length})</button>
+      <button type="button" aria-pressed={view==="register"} onClick={()=>setView("register")}>فهرس Excel ({ordered.length})</button>
+      <button type="button" aria-pressed={view==="links"} onClick={()=>setView("links")}>روابط الناشرين</button>
     </div>
-    {showFiles ? <ContractDownloads folder={folder}/> : <>
+    {view==="links" ? <EgyptReferenceLinks/> : view==="files" ? <ContractDownloads folder={folder}/> : <>
     <div className="ar-tools">
       <label><Search size={20}/>
         <input type="search" aria-label="البحث في العقود والصيغ" placeholder="ابحث بالاسم أو رقم الصيغة"
@@ -90,7 +93,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
         <span className="ar-line"><span>{row.group}</span><bdi>{row.id}</bdi></span>
         <strong>{row.title}</strong>
         <span className="ar-line">
-          {copies[row.id] ? <em><FileText size={16}/> مسودة AXIA للمراجعة</em> : "فهرس فقط"}
+          {copies[row.id] ? <em><FileText size={16}/> مسودة AXIA للمراجعة</em> : downloads.some(item=>item.code===row.id) ? "ملف من المصدر" : "فهرس فقط"}
           {titlesFor(row.id).length > 0 && <span className="ar-source">الموقع ({titlesFor(row.id).length})</span>}
           <ArrowLeft size={19}/>
         </span>
@@ -106,10 +109,24 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
       {current && <article key={current.id}>
         <small>{current.group} · {current.priority}</small>
         <h3 id="ar-heading">{current.title}</h3>
+        {linked.length>0 && <div className="ar-refs">
+          <h4>ملفات مرتبطة بهذا النوع</h4>
+          {linked.map(item=><p key={item.id}>
+            <a href={folder ? "./"+item.pdf.path : item.pdf.url || item.docx?.url}
+              target="_blank" rel="noopener noreferrer" download={folder}>{item.title}</a>
+          </p>)}
+        </div>}
         {titlesFor(current.id).length > 0 && <div className="ar-refs">
           <h4>عناوين من مستشارك الذكي</h4>
           <small>مطابقة بالعنوان فقط. لم يُنزّل النص. في «الصيغ والنماذج» اختر القسم وابحث بالعنوان.</small>
-          {titlesFor(current.id).map(item => <p key={item.title}>
+          {linked.length>0 && <div className="ar-refs">
+          <h4>ملفات مرتبطة بهذا النوع</h4>
+          {linked.map(item=><p key={item.id}>
+            <a href={folder ? "./"+item.pdf.path : item.pdf.url || item.docx?.url}
+              target="_blank" rel="noopener noreferrer" download={folder}>{item.title}</a>
+          </p>)}
+        </div>}
+        {titlesFor(current.id).map(item => <p key={item.title}>
             <small>{item.section} / {item.group}</small><br/>{item.title}
           </p>)}
           <a href={referenceHome} target="_blank" rel="noopener noreferrer">فتح الصفحة الرئيسية للمصدر</a>
@@ -122,9 +139,10 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
                 <Download size={18}/> {fmt === "pdf" ? "PDF" : "Word"}
               </a>)}
           </div>
+          {draft.paragraphs[0] !== current.title && <h4>{draft.paragraphs[0]}</h4>}
           {draft.paragraphs.slice(2).map((p,i) => p.length < 45 ?
             <h4 key={i}>{p}</h4> : <p key={i}>{p}</p>)}
-        </> : <div className="ar-note">هذا النوع مسجل في الفهرس. لا يوجد ملف مرفق في النسخة المفتوحة.</div>}
+        </> : !linked.length && <div className="ar-note">هذا النوع مسجل في الفهرس. لا يوجد ملف مرفق في النسخة المفتوحة.</div>}
         {current.id === "AX-DOC-029" && onOpenContract029 &&
           <button className="ar-editor" type="button" onClick={() => onOpenContract029()}>فتح عقد الخدمات التقنية</button>}
         <h4>مراجع البحث في سجل Excel</h4>

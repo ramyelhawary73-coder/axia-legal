@@ -1,5 +1,145 @@
 [
   {
+    "id": "EG09",
+    "title": "بيع قطعة أرض مبانٍ",
+    "group": "العقارات",
+    "code": "AX-DOC-002",
+    "publisher": "Property Finder",
+    "pages": 2,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/عقد-بيع-أرض/",
+    "pdf": {
+      "path": "مصر/العقارات/EG09 - بيع قطعة أرض مبانٍ.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-land-sale-contract-building.pdf",
+      "sha256": "1075ad9694933a3639dd00f1f10c6d17ae128be79c475cba52a14473f6b9871b"
+    }
+  },
+  {
+    "id": "EG10",
+    "title": "بيع أرض زراعية",
+    "group": "العقارات",
+    "code": "AX-DOC-002",
+    "publisher": "Property Finder",
+    "pages": 2,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/عقد-بيع-أرض/",
+    "pdf": {
+      "path": "مصر/العقارات/EG10 - بيع أرض زراعية.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-land-sale-contract-farmland.pdf",
+      "sha256": "198503163719f76e74bd6dd0febab1ea67580902088cf8407adf69a1eafb0e1b"
+    }
+  },
+  {
+    "id": "EG11",
+    "title": "بيع شقة ابتدائي",
+    "group": "العقارات",
+    "code": "AX-DOC-001",
+    "publisher": "Property Finder",
+    "pages": 2,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/عقد-بيع-شقة/",
+    "pdf": {
+      "path": "مصر/العقارات/EG11 - بيع شقة ابتدائي.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2024/06/نموذج-عقد-بيع-شقة-جاهز.pdf",
+      "sha256": "0752c498791ed608cefd414343eb12b4beed06eee0551f2aef72429850c15b1e"
+    }
+  },
+  {
+    "id": "EG12",
+    "title": "إيجار شقة سكنية",
+    "group": "الإيجارات",
+    "code": "AX-DOC-009",
+    "publisher": "Property Finder",
+    "pages": 3,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/عقد-إيجار-شقة/",
+    "pdf": {
+      "path": "مصر/الإيجارات/EG12 - إيجار شقة سكنية.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2024/07/بنود-عقد-إيجار-شقة.pdf",
+      "sha256": "fb96aedc0d44e2b70fe6753366ef2627df8d6f1ffe14434bcdfcc6ecc9b8ded9"
+    }
+  },
+  {
+    "id": "EG13",
+    "title": "إيصال استلام إيجار شقة",
+    "group": "الإيجارات",
+    "code": "",
+    "publisher": "Property Finder",
+    "pages": 1,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/إيصال-استلام-إيجار/",
+    "pdf": {
+      "path": "مصر/الإيجارات/EG13 - إيصال استلام إيجار شقة.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-flat-rent-receipt.pdf",
+      "sha256": "1d7b7d2790bfa297a25ed811722bbe077f90f12815ea2c2f4989248550942a32"
+    }
+  },
+  {
+    "id": "EG14",
+    "title": "إيصال استلام تأمين شقة",
+    "group": "الإيجارات",
+    "code": "",
+    "publisher": "Property Finder",
+    "pages": 1,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/إيصال-استلام-إيجار/",
+    "pdf": {
+      "path": "مصر/الإيجارات/EG14 - إيصال استلام تأمين شقة.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-flat-security-deposit-receipt.pdf",
+      "sha256": "ced576a2c613e57b934c453d916e4ddce37c878834392aff5886eac2bc60edbc"
+    }
+  },
+  {
+    "id": "EG15",
+    "title": "إيصال استلام مقدم شقة",
+    "group": "العقارات",
+    "code": "",
+    "publisher": "Property Finder",
+    "pages": 1,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/إيصال-استلام-إيجار/",
+    "pdf": {
+      "path": "مصر/العقارات/EG15 - إيصال استلام مقدم شقة.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-flat-down-payment-receipt.pdf",
+      "sha256": "33593c876db3fafa8f3d709ebc71c9d7edc8de68387f998c6bd2bafffe5bb42b"
+    }
+  },
+  {
+    "id": "EG16",
+    "title": "إيصال استلام قسط شقة",
+    "group": "العقارات",
+    "code": "",
+    "publisher": "Property Finder",
+    "pages": 1,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/إيصال-استلام-إيجار/",
+    "pdf": {
+      "path": "مصر/العقارات/EG16 - إيصال استلام قسط شقة.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-flat-instalment-receipt.pdf",
+      "sha256": "c76bfa8bfc413b0420fd3470021a6ca0d0d06edcbd64c45fec8e1789a4ed51dc"
+    }
+  },
+  {
+    "id": "EG17",
+    "title": "إيصال استلام نقدية",
+    "group": "الديون والضمان",
+    "code": "",
+    "publisher": "Property Finder",
+    "pages": 1,
+    "sourcePage": "https://www.propertyfinder.eg/blog/real-estate-laws/إيصال-استلام-إيجار/",
+    "pdf": {
+      "path": "مصر/الديون والضمان/EG17 - إيصال استلام نقدية.pdf",
+      "url": "https://www.propertyfinder.eg/blog/wp-content/uploads/2026/12/pf-flat-cash-receipt.pdf",
+      "sha256": "652820d1fbdd93182687c28d1b7b003da4bbd0b380ce0fe6b36b5cc0ca7b2719"
+    }
+  },
+  {
+    "id": "EG18",
+    "title": "عقد عمل جماعي · قرار 184 لسنة 2003 · مرجع تاريخي",
+    "group": "العمل",
+    "code": "",
+    "publisher": "Ministry",
+    "pages": 3,
+    "sourcePage": "https://www.labour.gov.eg/ar/القوانين-والتشريعات/",
+    "pdf": {
+      "path": "مصر/العمل/EG18 - عقد عمل جماعي · قرار 184 لسنة 2003 · مرجع تاريخي.pdf",
+      "url": "https://www.labour.gov.eg/media/se5n3vbe/2003-184-نموذج-عقد-عمل-جماعي.pdf",
+      "sha256": "9568ea369c6603257638b84d8b6d3f04fde0a3ddf57c70e1c5e27119b94d2744"
+    }
+  },
+  {
     "id": "EG01",
     "title": "العقد الابتدائي والنظام الأساسي لشركة مساهمة بسوق رأس المال",
     "group": "الشركات",
