@@ -14,6 +14,7 @@ import sys
 import tarfile
 import tempfile
 import time
+import math
 import urllib.request
 
 root=Path(os.environ["LOCAL029_WORK"]).resolve()
@@ -139,6 +140,9 @@ def settings(port):
          "AXIA_PREPARE_029":"1","AXIA_TEST_PORT":port,"PORT":port,"HOSTNAME":"0.0.0.0",
          "NEXT_PUBLIC_SUPABASE_URL":"http://127.0.0.1:54321","AXIA_CONTROL_CENTER_ENABLED":"1","NODE_ENV":"production"}
     if fast_pdf():
+        # Both replicas and their Python renderers share this four-vCPU fixture.
+        # Bound V8 background threads in the build probe and at runtime alike.
+        env["NODE_OPTIONS"]="--v8-pool-size=1"
         env["AXIA_PDF_029"]="pango"
         if (stage/"bytecode").is_dir():
             env["NODE_COMPILE_CACHE"]="/work/bytecode"
@@ -206,7 +210,7 @@ def wait_ready(port):
     while time.monotonic()<until:
         try:
             with urllib.request.urlopen("http://127.0.0.1:"+listener(port)+"/office",timeout=10) as res:
-                if res.status==200 and res.read():
+                if res.status==200 and "جارٍ فتح المكتب المحلي".encode() in res.read():
                     print("office",port,"ms",round(1000*(time.monotonic()-started)),flush=True)
                     break
         except (OSError,http.client.HTTPException):
@@ -295,7 +299,10 @@ if __name__=="__main__":
             describe()
             for task in checks:
                 task.result()
-        print("READY ms",int(1000*(time.monotonic()-begin)+0.999999),flush=True)
+        elapsed=time.monotonic()-begin
+        print("READY ms",math.ceil(1000*elapsed),flush=True)
+        if "--strict-start" in sys.argv and elapsed>=5:
+            raise SystemExit("Initial readiness exceeded the 5s limit")
     elif action=="stop":
         for p in ports:
             stop(p)

@@ -72,6 +72,9 @@ else{
       const jobs=await rpc(clean?"cleanup_next_029":"verify_next_029");
       await Promise.all(jobs.map(inspect));
       failures=0;
+      // While a batch was verified, another pair may have finished uploading.
+      // Drain it immediately; keep the usual delay on empty polls or failure.
+      if(!clean&&jobs.length)continue;
     }catch(e){
       console.warn("Worker retry",mode,e.message.slice(0,58));
       if(!active||++failures>=12)throw Error("Worker paused. Check role and lease health.");

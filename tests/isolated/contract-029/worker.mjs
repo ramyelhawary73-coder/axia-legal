@@ -22,8 +22,16 @@ export function makeConverter(script,standby=false){
     }
   }
   function start(){
-    const child=spawn(process.env.CODEX_PRIMARY_RUNTIME_PYTHON||"python3",[script,"--worker"],
-      {stdio:["pipe","pipe","ignore"],env:{AXIA_PDF_029:process.env.AXIA_PDF_029,PATH:process.env.PATH,LANG:"C.UTF-8",HOME:process.env.HOME,LIBREOFFICE_PROGRAM:process.env.LIBREOFFICE_PROGRAM,LD_LIBRARY_PATH:process.env.AXIA_PDF_029==="pango"?undefined:process.env.LIBREOFFICE_PROGRAM,SAL_USE_VCLPLUGIN:"svp"}});
+    const direct=process.env.AXIA_PDF_029==="pango";
+    const child=spawn(process.env.CODEX_PRIMARY_RUNTIME_PYTHON||"python3",[script,"--worker"],{
+      stdio:["pipe","pipe","ignore"],
+      env:{
+        AXIA_PDF_029:process.env.AXIA_PDF_029,PATH:process.env.PATH,LANG:"C.UTF-8",
+        HOME:process.env.HOME,LIBREOFFICE_PROGRAM:process.env.LIBREOFFICE_PROGRAM,
+        LD_LIBRARY_PATH:direct?undefined:process.env.LIBREOFFICE_PROGRAM,
+        PYTHONNOUSERSITE:"1",PYTHONDONTWRITEBYTECODE:"1",SAL_USE_VCLPLUGIN:"svp"
+      }
+    });
     const fail=()=>{
       if(child!==worker)return;
       const task=pending;
@@ -75,8 +83,11 @@ export function makeConverter(script,standby=false){
 // Bound both memory and queue depth. Keep each LibreOffice profile process-local.
 export function makePool(script){
   const primary=makeConverter(script,process.env.AXIA_PREPARE_029==="1");
-  const workers=[makeConverter(script),primary];
-  const available=[...workers],queue=[];
+  // The direct renderer is fast enough to serialize conversion on each host.
+  // Upload and verification of the preceding pair can still run concurrently.
+  // This avoids a second Python startup on a burst immediately after idle.
+  const spare=process.env.AXIA_PDF_029==="pango"?null:makeConverter(script);
+  const available=spare?[spare,primary]:[primary],queue=[];
   let rendered=false;
   async function run(model){
     if(queue.length>=6)throw new Error("Local export queue full");
@@ -91,8 +102,8 @@ export function makePool(script){
   }
   // Avoid two competing cold starts when one new draft receives duplicate submissions.
   run.prepare=()=>{
-    workers[1].prepare();
-    if(rendered)workers[0].prepare();
+    primary.prepare();
+    if(rendered)spare?.prepare();
   };
   return run;
 }

@@ -40,6 +40,16 @@ async function verify({n,revision},i=0){
     const {bytes}=await go({action:"download",id:f.id},actor(n),nodeAt(i+1));
     const {rows}=await db.query("select content_hash from documents where id=$1 and matter_id=$2",[f.id,scope(n).matterId]);
     assert.equal(createHash("sha256").update(bytes).digest("hex"),rows[0].content_hash);
+    if(f.kind==="docx"){
+      const {rows:[saved]}=await db.query(`select payload->'pilot'->'sections' as sections,payload->>'caseNumber' as number
+        from legal_drafts where matter_id=$1 and revision=$2 and not archived`,[scope(n).matterId,revision]);
+      assert.ok(saved?.sections.length===6&&saved.number);
+      // This full round-trip check is deliberately outside the timed HTTP batch.
+      execFileSync("python3",["integration/check-word.py"],{input:JSON.stringify({
+        ...saved,revision,docx:Buffer.from(bytes).toString("base64")
+      })});
+      console.log("PASS downloaded Word matches all six sections, revision and xml:space");
+    }
     if(f.kind==="pdf"){
       const pages=execFileSync("pdftotext",["-layout","-","-"],{input:bytes,encoding:"utf8"}).split("\f").filter(p=>p.trim());
       assert.equal(pages.length,3);
@@ -90,6 +100,7 @@ async function afterIdle(){
   await Promise.all(prior.map(verify));
   const tasks=independentIdle?await Promise.all([2,3,4,5].map(save)):Array(4).fill(await save(3));
   const before=await workers();
+  if(process.argv.includes("--single-renderer"))assert.ok(before.every(h=>h.processes.length===1));
   console.log("Idle start, renderer counts",before.map(h=>h.processes.length).join(","));
   const start=performance.now();
   await wait(315000);
@@ -110,6 +121,11 @@ async function afterIdle(){
     console.log("PASS four independent post-idle pairs and hashes on the opposite server");
     report("independent",reports.map(r=>r.ms));
     assert.ok(reports.every(r=>r.ms<5000),"Slow independent archive after idle");
+    if(process.argv.includes("--improve-margin")){
+      const maximum=Math.max(...reports.map(r=>r.ms));
+      assert.ok(maximum<4595,"Post-idle independent peak did not improve over 6a9f973");
+      console.log("PASS post-idle independent headroom ms",Math.floor(5000-maximum));
+    }
     return;
   }
   const [test]=tasks;

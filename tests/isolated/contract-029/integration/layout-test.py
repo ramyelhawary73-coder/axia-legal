@@ -64,3 +64,35 @@ with TemporaryDirectory() as work:
     else:
         raise AssertionError("Missing glyph accepted")
     print("PASS PDF page breaks,", len(marker), "unique markers, repeated warning, unsupported glyph rejected")
+
+# Negative control: keep identical paragraph text while stripping only the Word
+# whitespace metadata. Download validation must detect the damaged XML.
+with TemporaryDirectory() as work:
+    import json
+    from base64 import b64encode
+    from io import BytesIO
+
+    model = dict(number="TEST-029", revision=8, warning="نسخة غير معتمدة",
+                 sections=[dict(title=f"البند {i}", text="فقرة اختبار") for i in range(6)])
+    model["sections"][-1]["text"] += " "
+    folder = Path(work)
+    export.prepare_styles(folder)
+    export.__file__ = str(folder / "export.py")
+    original = folder / "stress.docx"
+    export.fill_word(original, list(export.layout(model)))
+    damaged = BytesIO()
+    with ZipFile(original) as source, ZipFile(damaged, "w") as target:
+        for key in source.namelist():
+            data = source.read(key)
+            if key == "word/document.xml":
+                assert data.count(b' xml:space="preserve"') == 1
+                data = data.replace(b' xml:space="preserve"', b'')
+            target.writestr(key, data)
+    for content, valid in [(original.read_bytes(), True), (damaged.getvalue(), False)]:
+        payload = json.dumps({**model, "docx": b64encode(content).decode()})
+        run = subprocess.run([sys.executable, str(root / "integration/check-word.py")],
+                             input=payload, text=True, capture_output=True, check=False)
+        assert (run.returncode == 0) is valid, run.stderr
+        if not valid:
+            assert "AssertionError" in run.stderr
+    print("PASS intact downloaded Word accepted, missing xml:space rejected with identical text")
