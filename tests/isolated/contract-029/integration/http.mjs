@@ -6,10 +6,10 @@ export const secondary="http://127.0.0.1:3150";
 export const stack="http://127.0.0.1:54321";
 export const sessions=JSON.parse(readFileSync(join(process.env.LOCAL029_WORK,"sessions.json"),"utf8"));
 export const anon=readFileSync(join(process.env.LOCAL029_WORK,"status.env"),"utf8").match(/^ANON_KEY="([^"]+)"$/m)[1];
-export function api(path,actor=1,body,host=local){
+export function api(path,actor=1,body,host=local,signal){
   assert.ok(host===local||host===secondary);
   const cookie=Object.entries(sessions[actor]?.cookies??{}).map(([k,v])=>k+"="+v).join("; ");
-  return fetch(host+path,{method:body?"POST":"GET",headers:{cookie,Origin:host,"Content-Type":"application/json"},
+  return fetch(host+path,{signal,method:body?"POST":"GET",headers:{cookie,Origin:host,"Content-Type":"application/json"},
     body:body?JSON.stringify(body):undefined,redirect:"error"});
 }
 export async function go(body,actor=1,host=local){

@@ -13,15 +13,21 @@ const cold=process.argv.includes("--cold");
 const independentIdle=process.argv.includes("--idle-independent");
 const idle=independentIdle||process.argv.includes("--idle");
 assert.ok(!(cold&&idle));
-const dual=cold||idle||process.argv.includes("--dual");
+const boundary=process.argv.includes("--boundary");
+const stress=boundary||process.argv.includes("--stress");
+const dual=stress||cold||idle||process.argv.includes("--dual");
 const nodeAt=i=>dual&&i%2?secondary:local;
 const db=database();
 await db.connect();
 // Avoid exhausting the 50-version UI history on a restored synthetic database.
 const fresh=process.argv.includes("--fresh-matters");
-const matters=new Map([2,3,4,5].map(n=>[n,fresh?randomUUID():uid(20+n)]));
-const scope=n=>({matterId:matters.get(n),clientId:uid(n===2?32:33)});
-const actor=n=>n===2?2:1;
+if(stress)assert.ok(fresh&&!cold&&!idle&&process.env.AXIA_COLD_029==="1");
+const peak=16, rounds=3;
+const ids=Array.from({length:stress?peak*rounds:4},(_,i)=>i+2);
+const matters=new Map(ids.map(n=>[n,fresh?randomUUID():uid(20+n)]));
+// Alternate tenants every two requests so each listener receives both.
+const actor=n=>stress?1+Math.floor((n-2)/2)%2:n===2?2:1;
+const scope=n=>({matterId:matters.get(n),clientId:uid(actor(n)===2?32:33)});
 const values=structuredClone(sample);
 const text="نص اختبار لقياس امتداد الفقرة عبر أسطر متتابعة مع مراعاة اتجاه الكتابة باللغة العربية. ";
 for(const k of ["scope","deliverables","acceptance","remedy","previous","confidentiality","termination","disputes","attachments","terms"])
@@ -75,11 +81,12 @@ try{
     for(const [n,id] of matters){
       const copy=await db.query(`insert into matters(id,organization_id,client_id,case_number,title,created_by)
         select $1,organization_id,client_id,$2,title,created_by from matters where id=$3`,
-        [id,"تزامن "+n+" "+id.slice(0,8),uid(n===2?22:23)]);
+        [id,"تزامن "+n+" "+id.slice(0,8),uid(actor(n)===2?22:23)]);
       assert.equal(copy.rowCount,1);
     }
   }
-  if(idle)await afterIdle();
+  if(stress)await pressure();
+  else if(idle)await afterIdle();
   else if(cold)await firstArchives();
   else await throughput();
 }finally{await db.end();}
@@ -214,4 +221,90 @@ function report(size,times){
   times.sort((a,b)=>a-b);
   console.log("concurrency",size,"n",times.length,"p50",Math.round(times[Math.ceil(times.length/2)-1]),
     "p95",Math.round(times[Math.ceil(.95*times.length)-1]),"max",Math.round(times.at(-1)),"over/equal 5s",times.filter(t=>t>=5000).length);
+}
+
+// Use distinct matters across consecutive waves. Preparation, retries and
+// cross-listener downloads never enter the latency distribution.
+async function chunks(items,fn){
+  const out=[];
+  for(let offset=0;offset<items.length;offset+=4)
+    out.push(...await Promise.all(items.slice(offset,offset+4).map(fn)));
+  return out;
+}
+async function wave(tasks,phase,round){
+  const start=performance.now();
+  // Only the boundary experiment delays the eighth dispatch to each
+  // listener. The clock includes time spent waiting in this test client.
+  const pending=[[],[]];
+  async function send({n,revision},i){
+    if(phase==="paced"&&i>=14)await Promise.race(pending[i%2]);
+    const host=nodeAt(i);
+    const entry={phase,round,width:tasks.length,index:i,port:new URL(host).port,tenant:actor(n)};
+    if(phase==="paced")entry.waitMs=Math.ceil(performance.now()-start);
+    try{
+      const res=await api("/api/pilot-029",actor(n),{action:"archive",...scope(n),revision},host,AbortSignal.timeout(30000));
+      const body=await res.text();
+      entry.status=res.status;
+      if(res.ok){
+        const result=JSON.parse(body);
+        assert.equal(result.revision,revision);
+        assert.equal(typeof result.reused,"boolean");
+        entry.reused=result.reused;
+      }
+    }catch(error){
+      if(!(error instanceof TypeError||error.name==="TimeoutError"))throw error;
+      entry.status=error.name;
+    }
+    return {...entry,ms:Math.ceil(performance.now()-start)};
+  }
+  const results=await Promise.all(tasks.map((task,i)=>{
+    const job=send(task,i);
+    pending[i%2].push(job);
+    return job;
+  }));
+  for(const r of results)console.log("request",JSON.stringify(r));
+  return results;
+}
+async function pressure(){
+  let failed=0;
+  const plan=boundary?[["limit",14,rounds],["paced",peak,rounds]]:[["before",4,1],["load",8,rounds],["load",12,rounds],
+    ["load",peak,rounds],["same",peak,rounds],["after",4,1]];
+  for(const [phase,width,count] of plan){
+    const same=phase==="same";
+    const tasks=await chunks(ids.slice(0,count*(same?1:width)),save);
+    const results=[];
+    for(let i=0;i<count;i++){
+      const batch=same?Array(width).fill(tasks[i]):tasks.slice(i*width,(i+1)*width);
+      results.push(...await wave(batch,phase,i+1));
+    }
+    const good=results.filter(r=>r.status===200);
+    const slow=good.filter(r=>r.ms>=5000).length;
+    failed+=results.length-good.length+slow;
+    console.log("phase",phase,width,"ok",good.length,"total",results.length,"slow",slow);
+    if(good.length)report(width,good.map(r=>r.ms));
+    // A lost response can hide a committed pair. Retry separately using
+    // the original revision, never replace the original result.
+    for(const [i,task] of tasks.entries()){
+      const replies=same?results.slice(i*width,(i+1)*width):[results[i]];
+      const ok=replies.filter(r=>r.status===200);
+      if(ok.length===replies.length)assert.equal(ok.filter(r=>!r.reused).length,1);
+      if(!ok.length){
+        const [retry]=await wave([task],"retry",i+1);
+        assert.equal(retry.status,200);
+      }
+    }
+    await chunks(tasks,same?t=>verify(t,0):verify);
+    if(same)await chunks(tasks,t=>verify(t,1));
+    for(const {n,revision} of tasks){
+      // A rejected request leaves an abandoned reservation for the cleaner.
+      // The final audit separately requires all abandoned jobs to be cleaned.
+      const {rows}=await db.query(`select verified_at is not null and finished_at is not null as committed,
+        abandoned_at is not null and finished_at is null as abandoned
+        from private.review_uploads where matter=$1 and revision=$2`,[scope(n).matterId,revision]);
+      assert.equal(rows.filter(r=>r.committed).length,1);
+      assert.ok(rows.every(r=>r.committed||r.abandoned));
+    }
+    console.log("PASS",phase,width,tasks.length,"unique verified pairs with matching Word and PDF");
+  }
+  assert.equal(failed,0,"All original replies must be HTTP 200 in under 5000 ms");
 }
