@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import realtyReview from "@/lib/legal-templates/realty-review.json";
 import fieldsReview from "@/lib/legal-templates/fields-review.json";
 import appealsReview from "@/lib/legal-templates/appeals-review.json";
 import expandedReview from "@/lib/legal-templates/expanded-review.json";
@@ -12,14 +13,15 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const collections = [...fieldsReview.forms, ...appealsReview.forms];
+const batches = [realtyReview, fieldsReview, appealsReview];
+const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
-const fieldIds = new Set(fieldsReview.forms.map(({id})=>id));
+const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({جنايات:"جنايه",مذكرات:"مذكره",دعاوي:"دعوي",صحف:"صحيفه",عقود:"عقد"}[w] || w))
+    .map(w=>({إيجارات:"ايجار",ايجارات:"ايجار",جنايات:"جنايه",مذكرات:"مذكره",دعاوي:"دعوي",صحف:"صحيفه",عقود:"عقد"}[w] || w))
     .filter(w=>!["فارغ","فارغه","فاضي","فاضيه","نموذج","نماذج","صيغه","صيغ"].includes(w));
 }
 
@@ -30,7 +32,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
   const [practice,setPractice] = useState("");
   const [stage,setStage] = useState("");
   const stages = new Map<string, number>();
-  const hasFields = fieldsReview.forms.some(({id})=>copies[id]);
+  const latest = batchIds.find(ids=>Array.from(ids).some(id=>copies[id]));
   for (const {id} of collections) {
     const name = copies[id]?.stage;
     if (name) stages.set(name,(stages.get(name) ?? 0)+1);
@@ -42,7 +44,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     ...(expanded ? [["petitions","طلبات وادعاء"]] : []),["new","الدفعة الأخيرة"]];
   const rank = (id: string) => {
     const {kind,expanded:recent} = copies[id];
-    if (fieldIds.has(id)) return -2;
+    if (latest?.has(id)) return -2;
     if (copies[id].stage) return -1;
     if (recent) return id.startsWith("AX-LIT-") ? Number(id.slice(-2)) : 25;
     if (kind==="دعوى" || kind==="دفاع") return id==="AX-DOC-068" ? 26 : 27;
@@ -58,7 +60,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     const { kind, paragraphs:[title], practice:branch, topic, expanded:recent } = copies[id];
     if (practice && practice!==branch) return false;
     if (stage && stage!==copies[id].stage) return false;
-    if (filter==="new" && !(hasFields ? fieldIds.has(id) : hasStages ? copies[id].stage : expanded ? recent : kind)) return false;
+    if (filter==="new" && !(latest ? latest.has(id) : expanded ? recent : kind)) return false;
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
     if ((filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
     const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
