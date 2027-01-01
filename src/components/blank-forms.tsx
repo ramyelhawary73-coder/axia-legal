@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import ecoReview from "@/lib/legal-templates/eco-review.json";
 import landReview from "@/lib/legal-templates/land-review.json";
 import digitalReview from "@/lib/legal-templates/digital-review.json";
 import civicReview from "@/lib/legal-templates/civic-review.json";
@@ -30,15 +31,22 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
+const stageLabels: Record<string, string> = {
+  "تقنين وضع اليد على أملاك الدولة الخاصة": "تقنين أملاك الدولة الخاصة",
+  "إدارة المخلفات والنفايات الخطرة": "المخلفات والنفايات الخطرة",
+  "الثروة السمكية والبحيرات والصيد": "الثروة السمكية والصيد",
+};
+
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({حيازات:"حيازه",تعاونيات:"تعاوني",تعاونيه:"تعاوني",مساقي:"مسقاه",ترع:"ترعه",طلمبات:"طلمبه",منتفعين:"منتفع",اراضي:"ارض",
+    .map(w=>({محاجر:"محجر",مناجم:"منجم",محميات:"محميه",بحيرات:"بحيره",مراكب:"مركب",شباك:"شبكه",صيادين:"صياد",صيادون:"صياد",
+      نفايات:"مخلفات",انبعاثات:"انبعاث",حيازات:"حيازه",تعاونيات:"تعاوني",تعاونيه:"تعاوني",مساقي:"مسقاه",ترع:"ترعه",طلمبات:"طلمبه",منتفعين:"منتفع",اراضي:"ارض",
       محافظ:"محفظه",موبايل:"محمول",تليفون:"هاتف",شرايح:"شريحه",خطوط:"خط",باقات:"باقه",راوتر:"جهاز توجيه",
       نقابات:"نقابه",جمعيات:"جمعيه",انديه:"نادي",اتحادات:"اتحاد",انتخابات:"انتخاب",مجالس:"مجلس",لاعبون:"لاعب",لاعبين:"لاعب",
       جوازات:"جواز",تصاريح:"تصريح",اقامات:"اقامه",اجانب:"اجنبي",تاشيرات:"تاشيره",جنسيات:"جنسيه",
@@ -117,7 +125,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
         onChange={e=>{setStage(e.target.value);setGroup("");setPractice("");setFilter("");setQuery("");}}>
         <option value="">أقسام التقاضي</option>
         {Array.from(stages,([name,count])=><option key={name} value={name}>
-          {name === "تقنين وضع اليد على أملاك الدولة الخاصة" ? "تقنين أملاك الدولة الخاصة" : name} ({count})
+          {stageLabels[name] ?? name} ({count})
         </option>)}
       </select>}
     </div>
