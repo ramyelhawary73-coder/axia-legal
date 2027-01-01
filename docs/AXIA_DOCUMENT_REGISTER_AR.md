@@ -883,3 +883,20 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح usufruct-index.html واستبعد مسار mortgage الأخير من متغير الإضافات ثم أعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابق الفحص الملفات السابقة البالغ عددها ٢٧٠٨ وتصنيفات Excel الأصلية الـ٧٢. لم يظهر تكرار في المعرفات والعناوين والبصمات وفحص التشابه النصي بعد استبعاد الحقول، ولا يحسم ذلك التقارب المعنوي. اجتازت مسودات Word فحص الصفحة الواحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّلت المكتبة محليًا ورُفضت إضافة غير معتمدة. عُرضت الأقسام السبعة وفُحص البحث والتنزيل في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا ZF01 وZT01 أصليهما.
+
+## الكفالة والتضامن والحوالة والحلول • ١٤٣٤ صيغة
+
+أضيفت ٤٠ مسودة إلى «أوراق التقاضي» بواقع ١٣ صحيفة دعوى و٢٠ مذكرة و٧ إعلانات وإنذارات. تشمل الكفالة المدنية ZK وعددها ٦، والكفالة التجارية ZB وعددها ٥، والتجريد والتقسيم ZD وعددها ٥، والتضامن بين المدينين ZG وعددها ٦، وحوالة الحق ZL وعددها ٦، وحوالة الدين ZN وعددها ٦، والحلول والرجوع ZR وعددها ٦. يتضمن surety-40.md الفهرس ومرجع المواد وحدود المراجعة.
+
+حُفظت المستندات داخل AXIA-Deeds خارج مسار الويب. بلغ حجم ملفات Word الجديدة ٤٣٧٠٤٧ بايت بعد استبعاد الصور المصغرة وأجزاء القالب غير المستخدمة. تحتوي حزمة AXIA-Surety-40-Update.zip على الجديد فقط مع الفهرس surety-index.html والدليل. تتطلب الروابط القديمة وجود المكتبة المكتملة حتى تحديث Mortgage. يستخدم سجل المراجعة المحلي ملفات Word مباشرة بعد مطابقة المسارات والمحتويات بالبصمات المعتمدة.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json
+```
+
+للرجوع افتح mortgage-index.html واستبعد مسار surety الأخير من متغير الإضافات ثم أعد تشغيل النسخة المعزولة دون حذف الملفات.
+
+طابقت الملفات السابقة البالغ عددها ٢٧٤٨ سجلها، واحتفظت تصنيفات Excel الأصلية الـ٧٢ بترتيبها. لم يظهر تكرار للمعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الخانات، ولا يحسم الفحص التطابق المعنوي. ظهرت كل مسودة قبل التعبئة في صفحة واحدة. حُمّل السجل المعزول ورُفضت إضافة غير معتمدة.
+اجتاز أرشيف التحديث فحص السلامة، وعُرضت الأقسام السبعة وفُحص البحث والتنزيل محليًا في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل. طابق الملفان المنزّلان ZK01 وZL02 الأصلين.

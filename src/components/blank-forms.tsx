@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import suretyReview from "@/lib/legal-templates/surety-review.json";
 import mortgageReview from "@/lib/legal-templates/mortgage-review.json";
 import usufructReview from "@/lib/legal-templates/usufruct-review.json";
 import possessionReview from "@/lib/legal-templates/possession-review.json";
@@ -43,7 +44,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -69,6 +70,7 @@ function terms(value: string) {
       شركاء:"شريك",مزادات:"مزاد",انصبه:"نصيب",شايعه:"شايع",زمانيه:"زمنيه",
       حايزين:"حايز",حايزون:"حايز",غاصبين:"غاصب",غاصبون:"غاصب",غصب:"غاصب",مخازن:"مخزن",اعمال:"عمل",جديده:"جديد",
       منتفعون:"منتفع",اغراس:"غراس",اشجار:"شجر",اكشاك:"كشك",
+      كفلاء:"كفيل",كفالات:"كفاله",حوالات:"حواله",مدينين:"مدين",مدينون:"مدين",ديون:"دين",متضامنين:"متضامن",متضامنون:"متضامن",
       رهون:"رهن",داينين:"داين",داينون:"داين",مرتهنين:"مرتهن",مرتهنون:"مرتهن",امتيازات:"امتياز",
       ملاك:"مالك",مؤجرين:"مؤجر",مؤجرون:"مؤجر",شقق:"شقه",بدائل:"بديل",توكيلات:"توكيل",وكلاء:"وكيل",محررات:"محرر",مشهرات:"مشهر",ورثه:"وارث",حصص:"حصه",وحدات:"وحده",صحائف:"صحيفه",
       عقارات:"عقار",قطع:"قطعه",طلبات:"طلب",تصرفات:"تصرف",مركبات:"مركبه",سيارات:"سياره",رخص:"رخصه",حافلات:"حافله",اتوبيسات:"حافله",اتوبيس:"حافله",
