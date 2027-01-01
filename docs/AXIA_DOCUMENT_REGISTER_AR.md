@@ -1156,3 +1156,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح nbfinance-index.html واستبعد مسار dealers الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٣٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا RA01 وRM01 الأصلين.
+
+## منازعات الأوراق التجارية في مصر | ٢١١٤ صيغة Word
+
+أضيفت إلى أوراق التقاضي ٩ صحف دعاوى وصحيفة تظلم و١٥ مذكرة دفاع و٦ إنذارات وإخطارات وعريضتا أمر أداء وعريضة حجز تحفظي و٥ طلبات ومعارضة مصرفية. لكل باب خمس صيغ تشمل الشيكات SA والكمبيالات SB والسندات لأمر SD والتظهير SE والضمان الاحتياطي SF والاحتجاج الصرفي SG والرجوع الصرفي SJ والتقادم الصرفي SK. يمكن البحث عن «الأوراق التجارية» و«بروتستو». يتضمن bills-40.md فهرس الدفعة وملاحظات إجرائية وجدول مراجعة المواعيد ومرجع قانون التجارة.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٧٩٣٧٤ بايت. تضم حزمة AXIA-Bills-40-Update.zip البالغ حجمها ٥٥٦٥١٢ بايت المستندات الأربعين والدليل والفهرس bills-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Dealers.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json:/workspace/legal-source/nbfinance/offline-delta.json:/workspace/legal-source/dealers/offline-delta.json:/workspace/legal-source/bills/offline-delta.json
+```
+
+للرجوع افتح dealers-index.html واستبعد مسار bills الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٤٢٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا SD01 وSG02 الأصلين.
