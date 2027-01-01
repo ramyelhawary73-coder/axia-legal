@@ -1060,3 +1060,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح agency-index.html واستبعد مسار lease الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣١٤٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام السبعة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا JB01 وJF03 الأصلين.
+
+## الشركات المدنية وشركات الأشخاص في مصر | ١٨٧٤ صيغة Word
+
+انضمت إلى أوراق التقاضي ١٧ صحيفة دعوى و١٦ مذكرة و٥ إنذارات وإعلانات وطلبان. تضم الدفعة حصص الشركات المدنية KA وعددها ٥، وشركات الأشخاص التجارية KB وعددها ٦، ومحاسبة الشركاء وتوزيع الأرباح والخسائر KC وعددها ٦، وإدارة الشركة وعزل المدير KD وعددها ٥، وخروج الشريك وفصله KE وعددها ٦، وبطلان الشركة وحلها KF وعددها ٥، والتصفية ومحاسبة المصفي KG وعددها ٧. يتضمن partners-40.md العناوين وإرشادات الاستعمال والمراجعة القانونية.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٧٨١٠١ بايت. تضم حزمة AXIA-Partners-40-Update.zip البالغ حجمها ٥٣٧٤٨٨ بايت المستندات الأربعين والدليل والفهرس partners-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Lease.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json
+```
+
+للرجوع افتح lease-index.html واستبعد مسار partners الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣١٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام السبعة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا KA01 وKG02 الأصلين.
