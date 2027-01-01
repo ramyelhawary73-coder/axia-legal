@@ -916,3 +916,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح surety-index.html واستبعد مسار discharge الأخير من متغير الإضافات ثم أعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت النسخ السابقة البالغ عددها ٢٧٨٨ السجل، وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم ذلك التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. عُرضت الأقسام السبعة وفُحص البحث والتنزيل في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا ZO01 وZM02 الأصلين.
+
+## صحة العقود والصورية وعيوب الإرادة والفسخ • ١٥١٤ صيغة
+
+أضيفت ٤٠ مسودة إلى «أوراق التقاضي» في التخصص المدني، منها ١٥ صحيفة و١٨ مذكرة و٤ إنذارات و٣ طلبات. تضم بطلان العقود وإبطالها YN وعددها ٦، والصورية YP وعددها ٥، والغلط YG والتدليس YD والاستغلال YX ولكل منها ٤، والإكراه YK وعددها ٣، والفسخ القضائي والانفساخ YJ والشرط الفاسخ الصريح YC ولكل منهما ٥، والدفع بعدم التنفيذ YW وعددها ٤. يجمع بحث «عيوب الإرادة» ١٥ صيغة في الدفعة الأخيرة. يورد validity-40.md العناوين والمراجع وحدود المراجعة.
+
+بلغ مجموع أحجام ملفات Word الجديدة ٤٣٨٦٠٩ بايت. تُضم حزمة AXIA-Validity-40-Update.zip البالغ حجمها ٦٦٤٣٩٦ بايت إلى المكتبة المحلية بعد تحديث Discharge. تقتصر على ملفات الدفعة والدليل والفهرس validity-index.html الذي يفك ضغط بياناته محليًا. تبقى المستندات خارج مسار الويب.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json
+```
+
+للرجوع افتح discharge-index.html واستبعد مسار validity الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة. تبقى الملفات محفوظة.
+
+طابق الفحص النسخ السابقة البالغ عددها ٢٨٢٨ وتصنيفات Excel الأصلية الـ٧٢. لم يُرصد تكرار للمعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل الفحص الأقسام التسعة والبحث والتنزيل في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا YN01 وYC03 الأصلين.
