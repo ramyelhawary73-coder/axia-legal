@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import nbfinanceReview from "@/lib/legal-templates/nbfinance-review.json";
 import securitiesReview from "@/lib/legal-templates/securities-review.json";
 import capitalReview from "@/lib/legal-templates/capital-review.json";
 import corporateReview from "@/lib/legal-templates/corporate-review.json";
@@ -58,7 +59,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -67,6 +68,14 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "التأجير التمويلي": "إيجار تمويلي مستأجر مؤجر أصل مؤجر",
+  "التخصيم": "تخصيم فواتير المخصم حقوق مالية",
+  "التمويل العقاري": "تمويل عقاري عقار ضامن ممول مستثمر",
+  "التمويل الاستهلاكي": "تمويل استهلاكي شركة تمويل المستهلك",
+  "تمويل المشروعات المتوسطة": "تمويل مشروع متوسط منشأة متوسطة",
+  "تمويل المشروعات الصغيرة": "تمويل مشروع صغير منشأة صغيرة",
+  "تمويل المشروعات متناهية الصغر": "تمويل متناهي الصغر مشروع متناهي الصغر",
+  "الضمانات المنقولة": "الضمانات المنقولة ضمان منقول سجل إشهار حق الضمان",
   "سوق المال والبورصة": "سوق رأس المال بورصة الأوراق المالية إفصاح",
   "شركات السمسرة": "شركة سمسرة وساطة وسيط بورصة الأوراق المالية",
   "التداول غير المشروع والتلاعب بالأسعار": "سوق المال البورصة تداول غير مشروع",
