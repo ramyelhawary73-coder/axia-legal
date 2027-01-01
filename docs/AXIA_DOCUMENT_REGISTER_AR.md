@@ -1108,3 +1108,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح corporate-index.html واستبعد مسار capital الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٢٦٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا MA01 وMG01 الأصلين.
+
+## سوق رأس المال والبورصة في مصر | ١٩٩٤ صيغة Word
+
+أضيفت إلى أوراق التقاضي ١٢ صحيفة دعوى و٨ مذكرات و٦ إنذارات و١٤ طلبًا تشمل التظلمات والبلاغات والشكاوى. لكل باب خمس صيغ. تشمل سوق المال والبورصة NA وشركات السمسرة NC والتداول غير المشروع والتلاعب بالأسعار ND وصناديق الاستثمار NE والسندات والتوريق NH وصكوك الشركات NI ومسؤولية أمناء الحفظ NJ وتظلمات الرقابة المالية NK. يتضمن securities-40.md العناوين ومراجع الهيئة وجدول مواعيد التظلمات.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٧٧٢٦٩ بايت. تضم حزمة AXIA-Securities-40-Update.zip البالغ حجمها ٥٤٥٦٩٩ بايت المستندات الأربعين والدليل والفهرس securities-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Capital.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json
+```
+
+للرجوع افتح capital-index.html واستبعد مسار securities الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٣٠٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا NA01 وNK02 الأصلين.
