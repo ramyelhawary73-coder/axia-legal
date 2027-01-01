@@ -1220,3 +1220,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح shops-index.html واستبعد مسار wares الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٥٤٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا VB01 وVO02 الأصلين.
+
+## البيع بالتصفية والمزاد والرهن التجاري في مصر | ٢٢٧٤ صيغة Word
+
+أضيفت ١٠ صحف دعاوى و١١ مذكرة و٨ إنذارات و٣ عرائض و٧ طلبات وشكوى. لكل باب خمس صيغ تشمل التصفية الموسمية WH والمزاد العلني التجاري WJ ومسؤولية المثمنين WK ونفاذ الرهن وحيازته WO وصيانته واستبداله WQ وتكملة الضمان WR وبيع المرهون WS واستيفاء الدين واسترداد الفائض WT. ابحث عن «المزادات والرهن» أو اختر الدفعة الأخيرة. يضم auctions-40.md دليل اختيار الصيغ ومراجعة مواعيد المزايدة والتنفيذ.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٧٧٩٦٥ بايت. تضم حزمة AXIA-Auctions-40-Update.zip البالغ حجمها ٥٦٦٩٤٦ بايت المستندات الأربعين والدليل والفهرس auctions-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Wares.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json:/workspace/legal-source/nbfinance/offline-delta.json:/workspace/legal-source/dealers/offline-delta.json:/workspace/legal-source/bills/offline-delta.json:/workspace/legal-source/bankops/offline-delta.json:/workspace/legal-source/shops/offline-delta.json:/workspace/legal-source/wares/offline-delta.json:/workspace/legal-source/auctions/offline-delta.json
+```
+
+للرجوع افتح wares-index.html واستبعد مسار auctions الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٥٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا WJ03 وWS01 الأصلين.
