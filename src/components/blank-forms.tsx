@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import capitalReview from "@/lib/legal-templates/capital-review.json";
 import corporateReview from "@/lib/legal-templates/corporate-review.json";
 import partnersReview from "@/lib/legal-templates/partners-review.json";
 import leaseReview from "@/lib/legal-templates/lease-review.json";
@@ -56,7 +57,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -65,6 +66,14 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "زيادة رأس مال الشركات": "زيادة رأس المال شركة مساهمة زيادة رأس المال المصدر",
+  "تخفيض رأس المال": "خفض رأس مال الشركات إنقاص رأس المال",
+  "الاكتتاب وحقوق الأولوية": "حق الأولوية في الاكتتاب أسهم الزيادة",
+  "اندماج الشركات": "دمج شركة دامجة مندمجة",
+  "تقسيم الشركات": "انقسام الشركات شركة منقسمة تقسيم الشركة",
+  "تغيير الشكل القانوني للشركة": "تحويل شكل الشركة القانوني تحول الشركات",
+  "الاستحواذ على الشركات": "صفقات الاستحواذ شركة مستهدفة",
+  "تقييم الحصص العينية": "تقويم الحصة العينية تقدير الحصص العينية",
   "الشركات ذات المسؤولية المحدودة": "شركة ذات مسئولية محدودة ذ م م",
   "نقل الحصص واستردادها": "شركة ذات مسؤولية محدودة حصة الشريك انتقال الحصص",
   "تداول الأسهم ونقل ملكيتها": "شركة مساهمة نقل الأسهم إيداع مركزي",
@@ -127,6 +136,8 @@ const stageSearchTerms: Record<string, string> = {
 
 // A combined section can contain two distinct legal concepts.
 function searchableStage(id: string, stage?: string) {
+  if (/^AX-LIT-(MC0[12]|MG02|MH0[124]|MI01)$/.test(id)) return stage + " اعتراضات الدائنين حقوق الدائن";
+  if (/^AX-LIT-(MA0[14]|MC0[35]|MG0[145]|MH0[35]|MI02|MK03)$/.test(id)) return stage + " اعتراضات المساهمين اعتراض المساهم";
   if (/^AX-LIT-LB0[1-4]$/.test(id)) return "نقل الحصص واستردادها استرداد الحصة بيع الحصص";
   if (/^AX-LIT-LB0[56]$/.test(id)) return "نقل الحصص";
   if (/^AX-LIT-KB0[12]$/.test(id)) return "شركات الأشخاص شركة التضامن الشريك المتضامن";
