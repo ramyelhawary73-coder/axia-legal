@@ -980,3 +980,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح performance-index.html واستبعد مسار modalities الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٢٩٤٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم هذا الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا VS01 وVC03 الأصلين.
+
+## تكوين العقد والنيابة وآثار العقد بالنسبة للغير • ١٦٧٤ صيغة
+
+أضيفت إلى «أوراق التقاضي» في التخصص المدني ٤٠ مسودة منها ١٦ صحيفة دعوى و١٨ مذكرة و٤ إنذارات وطلبا خبرة. تضم الدفعة الإيجاب والقبول UO وعددها ٨، والوعد بالتعاقد UP والعربون والعدول UB بواقع ٦ لكل باب، والنيابة في التعاقد والتعاقد مع النفس UN وعددها ٧، وعقود الإذعان UD وعددها ٥، والاشتراط لمصلحة الغير والتعهد عن الغير UG وعددها ٨. يفصل البحث بين ٥ صيغ اشتراط و٣ صيغ تعهد، ويتيح العثور على صيغتي التعاقد مع النفس. يتضمن formation-40.md العناوين والمراجع وحدود الاستعمال.
+
+حُفظت ملفات Word خارج مسار الويب بحجم إجمالي ٢٧٩٢٢٩ بايت. أمكن تقليل الحجم بحذف أجزاء القالب غير المستخدمة في الملفات الجديدة مع إبقاء الخطوط والألوان الصريحة. تضم حزمة AXIA-Formation-40-Update.zip البالغ حجمها ٥٢٥٤٤٨ بايت المستندات الأربعين والدليل والفهرس المضغوط formation-index.html. يتطلب فتح الصيغ الأقدم وجود الدفعات السابقة حتى Modalities.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json
+```
+
+للرجوع افتح modalities-index.html واستبعد مسار formation الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٢٩٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم هذا الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا UB01 وUN06 الأصلين.
