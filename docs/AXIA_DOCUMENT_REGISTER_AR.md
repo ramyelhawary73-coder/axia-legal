@@ -1012,3 +1012,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح formation-index.html واستبعد مسار sale الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٠٢٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا UM01 وUX02 الأصلين.
+
+## الهبة والمقايضة والقرض المدني والصلح في مصر | ١٧٥٤ صيغة Word
+
+أضيفت إلى أوراق التقاضي المدنية ١٤ صحيفة دعوى و٢١ مذكرة و٥ إنذارات. تتوزع على انعقاد الهبة وآثارها GH وعددها ٦، والرجوع في الهبة GK وعددها ٧، والهبة المستترة والهبة بعوض GB وعددها ٦، والمقايضة GX وعددها ٥، والقرض المدني GQ وعددها ٧، والصلح وآثاره والطعن عليه GS وعددها ٩. يفصل البحث بين صيغتي الهبة المستترة وأربع صيغ للعوض. يتضمن gift-40.md العناوين وإرشادات المراجعة القانونية.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٧٨١٥٥ بايت. تضم حزمة AXIA-Gift-40-Update.zip البالغ حجمها ٥٢٨١٠٣ بايت المستندات الأربعين والدليل والفهرس gift-index.html. يتطلب فتح الصيغ الأقدم وجود الدفعات السابقة حتى Sale.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json
+```
+
+للرجوع افتح sale-index.html واستبعد مسار gift الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٠٦٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا GK01 وGS03 الأصلين.

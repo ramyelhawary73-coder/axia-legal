@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import giftReview from "@/lib/legal-templates/gift-review.json";
 import saleReview from "@/lib/legal-templates/sale-review.json";
 import formationReview from "@/lib/legal-templates/formation-review.json";
 import modalitiesReview from "@/lib/legal-templates/modalities-review.json";
@@ -51,7 +52,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -60,6 +61,11 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "انعقاد الهبة وآثارها": "واهب موهوب له تبرع",
+  "الرجوع في الهبة": "رد الهبة رجوع الواهب الموهوب له",
+  "المقايضة": "مبادلة بدل متقايضين",
+  "القرض المدني": "المقرض المقترض قروض مدنية",
+  "الصلح وآثاره والطعن عليه": "التصالح تسوية المنازعات",
   "نقص وزيادة مساحة المبيع": "عجز المساحة الزيادة في المقدار",
   "ضمان العيوب الخفية": "العيب الخفي ضمان المبيع",
   "ضمان التعرض والاستحقاق": "ضمان الاستحقاق تعرض البائع",
@@ -90,6 +96,8 @@ const stageSearchTerms: Record<string, string> = {
 
 // A combined section can contain two distinct legal concepts.
 function searchableStage(id: string, stage?: string) {
+  if (/^AX-LIT-GB0[12]$/.test(id)) return "الهبة المستترة البيع الساتر للهبة";
+  if (/^AX-LIT-GB0[3-6]$/.test(id)) return "الهبة بعوض العوض التكليف";
   if (/^AX-LIT-UG0[1-5]$/.test(id)) return "الاشتراط لمصلحة الغير المشترط المنتفع";
   if (/^AX-LIT-UG0[6-8]$/.test(id)) return "التعهد عن الغير المتعهد";
   if (/^AX-LIT-UN0[1-5]$/.test(id)) return "النيابة في التعاقد النائب الأصيل";

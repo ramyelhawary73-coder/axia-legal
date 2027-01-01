@@ -2,6 +2,7 @@
 import {readFile} from "node:fs/promises";
 import {delimiter,join} from "node:path";
 import { downloads } from "@/lib/legal-templates/blank-sources";
+import giftReview from "@/lib/legal-templates/gift-review.json";
 import saleReview from "@/lib/legal-templates/sale-review.json";
 import formationReview from "@/lib/legal-templates/formation-review.json";
 import modalitiesReview from "@/lib/legal-templates/modalities-review.json";
@@ -161,7 +162,7 @@ export async function POST(request:Request){
         // The isolated library can reuse its registered base without duplicating every document.
         if(digest!==transportReview.sha256)return denied();
         const layers=additionsPath.split(delimiter);
-        const localReviews=[sharesReview,possessionReview,usufructReview,mortgageReview,suretyReview,dischargeReview,validityReview,enrichmentReview,performanceReview,modalitiesReview,formationReview,saleReview];
+        const localReviews=[sharesReview,possessionReview,usufructReview,mortgageReview,suretyReview,dischargeReview,validityReview,enrichmentReview,performanceReview,modalitiesReview,formationReview,saleReview,giftReview];
         const expected=[deedsReview.additionsSha256,rentReview.additionsSha256,condoReview.additionsSha256,
           ...localReviews.map(review=>review.pathsSha256)];
         if(layers.length>expected.length || layers.some(layer=>!layer))return denied();
@@ -193,7 +194,7 @@ export async function POST(request:Request){
         }
         return reply(records);
       }
-      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256,landReview.sha256,ecoReview.sha256,tourReview.sha256,mediaReview.sha256,healthReview.sha256,transportReview.sha256,deedsReview.sha256,rentReview.sha256,condoReview.sha256,sharesReview.sha256,possessionReview.sha256,usufructReview.sha256,mortgageReview.sha256,suretyReview.sha256,dischargeReview.sha256,validityReview.sha256,enrichmentReview.sha256,performanceReview.sha256,modalitiesReview.sha256,formationReview.sha256,saleReview.sha256].includes(digest))return denied();
+      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256,landReview.sha256,ecoReview.sha256,tourReview.sha256,mediaReview.sha256,healthReview.sha256,transportReview.sha256,deedsReview.sha256,rentReview.sha256,condoReview.sha256,sharesReview.sha256,possessionReview.sha256,usufructReview.sha256,mortgageReview.sha256,suretyReview.sha256,dischargeReview.sha256,validityReview.sha256,enrichmentReview.sha256,performanceReview.sha256,modalitiesReview.sha256,formationReview.sha256,saleReview.sha256,giftReview.sha256].includes(digest))return denied();
       return reply(JSON.parse(payload.toString("utf8")));
     }
     if(b.action==="download"){
