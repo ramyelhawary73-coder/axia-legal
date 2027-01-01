@@ -38,7 +38,8 @@ function searchTerms(text: string) {
     .filter(word => word && !["عقد", "صيغه", "نموذج"].includes(word));
 }
 
-export function ContractRegister({ copies, onOpenContract029, folder = false }: {
+export function ContractRegister({ copies, onOpenContract029, folder = false, localFiles = false }: {
+  localFiles?: boolean;
   folder?: boolean;
   copies: ReviewCopies;
   onOpenContract029?: () => void;
@@ -79,7 +80,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
       <button type="button" aria-pressed={view==="register"} onClick={()=>setView("register")}>فهرس Excel ({ordered.length})</button>
       {!folder && <button type="button" aria-pressed={view==="links"} onClick={()=>setView("links")}>روابط الناشرين</button>}
     </div>
-    {view==="blank" ? <BlankForms copies={copies}/> : view==="links" ? <EgyptReferenceLinks/> : view==="files" ? <ContractDownloads folder={folder} pilot={pilot}/> : <>
+    {view==="blank" ? <BlankForms copies={copies} localFiles={folder && localFiles}/> : view==="links" ? <EgyptReferenceLinks/> : view==="files" ? <ContractDownloads folder={folder} pilot={pilot}/> : <>
     <div className="ar-tools">
       <label><Search size={20}/>
         <input type="search" aria-label="البحث في العقود والصيغ" placeholder="ابحث بالاسم أو رقم الصيغة"
@@ -145,7 +146,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false }: 
           <div className="ar-note">مسودة AXIA رقم {draft.version} للمراجعة الداخلية فقط. لم تُعتمد للتوقيع أو التقديم.</div>
           <div className="ar-files">
             {(["docx","pdf"] as const).map(fmt =>
-              <a key={fmt} download={current.id+"."+fmt} href={"data:"+formats[fmt]+";base64,"+draft.files[fmt]}>
+              <a key={fmt} download={current.id+"."+fmt} href={folder && localFiles ? "./"+draft.files[fmt] : "data:"+formats[fmt]+";base64,"+draft.files[fmt]}>
                 <Download size={18}/> {fmt === "pdf" ? "PDF" : "Word"}
               </a>)}
           </div>
