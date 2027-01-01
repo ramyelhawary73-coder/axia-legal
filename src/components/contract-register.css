@@ -99,7 +99,7 @@
   .ax-register nav.ar-specialty-tabs {grid-template-columns:repeat(2,1fr);gap:4px}
   .ax-register nav.ar-specialty-tabs button {background:#e0e9ed;font-size:13px}
   .ax-register nav.ar-specialty-tabs button[aria-pressed=true] {background:var(--ink)}
-  .ax-register nav.ar-specialty-tabs button:first-child {grid-column:1/-1}
+  .ax-register nav.ar-specialty-tabs button:first-child:nth-last-child(odd) {grid-column:1/-1}
   .ax-register .ar-specialties select {padding-inline:5px;font-size:14px}
 }
 .ax-register .ar-stage {grid-column:1/-1}

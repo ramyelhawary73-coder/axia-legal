@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import mediaReview from "@/lib/legal-templates/media-review.json";
 import tourReview from "@/lib/legal-templates/tour-review.json";
 import ecoReview from "@/lib/legal-templates/eco-review.json";
 import landReview from "@/lib/legal-templates/land-review.json";
@@ -32,13 +33,14 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 const stageLabels: Record<string, string> = {
+  "تراخيص القنوات والمواقع الإلكترونية": "تراخيص القنوات والمواقع",
   "تقنين وضع اليد على أملاك الدولة الخاصة": "تقنين أملاك الدولة الخاصة",
   "إدارة المخلفات والنفايات الخطرة": "المخلفات والنفايات الخطرة",
   "الثروة السمكية والبحيرات والصيد": "الثروة السمكية والصيد",
@@ -46,7 +48,9 @@ const stageLabels: Record<string, string> = {
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({فنادق:"فندق",متاحف:"متحف",مرشدين:"مرشد",مرشدون:"مرشد",تذاكر:"تذكره",حجوزات:"حجز",رحلات:"رحله",
+    .map(w=>({ممثلين:"ممثل",ممثلون:"ممثل",فنانين:"فنان",فنانون:"فنان",اجور:"اجر",قنوات:"قناه",
+      افلام:"فيلم",مواقع:"موقع",حملات:"حمله",اعلانيه:"اعلان",اعلاني:"اعلان",مسلسلات:"مسلسل",
+      فنادق:"فندق",متاحف:"متحف",مرشدين:"مرشد",مرشدون:"مرشد",تذاكر:"تذكره",حجوزات:"حجز",رحلات:"رحله",
       معتمرين:"معتمر",معتمرون:"معتمر",حجاج:"حج",سياحيين:"سياحي",سياحيون:"سياحي",
       محاجر:"محجر",مناجم:"منجم",محميات:"محميه",بحيرات:"بحيره",مراكب:"مركب",شباك:"شبكه",صيادين:"صياد",صيادون:"صياد",
       نفايات:"مخلفات",انبعاثات:"انبعاث",حيازات:"حيازه",تعاونيات:"تعاوني",تعاونيه:"تعاوني",مساقي:"مسقاه",ترع:"ترعه",طلمبات:"طلمبه",منتفعين:"منتفع",اراضي:"ارض",
@@ -84,7 +88,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
   const hasStages = stages.size > 0;
   const expanded = Boolean(copies["AX-LIT-P01"]);
   const written = Boolean(copies["AX-LIT-C01"]);
-  const filters = [["","الكل"],["دعوى","صحف دعاوى"],["دفاع","مذكرات دفاع"],
+  const filters = [["","الكل"],["عقد","عقود"],["دعوى","صحف دعاوى"],["دفاع","مذكرات دفاع"],
     ...(expanded ? [["petitions","طلبات وادعاء"]] : []),["new","الدفعة الأخيرة"]];
   const rank = (id: string) => {
     const {kind,expanded:recent} = copies[id];
@@ -106,7 +110,7 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
     if (stage && stage!==copies[id].stage) return false;
     if (filter==="new" && !(latest ? latest.has(id) : expanded ? recent : kind)) return false;
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
-    if ((filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
+    if ((filter==="عقد" || filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
     const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
       id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
     return search.every(t=>words.includes(t));
@@ -124,9 +128,9 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
         <option value="">تخصص التقاضي</option>
         {MATTER_CATEGORY_OPTIONS.map(({value})=><option key={value}>{value}</option>)}
       </select>}
-      {hasStages && <select className="ar-stage" aria-label="أقسام التقاضي" value={stage}
+      {hasStages && <select className="ar-stage" aria-label="أقسام المكتبة" value={stage}
         onChange={e=>{setStage(e.target.value);setGroup("");setPractice("");setFilter("");setQuery("");}}>
-        <option value="">أقسام التقاضي</option>
+        <option value="">أقسام المكتبة</option>
         {Array.from(stages,([name,count])=><option key={name} value={name}>
           {stageLabels[name] ?? name} ({count})
         </option>)}
