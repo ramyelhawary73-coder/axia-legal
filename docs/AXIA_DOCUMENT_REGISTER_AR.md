@@ -867,3 +867,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح possession-index.html واستبعد مسار usufruct الأخير من متغير الإضافات ثم أعد تشغيل النسخة المعزولة دون حذف الملفات.
 
 طابقت النسخ السابقة البالغ عددها ٢٦٢٨ السجل وظلت تصنيفات Excel الـ٧٢ مطابقة. لم يكشف فحص المعرفات والعناوين والبصمات والتشابه بعد حذف الحقول تكرارًا جديدًا ولا يحسم التقارب المعنوي. اجتازت صفحات الطباعة وأرشيف التحديث فحص السلامة. نجح تحميل السجل المعزول ورفض إضافة غير معتمدة. تحققت مطابقة روابط الفهرس، وعُرضت الأقسام الستة وفُحص البحث والتنزيل في Chromium محليًا بعرضي ٣٩٠ و١٣٦٦ بكسل وطابقت نسختا YA01 وYS01 المنزّلتان الأصلين.
+
+## الرهون والامتياز والاختصاص والتطهير • ١٣٩٤ صيغة
+
+أضيفت إلى «أوراق التقاضي» ٤٠ مسودة مصرية، منها ١٤ صحيفة و١٤ مذكرة و٧ طلبات و٥ إعلانات وإنذارات. تشمل الرهن الرسمي ZF وعددها ٧، والحيازي ZH وعددها ٦، والامتياز ZV وعددها ٦، والاختصاص ZQ وعددها ٥، والشطب ZS وعددها ٥، والتطهير ZT وعددها ٥، ومنازعات المرتهنين ZC وعددها ٦. يوضح mortgage-40.md الفهرس والمراجع وحدود المراجعة.
+
+حفظت الدفعة داخل AXIA-Deeds خارج مسار الويب بصيغة Word فقط بحجم إجمالي ٦٨٩٨٢٨ بايت. يعرض الفهرس زر PDF عند وجود النسخة ويحتفظ بالملفات القديمة. يضم AXIA-Mortgage-40-Update.zip الأربعين والفهرس mortgage-index.html والدليل فقط. يشترط فتح الروابط الأقدم وجود ملفات المكتبة حتى Usufruct. تستخدم النسخة المحلية المعزولة مسارات المستندات المثبتة ببصمات السجل دون تخزين محتوى الملفات مرة أخرى.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json
+```
+
+للرجوع افتح usufruct-index.html واستبعد مسار mortgage الأخير من متغير الإضافات ثم أعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابق الفحص الملفات السابقة البالغ عددها ٢٧٠٨ وتصنيفات Excel الأصلية الـ٧٢. لم يظهر تكرار في المعرفات والعناوين والبصمات وفحص التشابه النصي بعد استبعاد الحقول، ولا يحسم ذلك التقارب المعنوي. اجتازت مسودات Word فحص الصفحة الواحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّلت المكتبة محليًا ورُفضت إضافة غير معتمدة. عُرضت الأقسام السبعة وفُحص البحث والتنزيل في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا ZF01 وZT01 أصليهما.

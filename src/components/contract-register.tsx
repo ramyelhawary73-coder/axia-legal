@@ -20,7 +20,7 @@ export type ReviewCopies = Record<string, {
   stage?: string;
   expanded?: boolean;
   paragraphs: string[];
-  files: { pdf: string; docx: string };
+  files: { pdf?: string; docx: string };
 }>;
 const sources: Record<string, string> = register.sources;
 const groups = [...new Set(register.records.map(row => row.group))];
@@ -145,7 +145,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false, lo
         {draft ? <>
           <div className="ar-note">مسودة AXIA رقم {draft.version} للمراجعة الداخلية فقط. لم تُعتمد للتوقيع أو التقديم.</div>
           <div className="ar-files">
-            {(["docx","pdf"] as const).map(fmt =>
+            {(["docx","pdf"] as const).map(fmt => draft.files[fmt] &&
               <a key={fmt} download={current.id+"."+fmt} href={folder && localFiles ? "./"+draft.files[fmt] : "data:"+formats[fmt]+";base64,"+draft.files[fmt]}>
                 <Download size={18}/> {fmt === "pdf" ? "PDF" : "Word"}
               </a>)}
