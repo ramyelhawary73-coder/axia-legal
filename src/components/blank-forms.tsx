@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import deedsReview from "@/lib/legal-templates/deeds-review.json";
 import transportReview from "@/lib/legal-templates/transport-review.json";
 import healthReview from "@/lib/legal-templates/health-review.json";
 import mediaReview from "@/lib/legal-templates/media-review.json";
@@ -35,13 +36,14 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 const stageLabels: Record<string, string> = {
+  "تصحيح المحررات المشهرة ورفض طلبات التسجيل": "تصحيح المشهرات ورفض التسجيل",
   "تراخيص المستشفيات والعيادات الخاصة": "تراخيص المستشفيات والعيادات",
   "تداول الأدوية والمستلزمات الطبية": "الأدوية والمستلزمات الطبية",
   "تراخيص القنوات والمواقع الإلكترونية": "تراخيص القنوات والمواقع",
@@ -52,7 +54,8 @@ const stageLabels: Record<string, string> = {
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({مركبات:"مركبه",سيارات:"سياره",رخص:"رخصه",حافلات:"حافله",اتوبيسات:"حافله",اتوبيس:"حافله",
+    .map(w=>({توكيلات:"توكيل",وكلاء:"وكيل",محررات:"محرر",مشهرات:"مشهر",ورثه:"وارث",حصص:"حصه",وحدات:"وحده",صحائف:"صحيفه",
+      عقارات:"عقار",قطع:"قطعه",طلبات:"طلب",تصرفات:"تصرف",مركبات:"مركبه",سيارات:"سياره",رخص:"رخصه",حافلات:"حافله",اتوبيسات:"حافله",اتوبيس:"حافله",
       شحنات:"شحنه",طرود:"طرد",سائقين:"سائق",سائقون:"سائق",ركاب:"راكب",قطارات:"قطار",محطات:"محطه",بوابات:"بوابه",
       صيدليات:"صيدليه",مستشفيات:"مستشفي",عيادات:"عياده",معامل:"معمل",مراكز:"مركز",ادويه:"دواء",
       مستلزمات:"مستلزم",اجهزه:"جهاز",تشغيلات:"تشغيله",عبوات:"عبوه",اختام:"ختم",
