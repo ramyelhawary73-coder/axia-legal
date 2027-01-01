@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import healthReview from "@/lib/legal-templates/health-review.json";
 import mediaReview from "@/lib/legal-templates/media-review.json";
 import tourReview from "@/lib/legal-templates/tour-review.json";
 import ecoReview from "@/lib/legal-templates/eco-review.json";
@@ -33,13 +34,15 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 const stageLabels: Record<string, string> = {
+  "تراخيص المستشفيات والعيادات الخاصة": "تراخيص المستشفيات والعيادات",
+  "تداول الأدوية والمستلزمات الطبية": "الأدوية والمستلزمات الطبية",
   "تراخيص القنوات والمواقع الإلكترونية": "تراخيص القنوات والمواقع",
   "تقنين وضع اليد على أملاك الدولة الخاصة": "تقنين أملاك الدولة الخاصة",
   "إدارة المخلفات والنفايات الخطرة": "المخلفات والنفايات الخطرة",
@@ -48,7 +51,9 @@ const stageLabels: Record<string, string> = {
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({ممثلين:"ممثل",ممثلون:"ممثل",فنانين:"فنان",فنانون:"فنان",اجور:"اجر",قنوات:"قناه",
+    .map(w=>({صيدليات:"صيدليه",مستشفيات:"مستشفي",عيادات:"عياده",معامل:"معمل",مراكز:"مركز",ادويه:"دواء",
+      مستلزمات:"مستلزم",اجهزه:"جهاز",تشغيلات:"تشغيله",عبوات:"عبوه",اختام:"ختم",
+      ممثلين:"ممثل",ممثلون:"ممثل",فنانين:"فنان",فنانون:"فنان",اجور:"اجر",قنوات:"قناه",
       افلام:"فيلم",مواقع:"موقع",حملات:"حمله",اعلانيه:"اعلان",اعلاني:"اعلان",مسلسلات:"مسلسل",
       فنادق:"فندق",متاحف:"متحف",مرشدين:"مرشد",مرشدون:"مرشد",تذاكر:"تذكره",حجوزات:"حجز",رحلات:"رحله",
       معتمرين:"معتمر",معتمرون:"معتمر",حجاج:"حج",سياحيين:"سياحي",سياحيون:"سياحي",
