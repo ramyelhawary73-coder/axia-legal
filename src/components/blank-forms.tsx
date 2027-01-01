@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import leaseReview from "@/lib/legal-templates/lease-review.json";
 import agencyReview from "@/lib/legal-templates/agency-review.json";
 import giftReview from "@/lib/legal-templates/gift-review.json";
 import saleReview from "@/lib/legal-templates/sale-review.json";
@@ -53,7 +54,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -62,6 +63,12 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "الإيجار المدني الجديد": "عقد إيجار جديد أجرة",
+  "تجديد الإيجار ضمنيًا": "التجديد الضمني للإيجار",
+  "ضمان الانتفاع بالعين المؤجرة": "ضمان المؤجر انتفاع المستأجر",
+  "إيجار الأراضي الزراعية": "إيجار أرض زراعية",
+  "المزارعة": "عقد مزارعة المزارع الغلة حصة المحصول",
+  "انتهاء الإيجار ورد العين والتعويض": "إنهاء الإيجار رد العين المؤجرة تسليم",
   "تنفيذ الوكالة وأجر الوكيل": "الموكل تنفيذ التوكيل",
   "عزل الوكيل وانتهاء الوكالة": "إنهاء التوكيل عزل الوكيل",
   "تجاوز حدود الوكالة": "تخطي التفويض حدود سلطة الوكيل",
@@ -104,6 +111,9 @@ const stageSearchTerms: Record<string, string> = {
 
 // A combined section can contain two distinct legal concepts.
 function searchableStage(id: string, stage?: string) {
+  if (id === "AX-LIT-JC01") return "التنازل عن الإيجار التأجير من الباطن";
+  if (/^AX-LIT-JC0[23]$/.test(id)) return "التنازل عن الإيجار المتنازل إليه";
+  if (/^AX-LIT-JC0[4-6]$/.test(id)) return "التأجير من الباطن الإيجار من الباطن";
   if (/^AX-LIT-GB0[12]$/.test(id)) return "الهبة المستترة البيع الساتر للهبة";
   if (/^AX-LIT-GB0[3-6]$/.test(id)) return "الهبة بعوض العوض التكليف";
   if (/^AX-LIT-UG0[1-5]$/.test(id)) return "الاشتراط لمصلحة الغير المشترط المنتفع";
@@ -118,6 +128,8 @@ function searchableStage(id: string, stage?: string) {
 }
 
 const stageLabels: Record<string, string> = {
+  "التنازل عن الإيجار والتأجير من الباطن": "التنازل والتأجير من الباطن",
+  "انتهاء الإيجار ورد العين والتعويض": "انتهاء الإيجار ورد العين",
   "النيابة في التعاقد والتعاقد مع النفس": "النيابة والتعاقد مع النفس",
   "الاشتراط لمصلحة الغير والتعهد عن الغير": "الاشتراط للغير والتعهد عنه",
   "الإيجار القديم ونطاق تطبيق القانون": "نطاق قانون الإيجار القديم",
