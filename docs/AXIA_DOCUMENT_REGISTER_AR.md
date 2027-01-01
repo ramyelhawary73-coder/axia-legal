@@ -900,3 +900,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 
 طابقت الملفات السابقة البالغ عددها ٢٧٤٨ سجلها، واحتفظت تصنيفات Excel الأصلية الـ٧٢ بترتيبها. لم يظهر تكرار للمعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الخانات، ولا يحسم الفحص التطابق المعنوي. ظهرت كل مسودة قبل التعبئة في صفحة واحدة. حُمّل السجل المعزول ورُفضت إضافة غير معتمدة.
 اجتاز أرشيف التحديث فحص السلامة، وعُرضت الأقسام السبعة وفُحص البحث والتنزيل محليًا في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل. طابق الملفان المنزّلان ZK01 وZL02 الأصلين.
+
+## الوفاء وانقضاء الالتزامات والتقادم المسقط • ١٤٧٤ صيغة
+
+أضيفت ٤٠ مسودة مدنية إلى «أوراق التقاضي» تشمل ٢٤ مذكرة و٨ صحف منها طلب عارض و٣ طلبات و٥ إعلانات وإنذارات. توزعت على الوفاء بالديون ZP وعددها ٧، والعرض والإيداع ZO وعددها ٧، والمقاصة ZM وعددها ٦، والإبراء ZE وعددها ٤، والتجديد والإنابة ZJ وعددها ٤، واتحاد الذمة ZU وعددها ٣، والتقادم المسقط وانقطاعه ووقفه ZX وعددها ٩. يعرض discharge-40.md العناوين والمراجع وحدود المراجعة.
+
+حُفظت ملفات Word الجديدة داخل AXIA-Deeds خارج مسار الويب بحجم ٤٣٥٢٦٨ بايت. تشمل حزمة AXIA-Discharge-40-Update.zip هذه الملفات والدليل والفهرس فقط. يتطلب فتح المستندات السابقة وجود المكتبة حتى تحديث Surety. يضم discharge-index.html بيانات الفهرس مضغوطة بصيغة gzip ويفكها محليًا باستخدام fflate المضمن مع ترخيصه. بلغ حجمه ٨٣٦٦٨٢ بايت بانخفاض نحو ٤٧٪ مقارنة بفهرس Surety.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json
+```
+
+للرجوع افتح surety-index.html واستبعد مسار discharge الأخير من متغير الإضافات ثم أعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت النسخ السابقة البالغ عددها ٢٧٨٨ السجل، وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم ذلك التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. عُرضت الأقسام السبعة وفُحص البحث والتنزيل في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا ZO01 وZM02 الأصلين.
