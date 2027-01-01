@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import performanceReview from "@/lib/legal-templates/performance-review.json";
 import enrichmentReview from "@/lib/legal-templates/enrichment-review.json";
 import validityReview from "@/lib/legal-templates/validity-review.json";
 import dischargeReview from "@/lib/legal-templates/discharge-review.json";
@@ -47,7 +48,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -56,6 +57,12 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "التنفيذ العيني للالتزامات": "تنفيذ الالتزام عينا",
+  "التنفيذ على نفقة المدين": "التنفيذ البديل على حساب المدين",
+  "الغرامة التهديدية": "التهديد المالي غرامات تهديدية",
+  "التعويض الاتفاقي والشرط الجزائي": "الشرط الجزائي تعويضات اتفاقية",
+  "الإعذار والتأخير في التنفيذ": "تأخر المدين إنذار بالوفاء",
+  "الإعسار المدني وشهره وإنهاؤه": "شهر الإعسار المدني المعسر",
   "عدم نفاذ تصرفات المدين": "الدعوى البوليصية عدم نفاذ التصرف الضمان العام",
   "الدعوى غير المباشرة": "استعمال حقوق المدين الضمان العام",
   "دفع غير المستحق واسترداده": "رد غير المستحق استرداد ما دفع بغير حق",
