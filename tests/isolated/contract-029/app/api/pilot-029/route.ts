@@ -2,6 +2,7 @@
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import { downloads } from "@/lib/legal-templates/blank-sources";
+import digitalReview from "@/lib/legal-templates/digital-review.json";
 import civicReview from "@/lib/legal-templates/civic-review.json";
 import migrationReview from "@/lib/legal-templates/migration-review.json";
 import permitsReview from "@/lib/legal-templates/permits-review.json";
@@ -133,7 +134,7 @@ export async function POST(request:Request){
       const path=process.env.AXIA_REVIEW_PACK;
       if(!path || !["owner","admin","lawyer"].includes(w.role))return denied();
       const payload=await readFile(path);
-      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256].includes(sha(payload)))return denied();
+      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256].includes(sha(payload)))return denied();
       return reply(JSON.parse(payload.toString("utf8")));
     }
     if(b.action==="download"){

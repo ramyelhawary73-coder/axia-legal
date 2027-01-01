@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import digitalReview from "@/lib/legal-templates/digital-review.json";
 import civicReview from "@/lib/legal-templates/civic-review.json";
 import migrationReview from "@/lib/legal-templates/migration-review.json";
 import permitsReview from "@/lib/legal-templates/permits-review.json";
@@ -28,7 +29,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -36,7 +37,8 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({نقابات:"نقابه",جمعيات:"جمعيه",انديه:"نادي",اتحادات:"اتحاد",انتخابات:"انتخاب",مجالس:"مجلس",لاعبون:"لاعب",لاعبين:"لاعب",
+    .map(w=>({محافظ:"محفظه",موبايل:"محمول",تليفون:"هاتف",شرايح:"شريحه",خطوط:"خط",باقات:"باقه",راوتر:"جهاز توجيه",
+      نقابات:"نقابه",جمعيات:"جمعيه",انديه:"نادي",اتحادات:"اتحاد",انتخابات:"انتخاب",مجالس:"مجلس",لاعبون:"لاعب",لاعبين:"لاعب",
       جوازات:"جواز",تصاريح:"تصريح",اقامات:"اقامه",اجانب:"اجنبي",تاشيرات:"تاشيره",جنسيات:"جنسيه",
       محال:"محل",محلات:"محل",اغلاق:"غلق",اشغالات:"اشغال",اعلانات:"اعلان",منشات:"منشاه",مصانع:"مصنع",
       مناقصات:"مناقصه",مزايدات:"مزايده",عطاءات:"عطاء",غرامات:"غرامه",
