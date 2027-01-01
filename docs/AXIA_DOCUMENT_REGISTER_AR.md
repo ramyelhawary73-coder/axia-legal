@@ -1140,3 +1140,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح securities-index.html واستبعد مسار nbfinance الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٣٤٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا QA01 وQF05 الأصلين.
+
+## الوكالة والتوزيع والامتياز والتكنولوجيا والمنافسة في مصر | ٢٠٧٤ صيغة Word
+
+أضيفت إلى أوراق التقاضي ١٦ صحيفة دعوى و٨ مذكرات دفاع و٨ إنذارات و٨ طلبات. خُصصت خمس صيغ لكل من الوكالة التجارية RA والوكالة بالعمولة RB والسمسرة التجارية RK والتوزيع الحصري RL والامتياز التجاري RM ونقل التكنولوجيا RN والمنافسة غير المشروعة RO والأسرار التجارية RP. يمكن البحث عن الامتياز التجاري بكلمة الفرنشايز. يتضمن dealers-40.md فهرس الدفعة وملاحظات المراجعة وروابط النصوص القانونية في WIPO Lex.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٨١٠٢٩ بايت. تضم حزمة AXIA-Dealers-40-Update.zip البالغ حجمها ٥٥٥٧١٨ بايت المستندات الأربعين والدليل والفهرس dealers-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى NBFinance.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json:/workspace/legal-source/nbfinance/offline-delta.json:/workspace/legal-source/dealers/offline-delta.json
+```
+
+للرجوع افتح nbfinance-index.html واستبعد مسار dealers الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٣٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا RA01 وRM01 الأصلين.
