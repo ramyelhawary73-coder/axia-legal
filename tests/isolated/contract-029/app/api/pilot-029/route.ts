@@ -2,6 +2,7 @@
 import {readFile} from "node:fs/promises";
 import {delimiter,join} from "node:path";
 import { downloads } from "@/lib/legal-templates/blank-sources";
+import investmentReview from "@/lib/legal-templates/investment-review.json";
 import competitionReview from "@/lib/legal-templates/competition-review.json";
 import tradersReview from "@/lib/legal-templates/traders-review.json";
 import auctionsReview from "@/lib/legal-templates/auctions-review.json";
@@ -177,7 +178,7 @@ export async function POST(request:Request){
         // The isolated library can reuse its registered base without duplicating every document.
         if(digest!==transportReview.sha256)return denied();
         const layers=additionsPath.split(delimiter);
-        const localReviews=[sharesReview,possessionReview,usufructReview,mortgageReview,suretyReview,dischargeReview,validityReview,enrichmentReview,performanceReview,modalitiesReview,formationReview,saleReview,giftReview,agencyReview,leaseReview,partnersReview,corporateReview,capitalReview,securitiesReview,nbfinanceReview,dealersReview,billsReview,bankopsReview,shopsReview,waresReview,auctionsReview,tradersReview,competitionReview];
+        const localReviews=[sharesReview,possessionReview,usufructReview,mortgageReview,suretyReview,dischargeReview,validityReview,enrichmentReview,performanceReview,modalitiesReview,formationReview,saleReview,giftReview,agencyReview,leaseReview,partnersReview,corporateReview,capitalReview,securitiesReview,nbfinanceReview,dealersReview,billsReview,bankopsReview,shopsReview,waresReview,auctionsReview,tradersReview,competitionReview,investmentReview];
         const expected=[deedsReview.additionsSha256,rentReview.additionsSha256,condoReview.additionsSha256,
           ...localReviews.map(review=>review.pathsSha256)];
         if(layers.length>expected.length || layers.some(layer=>!layer))return denied();
@@ -209,7 +210,7 @@ export async function POST(request:Request){
         }
         return reply(records);
       }
-      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256,landReview.sha256,ecoReview.sha256,tourReview.sha256,mediaReview.sha256,healthReview.sha256,transportReview.sha256,deedsReview.sha256,rentReview.sha256,condoReview.sha256,sharesReview.sha256,possessionReview.sha256,usufructReview.sha256,mortgageReview.sha256,suretyReview.sha256,dischargeReview.sha256,validityReview.sha256,enrichmentReview.sha256,performanceReview.sha256,modalitiesReview.sha256,formationReview.sha256,saleReview.sha256,giftReview.sha256,agencyReview.sha256,leaseReview.sha256,partnersReview.sha256,corporateReview.sha256,capitalReview.sha256,securitiesReview.sha256,nbfinanceReview.sha256,dealersReview.sha256,billsReview.sha256,bankopsReview.sha256,shopsReview.sha256,waresReview.sha256,auctionsReview.sha256,tradersReview.sha256,competitionReview.sha256].includes(digest))return denied();
+      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256,landReview.sha256,ecoReview.sha256,tourReview.sha256,mediaReview.sha256,healthReview.sha256,transportReview.sha256,deedsReview.sha256,rentReview.sha256,condoReview.sha256,sharesReview.sha256,possessionReview.sha256,usufructReview.sha256,mortgageReview.sha256,suretyReview.sha256,dischargeReview.sha256,validityReview.sha256,enrichmentReview.sha256,performanceReview.sha256,modalitiesReview.sha256,formationReview.sha256,saleReview.sha256,giftReview.sha256,agencyReview.sha256,leaseReview.sha256,partnersReview.sha256,corporateReview.sha256,capitalReview.sha256,securitiesReview.sha256,nbfinanceReview.sha256,dealersReview.sha256,billsReview.sha256,bankopsReview.sha256,shopsReview.sha256,waresReview.sha256,auctionsReview.sha256,tradersReview.sha256,competitionReview.sha256,investmentReview.sha256].includes(digest))return denied();
       return reply(JSON.parse(payload.toString("utf8")));
     }
     if(b.action==="download"){

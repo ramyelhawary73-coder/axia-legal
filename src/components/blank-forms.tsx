@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import investmentReview from "@/lib/legal-templates/investment-review.json";
 import competitionReview from "@/lib/legal-templates/competition-review.json";
 import tradersReview from "@/lib/legal-templates/traders-review.json";
 import auctionsReview from "@/lib/legal-templates/auctions-review.json";
@@ -67,7 +68,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -76,6 +77,14 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "ضمانات المستثمر": "منازعات الاستثمار ضمانات الاستثمار المساواة تحويل الأرباح سحب الترخيص",
+  "الحوافز الاستثمارية": "منازعات الاستثمار حوافز الاستثمار التمتع بالحافز التكاليف الاستثمارية",
+  "تخصيص أراضي الاستثمار": "منازعات الاستثمار تخصيص الأراضي الانتفاع المفاضلة بالنقاط",
+  "سحب أراضي الاستثمار": "منازعات الاستثمار استرداد العقار سحب الأرض الإنذار بالفسخ",
+  "مشروعات المناطق الحرة": "منازعات الاستثمار منطقة حرة ضمان الترخيص جمرك المنطقة",
+  "المناطق الاستثمارية": "منازعات الاستثمار منطقة استثمارية المطور ترخيص المزاولة",
+  "الرخصة الذهبية": "منازعات الاستثمار الموافقة الواحدة رخصة ذهبية مشروعات استراتيجية",
+  "لجان فض منازعات الاستثمار والتعويض": "منازعات الاستثمار اللجنة الوزارية فض النزاع تسوية منازعات عقود الاستثمار الجهات الإدارية",
   "الاتفاقات المقيدة للمنافسة": "منازعات المنافسة حماية المنافسة اتفاق أفقي قيود رأسية استثناء الإنتاج",
   "تثبيت الأسعار": "منازعات المنافسة حماية المنافسة تنسيق الأسعار تثبيت الأسعار خصم إعادة البيع",
   "تقسيم الأسواق والعملاء": "منازعات المنافسة حماية المنافسة تقاسم العملاء توزيع المناطق",
