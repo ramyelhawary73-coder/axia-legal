@@ -1204,3 +1204,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح bankops-index.html واستبعد مسار shops الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٥٠٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا UC01 وUV03 الأصلين.
+
+## البيوع والمخازن العامة في مصر | ٢٢٣٤ صيغة Word
+
+أضيفت ١١ صحيفة دعوى و١٠ مذكرات دفاع و٨ إنذارات وإخطارات و٥ عرائض و٦ طلبات. لكل باب خمس صيغ تشمل البيوع التجارية VB والتقسيط VG والعينة VJ والتوريد VK والإيداع بالمخازن العامة VM وإيصالات الإيداع VO وصكوك الرهن VQ ومسؤولية أصحاب المخازن VU. ابحث عن «البيوع والمخازن» أو اختر الدفعة الأخيرة. يضم wares-40.md دليل اختيار الصيغ ومراجعة مواعيد الإخطار والتنفيذ والرجوع.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٧٧٤١٥ بايت. تضم حزمة AXIA-Wares-40-Update.zip البالغ حجمها ٥٦٢٤٥٢ بايت المستندات الأربعين والدليل والفهرس wares-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Shops.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json:/workspace/legal-source/nbfinance/offline-delta.json:/workspace/legal-source/dealers/offline-delta.json:/workspace/legal-source/bills/offline-delta.json:/workspace/legal-source/bankops/offline-delta.json:/workspace/legal-source/shops/offline-delta.json:/workspace/legal-source/wares/offline-delta.json
+```
+
+للرجوع افتح shops-index.html واستبعد مسار wares الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٥٤٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا VB01 وVO02 الأصلين.
