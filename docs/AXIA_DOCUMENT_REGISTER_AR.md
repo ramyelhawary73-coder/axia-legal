@@ -964,3 +964,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح enrichment-index.html واستبعد مسار performance الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف ملفات.
 
 طابقت الملفات السابقة البالغ عددها ٢٩٠٨ السجل وبقيت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار للمعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم ذلك التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة. روجع طلب إعادة الآجال في WN07 مع المادتين ٢٦١ و٢٦٣. اجتاز الأرشيف فحص السلامة وحُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا WA01 وWN07 الأصلين.
+
+## أوصاف الالتزام وتعدد أطرافه والالتزام الطبيعي • ١٦٣٤ صيغة
+
+أضيفت إلى «أوراق التقاضي» في التخصص المدني ٤٠ مسودة منها ١٨ صحيفة دعوى و١٦ مذكرة و٤ إنذارات وطلبان. تضم الدفعة الشرط الواقف والفاسخ VS وعددها ٨، والأجل وسقوطه VT والالتزامات التخييرية والبدلية VA وتضامن الدائنين VC بواقع ٧ لكل باب، والالتزامات غير القابلة للانقسام VD وعددها ٦، والالتزام الطبيعي VN وعددها ٥. يفصل البحث في الدفعة بين الواقف والفاسخ وبين التخييري والبدلي. يتضمن modalities-40.md العناوين والمراجع وحدود الاستعمال.
+
+حُفظت ملفات Word بحجم إجمالي ٤٣٩٨٨٨ بايت خارج مسار الويب. تضم حزمة AXIA-Modalities-40-Update.zip البالغ حجمها ٦٧٤٧١١ بايت المستندات الأربعين والدليل والفهرس المضغوط modalities-index.html. يتطلب فتح الصيغ الأقدم وجود الدفعات السابقة حتى Performance.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json
+```
+
+للرجوع افتح performance-index.html واستبعد مسار modalities الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٢٩٤٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم هذا الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا VS01 وVC03 الأصلين.

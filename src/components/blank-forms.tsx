@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import modalitiesReview from "@/lib/legal-templates/modalities-review.json";
 import performanceReview from "@/lib/legal-templates/performance-review.json";
 import enrichmentReview from "@/lib/legal-templates/enrichment-review.json";
 import validityReview from "@/lib/legal-templates/validity-review.json";
@@ -48,7 +49,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -57,6 +58,10 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "الأجل وسقوطه": "الأجل سقوط الأجل آجال الالتزام",
+  "تضامن الدائنين": "التضامن الإيجابي دائن متضامن",
+  "الالتزامات غير القابلة للانقسام": "الالتزام غير القابل للانقسام عدم التجزئة",
+  "الالتزام الطبيعي": "واجب أدبي التزام طبيعي",
   "التنفيذ العيني للالتزامات": "تنفيذ الالتزام عينا",
   "التنفيذ على نفقة المدين": "التنفيذ البديل على حساب المدين",
   "الغرامة التهديدية": "التهديد المالي غرامات تهديدية",
@@ -70,6 +75,15 @@ const stageSearchTerms: Record<string, string> = {
   "الحق في الحبس": "حق الحبس الشيء المحبوس الحابس",
   "الفضالة": "الفضولي رب العمل",
 };
+
+// A combined section can contain two distinct legal concepts.
+function searchableStage(id: string, stage?: string) {
+  if (/^AX-LIT-VS0[12348]$/.test(id)) return "الشرط الواقف";
+  if (/^AX-LIT-VS0[567]$/.test(id)) return "الشرط الفاسخ";
+  if (/^AX-LIT-VA0[1-5]$/.test(id)) return "الالتزام التخييري الالتزامات التخييرية حق الاختيار";
+  if (/^AX-LIT-VA0[67]$/.test(id)) return "الالتزام البدلي الالتزامات البدلية الوفاء بالبدل";
+  return stage;
+}
 
 const stageLabels: Record<string, string> = {
   "الإيجار القديم ونطاق تطبيق القانون": "نطاق قانون الإيجار القديم",
@@ -163,7 +177,7 @@ export function BlankForms({copies,localFiles=false}: {copies: ReviewCopies; loc
     if (filter==="new" && !(latest ? latest.has(id) : expanded ? recent : kind)) return false;
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
     if ((filter==="عقد" || filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
-    const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
+    const words = terms([title,category,id,branch,topic,searchableStage(id,copies[id].stage),kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
       stageSearchTerms[copies[id].stage ?? ""] ?? "",
       consentStages.has(copies[id].stage ?? "") ? "عيوب الإرادة إبطال العقد" : "",
       rentIds.has(id) ? "الإيجار القديم" : "", id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
