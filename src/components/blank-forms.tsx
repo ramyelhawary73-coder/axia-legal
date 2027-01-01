@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import migrationReview from "@/lib/legal-templates/migration-review.json";
 import permitsReview from "@/lib/legal-templates/permits-review.json";
 import tendersReview from "@/lib/legal-templates/tenders-review.json";
 import educationReview from "@/lib/legal-templates/education-review.json";
@@ -26,7 +27,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -34,7 +35,8 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({محال:"محل",محلات:"محل",اغلاق:"غلق",اشغالات:"اشغال",اعلانات:"اعلان",منشات:"منشاه",مصانع:"مصنع",
+    .map(w=>({جوازات:"جواز",تصاريح:"تصريح",اقامات:"اقامه",اجانب:"اجنبي",تاشيرات:"تاشيره",جنسيات:"جنسيه",
+      محال:"محل",محلات:"محل",اغلاق:"غلق",اشغالات:"اشغال",اعلانات:"اعلان",منشات:"منشاه",مصانع:"مصنع",
       مناقصات:"مناقصه",مزايدات:"مزايده",عطاءات:"عطاء",غرامات:"غرامه",
       مدارس:"مدرسه",جامعات:"جامعه",طلاب:"طالب",شهادات:"شهاده",جزاءات:"جزاء",تحويلات:"تحويل",
       معاشات:"معاش",اصابات:"اصابه",اشتراكات:"اشتراك",تامينات:"تامين",
