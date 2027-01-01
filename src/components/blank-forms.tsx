@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import tradersReview from "@/lib/legal-templates/traders-review.json";
 import auctionsReview from "@/lib/legal-templates/auctions-review.json";
 import waresReview from "@/lib/legal-templates/wares-review.json";
 import shopsReview from "@/lib/legal-templates/shops-review.json";
@@ -65,7 +66,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -74,6 +75,14 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "اكتساب صفة التاجر ونفيها": "التجار والإثبات التاجر الاحتراف التجاري نفي صفة التاجر",
+  "الأهلية التجارية وتجارة القاصر": "التجار والإثبات الإذن بالاتجار أهلية القاصر تجارة الصغير",
+  "الأعمال التجارية والمختلطة": "التجار والإثبات عمل تجاري عقد مختلط عمل مدني",
+  "حجية الدفاتر التجارية": "التجار والإثبات دفاتر التاجر حجية الدفاتر دفتر اليومية والجرد",
+  "إلزام الخصم بتقديم الدفاتر": "التجار والإثبات طلب تقديم الدفاتر التجارية اطلاع الخصم",
+  "الإثبات في المعاملات التجارية": "التجار والإثبات الإثبات التجاري حرية الإثبات معاملات تجارية",
+  "الفوائد والعائد التجاري": "التجار والإثبات الفوائد التجارية فائدة عائد التأخير",
+  "التضامن التجاري": "التجار والإثبات المدينون المتضامنون التضامن في الدين التجاري",
   "البيع بالتصفية الموسمية": "المزادات والرهن أوكازيون تخفيضات موسمية سعر التصفية",
   "المزاد العلني التجاري": "المزادات والرهن المزايدة العلنية بيع بالمزاد العلني",
   "مسؤولية الخبراء المثمنين": "المزادات والرهن خبير مثمن الخبير المثمن مسؤولية المثمن",
