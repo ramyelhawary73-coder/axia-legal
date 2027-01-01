@@ -1,7 +1,8 @@
 // Included only by the isolated Next application. Session and RLS are the real project handlers.
 import {readFile} from "node:fs/promises";
-import {join} from "node:path";
+import {delimiter,join} from "node:path";
 import { downloads } from "@/lib/legal-templates/blank-sources";
+import rentReview from "@/lib/legal-templates/rent-review.json";
 import deedsReview from "@/lib/legal-templates/deeds-review.json";
 import transportReview from "@/lib/legal-templates/transport-review.json";
 import healthReview from "@/lib/legal-templates/health-review.json";
@@ -146,11 +147,20 @@ export async function POST(request:Request){
       if(additionsPath){
         // The isolated library can reuse its registered base without duplicating every document.
         if(digest!==transportReview.sha256)return denied();
-        const additions=await readFile(additionsPath);
-        if(sha(additions)!==deedsReview.additionsSha256)return denied();
-        return reply({...JSON.parse(payload.toString("utf8")),...JSON.parse(additions.toString("utf8"))});
+        const layers=additionsPath.split(delimiter);
+        const expected=[deedsReview.additionsSha256,rentReview.additionsSha256];
+        if(layers.length>expected.length || layers.some(layer=>!layer))return denied();
+        const records=JSON.parse(payload.toString("utf8"));
+        for(const [index,layer] of layers.entries()){
+          const additions=await readFile(layer);
+          if(sha(additions)!==expected[index])return denied();
+          const extra=JSON.parse(additions.toString("utf8"));
+          if(Object.keys(extra).some(id=>Object.hasOwn(records,id)))return denied();
+          Object.assign(records,extra);
+        }
+        return reply(records);
       }
-      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256,landReview.sha256,ecoReview.sha256,tourReview.sha256,mediaReview.sha256,healthReview.sha256,transportReview.sha256,deedsReview.sha256].includes(digest))return denied();
+      if(![register.sha256,egyptReview.sha256,blankReview.sha256,fullReview.sha256,expandedReview.sha256,appealsReview.sha256,fieldsReview.sha256,realtyReview.sha256,specialReview.sha256,marketsReview.sha256,tradeReview.sha256,civilReview.sha256,familyReview.sha256,marriageReview.sha256,kinshipReview.sha256,statusReview.sha256,urbanReview.sha256,benefitsReview.sha256,educationReview.sha256,tendersReview.sha256,permitsReview.sha256,migrationReview.sha256,civicReview.sha256,digitalReview.sha256,landReview.sha256,ecoReview.sha256,tourReview.sha256,mediaReview.sha256,healthReview.sha256,transportReview.sha256,deedsReview.sha256,rentReview.sha256].includes(digest))return denied();
       return reply(JSON.parse(payload.toString("utf8")));
     }
     if(b.action==="download"){

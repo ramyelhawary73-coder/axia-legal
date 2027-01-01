@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import rentReview from "@/lib/legal-templates/rent-review.json";
 import deedsReview from "@/lib/legal-templates/deeds-review.json";
 import transportReview from "@/lib/legal-templates/transport-review.json";
 import healthReview from "@/lib/legal-templates/health-review.json";
@@ -36,13 +37,17 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const rentIds = new Set(rentReview.forms.map(({id})=>id));
+const batches = [rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 const stageLabels: Record<string, string> = {
+  "الإيجار القديم ونطاق تطبيق القانون": "نطاق قانون الإيجار القديم",
+  "الامتداد القانوني للإيجار القديم": "الامتداد القانوني",
+  "أسباب الإخلاء في الإيجار القديم": "أسباب الإخلاء",
   "تصحيح المحررات المشهرة ورفض طلبات التسجيل": "تصحيح المشهرات ورفض التسجيل",
   "تراخيص المستشفيات والعيادات الخاصة": "تراخيص المستشفيات والعيادات",
   "تداول الأدوية والمستلزمات الطبية": "الأدوية والمستلزمات الطبية",
@@ -54,7 +59,8 @@ const stageLabels: Record<string, string> = {
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({توكيلات:"توكيل",وكلاء:"وكيل",محررات:"محرر",مشهرات:"مشهر",ورثه:"وارث",حصص:"حصه",وحدات:"وحده",صحائف:"صحيفه",
+    .map(w=>({مناطق:"منطقه",لجان:"لجنه",اقساط:"قسط",زيادات:"زياده",مستاجرين:"مستاجر",مستاجرون:"مستاجر",
+      ملاك:"مالك",مؤجرين:"مؤجر",مؤجرون:"مؤجر",شقق:"شقه",بدائل:"بديل",توكيلات:"توكيل",وكلاء:"وكيل",محررات:"محرر",مشهرات:"مشهر",ورثه:"وارث",حصص:"حصه",وحدات:"وحده",صحائف:"صحيفه",
       عقارات:"عقار",قطع:"قطعه",طلبات:"طلب",تصرفات:"تصرف",مركبات:"مركبه",سيارات:"سياره",رخص:"رخصه",حافلات:"حافله",اتوبيسات:"حافله",اتوبيس:"حافله",
       شحنات:"شحنه",طرود:"طرد",سائقين:"سائق",سائقون:"سائق",ركاب:"راكب",قطارات:"قطار",محطات:"محطه",بوابات:"بوابه",
       صيدليات:"صيدليه",مستشفيات:"مستشفي",عيادات:"عياده",معامل:"معمل",مراكز:"مركز",ادويه:"دواء",
@@ -123,7 +129,7 @@ export function BlankForms({copies,localFiles=false}: {copies: ReviewCopies; loc
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
     if ((filter==="عقد" || filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
     const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
-      id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
+      rentIds.has(id) ? "الإيجار القديم" : "", id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
     return search.every(t=>words.includes(t));
   });
   return <>
