@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import tourReview from "@/lib/legal-templates/tour-review.json";
 import ecoReview from "@/lib/legal-templates/eco-review.json";
 import landReview from "@/lib/legal-templates/land-review.json";
 import digitalReview from "@/lib/legal-templates/digital-review.json";
@@ -31,7 +32,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -45,7 +46,9 @@ const stageLabels: Record<string, string> = {
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({محاجر:"محجر",مناجم:"منجم",محميات:"محميه",بحيرات:"بحيره",مراكب:"مركب",شباك:"شبكه",صيادين:"صياد",صيادون:"صياد",
+    .map(w=>({فنادق:"فندق",متاحف:"متحف",مرشدين:"مرشد",مرشدون:"مرشد",تذاكر:"تذكره",حجوزات:"حجز",رحلات:"رحله",
+      معتمرين:"معتمر",معتمرون:"معتمر",حجاج:"حج",سياحيين:"سياحي",سياحيون:"سياحي",
+      محاجر:"محجر",مناجم:"منجم",محميات:"محميه",بحيرات:"بحيره",مراكب:"مركب",شباك:"شبكه",صيادين:"صياد",صيادون:"صياد",
       نفايات:"مخلفات",انبعاثات:"انبعاث",حيازات:"حيازه",تعاونيات:"تعاوني",تعاونيه:"تعاوني",مساقي:"مسقاه",ترع:"ترعه",طلمبات:"طلمبه",منتفعين:"منتفع",اراضي:"ارض",
       محافظ:"محفظه",موبايل:"محمول",تليفون:"هاتف",شرايح:"شريحه",خطوط:"خط",باقات:"باقه",راوتر:"جهاز توجيه",
       نقابات:"نقابه",جمعيات:"جمعيه",انديه:"نادي",اتحادات:"اتحاد",انتخابات:"انتخاب",مجالس:"مجلس",لاعبون:"لاعب",لاعبين:"لاعب",
