@@ -932,3 +932,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح discharge-index.html واستبعد مسار validity الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة. تبقى الملفات محفوظة.
 
 طابق الفحص النسخ السابقة البالغ عددها ٢٨٢٨ وتصنيفات Excel الأصلية الـ٧٢. لم يُرصد تكرار للمعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل الفحص الأقسام التسعة والبحث والتنزيل في Chromium بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا YN01 وYC03 الأصلين.
+
+## الإثراء والفضالة وحماية حقوق الدائنين • ١٥٥٤ صيغة
+
+أضيفت ٤٠ مسودة إلى «أوراق التقاضي» ضمن التخصص المدني، تشمل ١٥ صحيفة و١٩ مذكرة و٣ إنذارات وإخطارًا وطلبين. تشمل الدفعة الإثراء بلا سبب VE وعددها ٦، ودفع غير المستحق واسترداده VR وعددها ٨، والفضالة VF وعددها ٧، والدعوى غير المباشرة VI وعددها ٥، وعدم نفاذ تصرفات المدين VP وعددها ٨، والحق في الحبس VH وعددها ٦. يتيح البحث بعبارة «الدعوى البوليصية» العثور على مجموعة عدم النفاذ. يشمل enrichment-40.md العناوين والمراجع وحدود المراجعة.
+
+بلغ مجموع أحجام ملفات Word المضافة ٤٣٨١٦٠ بايت. تضم حزمة AXIA-Enrichment-40-Update.zip البالغ حجمها ٦٦٥٥٦٩ بايت ملفات Word الجديدة والدليل والفهرس المضغوط enrichment-index.html. تفتح المستندات السابقة بوجود ملفات المكتبة المحدثة حتى Validity. تظل المستندات خارج مسار الويب.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json
+```
+
+للرجوع افتح validity-index.html واستبعد مسار enrichment الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت النسخ السابقة البالغ عددها ٢٨٦٨ السجل، وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم ذلك التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا VR01 وVP01 الأصلين.

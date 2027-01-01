@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import enrichmentReview from "@/lib/legal-templates/enrichment-review.json";
 import validityReview from "@/lib/legal-templates/validity-review.json";
 import dischargeReview from "@/lib/legal-templates/discharge-review.json";
 import suretyReview from "@/lib/legal-templates/surety-review.json";
@@ -46,13 +47,22 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
 const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf:"application/pdf" };
 
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
+
+const stageSearchTerms: Record<string, string> = {
+  "عدم نفاذ تصرفات المدين": "الدعوى البوليصية عدم نفاذ التصرف الضمان العام",
+  "الدعوى غير المباشرة": "استعمال حقوق المدين الضمان العام",
+  "دفع غير المستحق واسترداده": "رد غير المستحق استرداد ما دفع بغير حق",
+  "الإثراء بلا سبب": "الكسب دون سبب الافتقار",
+  "الحق في الحبس": "حق الحبس الشيء المحبوس الحابس",
+  "الفضالة": "الفضولي رب العمل",
+};
 
 const stageLabels: Record<string, string> = {
   "الإيجار القديم ونطاق تطبيق القانون": "نطاق قانون الإيجار القديم",
@@ -147,6 +157,7 @@ export function BlankForms({copies,localFiles=false}: {copies: ReviewCopies; loc
     if (filter==="petitions" && kind!=="طلب" && kind!=="ادعاء مدني") return false;
     if ((filter==="عقد" || filter==="دعوى" || filter==="دفاع") && filter!==kind) return false;
     const words = terms([title,category,id,branch,topic,copies[id].stage,kind || "",kind==="دفاع" ? "مذكرة دفاع" : "",
+      stageSearchTerms[copies[id].stage ?? ""] ?? "",
       consentStages.has(copies[id].stage ?? "") ? "عيوب الإرادة إبطال العقد" : "",
       rentIds.has(id) ? "الإيجار القديم" : "", id.startsWith("AX-FORM-") ? "عام" : ""].join(" ")).join(" ");
     return search.every(t=>words.includes(t));
