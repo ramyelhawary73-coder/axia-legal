@@ -1172,3 +1172,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح dealers-index.html واستبعد مسار bills الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٤٢٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا SD01 وSG02 الأصلين.
+
+## منازعات العمليات المصرفية في مصر | ٢١٥٤ صيغة Word
+
+أضيفت إلى أوراق التقاضي ١٥ صحيفة دعوى و٨ مذكرات دفاع و٨ إنذارات وعريضتان و٧ طلبات وإخطارات وشكاوى. لكل باب خمس صيغ تشمل الحسابات الجارية TA والودائع المصرفية TB والاعتمادات المستندية TD وخطابات الضمان TE والخصم المصرفي TF والتحصيل المستندي TH وتأجير الخزائن الحديدية TI ومسؤولية البنوك عن العمليات المصرفية TJ. يمكن البحث عن «منازعات البنوك» و«خزانة حديدية». يتضمن bankops-40.md فهرس الدفعة ودليل اختيار الصيغ وملاحظات عن مواعيد الإخطار والمرجع التشريعي.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٨٠٤٤٥ بايت. تضم حزمة AXIA-BankOps-40-Update.zip البالغ حجمها ٥٦١٥٧٤ بايت المستندات الأربعين والدليل والفهرس bankops-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Bills.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json:/workspace/legal-source/nbfinance/offline-delta.json:/workspace/legal-source/dealers/offline-delta.json:/workspace/legal-source/bills/offline-delta.json:/workspace/legal-source/bankops/offline-delta.json
+```
+
+للرجوع افتح bills-index.html واستبعد مسار bankops الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٤٦٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا TA01 وTI05 الأصلين.

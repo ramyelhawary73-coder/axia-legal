@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import bankopsReview from "@/lib/legal-templates/bankops-review.json";
 import billsReview from "@/lib/legal-templates/bills-review.json";
 import dealersReview from "@/lib/legal-templates/dealers-review.json";
 import nbfinanceReview from "@/lib/legal-templates/nbfinance-review.json";
@@ -61,7 +62,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -70,6 +71,14 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "الحسابات الجارية": "منازعات البنوك حساب جار الحساب الجاري",
+  "الودائع المصرفية": "منازعات البنوك وديعة مصرفية ودائع بنكية",
+  "الاعتمادات المستندية": "منازعات البنوك اعتماد مستندي الاعتماد المستندي",
+  "خطابات الضمان": "منازعات البنوك خطاب ضمان خطاب الضمان",
+  "الخصم المصرفي": "منازعات البنوك خصم الأوراق التجارية حافظة الخصم",
+  "التحصيل المستندي": "منازعات البنوك تحصيل مستندي مستندات التحصيل",
+  "تأجير الخزائن الحديدية": "منازعات البنوك إيجار خزانة حديدية خزينة حديدية",
+  "مسؤولية البنوك عن العمليات المصرفية": "منازعات البنوك مسؤولية البنك عمليات مصرفية مسئولية البنوك",
   "الشيكات": "الأوراق التجارية شيك الساحب البنك المسحوب عليه",
   "الكمبيالات": "الأوراق التجارية كمبيالة سفتجة المسحوب عليه",
   "السندات لأمر": "الأوراق التجارية سند لأمر سند إذني السند الإذني",
@@ -200,6 +209,7 @@ function searchableStage(id: string, stage?: string) {
 }
 
 const stageLabels: Record<string, string> = {
+  "مسؤولية البنوك عن العمليات المصرفية": "مسؤولية البنوك",
   "التداول غير المشروع والتلاعب بالأسعار": "التداول غير المشروع والتلاعب",
   "التنازل عن الإيجار والتأجير من الباطن": "التنازل والتأجير من الباطن",
   "انتهاء الإيجار ورد العين والتعويض": "انتهاء الإيجار ورد العين",
