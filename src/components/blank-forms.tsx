@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import landReview from "@/lib/legal-templates/land-review.json";
 import digitalReview from "@/lib/legal-templates/digital-review.json";
 import civicReview from "@/lib/legal-templates/civic-review.json";
 import migrationReview from "@/lib/legal-templates/migration-review.json";
@@ -29,7 +30,7 @@ import catalog from "@/lib/legal-templates/blank-review.json";
 import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
-const batches = [digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -37,7 +38,8 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 
 function terms(value: string) {
   return normalizeArabic(value).split(" ").map(w=>w.replace(/^ال(?=.{3})/,""))
-    .map(w=>({محافظ:"محفظه",موبايل:"محمول",تليفون:"هاتف",شرايح:"شريحه",خطوط:"خط",باقات:"باقه",راوتر:"جهاز توجيه",
+    .map(w=>({حيازات:"حيازه",تعاونيات:"تعاوني",تعاونيه:"تعاوني",مساقي:"مسقاه",ترع:"ترعه",طلمبات:"طلمبه",منتفعين:"منتفع",اراضي:"ارض",
+      محافظ:"محفظه",موبايل:"محمول",تليفون:"هاتف",شرايح:"شريحه",خطوط:"خط",باقات:"باقه",راوتر:"جهاز توجيه",
       نقابات:"نقابه",جمعيات:"جمعيه",انديه:"نادي",اتحادات:"اتحاد",انتخابات:"انتخاب",مجالس:"مجلس",لاعبون:"لاعب",لاعبين:"لاعب",
       جوازات:"جواز",تصاريح:"تصريح",اقامات:"اقامه",اجانب:"اجنبي",تاشيرات:"تاشيره",جنسيات:"جنسيه",
       محال:"محل",محلات:"محل",اغلاق:"غلق",اشغالات:"اشغال",اعلانات:"اعلان",منشات:"منشاه",مصانع:"مصنع",
@@ -114,7 +116,9 @@ export function BlankForms({copies}: {copies: ReviewCopies}) {
       {hasStages && <select className="ar-stage" aria-label="أقسام التقاضي" value={stage}
         onChange={e=>{setStage(e.target.value);setGroup("");setPractice("");setFilter("");setQuery("");}}>
         <option value="">أقسام التقاضي</option>
-        {Array.from(stages,([name,count])=><option key={name} value={name}>{name} ({count})</option>)}
+        {Array.from(stages,([name,count])=><option key={name} value={name}>
+          {name === "تقنين وضع اليد على أملاك الدولة الخاصة" ? "تقنين أملاك الدولة الخاصة" : name} ({count})
+        </option>)}
       </select>}
     </div>
     {written && <nav className={expanded ? "ar-specialty-tabs" : undefined} aria-label="تصفية صيغ Word">
