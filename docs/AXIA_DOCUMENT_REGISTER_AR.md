@@ -996,3 +996,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح modalities-index.html واستبعد مسار formation الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٢٩٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم هذا الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا UB01 وUN06 الأصلين.
+
+## منازعات البيع والضمان في مصر | ١٧١٤ صيغة Word
+
+أضيفت إلى أوراق التقاضي المدنية ١٨ صحيفة دعوى و١٧ مذكرة و٥ إنذارات. تشمل بيع ملك الغير UM وعددها ٦، وضمان التعرض والاستحقاق US وضمان العيوب الخفية UX بواقع ٨ لكل باب، ونقص وزيادة مساحة المبيع UQ وعددها ٦، وحبس الثمن UH وعددها ٥، وتسليم المبيع وتبعة هلاكه UK وعددها ٧. يتضمن sale-40.md العناوين وإرشادات المراجعة القانونية والمواعيد.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٢٨٠٠٣٨ بايت. تضم حزمة AXIA-Sale-40-Update.zip البالغ حجمها ٥٢٦٩٤١ بايت المستندات الأربعين والدليل والفهرس sale-index.html. يتطلب فتح الصيغ الأقدم وجود الدفعات السابقة حتى Formation.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json
+```
+
+للرجوع افتح formation-index.html واستبعد مسار sale الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٠٢٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهرت كل صيغة في صفحة واحدة قبل التعبئة، واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الستة والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا UM01 وUX02 الأصلين.

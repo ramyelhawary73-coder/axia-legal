@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import saleReview from "@/lib/legal-templates/sale-review.json";
 import formationReview from "@/lib/legal-templates/formation-review.json";
 import modalitiesReview from "@/lib/legal-templates/modalities-review.json";
 import performanceReview from "@/lib/legal-templates/performance-review.json";
@@ -50,7 +51,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -59,6 +60,12 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "نقص وزيادة مساحة المبيع": "عجز المساحة الزيادة في المقدار",
+  "ضمان العيوب الخفية": "العيب الخفي ضمان المبيع",
+  "ضمان التعرض والاستحقاق": "ضمان الاستحقاق تعرض البائع",
+  "بيع ملك الغير": "بيع مال الغير المالك الحقيقي",
+  "حبس الثمن": "حق المشتري في حبس الثمن",
+  "تسليم المبيع وتبعة هلاكه": "هلاك المبيع تبعة التلف",
   "الإيجاب والقبول": "انعقاد العقد القبول الإيجاب",
   "الوعد بالتعاقد": "الوعد بإبرام عقد النكول عن الوعد",
   "العربون والعدول عن التعاقد": "عربون العدول",
