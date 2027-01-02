@@ -15,7 +15,9 @@ export function GET(request: Request) {
   const config = getPasswordRecoveryConfig();
   if (!config || !getSupabasePublicConfig() || !recoveryAccounts()) return start(unavailable,503);
   if (!emailFlowHost(request, config.origin)) return start(unavailable,403);
-  return senderReady() ? recoveryView("request") : start(unavailable,503);
+  if (!senderReady()) return start(unavailable,503);
+  // The URL can select a blank form only. No credentials are accepted through GET.
+  return recoveryView(new URL(request.url).searchParams.get("stage")==="verify" ? "verify" : "request");
 }
 export function HEAD() {
   return new Response(null, { status: 405, headers: { ...emailFlowHeaders, Allow: "GET, POST" } });

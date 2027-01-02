@@ -236,3 +236,12 @@ test("verification and password entry are separate, support Arabic digits, and r
   assert.ok(!h.calls.some(c=>c[0]==="update"));
   assert.equal((await harness({noSender:true}).post({email,action:"request"})).status,503);
 });
+test("an existing code can be entered on another browser without sending or redeeming on GET",async()=>{
+  const h=harness();
+  assert.match(await (await h.get()).text(),/href="\/auth\/recovery\?stage=verify"/);
+  const html=await (await h.get("?stage=verify&email=ignored@example.invalid&token=123987")).text();
+  assert.match(html,/type="email"/);
+  assert.match(html,/name="token"/);
+  assert.doesNotMatch(html,/ignored@example|123987|type="password"|value="request"/);
+  assert.deepEqual(h.calls,[]);
+});
