@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import ecommerceReview from "@/lib/legal-templates/ecommerce-review.json";
 import softwareReview from "@/lib/legal-templates/software-review.json";
 import energyReview from "@/lib/legal-templates/energy-review.json";
 import pppReview from "@/lib/legal-templates/ppp-review.json";
@@ -71,7 +72,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [softwareReview, energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [ecommerceReview, softwareReview, energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -112,6 +113,14 @@ const stageSearchTerms: Record<string, string> = {
   "تسليم الشفرة وحقوق البرمجيات": "برمجيات وخدمات رقمية الكود المصدري الشفرة المصدرية حقوق الملكية",
   "منازعات تنفيذ عقود البرمجة": "برمجيات وخدمات رقمية منازعات التنفيذ عقود تكنولوجيا المعلومات",
   "ملكية البرمجيات والتعويض": "برمجيات وخدمات رقمية التعويض عن أضرار البرمجيات وحق المؤلف",
+  "البيع الإلكتروني وتنفيذ الطلبات": "تجارة وتسويق رقمي متجر إلكتروني توريد وبيع عن بعد إدارة الطلبات والمرتجعات",
+  "المنصات والأسواق الإلكترونية": "تجارة وتسويق رقمي منصات رقمية وساطة سوق إلكترونية تجار قسائم",
+  "بوابات الدفع والتسويات": "تجارة وتسويق رقمي بوابة دفع تسويات تحصيل المدفوعات والاعتراضات",
+  "التسويق الإلكتروني والإحالات": "تجارة وتسويق رقمي تسويق إلكتروني بالعمولة إحالة المبيعات",
+  "عقود المؤثرين وصناع المحتوى": "تجارة وتسويق رقمي تعاون المؤثرين مؤثر إعلانات مدفوعة صناعة المحتوى",
+  "إدارة حسابات التواصل الاجتماعي": "تجارة وتسويق رقمي إدارة صفحات التواصل الاجتماعي سوشيال ميديا",
+  "منازعات تنفيذ التجارة الإلكترونية": "تجارة وتسويق رقمي نزاعات تنفيذ البيع الإلكتروني حجب البائع رد المدفوعات",
+  "عمولات المنصات والتعويض": "تجارة وتسويق رقمي منازعات العمولة والتعويض التسويق الرقمي",
   "الاتفاقات المقيدة للمنافسة": "منازعات المنافسة حماية المنافسة اتفاق أفقي قيود رأسية استثناء الإنتاج",
   "تثبيت الأسعار": "منازعات المنافسة حماية المنافسة تنسيق الأسعار تثبيت الأسعار خصم إعادة البيع",
   "تقسيم الأسواق والعملاء": "منازعات المنافسة حماية المنافسة تقاسم العملاء توزيع المناطق",
