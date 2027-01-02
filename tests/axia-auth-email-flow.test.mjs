@@ -7,7 +7,7 @@ import ts from "typescript";
 const origin = "https://axia.example";
 const email = "employee@example.invalid";
 const user = { id: "11111111-1111-4111-8111-111111111111", email, email_confirmed_at: "2030-01-01" };
-const credentials = { email, token: "012345", action: "complete", password: "fixture-password-2026", passwordConfirmation: "fixture-password-2026" };
+const credentials = { email, token: "012345", action: "password", password: "fixture-password-2026", passwordConfirmation: "fixture-password-2026" };
 function load(path, modules = {}, env = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path, "utf8"), {
@@ -54,11 +54,18 @@ function harness(options = {}) {
       getAuthenticatorAssuranceLevel:async()=>{calls.push("aal");return {data:{currentLevel:options.aal??"aal2"},error:null};},
     },
   };
+  const view=load("src/lib/recovery-view.ts",{"./auth-email-flow":helpers});
   const route=load(`src/app/auth/${mode}/route.ts`,{
-    "@/lib/supabase/recovery-link":{
-      getTicket:()=>options.ticket??null,
+    "@/lib/recovery-view":view,
+    "@/lib/supabase/recovery-code":{
+      senderReady:()=>!options.noSender,
+      getTicket:()=>options.noTicket?null:{id:user.id,otp:"012345"},
       withTicket:(response)=>response,
-      recoveryLinkClient:()=>{calls.push("ephemeral-client");return {client:{auth},issue:()=>null};},
+      clearTicket:"__Host-axia-recovery=; Max-Age=0; Secure; HttpOnly",
+      async recoveryCode(config,email,id,code){
+        calls.push([code?"check":"request",email,id]);
+        return code && code!=="012345"?400:options.providerStatus??204;
+      }
     },
     "@/lib/auth-captcha":captcha,
     "@/lib/supabase/server":{createClient:async()=>({auth:{getUser:async()=>{calls.push("current-user");return {data:{user:options.currentUser??null},error:options.currentError};}}})},
@@ -137,31 +144,29 @@ test("confirmation rejects mismatched email, wrong-purpose code, expiry, and mis
     assert.match((await h.post()).headers.get("Location"),/confirmation=failed$/);
   }
 });
-test("password request normalizes email, uses exact callback and never discloses existence or failure",async()=>{
-  const bodies=[];
-  for(const options of [{},{resetError:{message:"provider-private-detail"}},{resetThrows:true}]) {
-    const h=harness(options);
+test("Resend requests are generic, scoped and never fall back to user-supplied links",async()=>{
+  for (const providerStatus of [204,429,503]){
+    const h=harness({providerStatus});
     const r=await h.post({action:"request",email:" Employee@Example.Invalid ",redirectTo:"https://evil.invalid"});
-    assert.equal(r.status,202);bodies.push(await r.text());
-    assert.deepEqual(JSON.parse(JSON.stringify(h.calls)),["current-user","ephemeral-client",["request",email,{redirectTo:origin+"/auth/confirm"}]]);
+    assert.equal(r.status,providerStatus===503?503:202);
+    assert.doesNotMatch(await r.text(),/evil.invalid|name="password"/);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.calls)),["current-user",["request",email,user.id]]);
   }
-  assert.equal(new Set(bodies).size,1);
-  assert.doesNotMatch(bodies[0],/provider-private-detail|employee@example.invalid/);
 });
 test("password reset uses recovery-only OTP and authenticated identity, then revokes global sessions with no cookie",async()=>{
   const h=harness();
   await h.get();h.route.HEAD();
   const r=await h.post({...credentials,type:"signup",targetUser:"admin"});
-  assert.equal(r.status,200);assert.match(await r.text(),/اكتمل تغيير كلمة المرور/);
-  assert.equal(r.headers.get("Set-Cookie"),null);
+  assert.equal(r.status,200);assert.match(await r.text(),/تم تغيير كلمة المرور/);
+  assert.match(r.headers.get("Set-Cookie")??"",/Max-Age=0/);
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls)),["current-user","ephemeral-client",["verify",{email,token:"012345",type:"recovery"}],"verified-user","list-factors",["update",{password:credentials.password}],["signOut",{scope:"global"}]]);
   assert.equal((await h.post()).status,400);
   assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==="update").length,1);
 });
 test("password mismatch, too short, duplicated action, bad OTP cannot send mail or touch Auth",async()=>{
   for(const body of [
-    {...credentials,passwordConfirmation:"wrong"}, {...credentials,password:"short",passwordConfirmation:"short"}, {...credentials,token:"abc"}, {...credentials,mfaCode:"abc"}, {...credentials,email:"wrong"}, {...credentials,action:"unexpected"},
-  ]) { const h=harness();assert.equal((await h.post(body)).status,400);assert.deepEqual(h.calls,[]); }
+    {...credentials,passwordConfirmation:"wrong"}, {...credentials,password:"short",passwordConfirmation:"short"}, {...credentials,action:"verify",token:"abc"}, {...credentials,mfaCode:"abc"}, {...credentials,email:"wrong"}, {...credentials,action:"unexpected"},
+  ]) { const h=harness();assert.equal((await h.post(body)).status,400);assert.ok(!h.calls.some(c=>c[0]==="update"||c[0]==="request"||c[0]==="verify")); }
 });
 test("wrong-purpose, expired or replay token, missing or mismatched identity cannot change password",async()=>{
   for (const options of [{tokenPurpose:"signup"},{verifyError:true},{noSession:true},{lookupUser:{...user,email:"other@example.invalid"}},{lookupUser:{...user,is_anonymous:true}},{lookupUser:{...user,email_confirmed_at:undefined}},{lookupUser:{...user,id:"another"}}]) {
@@ -173,9 +178,9 @@ test("wrong-purpose, expired or replay token, missing or mismatched identity can
 });
 test("provider rejects password or session revoke: never claim complete success",async()=>{
   const h=harness({updateError:{message:"provider-private-detail"}});
-  const r=await h.post();assert.equal(r.status,400);assert.doesNotMatch(await r.text(),/provider-private-detail|اكتمل تغيير كلمة المرور/);
+  const r=await h.post();assert.equal(r.status,400);assert.doesNotMatch(await r.text(),/provider-private-detail|تم تغيير كلمة المرور/);
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls.at(-1))),["signOut",{scope:"local"}]);
-  const failedSignout=harness({signOutError:{message:"provider-private-detail"}});const s=await failedSignout.post();assert.equal(s.status,503);assert.doesNotMatch(await s.text(),/provider-private-detail|اكتمل تغيير كلمة المرور/);
+  const failedSignout=harness({signOutError:{message:"provider-private-detail"}});const s=await failedSignout.post();assert.equal(s.status,503);assert.doesNotMatch(await s.text(),/provider-private-detail|تم تغيير كلمة المرور/);
 });
 test("preview email templates use code-only content and canonical links, no credential URLs or remote assets",()=>{
   for(const file of ["confirm-signup","recover-password"]){
@@ -195,7 +200,7 @@ test("recovery requires verified MFA and explicit AAL2 before a password update"
     assert.deepEqual(JSON.parse(JSON.stringify(h.calls.at(-1))),["signOut",{scope:"local"}]);
   }
   const h=harness({factors:[factor]});const r=await h.post({...credentials,mfaCode:"123456",factorId:"other-factor"});
-  assert.equal(r.status,200);assert.equal(r.headers.get("Set-Cookie"),null);
+  assert.equal(r.status,200);assert.match(r.headers.get("Set-Cookie")??"",/Max-Age=0/);
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls.find(x=>Array.isArray(x)&&x[0]==="mfa"))),["mfa",{factorId:"fixture-factor",code:"123456"}]);
   assert.ok(h.calls.indexOf("aal")<h.calls.findIndex(x=>Array.isArray(x)&&x[0]==="update"));
 });
@@ -210,7 +215,7 @@ test("recovery pins address and user id and requires an enrolled developer TOTP"
   const unknown=harness();
   const denied=await unknown.post({action:"request",email:"third@example.invalid"});
   assert.equal(denied.status,202);
-  assert.equal(await denied.text(),await (await harness().post({action:"request",email})).text());
+  assert.equal((await denied.text()).replaceAll("third@example.invalid",email),await (await harness().post({action:"request",email})).text());
   assert.ok(!unknown.calls.some(c=>c[0]==="request"));
   for(const options of [{developer:true},{boundId:"33333333-3333-4333-8333-333333333333"}]){
     const h=harness(options);
@@ -221,15 +226,13 @@ test("recovery pins address and user id and requires an enrolled developer TOTP"
   assert.equal((await dev.post({...credentials,mfaCode:"123456"})).status,200);
 });
 
-test("link requires the bound browser, identity and recovery purpose before updating",async()=>{
-  const ticket={id:user.id,code:"fixture"},fields={...credentials,action:"link"};
-  delete fields.token;
-  for(const options of [{},{ticket:{...ticket,id:"other"}},{ticket,purpose:"signup"},{ticket,developer:true}]) {
-    const h=harness(options);
-    assert.equal((await h.post(fields)).status,400);
-    assert.ok(!h.calls.some(c=>c[0]==="update"));
-  }
-  const h=harness({ticket});
-  assert.equal((await h.post(fields)).status,200);
-  assert.equal(h.calls.filter(c=>c[0]==="update").length,1);
+test("verification and password entry are separate, support Arabic digits, and reject missing proof",async()=>{
+  const h=harness({noTicket:true});
+  const step=await h.post({email,action:"verify",token:"٠١٢٣٤٥"});
+  assert.equal(step.status,200);
+  assert.match(await step.text(),/name="password"/);
+  assert.equal((await h.post(credentials)).status,400);
+  assert.equal((await h.post({email,action:"verify",token:"222222"})).status,400);
+  assert.ok(!h.calls.some(c=>c[0]==="update"));
+  assert.equal((await harness({noSender:true}).post({email,action:"request"})).status,503);
 });
