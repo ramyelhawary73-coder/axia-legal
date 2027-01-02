@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import energyReview from "@/lib/legal-templates/energy-review.json";
 import pppReview from "@/lib/legal-templates/ppp-review.json";
 import investmentReview from "@/lib/legal-templates/investment-review.json";
 import competitionReview from "@/lib/legal-templates/competition-review.json";
@@ -69,7 +70,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -94,6 +95,14 @@ const stageSearchTerms: Record<string, string> = {
   "تنفيذ مشروعات البنية الأساسية": "مشاركة ومرافق منازعات التنفيذ قبول الجودة",
   "إنهاء العقد واسترداد المرفق": "مشاركة ومرافق إنهاء مبكر استرداد المشروع",
   "التعويض في عقود المرافق": "مشاركة ومرافق دعاوى تعويض خسائر المرافق العامة",
+  "عقود خدمات البترول": "قطاع الطاقة المصري نفط البترول الخام خدمات بترولية",
+  "عقود الغاز الطبيعي": "قطاع الطاقة المصري الغاز الطبيعي الشحن والتوريد",
+  "عقود الطاقة الشمسية": "قطاع الطاقة المصري متجددة طاقة شمسية كهروضوئية التخزين",
+  "عقود طاقة الرياح": "قطاع الطاقة المصري متجددة الرياح توربينات المزارع",
+  "شراء الطاقة وربط المحطات": "قطاع الطاقة المصري تعاقدات الربط PPA اتفاقيات شراء الطاقة المتجددة الشبكة",
+  "تراخيص الطاقة": "قطاع الطاقة المصري منازعات التراخيص جهاز التنظيم",
+  "منازعات تشغيل محطات الطاقة": "قطاع الطاقة المصري منازعات التشغيل قياس المحطات",
+  "التعويض في مشروعات الطاقة": "قطاع الطاقة المصري مطالبة تعويض أضرار المنشآت",
   "الاتفاقات المقيدة للمنافسة": "منازعات المنافسة حماية المنافسة اتفاق أفقي قيود رأسية استثناء الإنتاج",
   "تثبيت الأسعار": "منازعات المنافسة حماية المنافسة تنسيق الأسعار تثبيت الأسعار خصم إعادة البيع",
   "تقسيم الأسواق والعملاء": "منازعات المنافسة حماية المنافسة تقاسم العملاء توزيع المناطق",
