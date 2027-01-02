@@ -45,12 +45,13 @@ for (const file of indices) {
     const raw=readFileSync(path);
     assert.equal(raw.readUInt16BE(0),0x504b);
     const entry={...row,paragraphs:[row.paragraphs[0]],files:{docx:code}};
+    assert(!Object.hasOwn(catalog,code) && !batch.some(row=>row.code===code),code);
     batch.push({code,raw,entry});
     if(batch.length===64)flush();
   }
 }
 if(batch.length)flush();
-assert.equal(Object.keys(catalog).length,2554);
+assert.equal(Object.keys(catalog).length,2594);
 const header=Buffer.alloc(4);
 header.writeUInt32BE(length);
 writeFileSync('private-assets/forms.axia',Buffer.concat([header,...chunks,seal("index",Buffer.from(JSON.stringify(catalog)))]));

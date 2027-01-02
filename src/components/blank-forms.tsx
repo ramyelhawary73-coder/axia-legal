@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import aiReview from "@/lib/legal-templates/ai-review.json";
 import ecommerceReview from "@/lib/legal-templates/ecommerce-review.json";
 import softwareReview from "@/lib/legal-templates/software-review.json";
 import energyReview from "@/lib/legal-templates/energy-review.json";
@@ -72,7 +73,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [ecommerceReview, softwareReview, energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [aiReview, ecommerceReview, softwareReview, energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -81,6 +82,14 @@ const mime = { docx:"application/vnd.openxmlformats-officedocument.wordprocessin
 const consentStages = new Set(["الغلط في التعاقد","التدليس والكتمان","الإكراه في التعاقد","الاستغلال والغبن"]);
 
 const stageSearchTerms: Record<string, string> = {
+  "تطوير وتوريد أنظمة الذكاء الاصطناعي": "عقود الذكاء الاصطناعي AI توريد تطوير مساعد ذكي وكيل أنظمة ذكية",
+  "تدريب النماذج وتخصيصها": "عقود الذكاء الاصطناعي AI التعلم الآلي تدريب النماذج الضبط الدقيق تخصيص النماذج",
+  "ترخيص نماذج الذكاء الاصطناعي": "عقود الذكاء الاصطناعي AI ترخيص النماذج أوزان رخصة واجهة برمجية",
+  "بيانات التدريب ومصادرها": "عقود الذكاء الاصطناعي AI بيانات التدريب وسم البيانات قواعد البيانات",
+  "حقوق المخرجات والملكية الفكرية": "عقود الذكاء الاصطناعي AI حقوق المخرجات الملكية الفكرية حقوق المؤلف",
+  "خصوصية البيانات وسرية النماذج": "عقود الذكاء الاصطناعي AI الخصوصية حماية البيانات الشخصية السرية",
+  "المسؤولية والتعويض عن أخطاء النماذج": "عقود الذكاء الاصطناعي AI المسؤولية والتعويض الضمان الأضرار",
+  "منازعات الذكاء الاصطناعي": "عقود الذكاء الاصطناعي AI منازعات التنفيذ والتعويض دعاوى ومذكرات دفاع",
   "ضمانات المستثمر": "منازعات الاستثمار ضمانات الاستثمار المساواة تحويل الأرباح سحب الترخيص",
   "الحوافز الاستثمارية": "منازعات الاستثمار حوافز الاستثمار التمتع بالحافز التكاليف الاستثمارية",
   "تخصيص أراضي الاستثمار": "منازعات الاستثمار تخصيص الأراضي الانتفاع المفاضلة بالنقاط",
