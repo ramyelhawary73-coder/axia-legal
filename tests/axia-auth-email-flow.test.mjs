@@ -6,7 +6,7 @@ import ts from "typescript";
 
 const origin = "https://axia.example";
 const email = "employee@example.invalid";
-const user = { id: "fixture-employee", email, email_confirmed_at: "2030-01-01" };
+const user = { id: "11111111-1111-4111-8111-111111111111", email, email_confirmed_at: "2030-01-01" };
 const credentials = { email, token: "012345", action: "complete", password: "fixture-password-2026", passwordConfirmation: "fixture-password-2026" };
 function load(path, modules = {}, env = {}) {
   const exports = {};
@@ -28,11 +28,16 @@ function harness(options = {}) {
   const calls = [];
   const mode = options.mode ?? "recovery";
   const env = options.enabled === false ? {} : { AXIA_AUTH_RECOVERY_ENABLED:"1", AXIA_AUTH_RECOVERY_ORIGIN:origin };
+  if (!options.noScope) env.AXIA_AUTH_RECOVERY_IDENTITIES=JSON.stringify({
+    [options.developer ? "developer" : "office"]:{email,id:options.boundId??user.id},
+    [options.developer ? "office" : "developer"]:{email:"second@example.invalid",id:"22222222-2222-4222-8222-222222222222"}
+  });
   const helpers=load("src/lib/auth-email-flow.ts",{"@/lib/staff-invitations":domain},env);
   const captcha=load("src/lib/auth-captcha.ts");
   const renderer=load("src/lib/auth-email-flow-view.ts",{"@/lib/auth-email-flow":helpers,"@/lib/auth-captcha":captcha});
   let consumed = false;
   const auth = {
+    exchangeCodeForSession:async code=>{calls.push(["exchange",code]);return {data:{session:{},user,redirectType:options.purpose??"recovery"}};},
     resetPasswordForEmail: async (...args) => { calls.push(["request", ...args]); if (options.resetThrows) throw Error("provider-private-detail"); return {error:options.resetError}; },
     verifyOtp: async (args) => {
       calls.push(["verify",args]);
@@ -50,6 +55,11 @@ function harness(options = {}) {
     },
   };
   const route=load(`src/app/auth/${mode}/route.ts`,{
+    "@/lib/supabase/recovery-link":{
+      getTicket:()=>options.ticket??null,
+      withTicket:(response)=>response,
+      recoveryLinkClient:()=>{calls.push("ephemeral-client");return {client:{auth},issue:()=>null};},
+    },
     "@/lib/auth-captcha":captcha,
     "@/lib/supabase/server":{createClient:async()=>({auth:{getUser:async()=>{calls.push("current-user");return {data:{user:options.currentUser??null},error:options.currentError};}}})},
     "@/lib/supabase/email-auth":{createEmailAuthClient:()=>{calls.push("ephemeral-client");return {auth};},verifyRecoveryAssurance:recoveryAssurance},
@@ -193,4 +203,33 @@ test("disabled magic-link template contains no OTP or credential URL",()=>{
   const html=fs.readFileSync("docs/auth-email-templates/magic-link-disabled.html","utf8");
   assert.doesNotMatch(html, /{{|confirmation_url|token_hash|<script|<img/i);
   assert.match(html,/https:\/\/axialegal\.app\/login/);
+});
+
+test("recovery pins address and user id and requires an enrolled developer TOTP", async()=>{
+  assert.equal((await harness({noScope:true}).get()).status,503);
+  const unknown=harness();
+  const denied=await unknown.post({action:"request",email:"third@example.invalid"});
+  assert.equal(denied.status,202);
+  assert.equal(await denied.text(),await (await harness().post({action:"request",email})).text());
+  assert.ok(!unknown.calls.some(c=>c[0]==="request"));
+  for(const options of [{developer:true},{boundId:"33333333-3333-4333-8333-333333333333"}]){
+    const h=harness(options);
+    assert.equal((await h.post(credentials)).status,400);
+    assert.ok(!h.calls.some(c=>c[0]==="update"));
+  }
+  const dev=harness({developer:true,factors:[{id:"f",status:"verified",factor_type:"totp"}]});
+  assert.equal((await dev.post({...credentials,mfaCode:"123456"})).status,200);
+});
+
+test("link requires the bound browser, identity and recovery purpose before updating",async()=>{
+  const ticket={id:user.id,code:"fixture"},fields={...credentials,action:"link"};
+  delete fields.token;
+  for(const options of [{},{ticket:{...ticket,id:"other"}},{ticket,purpose:"signup"},{ticket,developer:true}]) {
+    const h=harness(options);
+    assert.equal((await h.post(fields)).status,400);
+    assert.ok(!h.calls.some(c=>c[0]==="update"));
+  }
+  const h=harness({ticket});
+  assert.equal((await h.post(fields)).status,200);
+  assert.equal(h.calls.filter(c=>c[0]==="update").length,1);
 });

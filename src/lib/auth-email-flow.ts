@@ -83,3 +83,22 @@ export function emailFlowMfaCode(fields: URLSearchParams) {
   if (code === "") return { code: null };
   return code && /^[0-9]{6}$/.test(code) ? { code } : null;
 }
+
+// Server-only binding to the two approved identities. A reused address or a
+// changed account identifier requires explicit reconfiguration by the operator.
+export function recoveryAccounts() {
+  const raw = process.env.AXIA_AUTH_RECOVERY_IDENTITIES;
+  if (!raw) return null;
+  try {
+    const { office, developer } = JSON.parse(raw);
+    for (const entry of [office, developer]) {
+      if (!entry || typeof entry.email !== "string" || normalizeStaffEmail(entry.email) !== entry.email ||
+          typeof entry.id !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(entry.id)) return null;
+    }
+    if (office.id === developer.id || office.email === developer.email) return null;
+    return new Map<string, { id: string; requireTotp: boolean }>([
+      [office.email, { id: office.id, requireTotp: false }],
+      [developer.email, { id: developer.id, requireTotp: true }],
+    ]);
+  } catch { return null; }
+}

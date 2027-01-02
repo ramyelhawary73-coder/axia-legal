@@ -135,6 +135,10 @@ function homeEntry(h) {
     "react/jsx-runtime":jsxRuntime,
     "next/navigation":{redirect:path=>{throw new Error(`REDIRECT:${path}`);}},
     "@/components/office-workspace":{default:"OwnOfficeWorkspace"},
+    "@/lib/api/workspace":{resolveWorkspace:async()=>({ok:true})},
+    "@/lib/supabase/config":{getSupabasePublicConfig:()=>({})},
+    "@/lib/api/office-mfa":{getOfficeMfaConfig:()=>null},
+    "@/components/office-mfa-workspace-boundary":{},
     "@/lib/api/platform":h.api,
   }).default;
 }
