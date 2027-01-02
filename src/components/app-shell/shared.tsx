@@ -1,6 +1,5 @@
 "use client";
 
-import { OfficeGuide } from "../office-guide";
 import {
   Scale, Gavel, Users, Briefcase, CheckSquare, FileText, DollarSign, BookOpen, Sparkles,
   BarChart3, Settings, type LucideIcon,
@@ -85,19 +84,19 @@ export function OfficeNavigation({
     const badge = id === "rajih" ? "AI" : id === "tasks" && upcomingTasksCount > 0 ? String(upcomingTasksCount) : null;
     return <li key={id} className="axia-nav-entry">
       <button type="button" onClick={() => onNavigate(id)} aria-label={labelAr}
+        aria-description={id === "tasks" && badge ? badge : undefined}
         aria-current={isActive ? "page" : undefined} title={collapsed ? `${labelAr} — ${labelEn}` : undefined}
-        className={`relative flex min-h-[52px] w-full items-center gap-3 rounded-[16px] border-s-2 py-2.5 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--axia-gold)] ${collapsed ? "justify-center px-0" : "px-2.5"} ${isActive ? "border-[var(--axia-gold)] bg-[var(--axia-gold-dim)]" : "border-transparent hover:bg-[var(--accent)]"}`}>
-        <Icon aria-hidden="true" data-nav-icon={id} className={`axia-nav-icon size-6 shrink-0 ${isActive || id === "rajih" ? "text-[var(--axia-gold)]" : "text-[var(--text-muted)]"}`}/>
-        {!collapsed && <span className={`axia-nav-label min-w-0 flex-1 text-base leading-6 text-[var(--text)] ${isActive ? "font-bold" : "font-medium"}`}>{labelAr}</span>}
-        {badge && <span aria-hidden="true" className={`axia-nav-badge ${collapsed ? "absolute end-1.5 top-1.5 size-1.5 rounded-full bg-[var(--axia-gold)]" : `shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-4 tabular-nums text-[var(--text)] ${id === "rajih" ? "bg-[var(--axia-gold-dim)]" : "bg-[var(--accent-hover)]"}`}`}>{!collapsed && badge}</span>}
+        className="axia-nav-button">
+        <Icon aria-hidden="true" data-nav-icon={id} className="axia-nav-icon" />
+        {!collapsed && <span className="axia-nav-label">{labelAr}</span>}
+        {badge && <span aria-hidden="true" className="axia-nav-badge">{!collapsed && (badge.length > 2 ? "99+" : badge)}</span>}
       </button>
     </li>;
   };
-  return <nav id={id} aria-label="أقسام المكتب" className={`axia-office-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 space-y-3 ${mobile ? "axia-mobile-navigation" : ""}`}>
-    <OfficeGuide compact={collapsed} onNavigate={onNavigate}/>
-    {navSections.map(({title,items},index)=><div key={title} role="group" aria-label={title} className={index ? "border-t border-[var(--border)] pt-2" : undefined}>
-      {!collapsed && <p className="axia-nav-group-title px-3 pb-1 text-sm font-semibold leading-6 text-[var(--text-muted)]">{title}</p>}
-      <ul className="space-y-1">{items.map(renderItem)}</ul>
+  return <nav id={id} aria-label="أقسام المكتب" className={`axia-office-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain ${mobile ? "axia-mobile-navigation" : ""}`}>
+    {navSections.map(({title,items})=><div key={title} role="group" aria-label={title}>
+      {!collapsed && <p className="axia-nav-group-title">{title}</p>}
+      <ul>{items.map(renderItem)}</ul>
     </div>)}
   </nav>;
 }

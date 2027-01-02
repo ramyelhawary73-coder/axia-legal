@@ -72,10 +72,11 @@ export function VoiceControlTrigger({
     <>
       <div className="relative flex items-center">
         {/* Main Header Mic Button */}
-        <div className="flex items-center gap-1">
+        <div className="axia-voice-controls flex items-center gap-1">
           <button
             type="button"
             onClick={handleMicClick}
+            aria-pressed={isListening}
             title={
               !isSupported
                 ? "الأوامر الصوتية (انقر للإرشادات)"

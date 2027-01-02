@@ -114,7 +114,7 @@ export async function verifyRefactorUi({base,output,fixtureContext,nav,records})
       await nav(page,"نظرة عامة");
       let searchInput;
       if(width<1024){await button(page,"البحث الشامل في القضايا والموكلين والمستندات (Ctrl+K)").click();searchInput=page.getByRole("dialog",{name:"البحث الشامل"}).getByRole("textbox");}
-      else searchInput=page.getByPlaceholder("بحث شامل في القضايا، الموكلين، والمستندات...");
+      else searchInput=page.getByRole("textbox",{name:"بحث شامل في القضايا والموكلين والمستندات"});
       await searchInput.fill("AX-RF-001");
       const result = width<1024 ? page.getByRole("dialog",{name:"البحث الشامل"}).getByText(matter.title,{exact:false}).first()
         : page.locator("[data-index]").filter({hasText:matter.title}).first();
