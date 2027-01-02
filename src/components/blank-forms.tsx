@@ -3,6 +3,7 @@
 import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { normalizeArabic } from "@/lib/rajih/retrieval-ranking";
+import softwareReview from "@/lib/legal-templates/software-review.json";
 import energyReview from "@/lib/legal-templates/energy-review.json";
 import pppReview from "@/lib/legal-templates/ppp-review.json";
 import investmentReview from "@/lib/legal-templates/investment-review.json";
@@ -70,7 +71,7 @@ import register from "@/lib/legal-templates/register.json";
 import type { ReviewCopies } from "./contract-register";
 
 const rentIds = new Set(rentReview.forms.map(({id})=>id));
-const batches = [energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
+const batches = [softwareReview, energyReview, pppReview, investmentReview, competitionReview, tradersReview, auctionsReview, waresReview, shopsReview, bankopsReview, billsReview, dealersReview, nbfinanceReview, securitiesReview, capitalReview, corporateReview, partnersReview, leaseReview, agencyReview, giftReview, saleReview, formationReview, modalitiesReview, performanceReview, enrichmentReview, validityReview, dischargeReview, suretyReview, mortgageReview, usufructReview, possessionReview, sharesReview, condoReview, rentReview, deedsReview, transportReview, healthReview, mediaReview, tourReview, ecoReview, landReview, digitalReview, civicReview, migrationReview, permitsReview, tendersReview, educationReview, benefitsReview, urbanReview, statusReview, kinshipReview, marriageReview, familyReview, civilReview, tradeReview, marketsReview, specialReview, realtyReview, fieldsReview, appealsReview];
 const collections = batches.flatMap(batch=>batch.forms);
 const entries = [...catalog.forms, ...register.records, ...fullReview.forms, ...expandedReview.forms, ...collections];
 const batchIds = batches.map(batch=>new Set(batch.forms.map(({id})=>id)));
@@ -103,6 +104,14 @@ const stageSearchTerms: Record<string, string> = {
   "تراخيص الطاقة": "قطاع الطاقة المصري منازعات التراخيص جهاز التنظيم",
   "منازعات تشغيل محطات الطاقة": "قطاع الطاقة المصري منازعات التشغيل قياس المحطات",
   "التعويض في مشروعات الطاقة": "قطاع الطاقة المصري مطالبة تعويض أضرار المنشآت",
+  "تطوير البرمجيات والتكامل": "برمجيات وخدمات رقمية تطوير برامج تكامل الأنظمة وترحيل البيانات",
+  "تراخيص البرامج واستغلالها": "برمجيات وخدمات رقمية ترخيص واستغلال برامج الكمبيوتر",
+  "الحوسبة السحابية والاستضافة": "برمجيات وخدمات رقمية خدمات السحابة استضافة سحابية SaaS Cloud",
+  "تطوير التطبيقات ومواقع الإنترنت": "برمجيات وخدمات رقمية موقع إلكتروني تطبيقات الهاتف المحمول الويب PWA",
+  "اتفاقيات مستويات الخدمة": "برمجيات وخدمات رقمية مستوى الخدمة الدعم والتعافي SLA",
+  "تسليم الشفرة وحقوق البرمجيات": "برمجيات وخدمات رقمية الكود المصدري الشفرة المصدرية حقوق الملكية",
+  "منازعات تنفيذ عقود البرمجة": "برمجيات وخدمات رقمية منازعات التنفيذ عقود تكنولوجيا المعلومات",
+  "ملكية البرمجيات والتعويض": "برمجيات وخدمات رقمية التعويض عن أضرار البرمجيات وحق المؤلف",
   "الاتفاقات المقيدة للمنافسة": "منازعات المنافسة حماية المنافسة اتفاق أفقي قيود رأسية استثناء الإنتاج",
   "تثبيت الأسعار": "منازعات المنافسة حماية المنافسة تنسيق الأسعار تثبيت الأسعار خصم إعادة البيع",
   "تقسيم الأسواق والعملاء": "منازعات المنافسة حماية المنافسة تقاسم العملاء توزيع المناطق",

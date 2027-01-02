@@ -1316,3 +1316,19 @@ export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/works
 للرجوع افتح ppp-index.html واستبعد مسار energy الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
 
 طابقت الملفات السابقة البالغ عددها ٣٧٨٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهر كل عقد في صفحتين وكل ورقة إجرائية في صفحة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا EG01 وEK01 الأصلين.
+
+## برمجيات وخدمات رقمية | ٢٥١٤ صيغة Word
+
+أضيفت ٣٠ مسودة عقد واتفاق ضمن التجارة والخدمات لتطوير البرمجيات DA والترخيص DB والسحابة DC والتطبيقات والمواقع DD ومستويات الخدمة DF وتسليم الشفرة DG. أضيفت ٤ صحف و٣ مذكرات و٣ مطالبات واعتراضات ضمن أوراق التقاضي في منازعات التنفيذ DH والملكية والتعويض DJ. لكل قسم خمس صيغ. ابحث عن «برمجيات وخدمات رقمية» أو اختر الدفعة الأخيرة. يوضح software-40.md الفرق بين تسليم الملفات والترخيص ونقل الحقوق.
+
+حُفظت مستندات Word خارج مسار الويب بحجم إجمالي ٣٠٨٨٢٥ بايت. تضم حزمة AXIA-Software-40-Update.zip البالغ حجمها ٦١٣٨٧٠ بايت المستندات الأربعين والدليل والفهرس software-index.html. يحتاج فتح الصيغ الأقدم إلى ملفات الدفعات السابقة حتى Energy.
+
+```sh
+export AXIA_SOURCE_DIR=/workspace/AXIA-Deeds
+export AXIA_REVIEW_PACK=/workspace/legal-source/transport/review.json
+export AXIA_REVIEW_ADDITIONS=/workspace/legal-source/deeds/additions.json:/workspace/legal-source/rent/additions.json:/workspace/legal-source/condo/additions.json:/workspace/legal-source/shares/offline-delta.json:/workspace/legal-source/possession/offline-delta.json:/workspace/legal-source/usufruct/offline-delta.json:/workspace/legal-source/mortgage/offline-delta.json:/workspace/legal-source/surety/offline-delta.json:/workspace/legal-source/discharge/offline-delta.json:/workspace/legal-source/validity/offline-delta.json:/workspace/legal-source/enrichment/offline-delta.json:/workspace/legal-source/performance/offline-delta.json:/workspace/legal-source/modalities/offline-delta.json:/workspace/legal-source/formation/offline-delta.json:/workspace/legal-source/sale/offline-delta.json:/workspace/legal-source/gift/offline-delta.json:/workspace/legal-source/agency/offline-delta.json:/workspace/legal-source/lease/offline-delta.json:/workspace/legal-source/partners/offline-delta.json:/workspace/legal-source/corporate/offline-delta.json:/workspace/legal-source/capital/offline-delta.json:/workspace/legal-source/securities/offline-delta.json:/workspace/legal-source/nbfinance/offline-delta.json:/workspace/legal-source/dealers/offline-delta.json:/workspace/legal-source/bills/offline-delta.json:/workspace/legal-source/bankops/offline-delta.json:/workspace/legal-source/shops/offline-delta.json:/workspace/legal-source/wares/offline-delta.json:/workspace/legal-source/auctions/offline-delta.json:/workspace/legal-source/traders/offline-delta.json:/workspace/legal-source/competition/offline-delta.json:/workspace/legal-source/investment/offline-delta.json:/workspace/legal-source/ppp/offline-delta.json:/workspace/legal-source/energy/offline-delta.json:/workspace/legal-source/software/offline-delta.json
+```
+
+للرجوع افتح energy-index.html واستبعد مسار software الأخير من متغير الإضافات وأعد تشغيل النسخة المعزولة دون حذف أي ملف.
+
+طابقت الملفات السابقة البالغ عددها ٣٨٢٨ السجل وظلت تصنيفات Excel الأصلية الـ٧٢ مطابقة. لم يظهر تكرار في المعرفات أو العناوين أو البصمات أو تشابه نصي مرتفع بعد استبعاد الحقول. لا يحسم الفحص التداخل المعنوي. ظهر كل عقد في صفحتين وكل ورقة إجرائية في صفحة قبل التعبئة واجتاز الأرشيف فحص السلامة. حُمّل السجل المحلي ورُفضت إضافة غير معتمدة. شمل فحص Chromium الأقسام الثمانية والبحث والتنزيل بعرضي ٣٩٠ و١٣٦٦ بكسل وطابق تنزيلا DG01 وDJ01 الأصلين.
