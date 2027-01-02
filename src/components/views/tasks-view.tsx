@@ -95,7 +95,7 @@ export function TasksView(props: Parameters<typeof useTasksViewModel>[0] = {}) {
 
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--panel-glass)] p-4 flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="font-semibold text-base">تذكيرات العمل</h2><p className="mt-1 text-sm leading-7 text-[var(--text-muted)]">راجع مواعيدك المحفوظة وإعدادات إشعارات هذا الجهاز من مركز التذكيرات.</p></div>
-        <button type="button" className="axia-text-action" onClick={()=>window.dispatchEvent(new Event("axia:open-notifications"))}><BellRing size={18} aria-hidden="true"/>إعدادات الإشعارات</button>
+        <button type="button" className="axia-text-action" onClick={()=>window.dispatchEvent(new CustomEvent("axia:open-notifications", { detail: "settings" }))}><BellRing size={18} aria-hidden="true"/>إعدادات الإشعارات</button>
       </section>
 
       {/* Filter Tabs & View Mode Switcher */}

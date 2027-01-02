@@ -249,6 +249,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     await modal.getByText(privateTitle,{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),0);
     assert.equal(requests,0,'notifications must not request invented travel estimates');
+    await modal.getByRole('button',{name:'إعدادات إشعارات الجهاز',exact:true}).click();
     await modal.getByRole('button',{name:'السماح بتذكيرات الجهاز',exact:true}).click();
     await modal.getByRole('button',{name:'إيقاف التذكيرات لهذه الجلسة',exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),1);
@@ -256,6 +257,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const messages=await page.evaluate(()=>window.axiaNativeMessages);assert.doesNotMatch(JSON.stringify(messages),/PRIVATE/);
     await modal.getByRole('button',{name:'إيقاف التذكيرات لهذه الجلسة',exact:true}).click();
     await modal.getByText('تم إيقاف التذكيرات لهذه الجلسة.',{exact:true}).waitFor();
+    await modal.getByRole('button',{name:'العودة للتذكيرات'}).click();
     const bell=page.getByRole('button',{name:'الإشعارات',exact:true});
     assert.match(await bell.getAttribute('title'),/2 غير مقروء/);
     await modal.getByRole('button',{name:'مسح الإشعارات القديمة',exact:true}).click();
@@ -264,13 +266,13 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     await modal.getByRole('button',{name:'تعليم الكل كمقروء',exact:true}).click();
     assert.match(await bell.getAttribute('title'),/0 غير مقروء/);
     await modal.getByRole('button',{name:/الجلسات \(/}).click();
-    await modal.getByText('لا توجد تذكيرات في هذه القائمة من البيانات المحمّلة.',{exact:true}).waitFor();
+    await modal.getByText('لا توجد تذكيرات للجلسات',{exact:true}).waitFor();
     await fits(page,'native-notifications-390');await page.screenshot({path:path.join(output,'native-notifications-390.png'),fullPage:true});
     assert.ok(await modal.evaluate(el=>el.contains(document.activeElement)));
     await page.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
     await bell.click();
     await modal.getByRole('button',{name:/المهام \(/}).click();
-    await modal.getByRole('button',{name:'عرض',exact:true}).click();
+    await modal.getByRole('button',{name:/عرض.*PRIVATE LEGAL TASK TITLE/}).click();
     await page.getByRole('button',{name:'عرض كل المهام',exact:true}).waitFor();
     assert.equal(await page.getByText(oldTask.title,{exact:true}).filter({visible:true}).count(),0);
     await page.getByRole('button',{name:'عرض كل المهام',exact:true}).click();
@@ -288,6 +290,7 @@ export async function verifyNativeUi({browser,base,output,records,fits,fixtureCo
     const page=await context.newPage();await page.goto(base+'/');await page.getByRole('button',{name:'الإشعارات',exact:true}).click();
     const modal=page.getByRole('dialog',{name:'الإشعارات والتذكيرات',exact:true});
     await modal.getByText('تعذر تحميل بيانات التذكيرات. افتح سجل المهام أو الجلسات للمراجعة وإعادة المحاولة.',{exact:true}).waitFor();
+    await modal.getByRole('button',{name:'إعدادات إشعارات الجهاز',exact:true}).click();
     assert.equal(await modal.getByRole('button',{name:'السماح بتذكيرات الجهاز',exact:true}).isEnabled(),false);
     await fits(page,'native-notifications-error-320');records.push({check:'Notification load failure never becomes an empty-success list or enables reminder delivery'});await context.close();
   }
