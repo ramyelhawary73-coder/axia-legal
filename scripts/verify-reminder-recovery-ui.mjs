@@ -10,7 +10,7 @@ const output=process.env.AXIA_UI_OUTPUT ?? '/tmp/axia-reminder-recovery-ui';
 await fs.mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.AXIA_CHROMIUM_EXECUTABLE ? {executablePath:process.env.AXIA_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']} : {})});
 try {
-  for(const [width,height,denied] of [[320,568,false],[390,844,true],[768,1024,false]]) {
+  for(const [width,height,denied] of [[320,568,false],[390,844,true],[768,1024,false],[1440,900,false]]) {
     const ctx=await browser.newContext({viewport:{width,height},locale:'ar-EG',deviceScaleFactor:1});
     await ctx.route('**/*',async route=>{
       const url=new URL(route.request().url());if(url.origin!==base)return route.abort();
@@ -34,13 +34,23 @@ try {
     await page.getByRole('button',{name:'الإشعارات',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'الإشعارات والتذكيرات'});await dialog.waitFor();
     assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),0);
+    const settings=dialog.getByRole('button',{name:'إعدادات إشعارات الجهاز',exact:true});
+    await settings.waitFor();
+    await dialog.evaluate(async el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+    const bell=await page.getByRole('button',{name:'الإشعارات',exact:true}).boundingBox();
+    const box=await dialog.boundingBox();
+    const tip=await dialog.evaluate(el=>parseFloat(getComputedStyle(el,'::before').left)+8);
+    assert.ok(Math.abs(box.x+tip-(bell.x+bell.width/2))<=1,'pointer must track the bell in RTL');
+    assert.ok(box.y>bell.y+bell.height && box.y<=bell.y+bell.height+14);
+    assert.ok(box.x>=0 && box.x+box.width<=width && box.y+box.height<=height);
+    assert.equal(await dialog.getByText('اختبار إشعار الآن',{exact:true}).isVisible(),false);
+    await settings.click();
     const test=dialog.getByRole('button',{name:'اختبار إشعار الآن',exact:true});assert.equal(await test.isEnabled(),true);
     const rect=await test.boundingBox();assert.ok(rect.y>=0&&rect.y+rect.height<=height);
     assert.equal(await test.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return el===hit||el.contains(hit);}),true);
     await test.click();
     if(denied){await dialog.getByText(/الإشعارات محظورة. افتح إعدادات التطبيق/).waitFor();assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),0);}
     else {await dialog.getByText(/تم تسليم إشعار الاختبار إلى نظام الهاتف/).waitFor();assert.equal(await page.evaluate(()=>window.axiaPermissionRequests),1);const msgs=await page.evaluate(()=>window.axiaNotifications);assert.equal(msgs.length,1);assert.equal(msgs[0].opts.tag,'axia-notification-test');assert.equal(msgs[0].opts.data.path,'/?workspace=1');}
-    await dialog.getByRole('button',{name:'إعدادات إشعارات الجهاز',exact:true}).click();
     await dialog.getByText('إشعارات الخلفية',{exact:true}).waitFor();
     await dialog.getByText(/إشعارات الخلفية غير متاحة لهذه الجلسة|هذا المتصفح لا يدعم إشعارات الخلفية/).waitFor();
     assert.equal(await dialog.getByRole('button',{name:'إعادة التحقق',exact:true}).isEnabled(),true);
