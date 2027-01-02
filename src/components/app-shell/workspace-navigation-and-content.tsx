@@ -25,11 +25,11 @@ export function WorkspaceNavigationAndContent({ model }: { model: Pick<AppShellM
       {/* Desktop navigation */}
       <aside
         data-collapsed={isSidebarCollapsed}
-        className={`axia-sidebar hidden shrink-0 flex-col border-e border-[var(--border)] bg-[var(--panel)] motion-safe:transition-[width] motion-safe:duration-200 ${isFocusMode ? "" : "lg:flex"} ${isSidebarCollapsed ? "w-16" : "w-[19rem] xl:w-80"}`}
+        className={`axia-sidebar hidden shrink-0 flex-col border-e border-[var(--border)] bg-[var(--panel)] motion-safe:transition-[width] motion-safe:duration-200 ${isFocusMode ? "" : "lg:flex"} ${isSidebarCollapsed ? "w-16" : "w-[16rem]"}`}
       >
-        <div className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-3">
+        <div className="axia-side-heading">
           {!isSidebarCollapsed && (
-            <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--text)]">
+            <div className="contents">
               <Shield aria-hidden="true" className="size-4 shrink-0 text-[var(--axia-gold)]" />
               <span>مساحة المكتب</span>
             </div>
@@ -40,7 +40,7 @@ export function WorkspaceNavigationAndContent({ model }: { model: Pick<AppShellM
             aria-label={isSidebarCollapsed ? "توسيع الشريط الجانبي" : "طي الشريط الجانبي"}
             aria-expanded={!isSidebarCollapsed}
             aria-controls="office-desktop-nav"
-            className={`grid size-9 shrink-0 place-items-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--accent)] hover:text-[var(--text)] ${isSidebarCollapsed ? "mx-auto" : ""}`}
+            className="axia-side-toggle"
           >
             {isSidebarCollapsed ? <PanelRightOpen aria-hidden="true" className="size-[18px]" /> : <PanelRightClose aria-hidden="true" className="size-[18px]" />}
           </button>
@@ -57,17 +57,17 @@ export function WorkspaceNavigationAndContent({ model }: { model: Pick<AppShellM
         onClick={(event) => { if (event.target === event.currentTarget) closeMobileMenu(); }}
         className="axia-mobile-drawer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-[var(--text)] backdrop:bg-black/60"
       >
-        <div className="axia-mobile-sidebar flex h-full w-[calc(100%_-_1rem)] max-w-[28rem] flex-col border-e border-[var(--border)] bg-[var(--panel)] shadow-2xl">
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2">
-            <div className="flex items-center gap-2">
+        <div className="axia-mobile-sidebar flex h-full w-[calc(100%_-_1rem)] max-w-[19rem] flex-col border-e border-[var(--border)] bg-[var(--panel)] shadow-2xl">
+          <div className="axia-side-heading">
+            <div className="contents">
               <AxiaMark className="size-6" />
-              <span id="office-mobile-menu-title" className="text-base font-bold">أقسام المكتب</span>
+              <span id="office-mobile-menu-title">أقسام المكتب</span>
             </div>
             <button
               type="button"
               onClick={closeMobileMenu}
               aria-label="إغلاق قائمة التنقل"
-              className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--accent)] text-[var(--text)] hover:bg-[var(--accent-hover)]"
+              className="axia-side-toggle"
             >
               <X aria-hidden="true" className="size-5" />
             </button>
@@ -75,11 +75,11 @@ export function WorkspaceNavigationAndContent({ model }: { model: Pick<AppShellM
           <button type="button" aria-label="فتح ملف المكتب" disabled={!officeIdentity} onClick={() => {
             closeMobileMenu();
             onNavigate("administration");
-          }} className="mx-3 mt-3 flex min-h-12 shrink-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3 text-start">
+          }} className="mx-3 mt-2 flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--accent)] px-3 py-2 text-center text-[13px]">
             <Building2 aria-hidden="true" className="size-5 shrink-0 text-[var(--axia-gold)]" />
             <span className="min-w-0">
-              <span className="block break-words font-semibold">{officeName}</span>
-              {officeIdentity && <span className="block text-sm text-[var(--text-muted)]">{officeIdentity.currentUser.roleLabel}</span>}
+              <span className="block truncate font-semibold">{officeName}</span>
+              {officeIdentity && <span className="block truncate text-[12px] text-[var(--text-muted)]">{officeIdentity.currentUser.roleLabel}</span>}
             </span>
           </button>
           <OfficeNavigation mobile activeTab={activeTab} onNavigate={(tab) => { closeMobileMenu(); onNavigate(tab); }} upcomingTasksCount={upcomingTasksCount} />

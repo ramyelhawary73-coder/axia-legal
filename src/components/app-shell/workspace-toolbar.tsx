@@ -1,8 +1,9 @@
 "use client";
 
 import {
-  Users, Menu, ChevronLeft, Sun, Moon, Plus, Keyboard, LogOut, Building2, Download,
+  Users, Menu, ChevronDown, Mic, Sun, Moon, Plus, Keyboard, LogOut, Building2, Download,
 } from "lucide-react";
+import { OfficeGuide } from "../office-guide";
 import { logout } from "@/app/login/actions";
 import { AxiaMark } from "@/components/axia-brand-logo";
 import { PlatformAccessLink } from "@/components/platform-access-link";
@@ -32,10 +33,9 @@ export function WorkspaceToolbar({ model }: { model: Pick<AppShellModel,
     setIsVoiceModalOpen, setMobileMenuOpen, setTheme, theme,
   } = model;
   return (
-    <header className="axia-toolbar shrink-0 z-40 border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl">
-      <div className="axia-toolbar-inner mx-auto flex min-h-14 w-full flex-wrap items-center justify-between gap-y-2 px-4 py-2 sm:min-h-16 lg:flex-nowrap sm:py-0 lg:px-6">
-        {/* Brand & Mobile Hamburger */}
-        <div className="axia-toolbar-brand flex w-full min-w-0 items-center gap-3 lg:w-auto lg:flex-none">
+    <header className="axia-toolbar shrink-0 z-40">
+      <div className="axia-toolbar-inner">
+        <div className="axia-toolbar-brand">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -43,30 +43,20 @@ export function WorkspaceToolbar({ model }: { model: Pick<AppShellModel,
             aria-expanded={mobileMenuOpen}
             aria-controls="office-mobile-menu"
             aria-haspopup="dialog"
-            className="grid size-11 shrink-0 place-items-center rounded-lg border border-[var(--border)] text-[var(--text)] hover:bg-[var(--accent)] lg:hidden"
+            className="axia-glass lg:hidden"
           >
-            <Menu aria-hidden="true" className="size-5" />
+            <Menu aria-hidden="true" />
           </button>
-    
           <button type="button" aria-label="AXIA Legal — النظرة العامة"
-            onClick={() => onNavigate("overview")}
-            className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 group"
-          >
-            <AxiaMark className="size-9 shrink-0" />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="whitespace-nowrap text-base font-bold tracking-tight">AXIA Legal</span>
-                <span className="hidden lg:inline rounded bg-[var(--axia-gold)]/10 border border-[var(--axia-gold)]/20 px-1 py-0.5 text-[9px] font-bold text-[var(--axia-gold)]">
-                  ERP
-                </span>
-              </div>
-            </div>
+            onClick={() => onNavigate("overview")} className="axia-home">
+            <AxiaMark className="size-8 shrink-0" />
+            <span dir="ltr">AXIA Legal</span>
           </button>
+          <OfficeGuide onNavigate={onNavigate} />
           <PwaInstallButton />
         </div>
-    
-        {/* Global Omni-Search Bar (Matters, Clients, Documents) */}
-        <div className="hidden lg:flex min-w-0 flex-1 max-w-xl mx-4 xl:mx-6">
+
+        <div className="axia-search-slot hidden lg:flex">
           <GlobalSearchBar
             matters={matters}
             clients={clients}
@@ -81,7 +71,7 @@ export function WorkspaceToolbar({ model }: { model: Pick<AppShellModel,
         </div>
     
         {/* User & Quick Status */}
-        <div className="axia-toolbar-actions flex w-full flex-wrap items-center justify-between gap-1 lg:w-auto lg:flex-nowrap lg:justify-start sm:gap-2">
+        <div className="axia-toolbar-actions">
           {/* Mobile Search Trigger Button */}
           <GlobalSearchBar
             isMobileTriggerOnly
@@ -96,48 +86,33 @@ export function WorkspaceToolbar({ model }: { model: Pick<AppShellModel,
             onOpenShortcutsTrigger={() => setIsShortcutsModalOpen(true)}
           />
     
-          {/* Quick Task Button with Ctrl+N shortcut indicator */}
-          <button
-            type="button"
+          <button type="button" className="axia-glass axia-new-task"
             onClick={() => setIsTaskModalOpen(true)}
-            className="inline-flex min-h-11 min-w-11 justify-center items-center gap-1.5 rounded-xl border border-[var(--axia-gold)]/40 bg-[var(--axia-gold)]/10 px-2.5 py-1 text-xs font-bold text-[var(--axia-gold-light)] hover:bg-[var(--axia-gold)]/20 shadow-sm transition"
-            aria-label="مهمة جديدة" title="إسناد مهمة إجرائية جديدة (Ctrl+N أو Alt+N)"
-          >
-            <Plus className="size-3.5 text-[var(--axia-gold)]" />
-            <span className="hidden sm:inline">مهمة جديدة</span>
-            <kbd className="hidden md:inline-block rounded bg-[var(--bg)]/90 border border-[var(--axia-gold)]/30 px-1 py-0.2 text-[9px] font-mono font-bold text-[var(--axia-gold)]">
-              Ctrl+N
-            </kbd>
+            aria-label="مهمة جديدة" title="إسناد مهمة إجرائية جديدة (Ctrl+N أو Alt+N)">
+            <Plus aria-hidden="true" />
+            <span>مهمة جديدة</span>
           </button>
-    
-          {/* Keyboard Shortcuts Guide Button */}
-          <button
-            type="button"
-            onClick={() => setIsShortcutsModalOpen(true)}
-            className="hidden sm:grid size-11 place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--panel)]/50 text-[var(--text-muted)] hover:bg-[var(--accent)] hover:text-[var(--text)] transition-colors"
-            title="دليل اختصارات لوحة المفاتيح (Ctrl+/)"
-          >
-            <Keyboard className="size-4" />
-          </button>
-    
-          {/* Voice Control (Web Speech API) */}
-          <div className="lg:hidden 2xl:block"><VoiceControlTrigger
-            onNavigate={onNavigate}
-            onCreateTask={onCreateTask}
-            onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
-          /></div>
-    
-          {/* Theme Toggle */}
-          {mounted && (
-            <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="grid size-11 place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--panel)]/50 text-[var(--text-muted)] hover:bg-[var(--accent)] hover:text-[var(--text)] transition-colors"
-              title="تبديل المظهر"
-            >
-              {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+
+          <div className="axia-tools hidden sm:flex">
+            <button type="button" className="axia-glass"
+              onClick={() => setIsShortcutsModalOpen(true)}
+              title="دليل اختصارات لوحة المفاتيح (Ctrl+/)">
+              <Keyboard />
             </button>
-          )}
-    
+            <VoiceControlTrigger
+              onNavigate={onNavigate}
+              onCreateTask={onCreateTask}
+              onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
+            />
+            {mounted && (
+              <button type="button" className="axia-glass"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                title="تبديل المظهر">
+                {theme === "dark" ? <Sun /> : <Moon />}
+              </button>
+            )}
+          </div>
+
           {/* Notifications Popover */}
           <NotificationsPopover
             scope={notificationScope}
@@ -157,33 +132,20 @@ export function WorkspaceToolbar({ model }: { model: Pick<AppShellModel,
               id="profile-dropdown-trigger"
               aria-label="قائمة الحساب والمكتب"
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex min-h-11 min-w-11 justify-center items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--panel)]/50 px-1.5 py-1.5 sm:px-2.5 cursor-pointer hover:bg-[var(--accent)] hover:border-[var(--axia-gold-light)]/40 transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[var(--axia-gold)]"
+              className="axia-glass axia-profile-trigger"
               aria-expanded={isProfileOpen}
-              aria-haspopup="true"
+              aria-controls={isProfileOpen ? "profile-dropdown-menu" : undefined}
             >
-              <div className="relative size-6 shrink-0 rounded bg-gradient-to-br from-[var(--axia-gold-light)] to-[var(--axia-gold)] text-white font-bold grid place-items-center text-[10px] shadow-sm">
-                <Users className="size-3.5" aria-hidden="true" />
-                <span className="absolute -top-0.5 -left-0.5 flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                </span>
-              </div>
-              <div className="text-right hidden xl:block max-w-[160px]">
-                <span title={officeName} className="block text-sm font-bold text-[var(--text)] truncate leading-tight">
-                  {officeName}
-                </span>
-                <span className="block text-xs text-[var(--text-muted)] mt-0.5 truncate leading-tight">
-                  {accountLabel}
-                </span>
-              </div>
-              <ChevronLeft className={`hidden size-3 text-[var(--text-muted)] transition-transform duration-200 sm:block ${isProfileOpen ? "-rotate-90" : ""}`} />
+              <span className="axia-avatar"><Users className="size-4" aria-hidden="true" /></span>
+              <span className="axia-profile-name truncate" title={officeName}>{officeName}</span>
+              <ChevronDown aria-hidden="true" className={`hidden size-3.5 text-[var(--text-muted)] transition-transform xl:block ${isProfileOpen ? "rotate-180" : ""}`} />
             </button>
     
             {/* The dropdown panel - Premium UI matching Apple/Google accounts view */}
             {isProfileOpen && (
               <div
                 id="profile-dropdown-menu"
-                className="fixed inset-x-4 top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:left-0 sm:top-auto sm:mt-2 sm:max-h-[calc(100dvh-5rem)] sm:w-[min(24rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+                className="fixed inset-x-4 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:left-0 sm:top-auto sm:mt-2 sm:max-h-[calc(100dvh-5rem)] sm:w-[min(24rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150"
                 dir="rtl"
               >
                 {/* Header: User Profile Card */}
@@ -202,6 +164,17 @@ export function WorkspaceToolbar({ model }: { model: Pick<AppShellModel,
                   </div>
                 </div>
     
+                <div className="flex flex-wrap gap-2 pt-3 sm:hidden">
+                  <button type="button" className="axia-glass"
+                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+                    {theme === "dark" ? <Sun /> : <Moon />} المظهر
+                  </button>
+                  <button type="button" className="axia-glass"
+                    onClick={() => { setIsProfileOpen(false); setIsVoiceModalOpen(true); }}>
+                    <Mic /> الأوامر الصوتية
+                  </button>
+                </div>
+
                 <div className="py-3 border-b border-[var(--border)] space-y-3">
                   <p className="text-sm font-semibold text-[var(--text-muted)]">المكتب الحالي</p>
                   <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">

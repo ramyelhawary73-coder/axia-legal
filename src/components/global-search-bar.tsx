@@ -23,7 +23,7 @@ export function GlobalSearchBar(props: Parameters<typeof useGlobalSearchBarModel
             setIsOpen(true);
             setTimeout(() => inputRef.current?.focus(), 80);
           }}
-          className="grid size-11 place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--panel)]/50 text-[var(--text-muted)] hover:bg-[var(--accent)] hover:text-[var(--text)] transition-colors lg:hidden"
+          className="axia-glass axia-search-trigger lg:hidden"
           title="البحث الشامل في القضايا والموكلين والمستندات (Ctrl+K)"
         >
           <Search className="size-4" />
@@ -59,7 +59,8 @@ export function GlobalSearchBar(props: Parameters<typeof useGlobalSearchBarModel
         <input
           ref={inputRef}
           type="text"
-          placeholder="بحث شامل في القضايا، الموكلين، والمستندات..."
+          aria-label="بحث شامل في القضايا والموكلين والمستندات"
+          placeholder="ابحث في المكتب…"
           value={query}
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {

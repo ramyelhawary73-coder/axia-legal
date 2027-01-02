@@ -185,10 +185,20 @@ async function verifyOfficeNavigation(page,{width,height,theme}) {
   const mobile=width<1024;
   const opener=page.getByRole("button",{name:"فتح قائمة التنقل",exact:true});
   const dialog=page.getByRole("dialog",{name:"أقسام المكتب",exact:true});
+  const guide = page.locator(".axia-toolbar").getByRole("button",{name:"دليل التشغيل",exact:true});
+  await guide.click();
+  await page.getByRole("dialog",{name:"دليل تشغيل AXIA"}).getByRole("button",{name:"إغلاق الدليل"}).click();
   if(mobile) await opener.click();
   const navigation=page.getByRole("navigation",{name:"أقسام المكتب",exact:true});
   await navigation.waitFor();
   assert.equal(await navigation.getByRole("button").count(),labels.length,"all office destinations must remain available");
+  assert.ok(await navigation.evaluate(nav => {
+    const box = nav.getBoundingClientRect();
+    const rows = Array.from(nav.querySelectorAll(".axia-nav-label"), label => label.getBoundingClientRect());
+    return rows.length === 12 && rows.every((row,i) =>
+      Math.abs(row.left + row.width/2 - box.left - box.width/2) <= 1 &&
+      (i === 0 || row.top >= rows[i-1].bottom));
+  }), "RTL labels form one centered column, including rows with counters");
   if(!mobile) assert.equal(await navigation.getByRole("group").count(),3,"desktop office sections remain grouped");
   for(const label of labels) {
     const button=navigation.getByRole("button",{name:label,exact:true});
@@ -276,7 +286,7 @@ async function verifyRajihBranding() {
           if (width===390) {
             await page.getByRole("button",{name:"البحث الشامل في القضايا والموكلين والمستندات (Ctrl+K)",exact:true}).click();
             input=page.getByRole("dialog",{name:"البحث الشامل",exact:true}).getByRole("textbox");
-          } else input=page.getByPlaceholder("بحث شامل في القضايا، الموكلين، والمستندات...");
+          } else input=page.getByRole("textbox",{name:"بحث شامل في القضايا والموكلين والمستندات"});
           await input.fill(query);
           await page.getByText(searchTitle,{exact:true}).click();
           await heading.waitFor();

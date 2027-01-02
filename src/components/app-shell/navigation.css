@@ -1,0 +1,322 @@
+/* Office chrome. The glass sits behind the controls so fixed overlays keep their viewport. */
+.axia-workspace {
+  --chrome-glint: #ffffffd9;
+  --chrome-tint: #ffffff80;
+  --chrome-shadow: #1820330b;
+  --chrome-gold: #785309;
+  --tool-gap: 4px;
+}
+.dark .axia-workspace {
+  --chrome-glint: #ffffff12;
+  --chrome-tint: #ffffff05;
+  --chrome-shadow: #0002;
+  --chrome-gold: #f4d389;
+}
+.axia-toolbar {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 3px 16px var(--chrome-shadow);
+}
+.axia-toolbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, var(--chrome-tint), transparent 60%), var(--bg-glass);
+  backdrop-filter: saturate(155%) blur(22px);
+}
+.axia-toolbar-inner, .axia-toolbar-brand, .axia-toolbar-actions, .axia-tools {
+  align-items: center;
+  gap: var(--tool-gap);
+}
+.axia-toolbar-inner, .axia-toolbar-brand, .axia-toolbar-actions { display: flex; }
+.axia-toolbar-inner {
+  container: workspace-header / inline-size;
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
+}
+.axia-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: .9375rem;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.axia-home span, .axia-new-task span,
+.axia-profile-name, .axia-guide-trigger span { display: none; }
+
+/* The hit area stays at least 44px on touch screens. */
+.axia-toolbar :is(.axia-glass, .axia-install-shortcut, .axia-notification-trigger, .axia-voice-controls > button) {
+  --surface: var(--chrome-tint);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: var(--tool-size, 44px);
+  min-height: 0;
+  min-width: var(--tool-size, 44px);
+  width: auto;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: linear-gradient(165deg, var(--chrome-glint), transparent 68%), var(--surface);
+  box-shadow: inset 0 1px 0 var(--chrome-glint), 0 2px 5px var(--chrome-shadow);
+  color: var(--text);
+  font-size: .8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-weight: 500;
+  transition: border-color .16s, background-color .16s, box-shadow .16s;
+}
+.axia-toolbar :is(.axia-glass, .axia-notification-trigger, .axia-install-shortcut, .axia-voice-controls > button) > svg:not(.lucide-chevron-down) {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+.axia-toolbar .axia-new-task.axia-glass {
+  --surface: var(--axia-gold-dim);
+  color: var(--chrome-gold);
+  border-color: color-mix(in srgb, var(--axia-gold) 40%, transparent);
+}
+.axia-guide-trigger svg { color: var(--chrome-gold); }
+.axia-toolbar .axia-profile-trigger.axia-glass { padding-inline: 6px; }
+.axia-avatar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 26px;
+  height: 26px;
+  color: #402d0e;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe7ad, #ca942f);
+  box-shadow: inset 0 1px 0 #fff7;
+}
+.axia-avatar::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: #21b280;
+}
+.axia-tools .axia-voice-controls { gap: var(--tool-gap); }
+.axia-voice-controls > button > :is(span, div) { display: none; }
+.axia-toolbar .axia-voice-controls > button[aria-pressed="true"] {
+  --surface: #ef44442a;
+  border-color: #ef44449c;
+}
+.axia-toolbar .axia-toolbar-brand > .axia-install-shortcut { display: none; }
+.axia-toolbar .axia-notification-count {
+  top: -3px;
+  inset-inline-end: -2px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  box-shadow: 0 0 0 1px var(--panel);
+}
+.axia-toolbar .axia-voice-controls svg { color: inherit; }
+.axia-toolbar .axia-voice-controls [aria-pressed="true"] svg { color: #e34949; }
+.axia-search-slot { min-width: 0; flex: 1; max-width: 32rem; margin-inline: clamp(4px, 2vw, 36px); }
+.axia-search-slot > div { margin: 0; min-width: 0; }
+.axia-search-slot > div > div:first-child {
+  border-radius: 14px;
+  background: var(--accent);
+  box-shadow: inset 0 1px 3px var(--chrome-shadow);
+}
+.axia-search-slot > div > div:first-child:focus-within { border-color: var(--axia-gold); }
+.axia-workspace .axia-toolbar .axia-search-slot input[type="text"] {
+  height: calc(var(--tool-size, 44px) - 2px);
+  min-height: 0;
+  font-size: 1rem;
+  outline: none;
+}
+.axia-search-slot > div > div:first-child > div.absolute { top: 50%; transform: translateY(-50%); }
+
+/* Keep all primary actions in one row, including landscape devices with a cutout. */
+@container workspace-header (width < 22rem) {
+  .axia-toolbar-brand, .axia-toolbar-actions { --tool-gap: 1px; }
+}
+@media (width < 22rem) {
+  .axia-workspace { --tool-gap: 1px; }
+  .axia-toolbar-inner { padding-inline: 3px; }
+}
+@container workspace-header (min-width: 23rem) and (width < 27rem) {
+  .axia-guide-trigger .axia-guide-short { display: inline; }
+}
+@container workspace-header (min-width: 27rem) {
+  .axia-guide-trigger .axia-guide-full { display: inline; }
+}
+@container workspace-header ((32rem <= width < 38rem) or (min-width: 44rem)) {
+  .axia-home span { display: inline; }
+}
+@media (min-width: 40rem) {
+  .axia-toolbar-inner { padding-inline: max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-left)); }
+  .axia-toolbar .axia-install-shortcut span { display: none; }
+}
+@container workspace-header (min-width: 48rem) {
+  .axia-toolbar .axia-toolbar-brand > .axia-install-shortcut { display: inline-flex; }
+}
+@container workspace-header (min-width: 54rem) {
+  .axia-toolbar-brand, .axia-toolbar-actions { --tool-gap: 7px; }
+  .axia-new-task span { display: inline; }
+}
+@media (min-width: 64rem) {
+  .axia-toolbar .axia-toolbar-brand > [aria-controls="office-mobile-menu"],
+  .axia-toolbar .axia-toolbar-actions > .axia-search-trigger { display: none; }
+  .axia-home { margin-inline-end: 8px; }
+  .axia-toolbar-inner { padding-inline: 18px; }
+}
+@media (min-width: 64rem) and (pointer: fine) {
+  .axia-workspace { --tool-size: 38px; }
+  .axia-workspace .axia-toolbar .axia-search-slot input[type="text"] { font-size: .875rem; }
+}
+@media (min-width: 80rem) {
+  .axia-profile-name { display: block; max-width: 10rem; }
+  .axia-toolbar .axia-install-shortcut span { display: inline; }
+}
+
+/* Equal side tracks keep the text on the same axis regardless of badges or icons. */
+.axia-sidebar, .axia-mobile-sidebar {
+  background: linear-gradient(165deg, var(--chrome-tint), transparent 30%), var(--panel-glass);
+  backdrop-filter: saturate(145%) blur(24px);
+}
+.axia-mobile-sidebar {
+  padding-top: env(safe-area-inset-top);
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
+}
+.axia-side-heading {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  justify-items: center;
+  min-height: 50px;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.axia-side-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--text-muted);
+}
+.axia-office-navigation {
+  --row-height: 44px;
+  --group-gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable both-edges;
+  padding: 8px;
+}
+.axia-office-navigation > div + div { margin-top: var(--group-gap); }
+.axia-nav-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-inline: 8px;
+  min-height: 28px;
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.axia-nav-group-title::before, .axia-nav-group-title::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+.axia-nav-button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  min-height: var(--row-height);
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: background-color .16s, border-color .16s;
+}
+.axia-nav-label {
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.axia-nav-icon {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  stroke-width: 1.8;
+  border-radius: 9px;
+  color: var(--text-muted);
+  background: var(--accent);
+}
+.axia-nav-badge {
+  direction: ltr;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--chrome-gold);
+  background: var(--axia-gold-dim);
+  font: 600 10px/1.5 system-ui, sans-serif;
+}
+.axia-nav-button[aria-current] {
+  background: linear-gradient(115deg, var(--chrome-tint), transparent), var(--axia-gold-dim);
+  border-color: color-mix(in srgb, var(--axia-gold) 28%, transparent);
+  color: var(--chrome-gold);
+  box-shadow: inset 0 1px 0 var(--chrome-glint), 0 2px 6px var(--chrome-shadow);
+}
+.axia-nav-button[aria-current] .axia-nav-label { font-weight: 600; }
+.axia-nav-button[aria-current] .axia-nav-icon {
+  background: linear-gradient(145deg, #f8dc9a, #cc962e);
+  color: #422e0b;
+}
+.axia-sidebar[data-collapsed="true"] :is(.axia-nav-button, .axia-side-heading) {
+  grid-template-columns: 1fr;
+  padding-inline: 0;
+}
+.axia-sidebar[data-collapsed="true"] .axia-office-navigation { padding-inline: 4px; scrollbar-gutter: auto; }
+.axia-sidebar[data-collapsed="true"] .axia-nav-badge {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  background: var(--axia-gold);
+}
+@media (min-width: 64rem) and (pointer: fine) {
+  .axia-office-navigation { --row-height: clamp(44px, 5.4dvh, 46px); }
+}
+@media (max-height: 780px) {
+  .axia-office-navigation { --group-gap: 4px; padding-block: 4px; }
+  .axia-nav-group-title { min-height: 22px; }
+}
+@media (hover: hover) {
+  .axia-nav-button:not([aria-current]):hover, .axia-side-toggle:hover { background: var(--accent); }
+  .axia-toolbar :is(.axia-glass, .axia-install-shortcut, .axia-notification-trigger, .axia-voice-controls > button):hover {
+    background-color: var(--accent-hover);
+    border-color: var(--border-strong);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .axia-toolbar::before, .axia-sidebar, .axia-mobile-sidebar { background: var(--panel); backdrop-filter: none; }
+}

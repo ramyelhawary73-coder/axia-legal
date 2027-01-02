@@ -91,8 +91,8 @@ const chapters: Chapter[] = [
 const normalize = (s: string) => s.trim().toLowerCase().replace(/[ً-ْ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه");
 const number = (i: number) => i.toLocaleString("ar-EG");
 
-export function OfficeGuide({ demo, compact, onNavigate }: {
-  demo?: boolean; compact?: boolean; onNavigate: (tab: NavigationTab) => void;
+export function OfficeGuide({ demo, onNavigate }: {
+  demo?: boolean; onNavigate: (tab: NavigationTab) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
@@ -116,8 +116,10 @@ export function OfficeGuide({ demo, compact, onNavigate }: {
   }
   return <>
     <button type="button" title="دليل التشغيل" aria-label="دليل التشغيل" aria-haspopup="dialog"
-      className={styles.trigger} onClick={()=>dialog.current?.showModal()}>
-      <BookOpen size={19} aria-hidden />{!compact && "دليل التشغيل"}
+      className={demo ? styles.trigger : "axia-glass axia-guide-trigger"} onClick={()=>dialog.current?.showModal()}>
+      <BookOpen size={19} aria-hidden />
+      <span className="axia-guide-full">دليل التشغيل</span>
+      {!demo && <span className="axia-guide-short">الدليل</span>}
     </button>
     <dialog ref={dialog} dir="rtl" aria-labelledby={heading} className={styles.dialog}
       onClose={()=>{ if(demo && location.hash==="#guide") history.replaceState(null,"",location.pathname+location.search); }}>
