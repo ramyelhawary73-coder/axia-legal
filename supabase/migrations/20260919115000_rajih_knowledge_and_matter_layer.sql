@@ -66,7 +66,18 @@ create table if not exists public.legal_sources (
   created_at timestamptz not null default now()
 );
 
-create type public.knowledge_status as enum ('imported', 'parsed', 'reviewed', 'approved', 'published', 'superseded', 'rejected');
+-- The foundation already owns this enum on a fresh install. Reject drift, including label order.
+do $knowledge$
+begin
+  if to_regtype('public.knowledge_status') is null then
+    create type public.knowledge_status as enum ('imported', 'parsed', 'reviewed', 'approved', 'published', 'superseded', 'rejected');
+  elsif (select array_agg(enumlabel::text order by enumsortorder)
+           from pg_catalog.pg_enum where enumtypid=to_regtype('public.knowledge_status'))
+        is distinct from array['imported', 'parsed', 'reviewed', 'approved', 'published', 'superseded', 'rejected']::text[] then
+    raise exception 'Unexpected public.knowledge_status definition';
+  end if;
+end
+$knowledge$;
 
 create table if not exists public.legal_knowledge_documents (
   id uuid primary key default gen_random_uuid(),

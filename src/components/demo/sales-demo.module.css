@@ -73,3 +73,10 @@
  .record { align-items:start; }
  .record .badge { white-space:normal; }
 }
+
+@media (max-width:540px) {
+  .header {display:grid;grid-template-columns:1fr auto;min-height:fit-content;padding:6px 12px}
+  .header > button {grid-column:1/-1;grid-row:2;min-height:44px}
+  .headerActions {grid-column:2;grid-row:1}
+  .notice {font-size:.76rem;padding:6px 12px}
+}

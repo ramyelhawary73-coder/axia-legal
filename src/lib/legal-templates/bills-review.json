@@ -1,0 +1,167 @@
+{
+  "sha256": "f0511a484f537bd685093a5364688d46326ae0fb64ac2f6103c3529bbdc4f23b",
+  "additionsSha256": "bbaef8183ac1400b0568dd2f013046cfff910ea46afea94674131c9f95808a67",
+  "forms": [
+    {
+      "id": "AX-LIT-SA01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SA02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SA03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SA04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SA05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SB01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SB02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SB03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SB04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SB05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SD01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SD02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SD03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SD04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SD05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SE01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SE02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SE03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SE04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SE05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SF01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SF02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SF03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SF04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SF05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SG01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SG02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SG03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SG04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SG05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SJ01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SJ02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SJ03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SJ04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SJ05",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SK01",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SK02",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SK03",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SK04",
+      "group": "أوراق التقاضي"
+    },
+    {
+      "id": "AX-LIT-SK05",
+      "group": "أوراق التقاضي"
+    }
+  ],
+  "pathsSha256": "b8beeb75e5e6fd74fa24250ea9b800753caeddbb8022630bd58d43ba48563380"
+}

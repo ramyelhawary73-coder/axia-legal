@@ -3,7 +3,7 @@
 import { FileCheck, FileText, Search } from "lucide-react";
 import type { DocumentsViewModel } from "./use-model";
 
-export function DocumentArchive({ model }: { model: Pick<DocumentsViewModel, "filteredDocs" | "isLoading" | "search" | "setLocalSelectedDocId" | "setSearch"> }) {
+export function DocumentArchive({ model, onOpenContract029 }: { onOpenContract029?: (matterId?: string) => void; model: Pick<DocumentsViewModel, "filteredDocs" | "isLoading" | "search" | "setLocalSelectedDocId" | "setSearch"> }) {
   const { filteredDocs, isLoading, search, setLocalSelectedDocId, setSearch } = model;
   return (
     <>
@@ -24,7 +24,18 @@ export function DocumentArchive({ model }: { model: Pick<DocumentsViewModel, "fi
         </div>
       ) : (
         <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] shadow-sm">
-          <div className="flex-1 overflow-x-auto">
+          <div className="grid gap-2 p-2 md:hidden">
+            {filteredDocs.map(doc => <div key={doc.id} className="rounded-xl border border-[var(--border)] p-3">
+              <button type="button" className="min-h-12 w-full text-right font-bold break-all" onClick={() => setLocalSelectedDocId(doc.id)}>
+                <bdi>{doc.title}</bdi>
+              </button>
+              <p className="text-sm">{doc.status} · {doc.clientName} · {doc.caseNumber}</p>
+              {onOpenContract029 && doc.matterId && doc.status === "مسودة قيد المراجعة" &&
+                <button type="button" className="min-h-12 font-bold" onClick={() => onOpenContract029(doc.matterId)}>فتح المسودة المرتبطة</button>}
+            </div>)}
+            {!filteredDocs.length && <p>لا توجد مستندات مطابقة.</p>}
+          </div>
+          <div className="hidden flex-1 overflow-x-auto md:block">
             <table className="w-full text-right text-[11px]">
               <thead className="sticky top-0 bg-[var(--panel)]">
                 <tr className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -47,6 +58,8 @@ export function DocumentArchive({ model }: { model: Pick<DocumentsViewModel, "fi
                           </div>
                           <div className="text-[9px] text-[var(--text-muted)]">
                             {doc.status}
+                            {onOpenContract029 && doc.matterId && doc.status === "مسودة قيد المراجعة" &&
+                              <button type="button" className="block min-h-12 text-xs font-bold" onClick={() => onOpenContract029(doc.matterId)}>فتح المسودة المرتبطة</button>}
                           </div>
                         </div>
                       </div>

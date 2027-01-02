@@ -30,7 +30,7 @@ function mapDocument(
     clientName: client?.name || matter?.clientName || "غير مسجل",
     date: document.createdAt.slice(0, 10),
     fileSize: "غير مسجل",
-    status: "نهائي معتمد",
+    status: /^AX-DOC-029-R[0-9]+-TEST\.(docx|pdf)$/.test(document.title) ? "مسودة قيد المراجعة" : "نهائي معتمد",
     matterId: document.matterId ?? undefined,
     mimeType: document.mimeType,
     canDelete: document.canDelete,

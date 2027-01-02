@@ -1,0 +1,14 @@
+{
+  "name": "axia-contract-029-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test acceptance.mjs",
+    "build": "next build --webpack",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14"
+  }
+}

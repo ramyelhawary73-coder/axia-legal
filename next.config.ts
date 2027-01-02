@@ -8,6 +8,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/api/office-forms": ["./private-assets/forms.axia"] },
   reactStrictMode: true,
   poweredByHeader: false,
   output: process.env.VERCEL ? undefined : "standalone",

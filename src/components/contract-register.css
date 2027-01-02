@@ -1,0 +1,109 @@
+.ax-register {
+  --ink:#132d42; --muted:#496175; --paper:#fff; --edge:#d7e2e7; --teal:#0d675e;
+  font: 15px/1.65 "Noto Sans Arabic",Tahoma,sans-serif;
+  background:#f2f6f8;color:var(--ink);border-radius:22px;padding:12px;overflow-wrap:anywhere;
+}
+.ax-register * {box-sizing:border-box}
+.ax-register :is(h2,h3,h4,p) {margin:0}
+.ax-register :is(button,input,select,a) {font:inherit;color:inherit;min-height:46px;min-width:0}
+.ax-register :is(button,a,select) {cursor:pointer}
+.ax-register button {border:none;background:none;padding:0}
+.ax-register :focus-visible {outline:3px solid #b6812e;outline-offset:2px}
+.ax-register header {padding:21px;border-radius:16px;background:linear-gradient(115deg,#17535a,#102c43 75%);color:white}
+.ax-register header div {display:flex;gap:10px;align-items:center;font-size:13px;color:#f5d292;font-weight:700}
+.ax-register header bdi {letter-spacing:1.7px}
+.ax-register h2 {font-size:clamp(25px,4vw,34px);font-weight:800;margin:7px 0 2px}
+.ax-register header p {font-size:14px;color:#e6f1f5}
+.ax-register .ar-tools {display:grid;gap:10px;margin:16px 0 10px}
+.ax-register label {position:relative;min-width:0}
+.ax-register label svg {position:absolute;top:14px;right:13px;color:var(--muted)}
+.ax-register :is(input,select) {width:100%;border:1px solid var(--edge);border-radius:12px;background:white;padding:6px 12px;font-size:16px;height:49px}
+.ax-register input {padding-right:43px}
+.ax-register nav,.ax-register .ar-line,.ax-register .ar-files {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ax-register nav {font-size:13px;margin-bottom:12px;color:var(--muted)}
+.ax-register nav button {padding-inline:10px;font-weight:700;border-radius:12px}
+.ax-register nav button[aria-pressed=true] {background:var(--ink);color:white}
+.ax-register nav span {margin-inline-start:auto}
+.ax-register .ar-cards {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr))}
+.ax-register .ar-cards button {text-align:start;border:1px solid var(--edge);border-radius:16px;background:var(--paper);padding:17px;display:flex;flex-direction:column;gap:10px;box-shadow:0 3px 5px #142f4205}
+.ax-register .ar-cards button:hover {border-color:var(--teal)}
+.ax-register .ar-line {width:100%;justify-content:space-between;color:var(--muted);font-size:13px}
+.ax-register .ar-line bdi {font:13px monospace;direction:ltr}
+.ax-register strong {font-size:19px;flex:1}
+.ax-register em {display:flex;align-items:center;gap:5px;color:var(--teal);background:#e5f5ef;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:bold;font-style:normal}
+.ax-register .ar-empty {text-align:center;padding:20px}
+.ax-register .ar-empty button {display:block;margin:auto;text-decoration:underline}
+.ax-register dialog {padding:0;max-height:90dvh;width:min(94vw,670px);max-width:94vw;margin:auto;border:none;background:white;color:var(--ink);border-radius:18px;overscroll-behavior:contain}
+.ax-register dialog::backdrop {background:#102639b3}
+.ax-register .ar-top {position:sticky;top:0;background:var(--ink);padding:3px 16px;color:white}
+.ax-register .ar-top button {display:grid;place-items:center;min-width:46px}
+.ax-register article {padding:20px;line-height:1.9}
+.ax-register h3 {font-size:24px;font-weight:800}
+.ax-register h4 {margin-top:18px;font-size:17px;font-weight:700;color:var(--teal)}
+.ax-register article p {margin-block:9px}
+.ax-register small {font-size:13px;color:var(--muted)}
+.ax-register .ar-note {background:#fff6e3;padding:10px 14px;color:#754e07;font-size:14px;border-radius:10px;margin-block:14px}
+.ax-register .ar-files :is(a,button),.ax-register .ar-editor {background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;text-decoration:none;border-radius:10px;font-weight:700}
+.ax-register .ar-editor {width:100%}
+@media(min-width:660px) {
+ .ax-register {padding:22px}
+ .ax-register .ar-tools {grid-template-columns:2fr 1fr}
+ .ax-register header {padding:25px 32px}
+ .ax-register article {padding:30px}
+}
+.ax-register .ar-source {font-size:12px;color:#7f521a}
+.ax-register .ar-refs {padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:#f4f8fa;margin-block:12px}
+.ax-register .ar-refs h4 {margin-top:0}
+.ax-register .ar-refs p {border-top:1px solid var(--edge);padding-top:8px}
+.ax-register .ar-refs a {display:inline-flex;align-items:center;text-decoration:underline;color:var(--teal)}
+.ax-register .ar-refs p {user-select:text}
+@media(max-width:520px) {
+ .ax-register nav {display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+ .ax-register nav button {font-size:12px;padding-inline:3px}
+ .ax-register nav span {grid-column:1/-1;margin:2px 0 0}
+}
+.ax-register .ar-switch {display:flex;gap:4px;background:#e0e9ed;padding:4px;border-radius:14px;margin-top:14px}
+.ax-register .ar-switch button {flex:1;font-size:14px;font-weight:700;border-radius:11px}
+.ax-register .ar-switch button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #102c4320;color:var(--teal)}
+.ax-register .ar-download {border:1px solid var(--edge);border-radius:16px;background:white;padding:16px 16px 4px;display:flex;flex-direction:column;gap:7px;line-height:1.6}
+.ax-register .ar-download strong {font-size:17px}
+.ax-register .ar-download .ar-files {margin-top:5px}
+.ax-register .ar-download .ar-origin {display:inline-flex;align-items:center;color:var(--teal);gap:5px;text-decoration:underline}
+.ax-register .ar-disclaimer {font-size:13px;color:var(--muted);margin-bottom:14px}
+
+.ax-register .ar-publisher {padding-block:14px;text-decoration:none}
+.ax-register .ar-publisher:hover {border-color:var(--teal)}
+.ax-register .ar-publisher strong {font-size:15px}
+@media (max-width:520px) {
+  .ax-register .ar-switch button {font-size:12px;min-height:50px}
+}
+
+.ax-register .ar-kind {align-self:flex-start;background:#e7f4f1;color:#0c584f;border-radius:7px;padding:3px 8px;font-size:12px}
+.ax-register .ar-linked {display:grid;gap:6px;border-top:1px solid var(--edge);padding-block:12px}
+.ax-register .ar-files button {padding:0;border:0;box-shadow:none;flex-direction:row}
+.ax-register .ar-files button:disabled {opacity:.7;cursor:wait}
+.ax-register .ar-blank-help {margin-bottom:14px}
+.ax-register .ar-blank {padding-bottom:16px}
+.ax-register .ar-blank .ar-files a:last-child {background:#e4efef;color:#135650}
+.ax-register .ar-switch button {overflow-wrap:normal}
+
+.ax-register .ar-specialties {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ax-register .ar-specialties label {grid-column:1/-1}
+.ax-register .ar-blank .ar-line {flex-wrap:nowrap}
+.ax-register .ar-blank bdi {flex-shrink:0}
+@media(min-width:760px) {
+  .ax-register .ar-specialties {grid-template-columns:2fr 1fr 1fr}
+  .ax-register .ar-specialties label {grid-column:auto}
+}
+@media(max-width:520px) {
+  .ax-register nav.ar-specialty-tabs {grid-template-columns:repeat(2,1fr);gap:4px}
+  .ax-register nav.ar-specialty-tabs button {background:#e0e9ed;font-size:13px}
+  .ax-register nav.ar-specialty-tabs button[aria-pressed=true] {background:var(--ink)}
+  .ax-register nav.ar-specialty-tabs button:first-child:nth-last-child(odd) {grid-column:1/-1}
+  .ax-register .ar-specialties select {padding-inline:5px;font-size:14px}
+}
+.ax-register .ar-stage {grid-column:1/-1}
+@media (min-width:950px) {
+  .ax-register .ar-specialties:has(.ar-stage) {grid-template-columns:1.5fr 1fr 1fr minmax(290px,1.4fr)}
+  .ax-register .ar-stage {grid-column:auto}
+}

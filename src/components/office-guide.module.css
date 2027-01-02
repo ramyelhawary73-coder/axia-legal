@@ -1,0 +1,44 @@
+.trigger { display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px;border-radius:12px;background:var(--axia-gold-dim);color:var(--text);font-size:.88rem;font-weight:700;border:1px solid var(--border);cursor:pointer }
+.trigger:hover {background:var(--accent-hover)}
+.dialog { margin:auto;padding:0;width:min(960px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;border-radius:22px;border:1px solid var(--border);color:var(--text);background:var(--panel);box-shadow:0 30px 90px #061f3850;overscroll-behavior:contain;text-align:start }
+.dialog::backdrop {background:#041524a6;backdrop-filter:blur(4px)}
+.dialog button {min-height:44px;cursor:pointer;border-radius:11px;display:flex;align-items:center;gap:8px;text-align:start;padding:8px 11px;font-size:.92rem;font-weight:650}
+.top,.top strong,.meter,.dialog label,.actions {display:flex;align-items:center;gap:10px}
+.top {justify-content:space-between;padding:10px 20px;position:sticky;top:0;z-index:2;color:#f8fafc;background:linear-gradient(115deg,#165357,#11283e);font-size:1.14rem}
+.top strong svg {color:#fed290}
+.top button {background:#ffffff15;color:white}
+.layout {display:grid;grid-template-columns:284px minmax(0,1fr)}
+.dialog aside {padding:18px 14px;background:var(--bg);border-inline-end:1px solid var(--border)}
+.dialog label {background:var(--panel);border:1px solid var(--border-strong);padding:0 10px;border-radius:12px}
+.dialog input {width:100%;min-width:0;min-height:46px;font-size:16px;background:transparent}
+.list {display:grid;gap:3px;margin-top:12px}
+.list button {width:100%}
+.list span {display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;border:1px solid var(--border);font-size:.82rem}
+.list button:hover {background:var(--accent)}
+.list button[aria-current],.actions button:first-of-type {background:#105856;color:#fff}
+.dialog article {padding:clamp(16px,3vw,32px);line-height:1.75;min-width:0}
+.meter {justify-content:space-between;font-size:.84rem;flex-wrap:wrap}
+.dialog progress {appearance:none;width:100%;height:6px;border:0;display:block;margin:10px 0 23px;background:var(--border);border-radius:8px;overflow:hidden;accent-color:#159b84}
+.dialog progress::-webkit-progress-bar {background:var(--border)}
+.dialog progress::-webkit-progress-value {background:#159b84}
+.dialog h2 {font-size:clamp(1.35rem,3vw,1.8rem);font-weight:800;margin:1px 0 14px}
+.dialog small,.dialog footer {font-size:.86rem;color:var(--text-muted)}
+.dialog h3 {margin:16px 0 4px;font-weight:750}
+.dialog ol {list-style:decimal;padding-inline-start:23px}
+.dialog li {margin-bottom:9px;padding-inline-start:4px}
+.try,.review {border-radius:12px;padding:12px 16px;font-size:.96rem}
+.try {background:var(--axia-gold-dim);border-inline-start:4px solid #c59245}
+.review {background:var(--bg);border:1px solid var(--border);margin-top:16px}
+.actions {margin:18px 0;flex-wrap:wrap}
+.actions button {justify-content:center;border:1px solid var(--border);flex:auto}
+.dialog footer a {text-decoration:underline;font-weight:bold}
+@media(max-width:720px){
+ .dialog {width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border:0;border-radius:0}
+ .layout {display:block}
+ .dialog aside {padding:10px 14px 0;border:0}
+ .list {display:flex;overflow:auto;margin-top:7px;padding-bottom:8px}
+ .list button {white-space:nowrap;width:auto;flex-shrink:0}
+ .dialog article {padding-bottom:max(32px,env(safe-area-inset-bottom))}
+ .dialog progress {margin-bottom:10px}
+ .actions button {width:100%}
+}

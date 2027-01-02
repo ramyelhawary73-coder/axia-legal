@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { Scale, Briefcase, CalendarDays, Users, CheckSquare, FileText, Wallet, BookOpen, Sparkles, BarChart3, Settings, Smartphone, Moon, Sun, RotateCcw, ArrowUpLeft } from "lucide-react";
 import { AxiaBrandLogo } from "@/components/axia-brand-logo";
 import { demoOffice, demoFinanceTotals, parseDemoAmount, type DemoFinanceKind, type DemoFinanceRecord } from "@/lib/demo/sample-office";
+import { OfficeGuide } from "../office-guide";
 import styles from "./sales-demo.module.css";
 
 const nav = [
@@ -53,6 +54,7 @@ export default function SalesDemo() {
   const active = nav.find(item => item.id === section)!;
   function navigate(next: Section) {
     setSection(next);
+    document.getElementById("demo-content")?.scrollTo(0, 0);
     setMessage("");
   }
   function reset() {
@@ -86,8 +88,8 @@ export default function SalesDemo() {
     mobile: <><Card title="محامي المكتب أثناء العمل خارج المكتب"><p>في هذه المحاكاة افتح القضية من الهاتف، راجع الجلسة والمهام، وأضف مصروفًا افتراضيًا من نفس العرض. في الحساب الحقيقي يلزم اتصال الإنترنت وصلاحية المكتب؛ المصروفات والأتعاب تخضع للأدوار المعتمدة.</p><div className={styles.actions}><button onClick={() => navigate("matter")}>القضية</button><button onClick={() => navigate("hearings")}>الجلسات</button><button onClick={() => navigate("finance")}>مصروفات وأتعاب</button><button onClick={() => setNotification(true)}>جرّب عرض تذكير</button></div>{notification && <p role="status" className={styles.warning}>محاكاة: لديك موعد قادم في مساحة عملك. لا إرسال Push أو بيانات حقيقية.</p>}<Link href="/install" className={styles.secondary}>دليل تثبيت التطبيق الحقيقي على الهاتف</Link></Card></>,
   };
   return <div className={styles.workspace} dir="rtl">
-    <header className={styles.header}><AxiaBrandLogo size="sm" showSubtitle={false}/><span className={styles.headerBadge}>DEMO · تجربة مستقلة</span><div className={styles.headerActions}><button type="button" aria-label="تبديل المظهر" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button><Link href="/login" className={styles.secondary}>الدخول الفعلي</Link></div></header>
-    <div className={styles.notice}>بيانات وهمية فقط؛ لا اتصال بملفات المكاتب أو حساباتها. تغييرات الجولة لا تُحفظ بعد الإغلاق.</div>
+    <header className={styles.header}><AxiaBrandLogo size="sm" showSubtitle={false}/><OfficeGuide demo onNavigate={tab=>navigate(tab==="matters"?"matter":tab==="clients"?"client":tab==="administration"?"admin":tab)}/><div className={styles.headerActions}><button type="button" aria-label="تبديل المظهر" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}</button><Link href="/login" className={styles.secondary}>الدخول الفعلي</Link></div></header>
+    <div className={styles.notice}>مكتب تجريبي بقضية واحدة. استخدم بيانات خيالية فقط. تُمسح تغييرات الجولة عند إعادة التحميل.</div>
     <div className={styles.layout}>
       <aside className={styles.sidebar}><h2>{demoOffice.name}</h2><nav aria-label="أقسام العرض">{nav.map(({id,label,Icon}) => <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => navigate(id)}><Icon size={19} aria-hidden="true"/><span>{label}</span></button>)}</nav><button type="button" className={styles.reset} onClick={reset}><RotateCcw size={18}/> إعادة البدء</button></aside>
       <main className={styles.content} id="demo-content"><div className={styles.sectionHeading}><div><span>AXIA Legal / عرض المكتب</span><h1>{active.label}</h1></div><span className={styles.badge}>عرض تدريبي</span></div>{message && <p role="status" className={styles.warning}>{message}</p>}{sections[section]}</main>

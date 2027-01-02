@@ -23,6 +23,6 @@ export function LegalRichTextEditor(props: LegalRichTextEditorProps) {
   if (state === "loading") return <p role="status">جارٍ تحميل حالة حفظ المسودات…</p>;
   if (state === "legacy") return <LegacyLegalRichTextEditor {...props} />;
   if (state === "error") return <p role="alert">تعذر تحميل مسودات المكتب. لم يتم استبدال أو تعديل المسودات المحلية. راجع الاتصال والصلاحية قبل الكتابة.</p>;
-  return <PersistentLegalEditor bootstrap={state} clients={props.clients} matters={props.matters ?? []} onClose={props.onCloseEditor}
+  return <PersistentLegalEditor onOpenContract029={props.onOpenContract029} bootstrap={state} clients={props.clients} matters={props.matters ?? []} onClose={props.onCloseEditor}
     renderEditor={workspace => <LegalDraftWorkspace key={workspace.draft.id + ":" + workspace.editorEpoch} {...workspace} />} />;
 }

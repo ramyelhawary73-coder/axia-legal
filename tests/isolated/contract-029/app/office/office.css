@@ -1,0 +1,12 @@
+@import "../../../../../src/app/globals.css";
+@source "../../../../../src/components";
+body {height:auto;overflow:visible}
+.office029 {font-family:"Noto Sans Arabic",Tahoma,sans-serif;background:var(--bg);min-height:100vh;font-size:14px}
+.office029 button,.office029 input,.office029 select {min-height:44px}
+.office029 button {cursor:pointer}
+.office029 main {overflow-wrap:anywhere}
+@media(max-width:580px){
+  .office029 input,.office029 select {font-size:16px;min-width:0}
+  .office029 main button {padding-inline:8px}
+  .office029 main h1 {font-size:20px}
+}
