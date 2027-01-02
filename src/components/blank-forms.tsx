@@ -358,7 +358,7 @@ function terms(value: string) {
     .filter(w=>!["فارغ","فارغه","فاضي","فاضيه","نموذج","نماذج","صيغه","صيغ"].includes(w));
 }
 
-export function BlankForms({copies,localFiles=false,officeFiles=false}: {officeFiles?: boolean; copies: ReviewCopies; localFiles?: boolean}) {
+export function BlankForms({copies,localFiles=false,officeFiles=false}: {officeFiles?: boolean | "platform"; copies: ReviewCopies; localFiles?: boolean}) {
   const [query,setQuery] = useState("");
   const [group,setGroup] = useState("");
   const [filter,setFilter] = useState("");
@@ -441,7 +441,7 @@ export function BlankForms({copies,localFiles=false,officeFiles=false}: {officeF
           <span className="ar-kind">{recent ? (branch ? [copies[id].stage,kind].filter(Boolean).join(" · ") : "صيغة محدّثة")+" • بيانات مظللة" : general ? "سطور فارغة للكتابة" : kind ? "صياغة جديدة • خانات مظللة" : "صيغة سابقة • خانات بين معقوفين"}</span>
           <div className="ar-files">
             {(["docx","pdf"] as const).map(ext=>files[ext] && <a key={ext} style={files.pdf ? undefined : {gridColumn:"1 / -1"}} download={title+"."+ext}
-              href={officeFiles ? "/api/office-forms?id="+encodeURIComponent(id) : localFiles ? "./"+files[ext] : "data:"+mime[ext]+";base64,"+files[ext]}>
+              href={officeFiles ? "/api/office-forms?"+(officeFiles === "platform" ? "scope=platform&" : "")+"id="+encodeURIComponent(id) : localFiles ? "./"+files[ext] : "data:"+mime[ext]+";base64,"+files[ext]}>
               <Download size={16}/>{ext==="pdf" ? "PDF" : "Word"}</a>)}
           </div>
         </article>;

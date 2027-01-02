@@ -12,11 +12,11 @@ export function createEmailAuthClient(config: SupabasePublicConfig) {
 // GoTrue requires AAL2 for password updates when MFA is enabled. Only the
 // factor on the recovery-verified account is eligible; no browser session,
 // arbitrary factor ID, factor deletion, or fallback around failed MFA.
-export async function verifyRecoveryAssurance(client: ReturnType<typeof createEmailAuthClient>, code: string | null) {
+export async function verifyRecoveryAssurance(client: ReturnType<typeof createEmailAuthClient>, code: string | null, requireTotp = false) {
   const listed = await client.auth.mfa.listFactors();
   if (listed.error || !listed.data) return false;
   const verified = listed.data.all.filter(factor => factor.status === "verified");
-  if (!verified.length) return true;
+  if (!verified.length) return !requireTotp;
   const totp = verified.filter(factor => factor.factor_type === "totp");
   // Multiple verified TOTP factors need an explicit factor selector, not a
   // trial of codes across factors. Fail closed and direct the user to support.

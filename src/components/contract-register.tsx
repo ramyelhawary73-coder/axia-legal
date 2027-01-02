@@ -39,7 +39,7 @@ function searchTerms(text: string) {
 }
 
 export function ContractRegister({ copies, onOpenContract029, folder = false, localFiles = false, officeFiles = false }: {
-  officeFiles?: boolean;
+  officeFiles?: boolean | "platform";
   localFiles?: boolean;
   folder?: boolean;
   copies: ReviewCopies;
@@ -147,7 +147,7 @@ export function ContractRegister({ copies, onOpenContract029, folder = false, lo
           <div className="ar-note">مسودة AXIA رقم {draft.version} للمراجعة الداخلية فقط. لم تُعتمد للتوقيع أو التقديم.</div>
           <div className="ar-files">
             {(["docx","pdf"] as const).map(fmt => draft.files[fmt] &&
-              <a key={fmt} download={current.id+"."+fmt} href={officeFiles ? "/api/office-forms?id="+encodeURIComponent(current.id) : folder && localFiles ? "./"+draft.files[fmt] : "data:"+formats[fmt]+";base64,"+draft.files[fmt]}>
+              <a key={fmt} download={current.id+"."+fmt} href={officeFiles ? "/api/office-forms?"+(officeFiles === "platform" ? "scope=platform&" : "")+"id="+encodeURIComponent(current.id) : folder && localFiles ? "./"+draft.files[fmt] : "data:"+formats[fmt]+";base64,"+draft.files[fmt]}>
                 <Download size={18}/> {fmt === "pdf" ? "PDF" : "Word"}
               </a>)}
           </div>

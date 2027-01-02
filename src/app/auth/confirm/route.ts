@@ -1,13 +1,23 @@
+import { getTicket, withTicket } from "@/lib/supabase/recovery-link";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createEmailAuthClient } from "@/lib/supabase/email-auth";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { getStaffRegistrationConfig } from "@/lib/staff-registration";
-import { emailFlowHeaders, emailFlowHost, emailFlowPostOrigin, readEmailFlowForm, emailFlowIdentity, sameConfirmedIdentity } from "@/lib/auth-email-flow";
+import { getPasswordRecoveryConfig, emailFlowHeaders, emailFlowHost, emailFlowPostOrigin, readEmailFlowForm, emailFlowIdentity, sameConfirmedIdentity } from "@/lib/auth-email-flow";
 import { emailFlowPage } from "@/lib/auth-email-flow-view";
 
 // Passive mail-link scans never read or redeem any credential.
 export function GET(request: Request) {
+  const recovery = getPasswordRecoveryConfig();
+  const codes = new URL(request.url).searchParams.getAll("code");
+  if (recovery && emailFlowHost(request, recovery.origin) && codes.length === 1 && /^[a-zA-Z0-9_-]{20,160}$/.test(codes[0])) {
+    const ticket = getTicket(request);
+    if (!ticket || ticket.code) return emailFlowPage("recover", 400, "افتح أحدث رابط في نفس المتصفح الذي طلبت منه الاسترداد، أو اطلب رابطًا جديدًا.");
+    // Do not exchange codes on GET. Drop the query before rendering the form.
+    const clean = new URL("/auth/recovery?stage=link", recovery.origin);
+    return withTicket(new Response(null, {status:303,headers:{...emailFlowHeaders,Location:clean.href}}), {...ticket,code:codes[0]});
+  }
   const config = getStaffRegistrationConfig();
   if (!config || !getSupabasePublicConfig()) return emailFlowPage("unavailable", 503);
   if (!emailFlowHost(request, config.origin)) return emailFlowPage("unavailable", 403);
