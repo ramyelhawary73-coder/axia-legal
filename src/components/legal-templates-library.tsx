@@ -43,24 +43,27 @@ export function LegalTemplatesLibrary({
 }: LegalTemplatesLibraryProps) {
   const [copies, setCopies] = useState<ReviewCopies>();
   const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState("");
 
   async function openRegister() {
-    setFailed(false);
-    if (!onOpenContract029) {
-      setCopies({});
-      return;
-    }
+    setFailure("");
     setLoading(true);
     try {
-      const response = await fetch("/api/pilot-029", {
-        method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({action: "register"}),
-      });
+      const response = onOpenContract029
+        ? await fetch("/api/pilot-029", {
+            method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({action: "register"}),
+          })
+        : await fetch("/api/office-forms", { cache: "no-store", redirect: "error" });
+      if (response.status === 403) {
+        setFailure("تنزيل الصيغ متاح للمالك أو المسؤول أو المحامي بعد التحقق من صلاحية المكتب والجلسة.");
+        setCopies({});
+        return;
+      }
       if (!response.ok) throw new Error();
       setCopies(await response.json());
     } catch {
-      setFailed(true);
+      setFailure("تعذر تحميل ملفات Word. ارجع للقوالب وأعد فتح المكتبة بعد تأكيد الاتصال والجلسة.");
       setCopies({});
     } finally {
       setLoading(false);
@@ -95,8 +98,8 @@ export function LegalTemplatesLibrary({
       <button type="button" className="min-h-12 px-3 font-bold" onClick={() => setCopies(undefined)}>
         العودة للقوالب
       </button>
-      {failed && <p role="alert">تعذر تحميل مسودات المراجعة الخاصة. الفهرس متاح.</p>}
-      <ContractRegister copies={copies} onOpenContract029={onOpenContract029}/>
+      {failure && <p role="alert">{failure}</p>}
+      <ContractRegister officeFiles={!onOpenContract029} copies={copies} onOpenContract029={onOpenContract029}/>
     </div>
   );
 

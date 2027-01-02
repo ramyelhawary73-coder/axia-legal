@@ -1,5 +1,6 @@
 "use client";
 
+import { OfficeGuide } from "../office-guide";
 import {
   Scale, Gavel, Users, Briefcase, CheckSquare, FileText, DollarSign, BookOpen, Sparkles,
   BarChart3, Settings, type LucideIcon,
@@ -93,6 +94,7 @@ export function OfficeNavigation({
     </li>;
   };
   return <nav id={id} aria-label="أقسام المكتب" className={`axia-office-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 space-y-3 ${mobile ? "axia-mobile-navigation" : ""}`}>
+    <OfficeGuide compact={collapsed} onNavigate={onNavigate}/>
     {navSections.map(({title,items},index)=><div key={title} role="group" aria-label={title} className={index ? "border-t border-[var(--border)] pt-2" : undefined}>
       {!collapsed && <p className="axia-nav-group-title px-3 pb-1 text-sm font-semibold leading-6 text-[var(--text-muted)]">{title}</p>}
       <ul className="space-y-1">{items.map(renderItem)}</ul>
